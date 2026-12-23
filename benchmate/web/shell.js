@@ -243,7 +243,7 @@ window.gmOfflineIcon=function(tip){
     if(st.error){n.className='gm-settings-note error';n.textContent='Not started: '+st.error+'.';}
     else if(st.running){
       n.className='gm-settings-note ok';
-      n.innerHTML='On · <a class="gm-own-icon" data-machine-link href="'+esc(url)+'" target="_blank" rel="noopener" aria-label="GaggiMate\'s own interface" title="'+esc(url)+'"><i class="gm-lamp-dot" aria-hidden="true"></i><span aria-hidden="true"></span></a> · '+st.clients+' browser'+(st.clients===1?'':'s')+' connected. There is no login: anyone on this network who opens it can control the machine.';
+      n.innerHTML='On · <a class="gm-lamp gm-lamp-machine" data-machine-link href="'+esc(url)+'" target="_blank" rel="noopener" aria-label="GaggiMate\'s own interface" title="'+esc(url)+'"><i class="gm-lamp-dot" aria-hidden="true"></i><span class="gm-lamp-mark" aria-hidden="true"></span></a> · '+st.clients+' browser'+(st.clients===1?'':'s')+' connected. There is no login: anyone on this network who opens it can control the machine.';
     }else{n.className='gm-settings-note';n.textContent='Off.';}
     if(st.target_error){n.className='gm-settings-note error';n.innerHTML+='<br>The proxy would refuse the saved machine address: '+esc(st.target_error)+'.';}  // (resolved server-side: only the allowed networks)
     document.dispatchEvent(new CustomEvent('gm-proxy-changed',{detail:st}));

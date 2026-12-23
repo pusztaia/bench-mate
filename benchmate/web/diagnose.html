@@ -23,7 +23,7 @@
 <script src="ui/shell-bar.js"></script>
 <script src="shot-offsets.js"></script>
 <main class="shell" id="main">
-  <div class="gm-page-head compact"><h1 class="gm-page-title">Diagnose</h1> <a class="btn small gm-own-icon" id="gmOwnUi" data-machine-link href="#" target="_blank" rel="noopener" hidden aria-label="GaggiMate's own interface"><i class="gm-lamp-dot" aria-hidden="true"></i><span aria-hidden="true"></span></a></div>
+  <div class="gm-page-head compact"><h1 class="gm-page-title">Diagnose</h1> <a class="gm-lamp gm-lamp-machine" id="gmOwnUi" data-machine-link href="#" target="_blank" rel="noopener" hidden aria-label="GaggiMate's own interface"><i class="gm-lamp-dot" aria-hidden="true"></i><span class="gm-lamp-mark" aria-hidden="true"></span></a></div>
   <!-- 1.5 phase 7: one view at a time (the verdict, the PID, the cleaning, the backflush guide); the choice is kept in this browser and a #health / #pid / #cleaning / #backflush address opens its view -->
   <div class="gm-tabs dg-tabs" id="dgTabs" role="tablist" aria-label="Diagnose views">
     <button class="gm-tab" role="tab" type="button" id="tabBtnHealth" data-tab="health" aria-controls="health" aria-selected="true">Health</button>
@@ -173,7 +173,7 @@
     </section>
 
     <section class="card firmware-card" id="firmware" aria-labelledby="firmwareTitle">
-      <div class="cardHead"><h2 id="firmwareTitle">Firmware</h2><a class="btn small gm-own-icon" id="fwOwnUi" data-machine-link href="#" target="_blank" rel="noopener" hidden aria-label="GaggiMate's own interface"><i class="gm-lamp-dot" aria-hidden="true"></i><span aria-hidden="true"></span></a></div>
+      <div class="cardHead"><h2 id="firmwareTitle">Firmware</h2><a class="gm-lamp gm-lamp-machine" id="fwOwnUi" data-machine-link href="#" target="_blank" rel="noopener" hidden aria-label="GaggiMate's own interface"><i class="gm-lamp-dot" aria-hidden="true"></i><span class="gm-lamp-mark" aria-hidden="true"></span></a></div>
       <div class="cardBody">
         <p class="mb-lead">The GaggiMate updates itself from the GaggiMate releases on GitHub. Here you see what it runs, choose the channel and start the update: it asks first and makes a backup first.</p>
         <dl class="fw-facts" id="fwFacts"></dl>

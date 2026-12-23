@@ -2,6 +2,8 @@
 
 BenchMate, newest first: one paragraph per release, added in the release commit.
 
+Since 1.6.7 every link to the machine (Diagnose head and Firmware card, Settings) looks exactly like the GaggiMate lamp in the top bar: the same rounded pill with the lamp dot and the logo.
+
 Since 1.6.6 the GaggiMate lamp in the top bar is also the way to the machine: a click opens the machine's own web interface (through BenchMate's proxy port when it is switched on in Settings, else straight from the machine), and every other link to the machine (Diagnose head and Firmware card, Settings) is the same GaggiMate icon with a lamp dot, always shown, green while the machine can be reached and red when not.
 
 Since 1.6.5 the Dashboard's Graphs can be zoomed with the mouse wheel: the wheel over the chart zooms the time axis around the pointer, a drag moves the zoomed range, a double click shows the whole five minutes again, and the range line above the chart says *zoomed*. A shot starting or ending shows its own window again. A phone or an iPad has no wheel and is unchanged.
