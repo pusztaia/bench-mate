@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BenchMate project map</title>
+<style>
+/* Layout: toolbar and overview on top, the map (a scrollable SVG tree) on the left, the detail panel on the right; the panel drops below on a phone. */
+:root{
+  --bg:#f2f4f5; --surface:#ffffff; --ink:#172023; --muted:#5d6b70; --line:#d5dcde;
+  --be:#1f7a8c; --fe:#b4582a; --qa:#6a55a8;
+  --uses:#1f7a8c; --usedby:#c2410c; --pair:#a16207; --rule:#6a55a8; --serve:#2f6f3e;
+  --get:#1f7a8c; --post:#b4582a; --del:#b42318;
+  --sel:#172023; --hit:#fde68a; --bar:#cfe3e8;
+  --font:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; --mono:ui-monospace,'Cascadia Mono',Consolas,'SF Mono',monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12181a; --surface:#1a2225; --ink:#e6ecee; --muted:#93a3a8; --line:#2c383c;
+  --be:#4fb3c6; --fe:#e08a58; --qa:#a592e0; --uses:#4fb3c6; --usedby:#f08a4b; --pair:#e0b04a; --rule:#a592e0; --serve:#7fcf93;
+  --get:#4fb3c6; --post:#e08a58; --del:#f2877d; --sel:#e6ecee; --hit:#5a4a10; --bar:#27424a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12181a; --surface:#1a2225; --ink:#e6ecee; --muted:#93a3a8; --line:#2c383c;
+  --be:#4fb3c6; --fe:#e08a58; --qa:#a592e0; --uses:#4fb3c6; --usedby:#f08a4b; --pair:#e0b04a; --rule:#a592e0; --serve:#7fcf93;
+  --get:#4fb3c6; --post:#e08a58; --del:#f2877d; --sel:#e6ecee; --hit:#5a4a10; --bar:#27424a; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--font);margin:0;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));padding-block:18px 28px}
+h1{font-size:22px;margin:0 0 2px;font-weight:600;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 14px;max-width:80ch}
+button,input,select{font:inherit}
+button{color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px 11px;cursor:pointer}
+button:hover{border-color:var(--muted)}
+button[aria-pressed="true"]{background:var(--bar);border-color:var(--uses)}
+:focus-visible{outline:2px solid var(--uses);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.bar input[type=search]{flex:1 1 240px;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-bottom:10px;color:var(--muted);font-size:12.5px}
+.row .lab{font-weight:600}
+.kinds{display:flex;flex-wrap:wrap;gap:4px}
+.kinds button{padding:3px 9px;font-size:12.5px}
+.check{display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--muted);font-size:12.5px;margin-bottom:12px}
+.legend label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.legend i{display:inline-block;width:26px;height:0;border-top:2px solid}
+.legend .d{border-top-style:dashed}.legend .t{border-top-style:dotted;border-top-width:3px}
+/* overview */
+.stats{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:12px}
+.stats>summary{cursor:pointer;font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:8px;margin:10px 0}
+.card{border:1px solid var(--line);border-radius:6px;padding:6px 10px;background:var(--bg)}
+.card b{display:block;font-size:20px;line-height:1.15;font-variant-numeric:tabular-nums}.card small{color:var(--muted);font-size:12px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px 22px}
+.stats h3{font-size:12.5px;font-weight:600;color:var(--muted);margin:10px 0 4px}
+.grp{display:grid;grid-template-columns:minmax(0,1fr) 54px 64px;gap:2px 8px;align-items:center;font-size:12.5px}
+.grp button{all:unset;cursor:pointer;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grp .num{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.grp .meter{grid-column:1/-1;height:4px;background:var(--bar);border-radius:2px;margin-bottom:3px}.grp .meter i{display:block;height:100%;background:var(--uses);border-radius:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px;align-items:start}
+@media (max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}}
+.map{background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:auto;max-height:78vh}
+svg{display:block}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;position:sticky;top:12px;max-height:84vh;overflow:auto}
+@media (max-width:980px){.panel{position:static;max-height:none}}
+.panel h2{font:500 16px var(--mono);margin:0 0 2px;word-break:break-all}
+.crumb{color:var(--muted);font-size:12.5px;margin-bottom:8px;word-break:break-word}
+.panel p{margin:6px 0 10px}
+.panel h3{font-size:12.5px;font-weight:600;color:var(--muted);margin:14px 0 4px}
+.panel pre{margin:6px 0 10px;padding:8px 10px;background:var(--bg);border:1px solid var(--line);border-radius:6px;font:12px/1.45 var(--mono);white-space:pre-wrap;word-break:break-word}
+.panel details{margin:6px 0 10px}.panel summary{cursor:pointer;color:var(--muted);font-size:12.5px}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{font:12px var(--mono);padding:2px 7px;border:1px solid var(--line);border-radius:4px;background:var(--bg);cursor:pointer;color:var(--ink);text-align:left}
+.chip:hover{border-color:var(--muted)}
+.chip small{color:var(--muted);margin-left:4px}
+.chip.u{border-left:3px solid var(--uses)}.chip.b{border-left:3px solid var(--usedby)}.chip.p{border-left:3px solid var(--pair)}.chip.r{border-left:3px solid var(--rule)}.chip.s{border-left:3px solid var(--serve)}
+span.chip{cursor:default}
+.method{font:600 11px var(--mono);padding:1px 6px;border-radius:4px;color:#fff;margin-right:6px;vertical-align:2px}
+.method.GET{background:var(--get)}.method.POST{background:var(--post)}.method.DELETE{background:var(--del)}.method.PUT{background:var(--post)}
+.stat{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0}
+.stat b{font-size:20px;font-weight:600;display:block;line-height:1.1;font-variant-numeric:tabular-nums}.stat small{color:var(--muted);font-size:12px}
+.hint{color:var(--muted);font-size:13px}
+.hint ol{padding-left:18px;margin:6px 0}
+.act{margin:8px 0 2px}
+/* svg parts */
+.nd rect{fill:var(--surface);stroke:var(--line);stroke-width:1}
+.nd text{fill:var(--ink);font:12px var(--mono);pointer-events:none}
+.nd.g text,.nd.s text{font-family:var(--font);font-weight:600;font-size:13px}
+.nd{cursor:pointer}
+.nd:hover rect{stroke:var(--muted)}
+.nd.sel rect{stroke:var(--sel);stroke-width:2}
+.nd.use rect{stroke:var(--uses);stroke-width:2}.nd.by rect{stroke:var(--usedby);stroke-width:2}.nd.pr rect{stroke:var(--pair);stroke-width:2}.nd.ru rect{stroke:var(--rule);stroke-width:2}.nd.sv rect{stroke:var(--serve);stroke-width:2}
+.nd.hit rect{fill:var(--hit)}
+.nd.dim{opacity:.35}
+.nd.f rect{stroke-dasharray:none;fill:var(--bg)}
+.nd.f text{font-size:11.5px}
+.nd.api text.m{font-weight:600;font-size:10.5px}
+.nd.api text.m.GET{fill:var(--get)}.nd.api text.m.POST{fill:var(--post)}.nd.api text.m.DELETE{fill:var(--del)}.nd.api text.m.PUT{fill:var(--post)}
+.badge{fill:var(--muted)!important;font-size:11px!important}
+.nd .tog{fill:transparent;stroke:none;pointer-events:all}
+.tree{fill:none;stroke:var(--line);stroke-width:1.4}
+.x{fill:none;stroke-width:1.8}
+.x.imp,.x.sym{stroke:var(--uses)}.x.call{stroke:var(--uses);stroke-dasharray:1 3}.x.api{stroke:var(--uses);stroke-dasharray:6 4}.x.serve{stroke:var(--serve);stroke-dasharray:6 4}
+.x.pair{stroke:var(--pair);stroke-dasharray:2 4;stroke-width:2.4}.x.rule{stroke:var(--rule);stroke-dasharray:2 4;stroke-width:2.4}
+.x.by{stroke:var(--usedby)}
+.empty{padding:22px;color:var(--muted)}
+</style>
+</head>
+<body>
+<h1>BenchMate project map</h1>
+<p class="sub">BenchMate 1.5: what is built on what. Click a file, a route or a symbol: you see what it uses, what uses it and what to re-test when you change it. Everything is read from the code (imports, exports, the route tables of server.py, the tests) when <code>build_map.py</code> runs.</p>
+
+<details class="stats" id="stats" open><summary>Overview</summary><div id="statsBody"></div></details>
+
+<div class="bar">
+  <input id="q" type="search" placeholder="Search a file, a function, a route or a word (e.g. shot_notes, simulate, /api/pid, milk)" aria-label="Search">
+  <button id="open" type="button">Expand all</button>
+  <button id="close" type="button">Collapse all</button>
+  <button id="reset" type="button">Reset view</button>
+</div>
+<div class="row">
+  <span class="lab">Show</span><div class="kinds" id="kinds" role="group" aria-label="Kinds of node to show"></div>
+  <label class="check"><input type="checkbox" id="untested"> only files no test mentions</label>
+  <label class="check"><input type="checkbox" id="focus"> focus on the selection</label>
+</div>
+<div class="legend" id="legend" role="group" aria-label="Kinds of connection to draw and count"></div>
+<div class="grid">
+  <div class="map" id="map"><svg id="svg" role="tree" aria-label="Project tree"></svg></div>
+  <aside class="panel" id="panel" aria-live="polite"></aside>
+</div>
+<script>
+const DATA = /*DATA*/null;
+const N = Object.fromEntries(DATA.nodes.map(n => [n.id, n]));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const out = {}, inn = {};          // id -> [{id, t}]
+for (const e of DATA.edges) { (out[e.a] ||= []).push({ id: e.b, t: e.t }); (inn[e.b] ||= []).push({ id: e.a, t: e.t }); }
+const syms = {};                   // file id -> [symbol nodes]
+for (const n of DATA.nodes) if (n.kind === 'sym') (syms[n.parent] ||= []).push(n);
+
+const SUPS = ['Backend', 'Frontend', 'Quality'];
+const SUPCOL = { Backend: 'var(--be)', Frontend: 'var(--fe)', Quality: 'var(--qa)' };
+const KINDS = [['py', 'Python'], ['js', 'JavaScript'], ['page', 'Pages'], ['css', 'Styles'], ['api', 'Routes'], ['rule', 'Rules'], ['test', 'Tests']];
+const EDGES = [
+  ['imp', 'uses (import)', 'uses', ''], ['sym', 'uses a symbol', 'uses', 'd'], ['api', 'calls a route', 'uses', 'd'],
+  ['serve', 'route handled by', 'serve', 'd'], ['pair', 'same job on both sides', 'pair', 't'], ['rule', 'rule applies', 'rule', 't'],
+  ['call', 'calls a function (off: many)', 'uses', 'd'],
+];
+const state = { sel: null, query: '', kinds: new Set(KINDS.map(k => k[0])), untested: false, focus: false, show: Object.fromEntries(EDGES.map(e => [e[0], e[0] !== 'call'])) };
+const open = new Set(SUPS.map(s => 's:' + s));
+
+/* ----- static structure ----- */
+const parent = {}, groupsOf = {};
+for (const n of DATA.nodes) {
+  if (n.kind === 'sym') { parent[n.id] = n.parent; continue; }
+  const g = 'g:' + n.group; parent[n.id] = g; parent[g] = 's:' + n.sup; (groupsOf[n.sup] ||= new Set()).add(n.group);
+}
+const hay = {};
+for (const n of DATA.nodes) hay[n.id] = (n.label + ' ' + n.desc + ' ' + n.group + ' ' + (n.kind === 'sym' ? n.sig : (syms[n.id] || []).map(s => s.label).join(' '))).toLowerCase();
+const matches = id => state.query && hay[id] && hay[id].includes(state.query);
+const kb = b => (b / 1024).toFixed(b < 10240 ? 1 : 0) + ' KB';
+const label = id => { const n = N[id]; return n.kind === 'sym' ? N[n.parent].label.replace(/\.(py|js)$/, '') + ' · ' + n.label : n.label; };
+
+/* ----- graph helpers ----- */
+const edgesOut = id => (out[id] || []).filter(e => state.show[e.t]);
+const edgesIn = id => (inn[id] || []).filter(e => state.show[e.t]);
+function blast(id) {                      // everything that depends on id, directly or through others
+  const seen = new Set([id]), queue = [id];
+  while (queue.length) for (const e of edgesIn(queue.shift())) if (['imp', 'api', 'serve'].includes(e.t) && !seen.has(e.id)) { seen.add(e.id); queue.push(e.id); }
+  seen.delete(id); return [...seen];
+}
+function focusSet() {
+  if (!(state.focus && state.sel)) return null;
+  const s = new Set([state.sel]);
+  for (const e of [...edgesOut(state.sel), ...edgesIn(state.sel)]) s.add(e.id);
+  for (const id of [...s]) if (N[id].kind === 'sym') s.add(N[id].parent);
+  return s;
+}
+const isFile = k => ['py', 'js', 'page', 'css', 'api'].includes(k);
+
+/* ----- the tree for the current filters ----- */
+function buildTree() {
+  const fs = focusSet();
+  if (fs) for (const id of fs) for (let c = id; parent[c]; c = parent[c]) open.add(parent[c]);   // the neighbourhood is shown open
+  const ok = n => {
+    if (!state.kinds.has(n.kind)) return false;
+    if (state.untested && !(isFile(n.kind) && !n.tests.length)) return false;
+    if (fs && !fs.has(n.id)) return false;
+    return true;
+  };
+  const symsOf = f => (syms[f.id] || []).filter(s => !fs || fs.has(s.id) || f.id === state.sel);
+  return SUPS.map(s => {
+    const gs = [...(groupsOf[s] || [])].map(g => ({
+      id: 'g:' + g, label: g, kind: 'g', sup: s,
+      children: DATA.nodes.filter(n => n.sup === s && n.group === g && n.kind !== 'sym' && ok(n)).map(n => ({
+        id: n.id, label: n.label, kind: 'n', sup: s,
+        children: symsOf(n).map(x => ({ id: x.id, label: x.label, kind: 'f', sup: s })) })) })).filter(g => g.children.length);
+    return { id: 's:' + s, label: s, kind: 's', sup: s, children: gs };
+  }).filter(s => s.children.length);
+}
+
+/* ----- layout ----- */
+const RH = 27, X = { root: 8, s: 134, g: 252, n: 420, f: 690 }, W = { root: 108, s: 100, g: 156, n: 250, f: 250 };
+const COL = ['root', 's', 'g', 'n', 'f'];
+const svg = document.getElementById('svg'), panel = document.getElementById('panel');
+const NS = 'http://www.w3.org/2000/svg';
+const el = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p?.appendChild(e); return e; };
+let tree = [], pos = {};
+function layout() {
+  pos = {}; let row = 0;
+  const walk = (node, depth) => {
+    const kids = node.children && node.children.length && open.has(node.id);
+    if (!kids) { pos[node.id] = { y: row * RH + RH / 2, depth, node }; row++; return; }
+    node.children.forEach(c => walk(c, depth + 1));
+    pos[node.id] = { y: (pos[node.children[0].id].y + pos[node.children.at(-1).id].y) / 2, depth, node };
+  };
+  tree.forEach(s => { walk(s, 1); row += 0.5; });
+  const ys = tree.map(s => pos[s.id].y); pos.root = { y: ys.length ? (Math.min(...ys) + Math.max(...ys)) / 2 : 14, depth: 0 };
+  return row * RH + 20;
+}
+const visibleAnc = id => { const chain = []; for (let c = id; parent[c]; c = parent[c]) chain.unshift(parent[c]); for (const c of chain) if (!open.has(c)) return c; return id; };
+const bez = (x1, y1, x2, y2) => { const m = (x1 + x2) / 2; return `M${x1} ${y1}C${m} ${y1} ${m} ${y2} ${x2} ${y2}`; };
+const clip = (s, w) => { const max = Math.floor((w - 20) / 7.1); return s.length > max ? s.slice(0, max - 1) + '…' : s; };
+
+function render() {
+  tree = buildTree();
+  const height = layout();
+  svg.replaceChildren();
+  if (!tree.length) { svg.setAttribute('width', 10); svg.setAttribute('height', 10); document.getElementById('map').insertAdjacentHTML('beforeend', ''); }
+  svg.setAttribute('width', X.f + W.f + 150); svg.setAttribute('height', Math.max(height, 60));
+  const gl = el('g', {}, svg), gx = el('g', {}, svg), gn = el('g', {}, svg);
+  const link = (pId, cId) => { const p = pos[pId], c = pos[cId]; if (p && c) el('path', { class: 'tree', d: bez(X[COL[p.depth]] + W[COL[p.depth]], p.y, X[COL[c.depth]], c.y) }, gl); };
+  tree.forEach(s => { link('root', s.id); if (open.has(s.id)) s.children.forEach(g => { link(s.id, g.id); if (open.has(g.id)) g.children.forEach(n => { link(g.id, n.id); if (open.has(n.id)) n.children.forEach(f => link(n.id, f.id)); }); }); });
+  // the neighbours of the selection
+  const rel = {};
+  const mark = (id, cls) => { const v = visibleAnc(id); if (v !== state.sel && pos[v] && !rel[v]) rel[v] = cls; };
+  if (state.sel && N[state.sel]) {
+    const cls = (e, dir) => e.t === 'pair' ? 'pr' : e.t === 'rule' ? 'ru' : e.t === 'serve' ? 'sv' : dir;
+    for (const e of edgesOut(state.sel)) mark(e.id, cls(e, 'use'));
+    for (const e of edgesIn(state.sel)) mark(e.id, cls(e, 'by'));
+    const edgeTo = (from, to, t, by) => {
+      const a = pos[visibleAnc(from)], b = pos[visibleAnc(to)]; if (!a || !b) return;
+      const ax = X[COL[a.depth]] + W[COL[a.depth]], bx = X[COL[b.depth]] + W[COL[b.depth]];
+      const bulge = Math.max(ax, bx) + 24 + Math.min(Math.abs(a.y - b.y) * .22, 150);
+      el('path', { class: 'x ' + t + (by ? ' by' : ''), d: `M${ax} ${a.y}C${bulge} ${a.y} ${bulge} ${b.y} ${bx} ${b.y}` }, gx);
+    };
+    for (const e of edgesOut(state.sel)) edgeTo(state.sel, e.id, e.t, false);
+    for (const e of edgesIn(state.sel)) edgeTo(e.id, state.sel, e.t, true);
+  }
+  const draw = (id, node) => {
+    const p = pos[id], col = COL[p.depth], n = N[id], isOpen = open.has(id), isSym = node.kind === 'f';
+    const cls = ['nd', node.kind, n?.kind === 'api' ? 'api' : '', id === state.sel ? 'sel' : '', rel[id] || '', matches(id) ? 'hit' : '', state.query && !matches(id) && node.kind !== 's' && node.kind !== 'g' ? 'dim' : ''].join(' ');
+    const g = el('g', { class: cls, tabindex: 0, role: node.kind === 'n' || isSym ? 'treeitem' : 'button', transform: `translate(${X[col]} ${p.y - 11})`, 'data-id': id }, gn);
+    const label = n?.kind === 'api' ? n.label.split(' ')[1] : node.label;
+    g.setAttribute('aria-label', n?.kind === 'api' ? n.label : node.label);
+    if (node.kind !== 'f' && (node.children?.length)) g.setAttribute('aria-expanded', isOpen);
+    const r = el('rect', { width: W[col], height: 22, rx: 5 }, g);
+    if (node.kind === 's' || node.kind === 'g') r.setAttribute('style', `stroke:${SUPCOL[node.sup]};stroke-width:1.6`);
+    let tx = 9;
+    if (n?.kind === 'api') { const m = el('text', { class: 'm ' + n.label.split(' ')[0], x: 8, y: 15 }, g); m.textContent = n.label.split(' ')[0]; tx = 8 + n.label.split(' ')[0].length * 6.6 + 6; }
+    const t = el('text', { x: tx, y: 15 }, g); t.textContent = clip(label, W[col] - (tx - 9) - (node.children?.length ? 26 : 0));
+    if (t.textContent !== label) { const ti = el('title', {}, g); ti.textContent = n?.kind === 'api' ? n.label : node.label; }
+    if (node.children?.length) {
+      const cnt = el('text', { class: 'badge', x: W[col] - 8, y: 15, 'text-anchor': 'end' }, g);
+      cnt.textContent = (isOpen ? '−' : '+') + (node.kind === 's' ? '' : ' ' + node.children.length);
+      if (node.kind === 'n') { const hit = el('rect', { class: 'tog', x: W[col] - 46, y: 0, width: 46, height: 22, 'data-tog': id }, g); }
+    }
+    const toggle = () => { open.has(id) ? open.delete(id) : open.add(id); render(); if (state.sel) panelFor(state.sel); };
+    g.addEventListener('click', e => { if (e.target.dataset?.tog) { toggle(); return; } if (node.kind === 'n' || isSym) pick(id); else toggle(); });
+    g.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (node.kind === 'n' || isSym) pick(id); else toggle(); }
+      else if (e.key === 'ArrowRight' && node.children?.length && !isOpen) { e.preventDefault(); toggle(); }
+      else if (e.key === 'ArrowLeft' && node.children?.length && isOpen) { e.preventDefault(); toggle(); }
+    });
+  };
+  const rootG = el('g', { class: 'nd s', transform: `translate(${X.root} ${pos.root.y - 14})` }, gn);
+  el('rect', { width: W.root, height: 28, rx: 6, style: 'stroke:var(--ink);stroke-width:1.6' }, rootG);
+  el('text', { x: 10, y: 18 }, rootG).textContent = 'BenchMate 1.5';
+  tree.forEach(s => { draw(s.id, s); if (open.has(s.id)) s.children.forEach(g => { draw(g.id, g); if (open.has(g.id)) g.children.forEach(n => { draw(n.id, n); if (open.has(n.id)) n.children.forEach(f => draw(f.id, f)); }); }); });
+  if (!tree.length) el('text', { x: 14, y: 24, style: 'fill:var(--muted);font:13px var(--font)' }, gn).textContent = 'Nothing matches these filters.';
+}
+
+/* ----- selection and panel ----- */
+function pick(id) {
+  state.sel = id; for (let c = id; parent[c]; c = parent[c]) open.add(parent[c]);
+  try { history.replaceState(null, '', '#sel=' + encodeURIComponent(id)); } catch { /* a file: page may refuse */ }
+  render(); panelFor(id);
+  const g = svg.querySelector(`[data-id="${CSS.escape(id)}"]`);
+  if (g) { g.focus({ preventScroll: true }); const box = document.getElementById('map'); const y = +g.getAttribute('transform').split(' ')[1].replace(')', ''); if (y < box.scrollTop || y > box.scrollTop + box.clientHeight - 40) box.scrollTo({ top: Math.max(0, y - box.clientHeight / 2), behavior: 'smooth' }); }
+}
+const chip = (id, cls, extra = '') => `<button type="button" class="chip ${cls}" data-pick="${esc(id)}" title="${esc(N[id].desc || '')}">${esc(label(id))}${extra}</button>`;
+const chips = (list, cls) => `<div class="chips">${list.map(x => chip(x, cls)).join('')}</div>`;
+const sect = (title, list, cls) => (list.length ? `<h3>${title} (${list.length})</h3>${chips(list, cls)}` : '');
+const uniq = a => [...new Set(a)];
+
+function panelFor(id) {
+  const n = N[id];
+  if (!n) return;
+  const o = edgesOut(id), i = edgesIn(id), ids = (list, ...t) => uniq(list.filter(e => t.includes(e.t)).map(e => e.id));
+  const crumb = `${n.sup} › ${n.group}`;
+  if (n.kind === 'sym') {
+    const f = N[n.parent], by = ids(i, 'sym');
+    panel.innerHTML = `<h2>${esc(n.label)}</h2><div class="crumb">${crumb} › ${esc(f.label)} · line ${n.line}</div><pre>${esc(n.sig)}</pre>${n.doc ? `<p>${esc(n.doc)}</p>` : '<p class="hint">No doc comment above it.</p>'}`
+      + `<div class="act"><button type="button" class="chip" data-pick="${esc(f.id)}">Go to ${esc(f.label)}</button></div>`
+      + (by.length ? `<h3>Imported by name in (${by.length})</h3>${chips(by, 'b')}` : '<h3>Imported by</h3><p class="hint">No other file imports it by name (it may be used inside its own file or called as module.name).</p>');
+    return;
+  }
+  if (n.kind === 'api') {
+    const [method, path] = n.label.split(' '), mods = ids(o, 'serve'), callers = ids(i, 'api'), b = blast(id);
+    panel.innerHTML = `<h2><span class="method ${method}">${method}</span>${esc(path)}</h2><div class="crumb">${crumb} · ${esc(n.file)}:${n.line}${n.sig ? ' · ' + esc(n.sig) : ''}</div><p>${esc(n.desc)}</p>`
+      + `<div class="stat"><div><b>${callers.length}</b><small>callers</small></div><div><b>${b.filter(x => N[x].kind === 'page').length}</b><small>pages affected</small></div><div><b>${mods.length}</b><small>modules used</small></div></div>`
+      + sect('Modules the handler uses', mods, 's') + sect('Called from', callers, 'b')
+      + (n.tests.length ? `<h3>Tests that mention it (${n.tests.length})</h3><div class="chips">${n.tests.slice(0, 14).map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div>` : '<h3>Tests</h3><p class="hint">No test mentions this route by its path.</p>');
+    return;
+  }
+  const b = blast(id), pages = b.filter(x => N[x].kind === 'page'), mods = b.filter(x => ['py', 'js', 'css'].includes(N[x].kind)), my = syms[id] || [];
+  let h = `<h2>${esc(n.label)}</h2><div class="crumb">${crumb}${n.lines ? ` · ${n.lines} lines · ${kb(n.bytes)}` : ''}${n.file ? ' · ' + esc(n.file) : ''}</div><p>${esc(n.desc)}</p>`;
+  if (n.head && n.head !== n.desc && !n.desc.includes(n.head.slice(0, 40))) h += `<details><summary>Its own opening ${n.kind === 'py' ? 'docstring' : 'comment'}</summary><p class="hint">${esc(n.head)}</p></details>`;
+  if (isFile(n.kind)) {
+    h += `<div class="stat"><div><b>${mods.length}</b><small>modules depend on it</small></div><div><b>${pages.length}</b><small>pages affected</small></div><div><b>${my.length}</b><small>symbols</small></div>`
+      + (n.kind === 'py' ? `<div><b>${(inn[id] || []).filter(e => e.t === 'serve').length}</b><small>routes</small></div>` : '') + `<div><b>${n.tests.length}</b><small>tests mention it</small></div></div>`;
+    if (pages.length) h += `<h3>Pages affected (look at these after a change)</h3>${chips(pages, 'b')}`;
+    if (my.length) h += `<h3>Symbols (${my.length})</h3><div class="chips">${my.map(s => `<button type="button" class="chip u" data-pick="${esc(s.id)}" title="${esc(s.doc || s.sig)}">${esc(s.label)}<small>:${s.line}</small></button>`).join('')}</div><div class="act"><button type="button" data-open="${esc(id)}">${open.has(id) ? 'Hide' : 'Show'} the symbols in the map</button></div>`;
+  }
+  h += sect('Routes it handles', ids(i, 'serve'), 's') + sect('Calls these routes', ids(o, 'api'), 'u') + sect('Uses', ids(o, 'imp'), 'u') + sect('Uses by name', ids(o, 'sym'), 'u')
+    + sect('Used directly by', ids(i, 'imp', 'api'), 'b') + sect('Same job on the other side', ids([...o, ...i], 'pair'), 'p')
+    + sect('Rules that touch it', ids(i, 'rule'), 'r') + sect('Files it touches', ids(o, 'rule'), 'r');
+  if (n.tests.length) h += `<h3>Tests that mention it (${n.tests.length})</h3><div class="chips">${n.tests.slice(0, 14).map(t => `<span class="chip">${esc(t)}</span>`).join('')}${n.tests.length > 14 ? `<span class="hint">+${n.tests.length - 14}</span>` : ''}</div>`;
+  else if (['py', 'js'].includes(n.kind)) h += '<h3>Tests</h3><p class="hint">No test mentions it by name. The tests of the modules that depend on it may cover it indirectly.</p>';
+  panel.innerHTML = h;
+}
+panel.addEventListener('click', e => {
+  const b = e.target.closest('[data-pick]'); if (b) { pick(b.dataset.pick); return; }
+  const t = e.target.closest('[data-open]'); if (t) { const id = t.dataset.open; open.has(id) ? open.delete(id) : open.add(id); render(); panelFor(state.sel); }
+});
+
+/* ----- the overview ----- */
+function overview() {
+  const files = DATA.nodes.filter(n => ['py', 'js', 'page', 'css'].includes(n.kind));
+  const lines = files.reduce((a, n) => a + n.lines, 0);
+  const checkable = DATA.nodes.filter(n => isFile(n.kind));
+  const untested = checkable.filter(n => !n.tests.length);
+  const dep = n => new Set((inn[n.id] || []).filter(e => ['imp', 'api', 'serve'].includes(e.t)).map(e => e.id)).size;
+  const card = (b, s) => `<div class="card"><b>${b}</b><small>${s}</small></div>`;
+  const count = k => files.filter(n => n.kind === k).length;
+  const groups = []; for (const s of SUPS) for (const g of groupsOf[s] || []) {
+    const m = DATA.nodes.filter(n => n.sup === s && n.group === g && ['py', 'js', 'page', 'css'].includes(n.kind));
+    if (m.length) groups.push({ g, files: m.length, lines: m.reduce((a, n) => a + n.lines, 0) });
+  }
+  const maxL = Math.max(...groups.map(x => x.lines), 1);
+  const top = (list, f, k) => list.slice().sort((a, b) => f(b) - f(a)).slice(0, k);
+  document.getElementById('statsBody').innerHTML =
+    `<div class="cards">${card(files.length, `files (${count('py')} Python, ${count('js')} JS, ${count('page')} pages, ${count('css')} styles)`)}${card(lines.toLocaleString('en-GB'), 'lines in them')}${card(DATA.built.symbols, 'functions, classes and exports')}${card(DATA.built.routes, 'API routes')}${card(DATA.built.tests, 'test files')}${card(untested.length, 'files no test mentions by name')}</div>`
+    + `<div class="cols"><div><h3>Groups (files · lines)</h3><div class="grp">${groups.map(x => `<button type="button" data-group="${esc(x.g)}">${esc(x.g)}</button><span class="num">${x.files}</span><span class="num">${x.lines.toLocaleString('en-GB')}</span><span class="meter"><i style="width:${Math.max(2, x.lines / maxL * 100)}%"></i></span>`).join('')}</div></div>`
+    + `<div><h3>Largest files</h3><div class="chips">${top(files, n => n.lines, 8).map(n => chip(n.id, 'u', `<small>${n.lines}</small>`)).join('')}</div>`
+    + `<h3>Most depended on (files, pages and routes that use them)</h3><div class="chips">${top(files.filter(n => n.kind !== 'page'), dep, 8).map(n => chip(n.id, 'b', `<small>${dep(n)}</small>`)).join('')}</div></div>`
+    + `<div><h3>No test mentions these by name (${untested.length})</h3><div class="chips">${untested.slice(0, 30).map(n => chip(n.id, 'r')).join('')}${untested.length > 30 ? `<span class="hint">+${untested.length - 30} more: tick “only files no test mentions” above</span>` : ''}</div></div></div>`;
+}
+document.getElementById('statsBody').addEventListener('click', e => {
+  const b = e.target.closest('[data-pick]'); if (b) { pick(b.dataset.pick); return; }
+  const g = e.target.closest('[data-group]'); if (g) { const id = 'g:' + g.dataset.group; open.add(id); open.add(parent[id]); render(); const t = svg.querySelector(`[data-id="${CSS.escape(id)}"]`); if (t) { t.focus(); t.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }
+});
+
+/* ----- the toolbar ----- */
+const kindsBox = document.getElementById('kinds');
+kindsBox.innerHTML = KINDS.map(([k, l]) => `<button type="button" data-kind="${k}" aria-pressed="true">${l}</button>`).join('');
+kindsBox.addEventListener('click', e => {
+  const b = e.target.closest('[data-kind]'); if (!b) return;
+  const k = b.dataset.kind; state.kinds.has(k) ? state.kinds.delete(k) : state.kinds.add(k);
+  b.setAttribute('aria-pressed', String(state.kinds.has(k))); render();
+});
+document.getElementById('legend').innerHTML = EDGES.map(([k, text, col, dash]) => `<label><input type="checkbox" data-edge="${k}" checked><i class="${dash}" style="border-color:var(--${col})"></i>${text}</label>`).join('')
+  + '<label><i style="border-color:var(--usedby)"></i>drawn in orange: it uses the selection</label>';
+document.getElementById('legend').addEventListener('change', e => { const k = e.target.dataset?.edge; if (!k) return; state.show[k] = e.target.checked; render(); if (state.sel) panelFor(state.sel); });
+document.getElementById('untested').addEventListener('change', e => { state.untested = e.target.checked; render(); });
+document.getElementById('focus').addEventListener('change', e => { state.focus = e.target.checked; render(); });
+document.getElementById('open').onclick = () => { for (const t of buildTree()) { open.add(t.id); t.children.forEach(g => open.add(g.id)); } render(); };
+document.getElementById('close').onclick = () => { open.clear(); SUPS.forEach(s => open.add('s:' + s)); render(); };
+document.getElementById('reset').onclick = () => {
+  state.sel = null; state.query = ''; state.untested = false; state.focus = false; state.kinds = new Set(KINDS.map(k => k[0]));
+  Object.keys(state.show).forEach(k => { state.show[k] = true; });
+  document.getElementById('q').value = ''; document.getElementById('untested').checked = false; document.getElementById('focus').checked = false;
+  document.querySelectorAll('[data-kind]').forEach(b => b.setAttribute('aria-pressed', 'true')); document.querySelectorAll('[data-edge]').forEach(c => { c.checked = true; });
+  open.clear(); SUPS.forEach(s => open.add('s:' + s)); try { history.replaceState(null, '', location.pathname); } catch { /* ignore */ }
+  render(); intro();
+};
+document.getElementById('q').addEventListener('input', e => {
+  state.query = e.target.value.trim().toLowerCase();
+  if (state.query) for (const n of DATA.nodes) if (matches(n.id)) for (let c = n.id; parent[c]; c = parent[c]) open.add(parent[c]);
+  render();
+});
+function intro() {
+  panel.innerHTML = `<h2>How to use it</h2><div class="hint"><ol><li>Open a branch (Backend, Frontend, Quality), then a group. Click the <b>+ n</b> on a file to see its functions and exports.</li><li>Click a file, a route or a symbol. The lines show what it uses (teal) and what uses it (orange); the panel lists them.</li><li>“Modules depend on it” and “pages affected” tell you how far a change reaches.</li><li>Use <b>Show</b> to keep only some kinds, <b>focus on the selection</b> to see just its neighbourhood, and the connection boxes to count only the kinds you care about.</li><li>The <b>Quality › Rules</b> group ties the unwritten constraints to files (one websocket, confirmed writes, pure engines).</li></ol></div>
+  <h3>Tip for a new feature</h3><div class="hint">Page → pure engine (no DOM) → API route in server.py → a data-store module. Read the rules first.</div>`;
+}
+overview(); intro();
+const start = decodeURIComponent((location.hash.match(/sel=([^&]+)/) || [])[1] || '');
+if (start && N[start]) pick(start); else render();
+</script>
+</body>
+</html>

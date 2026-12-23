@@ -1,0 +1,137 @@
+/* The diagnosis under a shot in the Shot Viewer (shot-diagnosis.js). Colours come from theme.css. */
+.dx{container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:18px;padding-top:18px;border-top:1px solid var(--gm-line)}
+.dx h2{margin:0;font-family:var(--gm-font-display);font-size:24px;font-weight:600}
+.dx h3{margin:0;font-family:var(--gm-font-display);font-size:17px;font-weight:600}
+.dx h4{margin:0;font-size:15px;font-weight:600}
+.dx-title-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.dx-profile{min-width:0;max-width:100%;display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--gm-muted)}
+.dx-select{min-width:0;min-height:36px;max-width:min(320px,100%);border:1px solid var(--gm-line);background:var(--gm-sunken);color:var(--gm-text);border-radius:var(--gm-radius-control);padding:6px 10px;font:inherit}
+.dx-select:focus{outline:none;border-color:var(--gm-accent)}
+.dx-btn{min-height:36px;border:1px solid var(--gm-line-strong);background:transparent;color:var(--gm-text);border-radius:var(--gm-radius-control);padding:6px 14px;font:inherit;font-weight:600;cursor:pointer}
+.dx-btn:hover{border-color:var(--gm-accent);background:var(--gm-surface-2)}
+.dx-btn:disabled{opacity:.5;cursor:not-allowed}
+.dx-btn.withIco{display:inline-flex;align-items:center;justify-content:center;gap:8px}   /* the pictogram and its word: a gap, as on the other buttons */
+.dx-btn:focus-visible,.dx-select:focus-visible{outline:2px solid var(--gm-accent);outline-offset:2px}
+
+.dx-readout{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--gm-line);border:1px solid var(--gm-line);border-radius:var(--gm-radius-panel);overflow:hidden}
+.dx-metric{padding:12px 16px 14px;background:var(--gm-surface);min-width:0}
+.dx-metric.dx-score{background:var(--gm-surface-2)}
+.dx-k{font-size:13px;font-weight:500;color:var(--gm-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dx-v{display:flex;align-items:center;gap:10px;font-family:var(--gm-font-display);font-size:32px;font-weight:600;line-height:1.1;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dx-s{font-size:13px;color:var(--gm-faint);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dx-score-dot{width:11px;height:11px;border-radius:50%;flex:0 0 auto}
+
+.dx-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.dx-col{display:grid;gap:14px;min-width:0}
+.dx-panel{background:var(--gm-surface);border:1px solid var(--gm-line);border-radius:var(--gm-radius-panel);padding:16px 18px;min-width:0}
+.dx-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.dx-pill{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid var(--gm-line);color:var(--gm-muted)}
+.dx-pill.good{color:var(--gm-good);border-color:color-mix(in srgb,var(--gm-good) 45%,transparent)}
+.dx-pill.warning{color:var(--gm-warn);border-color:color-mix(in srgb,var(--gm-warn) 45%,transparent)}
+.dx-empty{color:var(--gm-muted);padding:16px;text-align:center;border:1px dashed var(--gm-line);border-radius:var(--gm-radius-item);font-size:14px}
+
+.dx-recommend{background:var(--gm-surface-2);border-color:var(--gm-line-strong)}
+/* the one change to try: its pilot lamp lit */
+.dx-eyebrow{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--gm-muted)}
+.dx-eyebrow::before{content:"";flex:0 0 auto;width:8px;height:8px;border-radius:50%;background:var(--gm-accent);box-shadow:0 0 0 3px var(--gm-accent-soft),0 0 8px color-mix(in srgb,var(--gm-accent) 55%,transparent)}
+.dx-action{font-family:var(--gm-font-display);font-size:26px;font-weight:600;line-height:1.15;margin:4px 0 6px}
+.dx-recommend p{color:var(--gm-muted);line-height:1.5;margin:6px 0}
+.dx-confidence{display:inline-block;margin-top:6px;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid var(--gm-line-strong);color:var(--gm-muted)}
+
+.dx-finding{display:grid;grid-template-columns:10px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--gm-line)}
+.dx-finding:first-of-type{padding-top:0}
+.dx-finding:last-child{border-bottom:0;padding-bottom:0}
+.dx-dot{width:10px;height:10px;margin-top:6px;border-radius:50%;background:var(--gm-faint)}
+.dx-finding.good .dx-dot{background:var(--gm-good)}
+.dx-finding.info .dx-dot{background:var(--gm-info)}
+.dx-finding.warning .dx-dot{background:var(--gm-warn)}
+.dx-finding.critical .dx-dot{background:var(--gm-crit)}
+.dx-area{font-size:12px;color:var(--gm-faint)}
+.dx-detail{font-size:14px;color:var(--gm-muted);line-height:1.5;margin-top:2px}
+
+.dx-repeat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dx-repeat-stat{padding:10px 12px;border-radius:var(--gm-radius-item);background:var(--gm-sunken)}
+.dx-repeat-stat b{display:block;margin-top:2px;font-family:var(--gm-font-display);font-size:22px;font-weight:600}
+.dx-table-wrap{overflow-x:auto;margin-top:10px}
+.dx-table{border-collapse:collapse;width:100%;font-size:13px}
+.dx-table th,.dx-table td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--gm-line);white-space:nowrap}
+.dx-table th{color:var(--gm-muted);font-weight:500;border-bottom-color:var(--gm-line-strong)}
+.dx-table tbody tr:last-child td{border-bottom:0}
+
+.dx-trend-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;flex:1 1 280px;min-width:0}   /* min-width 0: a long profile name must not push the selects past the card (the select's 100% max-width needs the row's real width) */
+.dx-trend-summary{color:var(--gm-muted);font-size:14px;line-height:1.45;margin-bottom:10px}
+.dx-trend-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.dx-trend-box{border-radius:var(--gm-radius-item);background:var(--gm-sunken);padding:8px 10px}
+.dx-trend-chart{width:100%;height:64px;display:block}
+.dx-note{margin:0;font-size:13px;color:var(--gm-faint);line-height:1.45}
+
+@container (max-width:760px){
+  .dx-grid{grid-template-columns:minmax(0,1fr)}
+  .dx-readout{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dx-trend-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container (max-width:420px){
+  .dx-repeat-grid{grid-template-columns:minmax(0,1fr)}
+  .dx-v{font-size:26px}
+}
+/* Explain this shot (Google Gemini, on request): a short read in plain sentences, what to try next, where it came from */
+.dx-ai .dx-ai-by{font-size:12px;color:var(--gm-faint)}
+.dx-ai p{margin:0 0 8px;font-size:14px;line-height:1.55;color:var(--gm-text);max-width:90ch}
+.dx-ai .dx-ai-headline{font-family:var(--gm-font-display);font-size:17px;font-weight:600;line-height:1.3;margin:0 0 8px}
+.dx-ai .dx-ai-title{display:inline-flex;align-items:center;gap:4px}
+.dx-ai .dx-ai-info{font:inherit;font-size:18px;line-height:1;color:var(--gm-faint);background:none;border:0;border-radius:var(--gm-radius-item);padding:4px 6px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dx-ai .dx-ai-info:hover,.dx-ai .dx-ai-info[aria-expanded="true"]{color:var(--gm-text)}
+.dx-ai .dx-ai-sends{margin:0 0 10px;padding:10px 12px;border-radius:var(--gm-radius-item);background:var(--gm-sunken)}
+@media (pointer:coarse){.dx-ai .dx-ai-info{min-width:44px;min-height:44px}}
+.dx-ai .dx-ai-sends p{margin:0;font-size:13px;line-height:1.5;color:var(--gm-muted)}
+.dx-ai .dx-fu{display:grid;gap:10px;margin:12px 0 10px}
+.dx-ai .dx-fu-pair{padding:10px 12px;border-radius:var(--gm-radius-item);background:var(--gm-sunken)}
+.dx-ai .dx-fu-q{font-size:14px;font-weight:600;margin:0 0 4px}
+.dx-ai .dx-fu-pair .dx-fu-a{margin:0}
+.dx-ai .dx-fu-by{font-size:12px;color:var(--gm-faint);margin-top:4px}
+.dx-ai .dx-fu-btns{display:flex;flex-wrap:wrap;gap:8px}
+.dx-ai .dx-fu-own{display:flex;gap:8px}
+.dx-ai .dx-fu-input{flex:1;min-width:0;min-height:36px;font:inherit;font-size:16px;padding:6px 10px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-control);background:var(--gm-sunken);color:var(--gm-text)}
+.dx-ai .dx-fu-limit{margin:0;font-size:13px;color:var(--gm-muted)}
+@media (pointer:coarse){.dx-ai .dx-fu-input{min-height:44px}}
+.dx-ai-try{margin:6px 0 10px;padding-left:22px;font-size:14px;line-height:1.55}
+.dx-ai-try li+li{margin-top:4px}
+.dx-ai-opts{margin:6px 0 10px;padding-left:26px;font-size:14px;line-height:1.55;list-style:upper-alpha}   /* A) B) C): one option for each thing you may want from the cup */
+.dx-ai-opts li::marker{content:counter(list-item,upper-alpha) ") ";font-weight:700;color:var(--gm-muted)}
+.dx-ai-opts li+li{margin-top:6px}
+.dx-ai-proposal{list-style:none;margin:6px 0 10px;padding:0;display:grid;gap:6px}
+.dx-ai-proposal li{display:grid;gap:2px;padding:8px 10px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-item);background:var(--gm-sunken);font-size:14px;line-height:1.45}
+.dx-ai-proposal li span{color:var(--gm-muted)}
+.dx-ai-note{color:var(--gm-muted)}
+.dx-ai .dx-ai-caveat{color:var(--gm-muted);font-size:13px}
+.dx-ai .dx-ai-stale{color:var(--gm-warn);font-size:13px;font-weight:600}
+.dx-ai .dx-ai-error{color:var(--gm-crit);font-size:13px;font-weight:600;margin:8px 0 0}
+.dx-ai-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin-top:6px}
+.dx-ai-meta{font-size:12px;color:var(--gm-faint)}
+.dx-bd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px}
+.dx-bd-title{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;font-size:14px}
+.dx-bd-title span{font-family:var(--gm-font-display);font-weight:600}
+.dx-bd-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:8px 0;border-top:1px solid var(--gm-line)}
+.dx-bd-label{font-weight:600;font-size:14px}
+.dx-bd-pts{font-family:var(--gm-font-display);font-weight:600;text-align:right;white-space:nowrap}
+.dx-bd-pts small{font-family:var(--gm-font);font-weight:500;color:var(--gm-faint);margin-left:2px}
+.dx-bd-text{grid-column:1/-1;font-size:13px;color:var(--gm-muted)}
+.dx-bd-row.good .dx-bd-pts{color:var(--gm-good)}.dx-bd-row.warning .dx-bd-pts{color:var(--gm-warn)}
+@media (max-width:700px){.dx-bd{grid-template-columns:minmax(0,1fr)}}
+.dx-diff{margin:8px 0 12px;padding:10px 12px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-item);background:var(--gm-sunken)}
+.dx-diff-svg{display:block;width:100%;height:auto}
+.dx-diff-legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:6px;font-size:12px;color:var(--gm-muted)}
+.dx-diff-legend i{display:inline-block;width:20px;height:0;border-top:3px solid var(--gm-text);margin-right:6px;vertical-align:middle}
+.dx-diff-legend .now{border-top:2px dashed var(--gm-muted)}
+.dx-diff-legend .dx-p i{border-top-color:var(--gm-pressure)}.dx-diff-legend .dx-f i{border-top-color:var(--gm-flow)}
+.dx-diff-legend .dx-band i{height:10px;border:0;background:var(--gm-accent);opacity:.3;border-radius:2px}
+.dx-diff-facts{display:flex;flex-wrap:wrap;gap:6px 22px;margin:8px 0 0;font-size:13px}
+.dx-diff-facts div{display:flex;gap:8px}.dx-diff-facts dt{color:var(--gm-muted)}.dx-diff-facts dd{margin:0}
+.dx-diff-facts .changed dd{color:var(--gm-text);font-weight:600}
+
+.dx-ai{scroll-margin-top:calc(var(--gm-bar-h,56px) + 12px)}
+@media (pointer:coarse){.dx-btn{min-height:44px}}  /* a finger (iPhone, iPad) */
+
+/* the folded card has its own title (fold.js): the one inside the panel is not said twice */
+#diagCard .dx-title-row h2{display:none}
+#diagCard .dx-title-row{justify-content:flex-end}

@@ -1,0 +1,174 @@
+"""Developer script (not a test: run_all.py skips it): the Dashboard's states in a real browser on a phone, an iPad and a laptop, against the local mock machine
+(capture_pages.py's Rig: a temporary copy of the app, the mock on 127.0.0.1, test mode; the real GaggiMate, the Pi and the real data/ are never touched).
+
+    python tests/check_dashboard.py [OUT_DIR]        # pictures to OUT_DIR when given; exit code 1 on a failure
+
+It drives the MOCK's status (standby, heating, a running shot, the shot ending) and checks what the page shows: the state banner, the lanes' share, the last-shot card and
+its dismiss button, no horizontal overflow, no console errors, and on the phone the control dock at the bottom of the screen (slim, Start / Stop at least 44 px, the
+modes at least 44 px, the end of the page not hidden behind it)."""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import capture_pages as c  # noqa: E402  (sets test mode first)
+from playwright.sync_api import sync_playwright  # noqa: E402
+
+OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else None
+DEVICES = [('phone', 440, 956, True), ('ipad', 820, 1180, True), ('laptop', 1440, 900, False)]
+failures = []
+check = lambda cond, what: None if cond else failures.append(what)
+
+
+def settle(pg, ms=2600):
+    pg.wait_for_timeout(ms)
+
+
+with c.Rig() as rig, sync_playwright() as p:
+    machine = rig.machine
+    browser = p.chromium.launch()
+    for dev, w, h, touch in DEVICES:
+        ctx = browser.new_context(viewport={'width': w, 'height': h}, device_scale_factor=1, is_mobile=touch and w < 700, has_touch=touch)
+        ctx.add_init_script(c.theme_script('light'))
+        pg = ctx.new_page()
+        errors = []
+        pg.on('pageerror', lambda e, errors=errors: errors.append(str(e)))
+        pg.on('console', lambda m, errors=errors: errors.append(m.text) if m.type == 'error' else None)
+        word = lambda: pg.locator('#tempStateWord').inner_text()   # the state stands in the temperature gauge
+        grid = lambda: pg.evaluate("document.getElementById('liveGrid').dataset.dash")
+        shot = lambda name: pg.screenshot(path=str(OUT / f'{dev}-{name}.png'), full_page=False) if OUT else None
+        OUT and OUT.mkdir(parents=True, exist_ok=True)
+
+        # standby
+        machine.state.update({'m': 0, 'process': None, 'sys': {'s': 'ready'}, 'ct': 41.2, 'tt': 0})
+        pg.goto(rig.url('index'))
+        settle(pg)
+        check(word() == 'Standby' and grid() == 'standby', f'{dev}: standby shows Standby (got {word()!r}, {grid()!r})')
+        check('41.2' in pg.locator('#stateDetail').inner_text(), f'{dev}: the temperature is in the banner')
+        sideways = h <= 520   # a phone sideways: the graphs come first, so the banner stays above them
+        check(pg.locator('#tempStateWord').is_visible() and pg.locator('#stateBanner').is_visible() == sideways, f'{dev}: the state is in the gauge, a banner only where the gauges are below the graphs')
+        check(pg.locator('#liveDot').is_visible() and pg.locator('#statusLine').is_hidden(), f'{dev}: the live dot is in the gauge, no Live line')
+        check(pg.locator('#postShot').is_hidden(), f'{dev}: no last-shot card yet')
+        check(pg.locator('#timeInstrument').count() == 0, f'{dev}: no time readout of its own (1.5.157: the time is in the Graphs head and on the Stop button)')
+        check(pg.locator('#stateGrid').is_visible(), f'{dev}: the machine facts show while no shot runs')
+        shot('1-standby')
+
+        if dev == 'laptop':   # the mode buttons top the gauge card, Start shot its foot, the top bar's lamps are icons only
+            for width, height in ((w, h), (1100, h), (1180, 820), (1180, 760), (2560, 1440), (3840, 2160)):   # the last two: a 4K monitor at 150 % and at 100 %
+                pg.set_viewport_size({'width': width, 'height': height})
+                pg.wait_for_timeout(600)
+                bar, gauges, btn, chart = (pg.locator(s).bounding_box() for s in ('#modeBar', '.instruments', '#shotBtn', '.history-card'))
+                check(abs(bar['x'] - gauges['x']) <= 2 and abs(bar['width'] - gauges['width']) <= 3 and abs(bar['y'] - gauges['y']) <= 2, f'{dev} {width}: the mode bar tops the gauge card (bar {bar}, gauges {gauges})')
+                if width >= 2400:   # (1.5.155) the page grows with a 4K window: the content is wider than 1440 px, nothing runs off the screen
+                    page_w = pg.evaluate("[document.querySelector('main').getBoundingClientRect().width, document.documentElement.scrollWidth - document.documentElement.clientWidth]")
+                    check(page_w[0] >= 2200 and page_w[1] <= 0, f'{dev} {width}: the content is {page_w[0]:.0f} px wide, overflow {page_w[1]}')
+                over = pg.evaluate("(e => e.scrollHeight - e.clientHeight)(document.querySelector('.instruments'))")
+                check(over <= 0, f'{dev} {width}x{height}: the gauge card shows all of its content ({over}px do not fit)')
+                check(abs(btn['x'] - gauges['x']) <= 20 and btn['x'] + btn['width'] <= gauges['x'] + gauges['width'] and btn['y'] > bar['y'] + bar['height'] and btn['y'] + btn['height'] <= gauges['y'] + gauges['height'] + 1, f'{dev} {width}: Start shot is the foot of the gauge card (button {btn}, card {gauges})')
+                top = pg.evaluate("document.querySelector('.dash-top').getBoundingClientRect().height")
+                check(top <= 1 and pg.locator('.shot-strip #modeResult').count() == 1, f'{dev} {width}: no empty head row ({top:.0f}px), the result line is in the Graphs head')
+
+                clipped = pg.evaluate("[...document.querySelectorAll('#modeBar .mode-btn')].filter(b => b.scrollWidth > b.clientWidth).length")
+                check(clipped == 0, f'{dev} {width}: every mode word fits its button ({clipped} do not)')
+                for lamp in pg.locator('.gm-lamp:visible').all():
+                    check(lamp.bounding_box()['width'] <= 64, f'{dev} {width}: a lamp is compact ({lamp.bounding_box()["width"]:.0f}px)')
+            pg.set_viewport_size({'width': 1000, 'height': h})
+            pg.wait_for_timeout(600)
+            check(pg.locator('.control-row #modeBar').count() == 1 and pg.locator('.control-row #shotBtn').count() == 1 and pg.locator('.live-head #modeResult').count() == 1, f'{dev} 1000: the mode bar and Start shot are back in the control row')
+            pg.set_viewport_size({'width': w, 'height': h})
+            pg.wait_for_timeout(600)
+
+        # Brew, below the target: heating
+        machine.state.update({'m': 1, 'ct': 80.0, 'tt': 93.0})
+        settle(pg)
+        check(word() == 'Heating' and grid() == 'heating', f'{dev}: heating (got {word()!r})')
+        # the pictogram is not redrawn with every status (it blinked: a textContent write per second made btn-icons.js draw it again)
+        pg.evaluate("document.querySelector('#shotBtn svg').dataset.mark = '1'")
+        settle(pg)
+        check(pg.evaluate("document.querySelector('#shotBtn svg')?.dataset.mark === '1'"), f'{dev}: the Start shot pictogram stays while the status updates (no blink)')
+        # the machine facts are not drawn again with every status either (the warning triangles blinked on an iPhone)
+        pg.evaluate("document.querySelector('#stateGrid').firstElementChild.dataset.mark = '1'")
+        settle(pg)
+        check(pg.evaluate("document.querySelector('#stateGrid').firstElementChild?.dataset.mark === '1'"), f'{dev}: the machine facts stay while the status updates (no blink)')
+        check('80.0' in pg.locator('#stateDetail').inner_text() and '93.0' in pg.locator('#stateDetail').inner_text(), f'{dev}: heating shows both temperatures')
+        if dev == 'phone':
+            dock = pg.locator('.control-row').bounding_box()
+            check(not pg.locator('.gm-nav').is_visible() and abs(dock['y'] + dock['height'] - h) <= 1.5 and dock['height'] <= 62, f'{dev}: a slim dock at the very bottom, no tab bar (bottom {dock["y"] + dock["height"]:.0f}, height {dock["height"]:.0f})')
+            pg.evaluate('window.scrollTo(0, document.documentElement.scrollHeight)')
+            pg.wait_for_timeout(300)
+            foot = pg.locator('.footer').bounding_box(); dock = pg.locator('.control-row').bounding_box()
+            check(foot['y'] + foot['height'] <= dock['y'] + 2, f'{dev}: the end of the page is not hidden behind the dock (footer bottom {foot["y"] + foot["height"]:.0f}, dock top {dock["y"]:.0f})')
+            pg.evaluate('window.scrollTo(0, 0)')
+        shot('2-heating')
+
+        # a shot runs
+        machine.state.update({'m': 1, 'ct': 93.0, 'tt': 93.0, 'cw': 12.5, 'p': 'Huila lever', 'process': {'a': 1, 's': 'brew', 'l': 'Gentle Ramp', 'e': 14200, 'u': 0}})
+        settle(pg)
+        check(word() == 'Brewing' and grid() == 'brewing', f'{dev}: brewing (got {word()!r})')
+        check('Gentle Ramp' in pg.locator('#stateDetail').inner_text(), f'{dev}: the phase is in the banner')
+        check(pg.locator('#shotBtn').inner_text().startswith('Stop'), f'{dev}: the shot button is Stop while a shot runs')
+        if dev == 'phone':
+            dock = pg.locator('.control-row').bounding_box()
+            check(abs(dock['y'] + dock['height'] - h) <= 1.5, f'{dev}: the dock takes the place of the tab bar while a shot runs (dock bottom {dock["y"] + dock["height"]:.0f}, screen {h})')
+            check(dock['x'] <= 0.5 and abs(dock['width'] - w) <= 1, f'{dev}: the dock spans the width')
+            stop = pg.locator('#shotBtn').bounding_box()
+            check(stop['height'] >= 43.5 and stop['width'] >= 47.5, f'{dev}: Stop is at least 44 px ({stop["width"]:.0f}x{stop["height"]:.0f})')
+            for b in pg.locator('#modeBar .mode-btn').all():
+                bb = b.bounding_box()
+                check(bb['height'] >= 43.5 and bb['width'] >= 43.5, f'{dev}: a mode button is at least 44 px ({bb["width"]:.0f}x{bb["height"]:.0f})')
+            pg.evaluate('window.scrollTo(0, document.documentElement.scrollHeight)')
+            pg.wait_for_timeout(300)
+            foot = pg.locator('.footer').bounding_box(); dock = pg.locator('.control-row').bounding_box()
+            check(foot['y'] + foot['height'] <= dock['y'] + 2, f'{dev}: the end of the page is not hidden behind the dock (footer bottom {foot["y"] + foot["height"]:.0f}, dock top {dock["y"]:.0f})')
+            pg.evaluate('window.scrollTo(0, 0)')
+        # the readouts while a shot runs: pressure, flow, weight lead, the temperature last
+        box = lambda ro: pg.locator(f'.instrument[data-ro="{ro}"]').bounding_box()
+        pr, fl, we, te = (box(k) for k in ('pressure', 'flow', 'weight', 'temp'))
+        check('14.2' in pg.locator('#shotElapsed').inner_text() and '14.2' in pg.locator('#shotBtn').inner_text(), f'{dev}: the shot time is in the Graphs head and on the Stop button')
+        check(pg.locator('.lane-pf #shotResistance').count() == 1 and pg.locator('.shot-strip #shotResistance').count() == 0, f'{dev}: the puck resistance is with the pressure and flow header, not in the Graphs head')
+        check(pg.locator('#stateGrid').is_hidden(), f'{dev}: no machine facts while a shot runs and nothing is wrong')
+        if dev == 'laptop':
+            check(abs(pr['y'] - fl['y']) < 2 and pr['x'] < fl['x'] and abs(we['y'] - te['y']) < 2 and we['x'] < te['x'] and we['y'] > pr['y'] + 40, f'{dev}: pressure | flow, then weight | temperature')
+        elif dev == 'ipad':
+            check(abs(pr['y'] - fl['y']) < 2 and abs(fl['y'] - we['y']) < 2 and te['y'] > pr['y'] + 40, f'{dev}: pressure, flow, weight in a row, then the temperature')
+        else:
+            check(all(abs(b['y'] - pr['y']) < 2 for b in (fl, we, te)) and pr['x'] < fl['x'] < we['x'] < te['x'], f'{dev}: pressure, flow, weight, temperature in one row')
+        for name, bb in (('pressure', pr), ('flow', fl), ('weight', we), ('temperature', te)):
+            check(bb is None or bb['x'] + bb['width'] <= w + 1, f'{dev}: the {name} readout stays inside the screen')
+        if dev == 'laptop':   # during a shot the card holds six rows: still all of them
+            over = pg.evaluate("(e => e.scrollHeight - e.clientHeight)(document.querySelector('.instruments'))")
+            check(over <= 0, f'{dev} brewing: the gauge card shows all of its content ({over}px do not fit)')
+            pg.set_viewport_size({'width': 1180, 'height': 760})   # an iPad sideways in its browser (1.5.156): the card with the facts and Stop still fits
+            pg.wait_for_timeout(600)
+            over = pg.evaluate("(e => e.scrollHeight - e.clientHeight)(document.querySelector('.instruments'))")
+            check(over <= 0, f'{dev} brewing at 1180x760: the gauge card shows all of its content ({over}px do not fit)')
+            pg.set_viewport_size({'width': w, 'height': h})
+            pg.wait_for_timeout(600)
+        shot('3-brewing')
+
+        # the shot ends: the card, with the figures of the shot we watched
+        machine.state.update({'process': None})
+        settle(pg)
+        check(pg.locator('#postShot').is_visible(), f'{dev}: the last-shot card appears when the shot ends')
+        figs = pg.locator('#postFigs').inner_text()
+        check('14.2' in figs and '12.5' in figs, f'{dev}: the card has the time and the yield of the shot (got {figs!r})')
+        check(pg.locator('#postOpen').get_attribute('href').startswith('shot-viewer.html'), f'{dev}: a link to the Viewer')
+        check(pg.locator('#postMilk').get_attribute('href') == 'milk.html#log', f'{dev}: a Log a drink link that only opens Milk')
+        shot('4-post-shot')
+        pg.locator('#postShotClose').click()
+        pg.wait_for_timeout(300)
+        check(pg.locator('#postShot').is_hidden(), f'{dev}: the card can be dismissed')
+
+        over = pg.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth')
+        check(over <= 1, f'{dev}: no horizontal overflow ({over}px)')
+        check(not [e for e in errors if 'Failed to load resource' not in e], f'{dev}: console errors: {errors[:2]}')
+        ctx.close()
+
+    # a phone sideways: the gauges are below the graphs, so the state stays above them
+    machine.state.update({'m': 1, 'ct': 93.0, 'tt': 93.0, 'process': None, 'sys': {'s': 'ready'}})
+    pg = browser.new_context(viewport={'width': 956, 'height': 440}, is_mobile=True, has_touch=True).new_page()
+    pg.goto(rig.url('index'))
+    settle(pg)
+    check(pg.locator('#stateBanner').is_visible(), 'sideways phone: the banner is above the graphs')
+    browser.close()
+print('\n'.join(failures) if failures else 'the Dashboard states work on the phone, the iPad and the laptop')
+sys.exit(1 if failures else 0)

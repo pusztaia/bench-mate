@@ -1,0 +1,53 @@
+/* The flavour wheel (flavor-wheel.js), drawn as a spotlight: idle wedges are a quiet grey, a matched note takes its family's colour (--gm-flavor-N), the family and the
+   group above a match are a tint of it; labels read on their fill. With nothing matched the whole wheel is in colour. Tokens in theme.css. */
+.fw{display:block;width:100%;height:auto;max-width:100%}
+.fw path{stroke:none;cursor:default}
+.fw[role="group"] path{cursor:pointer}
+.fw path:focus-visible{outline:none;stroke:var(--gm-text);stroke-width:1.6}
+.fw-f1{fill:var(--gm-flavor-1)}.fw-f2{fill:var(--gm-flavor-2)}.fw-f3{fill:var(--gm-flavor-3)}.fw-f4{fill:var(--gm-flavor-4)}.fw-f5{fill:var(--gm-flavor-5)}
+.fw-f6{fill:var(--gm-flavor-6)}.fw-f7{fill:var(--gm-flavor-7)}.fw-f8{fill:var(--gm-flavor-8)}.fw-f9{fill:var(--gm-flavor-9)}
+/* every wedge has its own colour (--c, set on the wedge: a token of theme.css); a family above a match is tinted, an idle one is grey */
+.fw path.fw-c{fill:var(--c)}
+.fw path.fw-c.fw-part{fill:color-mix(in srgb,var(--c) 34%,var(--gm-wheel-idle))}
+.fw path.fw-c.fw-idle{fill:var(--gm-wheel-idle)}
+/* a selected wedge: its way down stays in colour, the rest of the wheel steps back */
+.fw path.fw-c{transition:opacity .2s ease}
+.fw.fw-dim path.fw-c:not(.fw-on){opacity:.3}
+/* the keyboard's place: the wedge's own outline, not the browser's box around it */
+.fw path:focus{outline:none}
+.fw path:focus-visible{outline:none;stroke:var(--gm-text);stroke-width:1.6}
+/* every name on a wedge is white, with a thin dark halo so it still reads on a pale or a faded wedge */
+.fw .fw-label.on{fill:var(--gm-flavor-ink-light);stroke:var(--gm-flavor-ink-dark);stroke-opacity:.45;stroke-width:.4px;paint-order:stroke;stroke-linejoin:round}
+.fw-label.fw-il{fill:var(--gm-flavor-ink-light)}.fw-label.fw-id{fill:var(--gm-flavor-ink-dark)}
+.fw path.fw-idle{fill:var(--gm-wheel-idle)}
+.fw-part.fw-f1{fill:color-mix(in srgb,var(--gm-flavor-1) 34%,var(--gm-wheel-idle))}.fw-part.fw-f2{fill:color-mix(in srgb,var(--gm-flavor-2) 34%,var(--gm-wheel-idle))}
+.fw-part.fw-f3{fill:color-mix(in srgb,var(--gm-flavor-3) 34%,var(--gm-wheel-idle))}.fw-part.fw-f4{fill:color-mix(in srgb,var(--gm-flavor-4) 34%,var(--gm-wheel-idle))}
+.fw-part.fw-f5{fill:color-mix(in srgb,var(--gm-flavor-5) 34%,var(--gm-wheel-idle))}.fw-part.fw-f6{fill:color-mix(in srgb,var(--gm-flavor-6) 34%,var(--gm-wheel-idle))}
+.fw-part.fw-f7{fill:color-mix(in srgb,var(--gm-flavor-7) 34%,var(--gm-wheel-idle))}.fw-part.fw-f8{fill:color-mix(in srgb,var(--gm-flavor-8) 34%,var(--gm-wheel-idle))}
+.fw-part.fw-f9{fill:color-mix(in srgb,var(--gm-flavor-9) 34%,var(--gm-wheel-idle))}
+.fw path.fw-pick{stroke:var(--gm-text);stroke-width:1.8;stroke-dasharray:3 1.6}
+.fw-label{font-size:7px;font-weight:600;pointer-events:none}
+.fw-label.fw-i1{fill:var(--gm-flavor-ink-1)}.fw-label.fw-i2{fill:var(--gm-flavor-ink-2)}.fw-label.fw-i3{fill:var(--gm-flavor-ink-3)}.fw-label.fw-i4{fill:var(--gm-flavor-ink-4)}.fw-label.fw-i5{fill:var(--gm-flavor-ink-5)}.fw-label.fw-i6{fill:var(--gm-flavor-ink-6)}.fw-label.fw-i7{fill:var(--gm-flavor-ink-7)}.fw-label.fw-i8{fill:var(--gm-flavor-ink-8)}.fw-label.fw-i9{fill:var(--gm-flavor-ink-9)}
+.fw-label.idle{fill:var(--gm-wheel-idle-ink)}
+.fw-label.out{font-size:6.6px;font-weight:600;fill:var(--gm-text)}
+.fw path.fw-lead{fill:none;stroke-width:.8}
+.fw-lead.fw-f1{stroke:var(--gm-flavor-1)}.fw-lead.fw-f2{stroke:var(--gm-flavor-2)}.fw-lead.fw-f3{stroke:var(--gm-flavor-3)}.fw-lead.fw-f4{stroke:var(--gm-flavor-4)}.fw-lead.fw-f5{stroke:var(--gm-flavor-5)}
+.fw-lead.fw-f6{stroke:var(--gm-flavor-6)}.fw-lead.fw-f7{stroke:var(--gm-flavor-7)}.fw-lead.fw-f8{stroke:var(--gm-flavor-8)}.fw-lead.fw-f9{stroke:var(--gm-flavor-9)}
+.fw-count{font-family:var(--gm-font-display);font-size:17px;font-weight:600;fill:var(--gm-text);pointer-events:none}
+.fw-count-l{font-size:5.6px;fill:var(--gm-muted);pointer-events:none}
+
+/* the card of one wheel node (the Beans wheel dialog and the Library page): flavor-card.js */
+.fc-head{display:flex;align-items:flex-start;gap:12px;margin:0 0 8px}
+.fc-swatch{flex:0 0 auto;width:32px;height:32px;border-radius:8px;border:2px solid var(--gm-line-strong);background:var(--c,var(--gm-wheel-idle))}
+.fc-name{margin:0;font-family:var(--gm-font-display);font-size:20px;line-height:1.2}
+.fc-sub{margin:2px 0 0;font-size:13px;font-weight:600;color:var(--gm-accent)}
+.fc-path{margin:0 0 8px;font-size:12.5px;color:var(--gm-muted)}
+.fc-badges{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.fc-badge{padding:3px 8px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-item);background:var(--gm-surface-2);color:var(--gm-muted);font-size:11.5px;font-weight:600}
+.fc-badge.cat{background:var(--gm-accent-soft);border-color:var(--gm-accent);color:var(--gm-text)}
+.fc-title{margin:14px 0 6px;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gm-muted)}
+.fc-aliases{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+.fc-alias{padding:3px 8px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-item);background:var(--gm-surface-2);font-size:13px}
+.fc-kids{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.fc-kid{min-height:44px;padding:0 12px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-control);background:var(--gm-surface-2);color:var(--gm-text);font:inherit;cursor:pointer}
+.fc-kid:hover{border-color:var(--gm-accent)}

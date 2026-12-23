@@ -1,0 +1,76 @@
+# BenchMate's test suite on GitHub: the suite (about 3 minutes) on every push to main, every pull request, once a week and by hand.
+# The browser checks (about 16 minutes: the free plan has 2000 Actions minutes a month, and they were 94 % of the use) run on a
+# pull request, once a week (Sunday), by hand, and on a push only when its commit message contains [browser]; before a release run
+# the checks of the changed pages locally (python tests/changed.py).
+# The tests run in test mode (tests/testmode.py: net_guard refuses every host but 127.0.0.1 / localhost / ::1),
+# so nothing here can reach the GaggiMate, the Pi, Gemini, Groq or Telegram; no secret is used.
+name: tests
+
+on:
+  push:
+    branches: [main]   # master and the release tag get the same commit: one run per push, not three
+  pull_request:
+  schedule:
+    - cron: '0 5 * * 0'
+  workflow_dispatch:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true   # a newer push stops the run of the older one: no minutes for a result nobody reads
+
+jobs:
+  app:
+    name: ${{ matrix.app }} (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [benchmate]
+        python: ['3.14']  # only the image's (python:3.14-slim since 1.5.24) and the workstation's (the owner's decision, 2026-11-28: 3.13 dropped)
+    steps:
+      - uses: actions/checkout@v7
+      - name: Is this version on the branch?
+        id: present
+        run: |
+          if [ -d "${{ matrix.app }}/tests" ]; then echo "yes=1" >> "$GITHUB_OUTPUT"; else echo "${{ matrix.app }} is not on this branch: nothing to test"; fi
+      - uses: actions/setup-python@v7
+        if: steps.present.outputs.yes == '1'
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/setup-node@v7
+        if: steps.present.outputs.yes == '1'
+        with:
+          node-version: '24'  # as the workstation; tests/run-profile-engine.mjs needs node:module registerHooks (22.15+)
+      - name: The suite (server tests, front-end engines, profile engine)
+        if: steps.present.outputs.yes == '1'
+        working-directory: ${{ matrix.app }}
+        run: python tests/run_all.py
+      - name: Static checks (ruff, ts-check)
+        if: ${{ !cancelled() && steps.present.outputs.yes == '1' }}
+        working-directory: ${{ matrix.app }}
+        run: |
+          pip install ruff==0.17.6
+          ruff check .
+          npx -y -p typescript@5.9.3 tsc -p jsconfig.json
+
+  browser:
+    name: browser checks
+    if: github.event_name != 'push' || contains(github.event.head_commit.message, '[browser]')
+    runs-on: ubuntu-24.04  # Playwright 1.59 has no Chromium for the newer ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Playwright with Chromium and WebKit
+        run: |
+          pip install playwright==1.59.0
+          playwright install --with-deps chromium webkit
+      - name: The browser checks (each on a temporary copy of the app and a mock machine)
+        working-directory: benchmate
+        run: python tests/run_browser.py

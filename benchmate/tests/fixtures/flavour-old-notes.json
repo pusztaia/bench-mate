@@ -1,0 +1,760 @@
+{
+ "_comment": "The notes and aliases of the wheel before the WCR taxonomy (120 notes). tests/run-flavor-match.mjs requires each to find a place on the new wheel, except the ones listed in intentionally_unmatched: no node of the SCA hierarchy is near them.",
+ "notes": [
+  {
+   "note": "Lemon & lemonade",
+   "aliases": [
+    "lemon",
+    "lemonade"
+   ]
+  },
+  {
+   "note": "Lime",
+   "aliases": []
+  },
+  {
+   "note": "Grapefruit",
+   "aliases": []
+  },
+  {
+   "note": "Clementine",
+   "aliases": []
+  },
+  {
+   "note": "Tangerine",
+   "aliases": []
+  },
+  {
+   "note": "Mandarin orange",
+   "aliases": [
+    "mandarin"
+   ]
+  },
+  {
+   "note": "Orange",
+   "aliases": [
+    "orange peel",
+    "orange zest"
+   ]
+  },
+  {
+   "note": "Green apple",
+   "aliases": []
+  },
+  {
+   "note": "Red apple",
+   "aliases": []
+  },
+  {
+   "note": "Watermelon",
+   "aliases": []
+  },
+  {
+   "note": "Honeydew",
+   "aliases": []
+  },
+  {
+   "note": "Cantaloupe",
+   "aliases": []
+  },
+  {
+   "note": "White grape",
+   "aliases": []
+  },
+  {
+   "note": "Green grape",
+   "aliases": []
+  },
+  {
+   "note": "Red grape",
+   "aliases": []
+  },
+  {
+   "note": "Concord grape",
+   "aliases": []
+  },
+  {
+   "note": "Wine",
+   "aliases": [
+    "winey",
+    "winelike"
+   ]
+  },
+  {
+   "note": "Lychee",
+   "aliases": []
+  },
+  {
+   "note": "Star fruit",
+   "aliases": []
+  },
+  {
+   "note": "Tamarind",
+   "aliases": []
+  },
+  {
+   "note": "Passion fruit",
+   "aliases": [
+    "passionfruit"
+   ]
+  },
+  {
+   "note": "Pineapple",
+   "aliases": []
+  },
+  {
+   "note": "Mango",
+   "aliases": []
+  },
+  {
+   "note": "Papaya",
+   "aliases": []
+  },
+  {
+   "note": "Kiwi",
+   "aliases": []
+  },
+  {
+   "note": "Banana",
+   "aliases": []
+  },
+  {
+   "note": "Coconut",
+   "aliases": []
+  },
+  {
+   "note": "Peach",
+   "aliases": []
+  },
+  {
+   "note": "Nectarine",
+   "aliases": []
+  },
+  {
+   "note": "Apricot",
+   "aliases": []
+  },
+  {
+   "note": "Plum",
+   "aliases": []
+  },
+  {
+   "note": "Cherry",
+   "aliases": []
+  },
+  {
+   "note": "Black cherry",
+   "aliases": []
+  },
+  {
+   "note": "Cranberry",
+   "aliases": []
+  },
+  {
+   "note": "Raspberry",
+   "aliases": []
+  },
+  {
+   "note": "Strawberry",
+   "aliases": []
+  },
+  {
+   "note": "Blueberry",
+   "aliases": [
+    "blueberry jam"
+   ]
+  },
+  {
+   "note": "Red currant",
+   "aliases": [
+    "redcurrant"
+   ]
+  },
+  {
+   "note": "Black currant",
+   "aliases": [
+    "blackcurrant",
+    "cassis"
+   ]
+  },
+  {
+   "note": "Golden raisin",
+   "aliases": []
+  },
+  {
+   "note": "Raisin",
+   "aliases": []
+  },
+  {
+   "note": "Dried fig",
+   "aliases": [
+    "fig"
+   ]
+  },
+  {
+   "note": "Dried dates",
+   "aliases": [
+    "date"
+   ]
+  },
+  {
+   "note": "Prune",
+   "aliases": []
+  },
+  {
+   "note": "Hibiscus",
+   "aliases": []
+  },
+  {
+   "note": "Rose hips",
+   "aliases": [
+    "rose",
+    "rosehip"
+   ]
+  },
+  {
+   "note": "Lavender",
+   "aliases": []
+  },
+  {
+   "note": "Magnolia",
+   "aliases": []
+  },
+  {
+   "note": "Jasmine honeysuckle",
+   "aliases": [
+    "jasmine",
+    "honeysuckle"
+   ]
+  },
+  {
+   "note": "Orange blossom",
+   "aliases": []
+  },
+  {
+   "note": "Lemongrass",
+   "aliases": []
+  },
+  {
+   "note": "Sugar cane",
+   "aliases": [
+    "cane sugar",
+    "panela"
+   ]
+  },
+  {
+   "note": "Brown sugar",
+   "aliases": []
+  },
+  {
+   "note": "Caramel",
+   "aliases": [
+    "caramelised",
+    "caramelized"
+   ]
+  },
+  {
+   "note": "Maple syrup",
+   "aliases": [
+    "maple"
+   ]
+  },
+  {
+   "note": "Molasses",
+   "aliases": []
+  },
+  {
+   "note": "Honey",
+   "aliases": []
+  },
+  {
+   "note": "Vanilla",
+   "aliases": []
+  },
+  {
+   "note": "Nougat",
+   "aliases": []
+  },
+  {
+   "note": "Butter",
+   "aliases": []
+  },
+  {
+   "note": "Cream",
+   "aliases": []
+  },
+  {
+   "note": "Marshmallow",
+   "aliases": []
+  },
+  {
+   "note": "Cola",
+   "aliases": []
+  },
+  {
+   "note": "Walnut",
+   "aliases": []
+  },
+  {
+   "note": "Peanut",
+   "aliases": []
+  },
+  {
+   "note": "Cashew",
+   "aliases": []
+  },
+  {
+   "note": "Pecan",
+   "aliases": []
+  },
+  {
+   "note": "Hazelnut",
+   "aliases": []
+  },
+  {
+   "note": "Almond",
+   "aliases": []
+  },
+  {
+   "note": "Cinnamon",
+   "aliases": []
+  },
+  {
+   "note": "Clove",
+   "aliases": []
+  },
+  {
+   "note": "Nutmeg",
+   "aliases": []
+  },
+  {
+   "note": "Ginger",
+   "aliases": []
+  },
+  {
+   "note": "Coriander",
+   "aliases": []
+  },
+  {
+   "note": "Curry",
+   "aliases": []
+  },
+  {
+   "note": "Licorice-anise",
+   "aliases": [
+    "licorice",
+    "liquorice",
+    "anise",
+    "aniseed"
+   ]
+  },
+  {
+   "note": "Black pepper",
+   "aliases": [
+    "pepper"
+   ]
+  },
+  {
+   "note": "White pepper",
+   "aliases": []
+  },
+  {
+   "note": "Cacao nibs",
+   "aliases": [
+    "cocoa nibs"
+   ]
+  },
+  {
+   "note": "Cocoa powder",
+   "aliases": [
+    "cacao"
+   ]
+  },
+  {
+   "note": "Milk chocolate",
+   "aliases": []
+  },
+  {
+   "note": "Dark chocolate",
+   "aliases": [
+    "bittersweet chocolate",
+    "dark choc"
+   ]
+  },
+  {
+   "note": "Bakers chocolate",
+   "aliases": [
+    "baker's chocolate"
+   ]
+  },
+  {
+   "note": "Bitter chocolate",
+   "aliases": []
+  },
+  {
+   "note": "Sweet bread pastry",
+   "aliases": [
+    "pastry"
+   ]
+  },
+  {
+   "note": "Fresh bread",
+   "aliases": [
+    "bread"
+   ]
+  },
+  {
+   "note": "Graham cracker",
+   "aliases": [
+    "biscuit",
+    "cookie"
+   ]
+  },
+  {
+   "note": "Granola",
+   "aliases": []
+  },
+  {
+   "note": "Rye",
+   "aliases": []
+  },
+  {
+   "note": "Wheat",
+   "aliases": []
+  },
+  {
+   "note": "Barley",
+   "aliases": []
+  },
+  {
+   "note": "Bergamot",
+   "aliases": []
+  },
+  {
+   "note": "Hops",
+   "aliases": []
+  },
+  {
+   "note": "Black tea",
+   "aliases": []
+  },
+  {
+   "note": "Green tea",
+   "aliases": []
+  },
+  {
+   "note": "Mint",
+   "aliases": []
+  },
+  {
+   "note": "Sage",
+   "aliases": []
+  },
+  {
+   "note": "Dill",
+   "aliases": []
+  },
+  {
+   "note": "Grassy",
+   "aliases": [
+    "grass"
+   ]
+  },
+  {
+   "note": "Snow pea",
+   "aliases": []
+  },
+  {
+   "note": "Sweet pea",
+   "aliases": []
+  },
+  {
+   "note": "Leafy green",
+   "aliases": [
+    "leafy"
+   ]
+  },
+  {
+   "note": "Green pepper",
+   "aliases": []
+  },
+  {
+   "note": "Olive",
+   "aliases": []
+  },
+  {
+   "note": "Hay/straw",
+   "aliases": [
+    "hay",
+    "straw"
+   ]
+  },
+  {
+   "note": "Mushroom",
+   "aliases": []
+  },
+  {
+   "note": "Squash",
+   "aliases": []
+  },
+  {
+   "note": "Soil",
+   "aliases": [
+    "earth",
+    "earthy"
+   ]
+  },
+  {
+   "note": "Tobacco",
+   "aliases": []
+  },
+  {
+   "note": "Cedar",
+   "aliases": []
+  },
+  {
+   "note": "Fresh wood",
+   "aliases": [
+    "wood",
+    "woody"
+   ]
+  },
+  {
+   "note": "Toast",
+   "aliases": []
+  },
+  {
+   "note": "Burnt sugar",
+   "aliases": [
+    "burnt"
+   ]
+  },
+  {
+   "note": "Smokey",
+   "aliases": [
+    "smoky",
+    "smoke"
+   ]
+  },
+  {
+   "note": "Carbon",
+   "aliases": [
+    "charred",
+    "ash",
+    "ashy"
+   ]
+  },
+  {
+   "note": "Leathery",
+   "aliases": [
+    "leather"
+   ]
+  },
+  {
+   "note": "Meat-like",
+   "aliases": [
+    "meaty"
+   ]
+  },
+  {
+   "note": "Soy sauce",
+   "aliases": []
+  },
+  {
+   "note": "Sundried tomato",
+   "aliases": [
+    "sun dried tomato"
+   ]
+  },
+  {
+   "note": "Tomato",
+   "aliases": []
+  }
+ ],
+ "intentionally_unmatched": [
+  "Butter",
+  "Cream",
+  "Cola",
+  "Squash",
+  "Soy sauce",
+  "Sundried tomato",
+  "sun dried tomato",
+  "Tomato"
+ ],
+ "expected": {
+  "Lemon & lemonade": "fruity/citrus-fruit/lemon",
+  "lemon": "fruity/citrus-fruit/lemon",
+  "lemonade": "fruity/citrus-fruit/lemon",
+  "Lime": "fruity/citrus-fruit/lime",
+  "Grapefruit": "fruity/citrus-fruit/grapefruit",
+  "Clementine": "fruity/citrus-fruit",
+  "Tangerine": "fruity/citrus-fruit",
+  "Mandarin orange": "fruity/citrus-fruit",
+  "mandarin": "fruity/citrus-fruit",
+  "Orange": "fruity/citrus-fruit/orange",
+  "orange peel": "fruity/citrus-fruit/orange",
+  "orange zest": "fruity/citrus-fruit/orange",
+  "Green apple": "fruity/other-fruit/apple",
+  "Red apple": "fruity/other-fruit/apple",
+  "Watermelon": "fruity/other-fruit",
+  "Honeydew": "fruity/other-fruit",
+  "Cantaloupe": "fruity/other-fruit",
+  "White grape": "fruity/other-fruit/grape",
+  "Green grape": "fruity/other-fruit/grape",
+  "Red grape": "fruity/other-fruit/grape",
+  "Concord grape": "fruity/other-fruit/grape",
+  "Wine": "sour-fermented/alcohol-fermented/winey",
+  "winey": "sour-fermented/alcohol-fermented/winey",
+  "winelike": "sour-fermented/alcohol-fermented/winey",
+  "Lychee": "fruity/other-fruit",
+  "Star fruit": "fruity/other-fruit",
+  "Tamarind": "fruity/other-fruit",
+  "Passion fruit": "fruity/other-fruit",
+  "passionfruit": "fruity/other-fruit",
+  "Pineapple": "fruity/other-fruit/pineapple",
+  "Mango": "fruity/other-fruit",
+  "Papaya": "fruity/other-fruit",
+  "Kiwi": "fruity/other-fruit",
+  "Banana": "fruity/other-fruit",
+  "Coconut": "fruity/other-fruit/coconut",
+  "Peach": "fruity/other-fruit/peach",
+  "Nectarine": "fruity/other-fruit",
+  "Apricot": "fruity/other-fruit",
+  "Plum": "fruity/other-fruit",
+  "Cherry": "fruity/other-fruit/cherry",
+  "Black cherry": "fruity/other-fruit/cherry",
+  "Cranberry": "fruity/berry",
+  "Raspberry": "fruity/berry/raspberry",
+  "Strawberry": "fruity/berry/strawberry",
+  "Blueberry": "fruity/berry/blueberry",
+  "blueberry jam": "fruity/berry/blueberry",
+  "Red currant": "fruity/berry",
+  "redcurrant": "fruity/berry",
+  "Black currant": "fruity/berry",
+  "blackcurrant": "fruity/berry",
+  "cassis": "fruity/berry",
+  "Golden raisin": "fruity/dried-fruit/raisin",
+  "Raisin": "fruity/dried-fruit/raisin",
+  "Dried fig": "fruity/dried-fruit",
+  "fig": "fruity/dried-fruit",
+  "Dried dates": "fruity/dried-fruit",
+  "date": "fruity/dried-fruit",
+  "Prune": "fruity/dried-fruit/prune",
+  "Hibiscus": "floral/floral",
+  "Rose hips": "floral/floral/rose",
+  "rose": "floral/floral/rose",
+  "rosehip": "floral/floral/rose",
+  "Lavender": "floral/floral",
+  "Magnolia": "floral/floral",
+  "Jasmine honeysuckle": "floral/floral/jasmine",
+  "jasmine": "floral/floral/jasmine",
+  "honeysuckle": "floral/floral",
+  "Orange blossom": "floral/floral",
+  "Lemongrass": "floral/floral",
+  "Sugar cane": "sweet/brown-sugar",
+  "cane sugar": "sweet/brown-sugar",
+  "panela": "sweet/brown-sugar",
+  "Brown sugar": "sweet/brown-sugar",
+  "Caramel": "sweet/brown-sugar/caramelized",
+  "caramelised": "sweet/brown-sugar/caramelized",
+  "caramelized": "sweet/brown-sugar/caramelized",
+  "Maple syrup": "sweet/brown-sugar/maple-syrup",
+  "maple": "sweet/brown-sugar/maple-syrup",
+  "Molasses": "sweet/brown-sugar/molasses",
+  "Honey": "sweet/brown-sugar/honey",
+  "Vanilla": "sweet/vanilla/vanilla",
+  "Nougat": "sweet/sweet-aromatics",
+  "Butter": null,
+  "Cream": null,
+  "Marshmallow": "sweet/sweet-aromatics",
+  "Cola": null,
+  "Walnut": "nutty-cocoa/nutty",
+  "Peanut": "nutty-cocoa/nutty/peanuts",
+  "Cashew": "nutty-cocoa/nutty",
+  "Pecan": "nutty-cocoa/nutty",
+  "Hazelnut": "nutty-cocoa/nutty/hazelnut",
+  "Almond": "nutty-cocoa/nutty/almond",
+  "Cinnamon": "spices/brown-spice/cinnamon",
+  "Clove": "spices/brown-spice/clove",
+  "Nutmeg": "spices/brown-spice/nutmeg",
+  "Ginger": "spices/brown-spice",
+  "Coriander": "spices",
+  "Curry": "spices",
+  "Licorice-anise": "spices/brown-spice/anise",
+  "licorice": "spices/brown-spice/anise",
+  "liquorice": "spices/brown-spice/anise",
+  "anise": "spices/brown-spice/anise",
+  "aniseed": "spices/brown-spice/anise",
+  "Black pepper": "spices/pepper/pepper",
+  "pepper": "spices/pepper/pepper",
+  "White pepper": "spices/pepper/pepper",
+  "Cacao nibs": "nutty-cocoa/cocoa",
+  "cocoa nibs": "nutty-cocoa/cocoa",
+  "Cocoa powder": "nutty-cocoa/cocoa",
+  "cacao": "nutty-cocoa/cocoa",
+  "Milk chocolate": "nutty-cocoa/cocoa/chocolate",
+  "Dark chocolate": "nutty-cocoa/cocoa/dark-chocolate",
+  "bittersweet chocolate": "nutty-cocoa/cocoa/dark-chocolate",
+  "dark choc": "nutty-cocoa/cocoa/dark-chocolate",
+  "Bakers chocolate": "nutty-cocoa/cocoa/chocolate",
+  "baker's chocolate": "nutty-cocoa/cocoa/chocolate",
+  "Bitter chocolate": "nutty-cocoa/cocoa/dark-chocolate",
+  "Sweet bread pastry": "roasted/cereal",
+  "pastry": "roasted/cereal",
+  "Fresh bread": "roasted/cereal",
+  "bread": "roasted/cereal",
+  "Graham cracker": "roasted/cereal",
+  "biscuit": "roasted/cereal",
+  "cookie": "roasted/cereal",
+  "Granola": "roasted/cereal",
+  "Rye": "roasted/cereal/grain",
+  "Wheat": "roasted/cereal/grain",
+  "Barley": "roasted/cereal/grain",
+  "Bergamot": "fruity/citrus-fruit",
+  "Hops": "green-vegetative/green-vegetative",
+  "Black tea": "floral/black-tea/black-tea",
+  "Green tea": "green-vegetative/green-vegetative",
+  "Mint": "green-vegetative/green-vegetative/herb-like",
+  "Sage": "green-vegetative/green-vegetative/herb-like",
+  "Dill": "green-vegetative/green-vegetative/herb-like",
+  "Grassy": "green-vegetative/green-vegetative/fresh",
+  "grass": "green-vegetative/green-vegetative/fresh",
+  "Snow pea": "green-vegetative/green-vegetative/peapod",
+  "Sweet pea": "green-vegetative/green-vegetative/peapod",
+  "Leafy green": "green-vegetative/green-vegetative/dark-green",
+  "leafy": "green-vegetative/green-vegetative/dark-green",
+  "Green pepper": "green-vegetative/green-vegetative",
+  "Olive": "green-vegetative/olive-oil/olive-oil",
+  "Hay/straw": "green-vegetative/green-vegetative/hay-like",
+  "hay": "green-vegetative/green-vegetative/hay-like",
+  "straw": "green-vegetative/green-vegetative/hay-like",
+  "Mushroom": "other/papery-musty",
+  "Squash": null,
+  "Soil": "other/papery-musty/musty-earthy",
+  "earth": "other/papery-musty/musty-earthy",
+  "earthy": "other/papery-musty/musty-earthy",
+  "Tobacco": "roasted/tobacco/tobacco",
+  "Cedar": "other/papery-musty/woody",
+  "Fresh wood": "other/papery-musty/woody",
+  "wood": "other/papery-musty/woody",
+  "woody": "other/papery-musty/woody",
+  "Toast": "roasted/burnt/brown-roast",
+  "Burnt sugar": "roasted/burnt",
+  "burnt": "roasted/burnt",
+  "Smokey": "roasted/burnt/smoky",
+  "smoky": "roasted/burnt/smoky",
+  "smoke": "roasted/burnt/smoky",
+  "Carbon": "roasted/burnt/ashy",
+  "charred": "roasted/burnt/ashy",
+  "ash": "roasted/burnt/ashy",
+  "ashy": "roasted/burnt/ashy",
+  "Leathery": "other/papery-musty/animalic",
+  "leather": "other/papery-musty/animalic",
+  "Meat-like": "other/papery-musty/meaty-brothy",
+  "meaty": "other/papery-musty/meaty-brothy",
+  "Soy sauce": null,
+  "Sundried tomato": null,
+  "sun dried tomato": null,
+  "Tomato": null
+ }
+}

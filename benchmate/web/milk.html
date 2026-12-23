@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>Milk · Inventory · BenchMate</title>
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="BenchMate">
+<meta name="description" content="Your milk inventory: cartons, the drinks made from them, how much milk is used and what it costs.">
+<meta name="theme-color" content="#17110d">
+<script>(function(){document.documentElement.dataset.palette='warm';try{var t=localStorage.getItem('gm-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='dark';}})();</script>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="theme-warm.css">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="milk.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="brass" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#6f4f17"/><stop offset=".06" stop-color="#c79a3c"/><stop offset=".2" stop-color="#f4e19a"/><stop offset=".32" stop-color="#d4aa48"/><stop offset=".5" stop-color="#97711f"/><stop offset=".62" stop-color="#e2be66"/><stop offset=".78" stop-color="#f6e5a6"/><stop offset=".9" stop-color="#b88a30"/><stop offset="1" stop-color="#62440f"/></linearGradient>
+  <linearGradient id="milkg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#d9cfb8"/><stop offset=".35" stop-color="#fbf5e6"/><stop offset="1" stop-color="#d4c9ae"/></linearGradient>
+  <radialGradient id="rivet" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#f6d4a0"/><stop offset="1" stop-color="#7a4a22"/></radialGradient>
+</defs></svg>
+<header class="gm-bar" data-area="inventory"></header>
+<script src="ui/shell-bar.js"></script>
+<script src="shot-offsets.js"></script>
+
+<main class="shell" id="main">
+  <div class="gm-toprow">
+  <div class="gm-page-head compact">
+    <h1 class="gm-page-title">Milk</h1>
+    <nav class="gm-subnav" aria-label="Inventory" data-subnav="inventory" data-current="milk"></nav>
+  </div>
+
+  <section class="panel gm-first" aria-label="Log a drink">
+    <div class="log-row">
+      <span class="log-label">Log a drink</span>
+      <div class="drink-buttons" id="drinkButtons"></div>
+      <div class="other"><input id="otherMl" type="number" min="1" max="1000" step="1" inputmode="numeric" placeholder="ml" aria-label="Milk in ml"><button class="btn" id="otherBtn" type="button">Other</button></div>
+    </div>
+    <div class="adjust" id="adjust" hidden>
+      <span>Just this once: <b id="adjName"></b></span>
+      <input id="adjMl" type="number" min="1" max="1000" step="1" inputmode="numeric" aria-label="Milk in ml"> <span>ml</span>
+      <button class="btn primary" id="adjLog" type="button">Log</button><button class="btn" id="adjCancel" type="button">Cancel</button>
+    </div>
+    <p class="note" id="logNote" role="status"></p>
+  </section>
+  </div>
+
+  <section class="panel" id="stockPanel" aria-label="Stock">
+    <div class="panel-head"><h2>Stock</h2><span class="hint" id="stockNote"></span></div>
+    <div class="stock" id="stock"></div>
+  </section>
+
+  <section class="panel" aria-label="Cartons">
+    <div class="panel-head"><h2>Cartons</h2><button class="btn primary" id="newCartonBtn" type="button">+ New carton</button></div>
+    <div class="cartons" id="cartons"></div>
+  </section>
+
+  <div class="two" id="usePanels">
+    <section class="panel" aria-label="Consumption"><div class="panel-head"><h2>Consumption</h2></div><div id="consumption"></div></section>
+    <section class="panel" aria-label="Cost"><div class="panel-head"><h2>Cost</h2></div><div id="cost"></div></section>
+  </div>
+
+  <section class="panel" id="drinksPanel" aria-label="Drinks">
+    <div class="panel-head"><h2>Drinks</h2><button class="btn" id="presetsBtn" type="button">Edit drinks</button></div>
+    <div class="drinks" id="drinks"></div>
+  </section>
+
+  <dialog class="form" id="cartonDialog">
+    <form method="dialog" id="cartonForm">
+      <div class="gm-head"><h2 id="cartonTitle">New carton</h2><button type="button" class="gm-close" id="cartonCancel" aria-label="Close" title="Close">✕</button></div>
+      <div class="field"><label for="cName">Name</label><input id="cName" maxlength="60" placeholder="e.g. Mizo 2.8 %" required></div>
+      <div class="two-f">
+        <div class="field"><label for="cVolume">Volume (ml)</label><input id="cVolume" type="number" min="50" max="5000" step="1" value="1000" required></div>
+        <div class="field"><label for="cExpires">Best before</label><input id="cExpires" type="date"></div>
+        <div class="field" id="cCountField"><label for="cCount">How many</label><input id="cCount" type="number" min="1" max="24" step="1" value="1"></div>
+        <div class="field"><label for="cPrice">Price per carton</label><input id="cPrice" type="number" min="0" step="any" placeholder="optional"></div>
+        <div class="field"><label for="cCurrency">Currency</label><input id="cCurrency" maxlength="8" placeholder="HUF"></div>
+      </div>
+      <p class="hint">The price is the unit price of one carton: with <b>How many</b> above 1, each carton gets it.</p>
+      <div class="field"><label for="cSite">Website (the product page)</label><input id="cSite" type="url" maxlength="300" placeholder="optional, e.g. https://www.oatly.com/…"></div>
+      <div class="logo-row" id="logoRow">
+        <div class="now" id="logoNow"></div>
+        <div class="tools"><button class="btn" id="logoFind" type="button">Find a picture</button><button class="btn" id="logoUpload" type="button">Choose a picture…</button><button class="btn" id="logoRemove" type="button">Remove</button><input id="logoFile" type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml" hidden></div>
+        <div class="logo-cands" id="logoCands"></div>
+        <p class="hint" id="logoNote">The logo belongs to the milk's name and is kept for every carton of it. <b>Find a picture</b> reads the website above (its product picture and logo); with no website it asks Google Gemini, sending only the name, which website is the brand's. Nothing is stored until you pick one.</p>
+      </div>
+      <p class="note error" id="cartonError" role="alert"></p>
+      <div class="acts"><button class="btn primary" type="submit">Save</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="form" id="presetsDialog">
+    <form method="dialog" id="presetsForm">
+      <div class="gm-head"><h2>Drinks</h2><button type="button" class="gm-close" id="presetsCancel" aria-label="Close" title="Close">✕</button></div>
+      <p class="hint">The buttons above and on the Dashboard. The milk of one drink, in ml.</p>
+      <div id="presetRows" style="display:grid;gap:8px"></div>
+      <div><button class="btn" id="presetAdd" type="button">+ Add a drink</button></div>
+      <p class="note error" id="presetsError" role="alert"></p>
+      <div class="acts"><button class="btn primary" type="submit">Save</button></div>
+    </form>
+  </dialog>
+</main>
+
+<script src="milk-page.js"></script>
+<script src="shell.js"></script>
+</body>
+</html>

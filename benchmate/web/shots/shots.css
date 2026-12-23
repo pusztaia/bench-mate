@@ -1,0 +1,63 @@
+/* The Shots pages' list view and shot view (2026-11-27): head actions, the table (st), the phone's cards and the bar above one shot. Tokens only. */
+.st-actions{display:flex;align-items:center;gap:6px;margin-left:auto}
+.st-sync svg{display:block}.st-sync.busy svg{animation:st-spin 1s linear infinite}
+@keyframes st-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.st-sync.busy svg{animation:none}}
+.st-more,.st-pages{position:relative}.st-more>summary,.st-pages>summary{list-style:none;cursor:pointer}.st-more>summary::-webkit-details-marker,.st-pages>summary::-webkit-details-marker{display:none}
+.st-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:20;display:grid;gap:4px;padding:6px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-item);background:var(--gm-surface);box-shadow:var(--gm-shadow-soft)}
+.st-wrap{overflow-x:clip;max-width:100%}   /* clip, not auto: a scroll box would hold the sticky heading inside it, over the first row */
+.st{width:100%;border-collapse:collapse;font-size:14px;table-layout:auto}
+.st thead th{position:sticky;top:var(--gm-bar-h,56px);z-index:2;background:var(--gm-surface);text-align:left;font-weight:600;color:var(--gm-muted);border-bottom:1px solid var(--gm-line);padding:0;white-space:nowrap}
+.st-sort{all:unset;box-sizing:border-box;display:block;width:100%;padding:8px 10px;cursor:pointer}
+.st-sort:focus-visible{outline:2px solid var(--gm-accent);outline-offset:-2px}
+.st td{padding:8px 10px;border-bottom:1px solid var(--gm-line);vertical-align:top}
+.st td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.st td.cut{max-width:18ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st td.wide-cut{max-width:26ch}
+.st-wide td,.st-wide .st-sort{padding-left:7px;padding-right:7px}.st-wide td.cut{max-width:14ch}.st-wide td.wide-cut{max-width:20ch}   /* 12 columns and the Select ticks fit 1180 px (an iPad sideways), long names too */
+.gm-toprow .st-actions{order:3;margin-left:0}.gm-toprow:has(.st-actions) .gm-subnav{margin-left:auto}   /* the head row: title, switch, then Sync and ⋯ (theme.css orders the switch 2) */
+/* the head row's Sync and ⋯ are as tall as the Viewer | Analysis | Insights switch beside them (theme.css: 32+10 px with a mouse, 44+10 on a finger, 48+10 from 1000 px) */
+.gm-page-head .st-actions>.btn,.gm-page-head .st-more>summary,.gm-page-head .st-pages>summary{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;height:42px;min-width:42px;min-height:0;padding:0 10px}
+@media (pointer:coarse){.gm-page-head .st-actions>.btn,.gm-page-head .st-more>summary,.gm-page-head .st-pages>summary{height:54px;min-width:54px}}
+@media (min-width:1000px){.gm-page-head .st-actions>.btn,.gm-page-head .st-more>summary,.gm-page-head .st-pages>summary{height:48px;min-width:48px}
+  .gm-toprow:has(.st-actions){min-height:0}.gm-toprow:has(.st-actions) .gm-subnav{margin-left:0}.gm-toprow .st-actions{margin-left:auto}}   /* the switch at the left over the list, Sync and ⋯ at the right */
+@media (min-width:1000px) and (pointer:coarse){.gm-page-head .st-actions>.btn,.gm-page-head .st-more>summary,.gm-page-head .st-pages>summary{height:54px;min-width:54px}}
+/* the head row of Viewer and Analysis (1.5.59-60): the title only for screen readers (the switch says the page); on a phone the Viewer | Analysis | Insights
+   switch folds into the page's ▾ menu (details.st-pages), so the row stays one row */
+.gm-toprow .gm-page-head.compact{align-items:center}
+.gm-toprow .gm-page-title{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.gm-toprow .gm-subnav{order:2}.st-pages{display:none;order:2;margin-left:auto}
+.st-pages .st-menu{min-width:150px}.st-pages .st-menu a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:calc(var(--gm-radius-control) - 2px);color:var(--gm-text);font-weight:600;text-decoration:none}
+.st-pages .st-menu a[aria-current="page"]{background:var(--gm-accent);color:var(--gm-on-accent)}
+@media (max-width:760px){.gm-page-head .gm-subnav[aria-label="Shots"]{display:none}.st-pages{display:block}}
+/* a phone: the page menu takes the free part of the head row (Sync and ⋯ stay at the right), no empty gap beside them */
+@media (max-width:700px){.gm-toprow .st-pages{flex:1 1 0;min-width:0;margin-left:0}.gm-toprow .st-pages>summary{display:flex;width:100%}}
+.st td small{display:block;color:var(--gm-muted);font-size:12px}
+.st-row{cursor:pointer}.st-row:hover{background:var(--gm-sunken)}
+.st-row[aria-current="true"]{background:var(--gm-accent-soft)}
+.st-row.dim,.st-card.dim{opacity:.55}
+.st-row:focus-visible,.st-card:focus-visible{outline:2px solid var(--gm-accent);outline-offset:-2px}
+.st-fav{color:var(--gm-accent-strong)}
+.st-test{display:inline-flex;vertical-align:-3px;color:var(--gm-accent-strong);--ico-part:currentColor}   /* the flask of a test shot (shot-table.js FLASK_SVG); --ico-part tints its lower part */
+.st-file{font-size:11px;color:var(--gm-faint);font-style:normal}
+.st-empty{color:var(--gm-muted);padding:16px}
+.st-cards{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.st-card{position:relative;display:grid;gap:2px;padding:10px 12px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-item);background:var(--gm-surface);cursor:pointer;min-width:0}
+.st-card[aria-current="true"]{border-color:var(--gm-accent)}
+.st-c1{display:flex;gap:8px;justify-content:space-between;min-width:0}.st-c1 b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-c2,.st-c3{font-size:13px;color:var(--gm-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-tick{width:20px;height:20px}
+.st td.st-tickcell,.st td.st-pincell,.st th.st-tickcell,.st th.st-pincell{width:1%;padding-left:4px;padding-right:4px}   /* the tick and the pin take only their own width */
+.st-row:has(.st-pincell) td{vertical-align:middle;padding-top:2px;padding-bottom:2px}   /* Analysis: the pin button sets the row's height; the text sits in its middle */
+.st .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.st-pin{min-width:34px;min-height:34px;padding:0;border:0;border-radius:var(--gm-radius-control);background:transparent;color:var(--gm-faint);font:inherit;font-size:16px;cursor:pointer}
+.st-pin[aria-pressed="true"]{color:var(--gm-accent)}
+.st-tickhit{display:flex;align-items:center;justify-content:center;cursor:pointer}
+.st-card:has(>.st-tickhit,>.st-pin){grid-template-columns:auto minmax(0,1fr) auto;column-gap:10px;align-items:center}   /* the tick at the left, the pin at the right of a card */
+.st-card>.st-tickhit{grid-column:1;grid-row:1/4;align-self:stretch;margin:-10px 0 -10px -12px;padding-left:12px}   /* the card's left edge ticks too */
+.st-card>.st-pin{grid-column:3;grid-row:1/4}.st-card:has(>.st-tickhit,>.st-pin)>div{grid-column:2}
+.st-group th,li.st-group{font-size:12px;font-weight:600;color:var(--gm-faint);text-align:left}   /* a group's caption in the one table / card list (Analysis: Pinned, All shots) */
+.st-group th{padding:12px 10px 4px;border-bottom:1px solid var(--gm-line)}li.st-group{margin:4px 2px -4px}
+.st-bar{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+.st-title{flex:1;min-width:0;margin:0;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+@media (pointer:coarse){.st-sort{min-height:44px}.st-row td{padding-top:12px;padding-bottom:12px}.st-card{min-height:44px}.st-tick{width:24px;height:24px}.st-tickhit{min-width:44px;min-height:44px}.st-pin,.st-back,.st-prev,.st-next,.st-sync,.st-more>summary{min-height:44px;min-width:44px}}

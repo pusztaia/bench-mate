@@ -1,0 +1,26 @@
+Tools for GaggiMate
+Copyright (c) 2026 pusztaia
+
+Licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License
+(CC BY-NC-SA 4.0). See LICENSE.
+
+The machine
+-----------
+Tools for GaggiMate is an independent companion app for the GaggiMate espresso machine controller
+(https://github.com/jniebuhr/gaggimate, CC BY-NC-SA 4.0). It talks to the machine through the machine's published interfaces
+(its websocket messages, its HTTP routes, the file formats of its shot history). This folder contains none of the GaggiMate
+firmware's source code, and it does not need a copy of it to run, build or test.
+
+Third-party material shipped in this folder
+-------------------------------------------
+- Newsreader (web/fonts/Newsreader-*.woff2): SIL Open Font License 1.1, licence text in web/fonts/LICENSE-Newsreader.txt.
+- Figtree (web/fonts/Figtree-*.woff2): SIL Open Font License 1.1, licence text in web/fonts/LICENSE-Figtree.txt.
+- SCA Coffee Taster's Flavor Wheel (the hierarchy in web/flavor-data.js and the nine category colours in web/theme.css): the Specialty Coffee Association and World
+  Coffee Research.
+- Map data (web/places.json, web/world-110m.json): Natural Earth (public domain, https://www.naturalearthdata.com/) and
+  world-atlas by Michael Bostock (ISC licence), see web/map-data.LICENSE.txt.
+
+Software the app runs on (not shipped here)
+-------------------------------------------
+Python 3 standard library for the server; the optional test tooling uses Playwright for Python and Node.js. No other package is
+bundled in this folder.

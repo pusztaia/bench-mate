@@ -1,0 +1,11 @@
+# Bugs only, not style: the code keeps its own compact style. Run: ruff check .
+target-version = "py314"
+
+[lint]
+select = ["E9", "F", "B", "PLE"]
+ignore = ["B905"]  # zip() without strict=: the lengths differ on purpose
+
+[lint.per-file-ignores]
+"backend/server.py" = ["F401"]  # the tests reach the modules through server.<name>
+"tests/*" = ["B006", "B007", "B023", "B904"]  # short-lived scripts: their closures run inside the iteration
+"devtools/*" = ["B007"]

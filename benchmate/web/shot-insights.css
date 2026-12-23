@@ -1,0 +1,150 @@
+  /* Shots -> Insights: colours from theme.css only; the scores are --gm-good (stars) and --gm-info (technical) */
+  .in-filter{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+  .in-filter select{flex:0 1 260px;min-width:0;min-height:40px;padding:8px 10px;border:1px solid var(--gm-line-strong);border-radius:var(--gm-radius-control);background:var(--gm-surface);color:var(--gm-text);font:inherit}
+  .in-filter input{flex:1 1 240px;min-width:0;min-height:40px;padding:8px 12px;border:1px solid var(--gm-line-strong);border-radius:var(--gm-radius-control);background:var(--gm-surface);color:var(--gm-text);font:inherit}
+  /* the time range: one segmented control, like the Dashboard's mode bar (the pressed one raised) */
+  .in-ranges{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-control);background:var(--gm-sunken)}
+  .in-ranges button{min-height:34px;padding:4px 14px;border:1px solid transparent;border-radius:calc(var(--gm-radius-control) - 2px);background:transparent;color:var(--gm-muted);font:inherit;font-weight:600;cursor:pointer}
+  .in-ranges button:hover{color:var(--gm-text);background:var(--gm-surface-2)}
+  .in-ranges button[aria-pressed="true"]{background:var(--gm-surface);border-color:var(--gm-line-strong);color:var(--gm-text)}
+  .in-hero{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 28px;margin-bottom:14px}
+  .in-word{margin:0;font-family:var(--gm-font-display);font-size:30px;font-weight:600}
+  .in-detail{margin:4px 0 0;color:var(--gm-muted)}
+  .in-scores{display:flex;gap:28px}
+  .in-score{text-align:right}
+  .in-score b{display:block;font-family:var(--gm-font-wide);font-size:40px;font-weight:600;line-height:1}
+  .in-score span{font-size:13px;color:var(--gm-muted)}
+  .in-score.stars b{color:var(--gm-good)}
+  .in-score.tech b{color:var(--gm-info)}
+  .in-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:14px}
+  @media(min-width:900px){
+    .in-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"trend map" "spend spend" "recipe recipe";align-items:stretch}
+    .in-trend{grid-area:trend}.in-recipe{grid-area:recipe}.in-grid .world-map{grid-area:map}.in-spend{grid-area:spend}
+  }
+  .in-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px 14px;margin-bottom:10px}
+  .in-head .eyebrow{color:var(--gm-muted);font-size:14px}
+  .in-legend{display:flex;flex-wrap:wrap;gap:4px 6px;font-size:13px;color:var(--gm-muted);margin-bottom:6px}
+  .in-legend i{display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle;background:currentColor}
+  .in-legend i.dashed{height:0;border-top:2px dashed currentColor;background:none;border-radius:0}
+  .in-legend i.thick{height:5px;border-radius:3px}
+  .in-legend button{display:inline-flex;align-items:center;padding:3px 8px;border:1px solid transparent;border-radius:999px;background:transparent;font:inherit;cursor:pointer}
+  .in-legend button:hover{border-color:var(--gm-line)}
+  /* a line that is off: readable grey text, its swatch faded (not the whole button at 40 %) */
+  .in-legend button[aria-pressed="false"]{color:var(--gm-faint)!important}
+  .in-legend button[aria-pressed="false"] i{opacity:.35}
+  .in-chart{display:block;width:100%;height:230px}
+  /* beside the map the trend card is as tall as the map card: the chart takes the height (drawn at it) */
+  .in-trend{display:flex;flex-direction:column}
+  .in-trend .in-chart{flex:1 1 auto;min-height:230px}
+  .in-chart text{fill:var(--gm-faint);font-size:11px;font-family:var(--gm-font)}
+  .in-empty{color:var(--gm-faint);font-size:14px;padding:18px 0}
+  /* one coffee: its values in a row of cells; all coffees: one such row per coffee, its name above */
+  .rc{padding:12px 0;border-top:1px solid var(--gm-line)}
+  .rc:first-child{border-top:0;padding-top:0}
+  .rc-name{font-weight:600;margin-bottom:8px}
+  .rc-name small{margin-left:8px;font-weight:500;font-size:13px;color:var(--gm-muted)}
+  .rc-name.none{color:var(--gm-muted)}
+  .rc-vals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 14px;margin:0}
+  .rc-vals dt{font-size:13px;color:var(--gm-muted)}
+  .rc-vals dd{margin:2px 0 0;font-family:var(--gm-font-wide);font-weight:600;overflow-wrap:anywhere}
+  @media(max-width:600px){.rc-vals{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .in-note{margin:10px 0 0;font-size:13px;color:var(--gm-faint)}
+  /* Coffee spend: the figures, the legend (a coffee's swatch, its name in text colour), the weekly stacked bars */
+  .sp-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--gm-line);border:1px solid var(--gm-line);border-radius:var(--gm-radius-item);overflow:hidden;margin-bottom:12px}
+  /* every tile the same three rows: label, figure, one line under it */
+  .sp-stat{background:var(--gm-sunken);padding:10px 14px 12px;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .sp-stat span{font-size:13px;color:var(--gm-muted)}
+  .sp-stat b{font-family:var(--gm-font-wide);font-size:22px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+  .sp-stat small{font-size:12px;font-weight:500;color:var(--gm-muted);line-height:1.4}  /* under the figure: never cut */
+  .sp-stat small em{font-style:normal;font-weight:600;color:var(--gm-text)}
+  .sp-stat small em.part{color:var(--gm-warn)}
+  @media(max-width:600px){.sp-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.sp-stat b{font-size:18px}}
+  .sp-legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--gm-text);margin-bottom:6px}
+  .sp-legend span{display:inline-flex;align-items:center;gap:6px}
+  .sp-legend i{width:12px;height:12px;border-radius:3px}
+  .sp-chart{display:block;width:100%;height:200px}
+  /* the spend and the grams side by side (stacked on narrow screens), each a small title over its plot */
+  .sp-charts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 24px}
+  .sp-charts figure{margin:0;min-width:0}
+  .sp-charts figcaption{font-size:13px;font-weight:600;color:var(--gm-muted);margin:2px 0 2px}
+  @media(max-width:760px){.sp-charts{grid-template-columns:minmax(0,1fr)}}
+  .sp-chart text{fill:var(--gm-faint);font-size:11px;font-family:var(--gm-font)}
+  .sp-chart text.sp-total{fill:var(--gm-muted);font-weight:600}
+  .sp-chart .sp-hit{fill:transparent;cursor:default}
+  .sp-chart .sp-hit:hover,.sp-chart .sp-hit.on{fill:color-mix(in srgb,var(--gm-text) 6%,transparent)}
+  .sp-table{margin-top:10px}
+  .sp-table summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--gm-muted);width:max-content}
+  @media (pointer:coarse),(max-width:960px){.sp-table summary{min-height:44px;display:flex;align-items:center}}   /* 1.5 phase 9: a fold line is a thumb target */
+  .sp-table .sp-scroll{overflow-x:auto;margin-top:8px}
+  .sp-table table{width:100%;border-collapse:collapse;font-size:13px}
+  .sp-table th,.sp-table td{padding:6px 10px;border-bottom:1px solid var(--gm-line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .sp-table th:first-child,.sp-table td:first-child{text-align:left}
+  .sp-table th{color:var(--gm-muted);font-weight:500}
+  .in-tip.sp-tip{white-space:pre-line}
+  /* how much of the shots the figures cover, right above them */
+  .sp-more{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:flex-start}
+  .sp-more .sp-table{flex:1 1 auto;min-width:0}
+  .sp-how p{margin:8px 0 0;font-size:13px;color:var(--gm-muted);line-height:1.5;max-width:90ch}
+  .sp-chart text.sp-empty{fill:var(--gm-faint)}
+  /* links in text: the app's accent, as on the other pages (not the browser's blue) */
+  main a{color:var(--gm-accent)}
+  /* a tapped point or day (touch screens show no title tooltip) */
+  .in-tip{position:fixed;z-index:50;max-width:min(320px,90vw);padding:6px 10px;border-radius:var(--gm-radius-item);background:var(--gm-surface-2);border:1px solid var(--gm-line-strong);box-shadow:var(--gm-shadow);font-size:13px;color:var(--gm-text);pointer-events:none}
+  .in-tip[hidden]{display:none}
+  /* the calendar at its own width (--cal-w, set by renderYear) and the four figures beside it while they fit; a
+     calendar as wide as the card (a long history) puts them in a row under it */
+  .in-year-body{display:flex;flex-wrap:wrap;align-items:flex-start;gap:18px 40px}
+  .in-year-cal{flex:0 1 var(--cal-w,100%);min-width:0}
+  .in-heat-wrap{overflow-x:auto}
+  .in-heat{display:block;width:100%;min-width:560px;height:auto}
+  .in-heat text{fill:var(--gm-faint);font-size:12px;font-family:var(--gm-font)}
+  /* how many shots: a neutral scale (green means "good" in this app); a 5-star shot is a green dot */
+  .in-heat .cell{fill:color-mix(in srgb,var(--gm-text) calc(var(--lv) * 100%),var(--gm-surface-2))}
+  .in-heat .cell.none{fill:var(--gm-surface-2)}
+  .in-heat .cell.today{stroke:var(--gm-accent);stroke-width:2}
+  .in-heat .perfect{fill:var(--gm-good)}
+  .in-heat-more{margin:6px 0 0;font-size:12px;color:var(--gm-faint)}
+  .in-heat-more[hidden]{display:none}
+  .in-heat-legend{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:12px;color:var(--gm-faint);margin-top:8px}
+  .in-heat-legend i{display:inline-block;width:11px;height:11px;border-radius:2px}
+  .in-stats{flex:1 1 340px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px 20px;align-content:start}
+  .in-year-body.short .in-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 32px;padding-top:24px}  /* beside a short calendar: two by two */
+  .in-stat b{font-family:var(--gm-font-wide);font-size:24px;font-weight:600}
+  .in-stat b small{font-family:var(--gm-font);font-size:14px;font-weight:500;color:var(--gm-muted);margin-left:4px}
+  .in-stat span{display:block;font-size:13px;color:var(--gm-muted);margin-top:2px}
+  .in-status{font-size:13px;color:var(--gm-faint);margin:12px 0 0;min-height:1.2em}
+  @media(max-width:600px){.in-filter select{flex-basis:100%}.in-word{font-size:24px}.in-score b{font-size:32px}.in-scores{gap:18px}}
+  /* AI coach: one coffee's shots to Google Gemini, only on request (coach-context.js, POST /api/coach) */
+  .in-coach{margin-bottom:14px}
+  .in-coach .in-head{align-items:center}
+  .co-sent{margin:0;color:var(--gm-muted);font-size:14px}
+  .in-coach.idle{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}   /* no coffee picked: one line (the title and the hint), the buttons wait */
+  .in-coach.idle .in-head{margin:0}
+  .in-coach.idle .in-ranges{display:none}
+  .co-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:12px}
+  .co-actions:has(#coachAsk[hidden]):has(#coachMeta:empty){display:none}
+  .co-meta{color:var(--gm-muted);font-size:13px}
+  .co-stale{margin:0;color:var(--gm-warn);font-size:14px}
+  .co-error{margin:10px 0 0;color:var(--gm-crit)}
+  .co-answer{display:grid;gap:12px;margin-top:14px}
+  .co-answer p{margin:0}
+  .co-headline{font-family:var(--gm-font-display);font-size:20px;font-weight:600}
+  .co-eyebrow{color:var(--gm-muted);font-size:13px;margin-bottom:4px}
+  .co-try{margin:0;padding-left:20px}
+  .co-recipe{border-collapse:collapse;width:auto}
+  .co-recipe th,.co-recipe td{padding:6px 18px 6px 0;text-align:left;border-bottom:1px solid var(--gm-line)}
+  .co-recipe th{font-weight:600;font-size:13px;color:var(--gm-muted)}
+  .co-recipe td{font-family:var(--gm-font-wide);font-size:17px}
+  .co-recipe td.changed{color:var(--gm-accent)}
+  .co-based{margin-top:6px;color:var(--gm-muted);font-size:13px}
+  @media(max-width:640px){
+    .co-recipe thead{display:none}
+    .co-recipe tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px}
+    .co-recipe td::before{content:attr(data-label);display:block;font-family:var(--gm-font);font-size:12px;color:var(--gm-muted)}
+  }
+  /* a finger (iPhone, iPad): the range and coach buttons 44 px high; the chart legend one row, sideways to scroll */
+  @media (pointer:coarse){
+    .in-ranges button{min-height:44px}
+    .in-legend{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-width:0}
+    .in-legend button{flex:none;min-height:44px}
+  }

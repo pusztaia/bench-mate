@@ -1,0 +1,116 @@
+  .shell{max-width:var(--gm-max);margin:0 auto;padding:0 var(--gm-pad-r) 48px var(--gm-pad-l)}
+  .shell>section,.shell>.two{margin-top:16px}
+  .panel-head{margin-bottom:12px}
+  /* the first panel is as low as the Beans toolbar (8px + 42px controls + 8px), so the Inventory switch beside it lines up on all three pages */
+  .gm-first.panel{padding:8px 10px}
+  .log-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
+  .log-label{font-family:var(--gm-font-display);font-weight:600;font-size:18px;margin-right:4px}
+  /* a tablet sideways: three drinks and Other must fit the one 60px row beside the switch, so the label stays for screen readers only */
+  @media (min-width:1000px) and (max-width:1299px){.log-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.other input{width:70px}}
+  .drink-buttons{display:flex;flex-wrap:wrap;gap:6px}
+  .drink-buttons .btn{min-height:42px;padding:4px 12px;font-size:15px}
+  .drink-buttons .btn small{margin-left:6px;font-size:12px;opacity:.75;font-weight:500}
+  .drink-split{display:inline-flex}
+  .drink-split>.btn:first-child{border-top-right-radius:0;border-bottom-right-radius:0;flex:1 1 auto}
+  .drink-split>.btn.adj{min-width:44px;padding:6px 10px;border-top-left-radius:0;border-bottom-left-radius:0;border-left:1px solid color-mix(in srgb,var(--gm-on-accent) 35%,transparent)}
+  .adjust{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:10px;padding:8px 10px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-control);background:var(--gm-sunken)}
+  .adjust[hidden]{display:none}
+  .adjust b{font-family:var(--gm-font-display)}
+  .adjust input{width:84px;height:42px;border:1px solid var(--gm-line);background:var(--gm-surface);border-radius:var(--gm-radius-control);padding:6px 10px;color:var(--gm-text);font:inherit}
+  .adjust .btn{min-height:42px}
+  .other{display:flex;align-items:center;gap:6px;height:42px}
+  .other .btn,.other input{box-sizing:border-box;height:42px;min-height:42px}
+  .other input{width:84px;border:1px solid var(--gm-line);background:var(--gm-sunken);border-radius:var(--gm-radius-control);padding:6px 10px;color:var(--gm-text);font:inherit}
+  .other .btn{min-height:46px}
+  .note{margin:10px 0 0;min-height:20px;font-size:14px;color:var(--gm-muted)}
+  .note:empty{display:none}
+  .note.ok{color:var(--gm-good)}.note.warn{color:var(--gm-warn)}.note.error{color:var(--gm-crit)}
+  .note .btn{min-height:28px;padding:2px 10px;font-size:13px;margin-left:8px}
+  .stock{display:flex;flex-wrap:wrap;gap:10px}  /* the small brands first, stretched to fill their rows (no empty cell beside them); a big stock takes a row of its own below */
+  .stock>.hint,.stock>.empty{flex:1 1 100%}.stock>.hint{order:2}
+  .type{flex:1 1 320px;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:6px 16px;align-items:center;padding:12px 16px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-item);background:var(--gm-sunken);color:var(--gm-text)}  /* 1.5 phase 6b: the page's own surface (no dark crate scene); the bottle is drawn at icon size */
+  .type h3{margin:0;font-family:var(--gm-font-display);font-size:16px;font-weight:600;overflow-wrap:anywhere}
+  .type .sum{font-size:13px;color:var(--gm-muted)}
+  .type.many{flex-basis:100%;order:1;grid-template-columns:minmax(0,1fr) auto}  /* more than a crate: the whole row, its sum at the right */
+  .type.many .sum{text-align:right}
+  .type .sum b{color:var(--gm-text)}
+  .packs{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 12px}
+  .crate{display:grid;grid-template-columns:repeat(8,28px);gap:4px;width:auto}  /* eight slots, even when the crate is not full */
+  .pack{display:block;width:100%;height:auto;aspect-ratio:2/3}
+  .pack.empty{opacity:.4}
+  @media (max-width:560px){.type.many{grid-template-columns:minmax(0,1fr)}.type.many .sum{text-align:left}}
+  /* a stock of more than eight: the bottles stand one behind the other in a single row (the next one to use in front); the slots
+     take half a bottle each and squeeze together when there is not room */
+  .crate.stack{display:flex;width:100%;--bw:28px}
+  .crate.stack .slot{position:relative;flex:0 1 calc(var(--bw) / 2);min-width:5px;height:calc(var(--bw) * 1.5)}
+  .crate.stack .slot:last-child{flex:none;width:var(--bw)}
+  .crate.stack .pack{position:absolute;left:0;top:0;width:var(--bw);height:auto}
+  .cartons{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}
+  .carton{display:grid;gap:8px;padding:14px 16px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-item);background:var(--gm-sunken);min-width:0}
+  .carton.empty{opacity:.55}
+  img.logo{height:72px;width:auto;max-width:120px;object-fit:contain;vertical-align:middle;margin-right:8px;border-radius:4px;background:#fff;padding:2px}  /* a logo on its own white tile: it reads on both themes */
+  h3:has(> img.logo){display:flex;align-items:center;gap:2px}h3 > img.logo{flex:none}   /* the picture (1.5.88: 72 px) beside the name, which wraps next to it */
+  .logo-row{display:grid;gap:8px;padding:10px 12px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-item);background:var(--gm-sunken)}
+  .logo-row .now{display:flex;align-items:center;gap:10px;min-height:34px;font-size:13px;color:var(--gm-muted)}
+  .logo-row .now img.logo{height:34px;max-width:96px}
+  .logo-row .tools{display:flex;flex-wrap:wrap;gap:6px}
+  .logo-row .tools .btn{min-height:32px;padding:3px 12px;font-size:13px}
+  .logo-cands{display:flex;flex-wrap:wrap;gap:8px}
+  .logo-cands button{border:1px solid var(--gm-line);border-radius:var(--gm-radius-control);background:#fff;padding:6px;cursor:pointer;height:64px;min-width:64px}
+  .logo-cands button:hover,.logo-cands button:focus-visible{border-color:var(--gm-accent);outline:2px solid var(--gm-accent)}
+  .logo-cands img{height:100%;width:auto;max-width:120px;object-fit:contain;display:block}
+  details.used>summary{cursor:pointer;color:var(--gm-muted);font-size:14px;padding:4px 0;margin-bottom:8px}
+  @media (pointer:coarse),(max-width:960px){details.used>summary{min-height:44px;display:flex;align-items:center}}   /* 1.5 phase 9: a fold line is a thumb target */
+  .carton h3{margin:0;font-family:var(--gm-font-display);font-size:16px;font-weight:600;overflow-wrap:anywhere}
+  .carton .meta{font-size:13px;color:var(--gm-muted);display:flex;flex-wrap:wrap;gap:2px 12px}
+  .carton .meta .expired{color:var(--gm-warn);font-weight:600}
+  .bar{height:8px;border-radius:99px;background:var(--gm-surface-2);overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--gm-info);border-radius:99px}
+  .carton .left{font-size:14px}
+  .carton .left b{font-family:var(--gm-font-wide);font-size:20px;font-weight:600}
+  .carton .acts{display:flex;flex-wrap:wrap;gap:6px}
+  .carton .acts .btn{min-height:34px;padding:4px 12px;font-size:13px}
+  .state{display:inline-block;white-space:nowrap;font-size:12px;font-weight:600;padding:1px 9px;border:1px solid var(--gm-line);border-radius:99px;color:var(--gm-muted)}
+  .state.open{color:var(--gm-good);border-color:currentColor}
+  .state.expired{color:var(--gm-warn);border-color:currentColor}
+  .states{display:inline-flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}
+  .state::before{content:"";display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:currentColor;opacity:.55;vertical-align:1px}   /* a lamp: the word says it, the colour only helps */
+  .carton[data-state="open"] .bar i{background:var(--gm-good)}
+  .carton[data-state="expired"]{border-color:var(--gm-warn)}
+  .carton[data-state="empty"] h3{text-decoration:line-through;text-decoration-thickness:1px}
+  .carton[data-state="empty"] .bar i{background:var(--gm-faint)}
+  .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  @media (max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+  .seg{display:inline-flex;gap:0;margin:0 0 10px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-control);overflow:hidden}
+  .seg button{min-height:36px;padding:4px 14px;border:0;background:transparent;color:var(--gm-muted);font:600 14px var(--gm-font);cursor:pointer}
+  .seg button[aria-pressed="true"]{background:var(--gm-accent);color:var(--gm-on-accent)}
+  @media (pointer:coarse){.seg button{min-height:44px}}
+  .chart-title{margin:0 0 6px;font-size:13px;color:var(--gm-muted)}
+  .chart{width:100%;height:130px;display:block;overflow:visible}
+  .chart text{fill:var(--gm-faint);font-size:12px;font-family:var(--gm-font)}
+  @media (max-width:600px){.chart text{font-size:19px}}
+  .chart rect{fill:var(--gm-info)}
+  .types{display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 0 0;font-size:14px;color:var(--gm-muted)}
+  .types b{color:var(--gm-text)}
+  .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .tile{padding:10px 14px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-item);background:var(--gm-sunken)}
+  .tile .k{font-size:12px;color:var(--gm-muted)}
+  .tile .v{font-family:var(--gm-font-wide);font-size:22px;font-weight:600}
+  .cur{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--gm-muted)}
+  .hint{font-size:13px;color:var(--gm-faint);line-height:1.45}
+  .drinks{display:grid;gap:0}
+  .drink{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:8px 0;border-top:1px solid var(--gm-line)}
+  .drink:first-child{border-top:0}
+  .drink .what{font-weight:600}
+  .drink .when{font-size:13px;color:var(--gm-muted)}
+  .drink .shotline{overflow-wrap:anywhere}
+  .drink .btn{min-height:32px;padding:3px 10px;font-size:13px}
+  dialog.form{width:min(480px,calc(100vw - 32px));padding:0;border:1px solid var(--gm-line);border-radius:var(--gm-radius-panel);background:var(--gm-surface);color:var(--gm-text);box-shadow:var(--gm-shadow)}
+  dialog.form::backdrop{background:rgba(0,0,0,.5)}
+  dialog.form form{display:grid;gap:12px;padding:20px 22px 18px}
+  dialog.form h2{margin:0;font-family:var(--gm-font-display);font-size:19px}
+  dialog.form .two-f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  dialog.form .acts{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+  .preset-row{display:grid;grid-template-columns:minmax(0,1fr) 90px auto;gap:8px;align-items:center}
+  .preset-row input{min-height:40px;border:1px solid var(--gm-line);background:var(--gm-sunken);border-radius:var(--gm-radius-control);padding:6px 10px;color:var(--gm-text);font:inherit;min-width:0}
+  @media (max-width:760px){.drink-buttons .drink-split{flex:1 1 auto}.drink-buttons .btn{flex:1 1 auto}.drink-buttons .btn.adj{flex:0 0 auto}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}

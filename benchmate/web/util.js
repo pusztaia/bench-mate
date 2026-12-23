@@ -1,0 +1,25 @@
+// @ts-check
+// The two helpers every page module needs (1.5.19): `esc` for text put into HTML, `api` for a request to this server. Each module had its own copy
+// (27 of `esc`, 8 of `api`); one copy means a fix is made once. Pages that run as classic scripts (the inline scripts of beans, gear, milk and generator,
+// shell.js) cannot import it and keep their own.
+
+/** The text with & < > " ' made safe for an HTML text or an attribute value. null / undefined give ''. */
+export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/** A request to this server. JSON answers are parsed, anything else is returned as text. A failure throws an Error whose message is the server's
+ *  `error` text (else the HTTP status line), with `status` (the HTTP status) and `kind` (the server's `error_kind`, 'unreachable' when the machine is away). */
+export async function api(path, options = {}) {
+  const r = await fetch(path, options);
+  const body = r.headers.get('content-type')?.includes('application/json') ? await r.json() : await r.text();
+  if (!r.ok) {
+    const obj = typeof body === 'object' && body;
+    throw Object.assign(new Error(obj?.error ? obj.error : `${r.status} ${r.statusText}`), { status: r.status, kind: obj ? obj.error_kind : undefined });
+  }
+  return body;
+}
+
+/** A POST with a JSON body (the server accepts only application/json bodies). */
+export const post = (path, body) => api(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+
+/** An interface icon of icons/ui.svg as markup; cls: 'gm-icon-s', 'gm-icon-l' or a page's own class. */
+export const icon = (name, cls = '') => `<svg class="gm-icon${cls ? ` ${cls}` : ''}" aria-hidden="true"><use href="icons/ui.svg#${name}"/></svg>`;

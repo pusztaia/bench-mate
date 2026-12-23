@@ -1,0 +1,12 @@
+.git
+.DS_Store
+tests
+data
+data_real
+docs
+devtools
+project-map
+profile-gen
+**/*.pyc
+**/__pycache__
+.code-graph

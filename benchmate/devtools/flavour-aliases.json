@@ -1,0 +1,275 @@
+{
+  "_comment": "Hand-maintained. target node id -> words roasters write that the WCR/SCA wheel does not name. A target may be a note, a group or a family; a word whose WCR concept is missing goes to the nearest group, never to an invented note. The Hungarian names are matched by themselves; the Hungarian words here are the everyday ones that are not the formal name (eper, bors, dió ...).",
+  "fruity/citrus-fruit/lemon": [
+    "lemonade",
+    "lemon and lemonade",
+    "lemon & lemonade",
+    "citromos limonádé",
+    "limonádé"
+  ],
+  "fruity/citrus-fruit/orange": [
+    "orange peel",
+    "orange zest",
+    "orange rind"
+  ],
+  "fruity/citrus-fruit": [
+    "citrus",
+    "clementine",
+    "tangerine",
+    "mandarin",
+    "mandarin orange",
+    "bergamot",
+    "yuzu",
+    "pomelo",
+    "mandarinhéj"
+  ],
+  "fruity/berry": [
+    "berries",
+    "cranberry",
+    "red currant",
+    "redcurrant",
+    "black currant",
+    "blackcurrant",
+    "cassis",
+    "currant",
+    "feketeribizli",
+    "ribizli",
+    "tőzegáfonya",
+    "vörösribizli"
+  ],
+  "fruity/berry/blueberry": [
+    "blueberry jam"
+  ],
+  "fruity/other-fruit/apple": [
+    "green apple",
+    "red apple"
+  ],
+  "fruity/other-fruit/grape": [
+    "white grape",
+    "green grape",
+    "red grape",
+    "concord grape"
+  ],
+  "fruity/other-fruit/cherry": [
+    "black cherry",
+    "meggy",
+    "sour cherry",
+    "morello"
+  ],
+  "fruity/other-fruit": [
+    "stone fruit",
+    "tropical fruit",
+    "melon",
+    "watermelon",
+    "honeydew",
+    "cantaloupe",
+    "lychee",
+    "star fruit",
+    "tamarind",
+    "passion fruit",
+    "passionfruit",
+    "mango",
+    "papaya",
+    "kiwi",
+    "banana",
+    "nectarine",
+    "apricot",
+    "plum",
+    "barack",
+    "kajszi",
+    "mangó",
+    "maracuja",
+    "szilva",
+    "sárgabarack",
+    "nektarin",
+    "csonthéjas gyümölcs",
+    "csonthéjas"
+  ],
+  "fruity/dried-fruit/raisin": [
+    "golden raisin"
+  ],
+  "fruity/dried-fruit": [
+    "dried fig",
+    "fig",
+    "dried dates",
+    "date"
+  ],
+  "sour-fermented/alcohol-fermented/winey": [
+    "wine",
+    "winelike"
+  ],
+  "floral/floral/rose": [
+    "rose hips",
+    "rosehip",
+    "rose hip"
+  ],
+  "floral/floral/jasmine": [
+    "jasmine honeysuckle"
+  ],
+  "floral/floral": [
+    "flowers",
+    "hibiscus",
+    "lavender",
+    "magnolia",
+    "orange blossom",
+    "lemongrass",
+    "honeysuckle"
+  ],
+  "sweet/brown-sugar": [
+    "sugar cane",
+    "cane sugar",
+    "panela",
+    "muscovado"
+  ],
+  "sweet/brown-sugar/caramelized": [
+    "caramel",
+    "caramelised",
+    "toffee"
+  ],
+  "sweet/brown-sugar/maple-syrup": [
+    "maple"
+  ],
+  "sweet/sweet-aromatics": [
+    "nougat",
+    "marshmallow",
+    "candy"
+  ],
+  "green-vegetative/olive-oil/olive-oil": [
+    "olive"
+  ],
+  "nutty-cocoa/nutty/peanuts": [
+    "peanut"
+  ],
+  "nutty-cocoa/nutty": [
+    "nuts",
+    "walnut",
+    "cashew",
+    "pecan",
+    "dió"
+  ],
+  "spices/brown-spice/anise": [
+    "licorice-anise",
+    "licorice",
+    "liquorice",
+    "aniseed"
+  ],
+  "spices/brown-spice": [
+    "ginger"
+  ],
+  "spices": [
+    "curry",
+    "coriander"
+  ],
+  "spices/pepper/pepper": [
+    "black pepper",
+    "white pepper",
+    "bors"
+  ],
+  "nutty-cocoa/cocoa/chocolate": [
+    "milk chocolate",
+    "bakers chocolate",
+    "baker's chocolate",
+    "tejcsokoládé"
+  ],
+  "nutty-cocoa/cocoa/dark-chocolate": [
+    "bittersweet chocolate",
+    "dark choc",
+    "bitter chocolate"
+  ],
+  "nutty-cocoa/cocoa": [
+    "cacao nibs",
+    "cocoa nibs",
+    "cocoa powder",
+    "cacao"
+  ],
+  "roasted/cereal": [
+    "sweet bread pastry",
+    "pastry",
+    "fresh bread",
+    "bread",
+    "graham cracker",
+    "biscuit",
+    "cookie",
+    "granola"
+  ],
+  "roasted/cereal/grain": [
+    "rye",
+    "wheat",
+    "barley"
+  ],
+  "roasted": [
+    "roasty"
+  ],
+  "roasted/burnt": [
+    "burnt sugar"
+  ],
+  "roasted/burnt/smoky": [
+    "smokey",
+    "smoke"
+  ],
+  "roasted/burnt/ashy": [
+    "carbon",
+    "charred",
+    "ash"
+  ],
+  "roasted/burnt/brown-roast": [
+    "toast"
+  ],
+  "green-vegetative/green-vegetative": [
+    "green tea",
+    "hops",
+    "green pepper"
+  ],
+  "green-vegetative/green-vegetative/herb-like": [
+    "mint",
+    "sage",
+    "dill"
+  ],
+  "green-vegetative/green-vegetative/fresh": [
+    "grassy",
+    "grass"
+  ],
+  "green-vegetative/green-vegetative/peapod": [
+    "snow pea",
+    "sweet pea"
+  ],
+  "green-vegetative/green-vegetative/dark-green": [
+    "leafy green",
+    "leafy"
+  ],
+  "green-vegetative/green-vegetative/hay-like": [
+    "hay/straw",
+    "hay",
+    "straw",
+    "szalma",
+    "széna"
+  ],
+  "other/papery-musty/musty-earthy": [
+    "soil",
+    "earth",
+    "earthy"
+  ],
+  "other/papery-musty": [
+    "mushroom"
+  ],
+  "other/papery-musty/woody": [
+    "cedar",
+    "fresh wood",
+    "wood"
+  ],
+  "other/papery-musty/animalic": [
+    "leathery",
+    "leather"
+  ],
+  "other/papery-musty/meaty-brothy": [
+    "meat-like",
+    "meaty"
+  ],
+  "fruity/berry/strawberry": [
+    "eper",
+    "szamóca"
+  ],
+  "nutty-cocoa/nutty/hazelnut": [
+    "mogyoró"
+  ]
+}

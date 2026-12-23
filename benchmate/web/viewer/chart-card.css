@@ -1,0 +1,59 @@
+/* The shot chart card: curve switches, controls, phase bar, the chart and its pointer card. Shared by the Shot Viewer and Shots -> Analysis. */
+.vw-card{padding:12px 14px;min-width:0}
+.vw-card h2{margin:0 0 6px;font-size:18px}
+.chip{display:inline-flex;align-items:center;min-height:30px;padding:2px 10px;border:1px solid var(--gm-line);border-radius:999px;background:transparent;color:var(--gm-text);font:inherit;font-size:12.5px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--gm-accent-soft);border-color:var(--gm-accent)}
+.vw-icon{min-width:36px;min-height:36px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-control);background:transparent;color:var(--gm-text);cursor:pointer;font:inherit}
+.vw-icon[aria-pressed="true"]{background:var(--gm-accent);color:var(--gm-on-accent)}
+.vw-chart-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px}
+.vw-legend{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px;min-width:0;flex:1 1 280px}
+.legend-toggle{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:2px 12px;border:1px solid var(--gm-line);border-radius:999px;background:transparent;color:var(--gm-text);font:inherit;font-size:13px;cursor:pointer}
+.legend-toggle{padding:2px 10px}
+.legend-toggle svg{flex:none;color:var(--c,var(--gm-muted))}
+.legend-toggle i{width:14px;height:3px;border-radius:2px;background:var(--c)}
+.legend-toggle i.dash{height:0;background:none;border-top:2px dashed var(--c);border-radius:0}
+.legend-toggle[aria-pressed="true"]{background:var(--gm-accent-soft);border-color:var(--gm-line-strong)}
+.legend-toggle[aria-pressed="false"]{color:var(--gm-faint)}
+.legend-toggle[aria-pressed="false"] i,.legend-toggle[aria-pressed="false"] svg{opacity:.35}
+.stop-ico{display:inline-flex;align-items:center;color:var(--gm-accent)}
+.vw-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.vw-chart{position:relative;min-width:0;touch-action:pan-y}
+.vw-chart svg{display:block;width:100%;height:auto}
+.vw-chart-sub{margin-top:6px}
+.vw-chart-card{position:relative}
+.vw-phasebar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0}
+.vw-empty{padding:24px 12px;text-align:center;color:var(--gm-muted)}
+@media (pointer:coarse){.legend-toggle,.chip,.vw-icon{min-height:44px}.vw-icon{min-width:44px}}
+
+/* the phone (upright or on its side, as in the tab bar and the Dashboard): the Viewer's curves and phases sit behind two buttons that open a list,
+   and a row of tiny icons above the chart shows which curves are on. Only a card the Viewer marked (has-cbar) changes; elsewhere the legend stays. */
+.vw-cbar{display:none}
+@media (max-width:760px), (max-height:500px) and (pointer:coarse){
+  .has-cbar .vw-legend,.has-cbar .vw-phasebar{display:none}
+  .has-cbar .vw-cbar{display:block;position:relative;margin:2px 0 4px;border-top:1px solid var(--gm-line)}
+  .vw-cbtns{display:flex;gap:4px}
+  .vw-cbtn{flex:1;min-width:0;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 2px;border:0;background:transparent;color:var(--gm-text);font:inherit;cursor:pointer;text-align:left}
+  .vw-cbtn b{font-family:var(--gm-font-display);font-size:16px;font-weight:600;white-space:nowrap}
+  .vw-cbtn small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--gm-muted);font-size:13px}
+  .vw-cbtn::after{content:"";flex:none;margin-left:2px;width:7px;height:7px;border-right:2px solid var(--gm-muted);border-bottom:2px solid var(--gm-muted);transform:translateY(-2px) rotate(45deg);transition:transform .15s ease}
+  .vw-cbtn[aria-expanded="true"]::after{transform:translateY(2px) rotate(225deg)}
+  .vw-cbtn:disabled{opacity:.5;cursor:default}
+  .vw-pop{position:absolute;top:100%;left:0;right:0;z-index:20;max-height:min(60vh,420px);overflow-y:auto;border:1px solid var(--gm-line-strong);border-radius:var(--gm-radius-panel);background:var(--gm-surface);box-shadow:var(--gm-shadow)}
+  .vw-pop[hidden]{display:none}
+  .vw-prow{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 14px;border:0;border-top:1px solid var(--gm-line);background:transparent;color:var(--gm-text);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+  .vw-prow:first-child{border-top:0}
+  .vw-pico{flex:none;display:inline-grid;color:var(--c,var(--gm-muted))}
+  .vw-pname{flex:1;min-width:0}
+  .vw-prow[role="switch"][aria-checked="false"]{color:var(--gm-faint)}
+  .vw-prow[role="switch"][aria-checked="false"] .vw-pico{opacity:.4}
+  .vw-sw{flex:none;position:relative;width:38px;height:22px;border-radius:11px;background:var(--gm-line-strong);transition:background-color .15s ease}
+  .vw-sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--gm-on-accent);transition:transform .15s ease}
+  .vw-prow[aria-checked="true"] .vw-sw{background:var(--gm-accent)}
+  .vw-prow[aria-checked="true"] .vw-sw::after{transform:translateX(16px)}
+  .vw-prow[data-phase][aria-pressed="true"]{background:var(--gm-accent-soft);font-weight:700}
+  .vw-strip{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:24px;padding:4px 2px 6px}
+  .vw-mini{display:inline-flex;flex-direction:column;align-items:center;gap:1px;color:var(--c)}
+  .vw-mini i{display:block;width:13px;height:2px;border-radius:1px;background:var(--c)}
+  .vw-mini i.dash{height:0;background:none;border-top:2px dashed var(--c);border-radius:0}
+}
+@media (prefers-reduced-motion:reduce){.vw-cbtn::after,.vw-sw,.vw-sw::after{transition:none}}

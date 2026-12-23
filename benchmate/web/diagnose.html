@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#17110d">
+<script>(function(){document.documentElement.dataset.palette='warm';try{var t=localStorage.getItem('gm-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='dark';}})();</script>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="theme-warm.css">
+<link rel="stylesheet" href="ui.css">
+<title>Diagnose · BenchMate</title>
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="BenchMate">
+<meta name="description" content="A read-only machine health check of the GaggiMate, when it was last backflushed, a backflush run and the backflush guide.">
+<link rel="stylesheet" href="diagnose.css">
+</head>
+<body>
+<header class="gm-bar" data-area="diagnose"></header>
+<script src="ui/shell-bar.js"></script>
+<script src="shot-offsets.js"></script>
+<main class="shell" id="main">
+  <div class="gm-page-head compact"><h1 class="gm-page-title">Diagnose</h1> <a class="btn small" id="gmOwnUi" href="#" target="_blank" rel="noopener" hidden title="The GaggiMate's original web interface, served by BenchMate on its own port (Settings → GaggiMate); it shares BenchMate's one connection to the machine">GaggiMate's own interface ↗</a></div>
+  <!-- 1.5 phase 7: one view at a time (the verdict, the PID, the cleaning, the backflush guide); the choice is kept in this browser and a #health / #pid / #cleaning / #backflush address opens its view -->
+  <div class="gm-tabs dg-tabs" id="dgTabs" role="tablist" aria-label="Diagnose views">
+    <button class="gm-tab" role="tab" type="button" id="tabBtnHealth" data-tab="health" aria-controls="health" aria-selected="true">Health</button>
+    <button class="gm-tab gm-wide-only" role="tab" type="button" id="tabBtnPid" data-tab="pid" aria-controls="pidSection" aria-selected="false" tabindex="-1">PID</button>
+    <button class="gm-tab" role="tab" type="button" id="tabBtnCleaning" data-tab="cleaning" aria-controls="cleaning" aria-selected="false" tabindex="-1">Cleaning</button>
+    <button class="gm-tab" role="tab" type="button" id="tabBtnBackflush" data-tab="backflush" aria-controls="backflush" aria-selected="false" tabindex="-1">Backflush</button>
+    <button class="gm-tab" role="tab" type="button" id="tabBtnBackup" data-tab="backup" aria-controls="backup" aria-selected="false" tabindex="-1">Backup</button>
+    <button class="gm-tab" role="tab" type="button" id="tabBtnFirmware" data-tab="firmware" aria-controls="firmware" aria-selected="false" tabindex="-1">Firmware</button>
+  </div>
+  <div class="diag-grid">
+    <section class="card health-panel" id="health" aria-labelledby="healthTitle">
+      <div class="health-top">
+        <div>
+          <div class="health-title-row"><span id="machineHealthScore" class="health-score">–</span><div><h2 id="healthTitle">Machine health</h2><div id="machineHealthSub" class="health-sub">Samples the machine for 8 s and looks at your recent shots.</div></div></div>
+        </div>
+        <div class="health-actions"><div class="health-note">Read-only: no pump or heater commands are sent. Idle pressure is scored only while the machine is idle; flow health uses recent shots.</div><span id="healthBtnSlot"></span></div>
+      </div>
+      <div id="status" class="machine-status" role="status"></div>
+      <div id="machineHealthItems" class="health-grid empty"><button id="healthBtn" class="btn primary" type="button">Check machine health</button></div>
+      <div class="link-log" id="linkLog"></div>
+      <div class="link-log" id="supportDump"></div>
+    </section>
+
+    <section class="card pid-card gm-wide-only" id="pidSection" aria-labelledby="pidTitle"></section>
+
+    <section class="card cleaning-card" id="cleaning" aria-labelledby="cleaningTitle">
+      <div class="cardHead"><h2 id="cleaningTitle">Cleaning</h2><button id="cleaningReload" class="btn small" type="button">Refresh</button></div>
+      <div class="cardBody">
+        <div class="cleaning-grid" id="cleaningGrid"><div class="empty">Reading…</div></div>
+        <div class="backflush-run" id="backflushRun" role="status" aria-live="polite" hidden><span class="backflush-msg" id="backflushMsg"></span><span class="backflush-btns" id="backflushBtns"></span></div>
+        <div class="bf-live" id="bfLive" hidden>
+          <div class="bf-gauges">
+            <div class="instrument"><div class="instrument-label">Pressure</div><svg id="bfPressure" class="gauge-svg" viewBox="0 0 300 130" role="img" aria-label="Pressure gauge"></svg></div>
+            <div class="instrument"><div class="instrument-label">Temperature</div><svg id="bfTemp" class="gauge-svg" viewBox="0 0 300 130" role="img" aria-label="Temperature gauge"></svg></div>
+          </div>
+          <div class="bf-info">
+            <div class="bf-phase" id="bfPhase">Starting…</div>
+            <div class="bf-times">
+              <div class="bf-time"><span>Phase left</span><b id="bfPhaseLeft">–</b></div>
+              <div class="bf-time"><span id="bfTotalLabel">Elapsed</span><b id="bfTotal">–</b></div>
+            </div>
+            <div class="bf-progress" aria-hidden="true"><i id="bfProgress"></i></div>
+            <div class="bf-trace-label">Pressure (bar) during this run</div>
+            <div class="bf-trace" id="bfTrace"></div>
+          </div>
+        </div>
+        <p class="clean-source" id="cleaningSource"></p>
+      </div>
+    </section>
+
+    <section class="card bfg-card" id="backflush" aria-labelledby="bfgTitle">
+      <div class="cardHead"><div><h2 id="bfgTitle">Backflush guide</h2><p class="bfg-sub">For the <span data-bfg="cycles">5</span> × <span data-bfg="press">5</span> s Pressurize + <span data-bfg="depress">10</span> s Depressurize profile<span data-bfg="edited"></span>.</p></div></div>
+      <div class="cardBody">
+        <div class="bfg-stats" aria-label="Profile summary">
+          <div class="bfg-stat"><b><span data-bfg="press">5</span> s</b><span>Pressurize</span></div>
+          <div class="bfg-stat"><b><span data-bfg="depress">10</span> s</b><span>Depressurize</span></div>
+          <div class="bfg-stat"><b><span data-bfg="cycles">5</span>×</b><span>Cycles</span></div>
+          <div class="bfg-stat"><b><span data-bfg="total">75</span> s</b><span>Total</span></div>
+        </div>
+        <div class="bfg-chart" id="bfgChart"><div class="empty">Loading the profile…</div></div>
+        <div class="bfg-legend" id="bfgLegend"></div>
+        <div class="bfg-layout">
+          <div class="bfg-steps">
+            <h3>Profile</h3>
+            <p>The backflush profile runs <strong><span data-bfg="cycles">5</span> cycles</strong> by itself:</p>
+            <ul>
+              <li><strong><span data-bfg="press">5</span> seconds Pressurize</strong> – pump 100%, valve closed</li>
+              <li><strong><span data-bfg="depress">10</span> seconds Depressurize</strong> – pump off, pressure released</li>
+              <li>The cycle repeats <strong><span data-bfg="cycles">5</span> times</strong>.</li>
+              <li>The whole program takes <strong><span data-bfg="total">75</span> seconds</strong>.</li>
+              <li>The last Pressurize is followed by a Depressurize too.</li>
+            </ul>
+            <details class="bfg-more"><summary>Backflush with detergent</summary>
+            <ol>
+              <li>Heat the machine to its normal brewing temperature.</li>
+              <li>Put the <strong>blind basket</strong> in the portafilter.</li>
+              <li>Add as much espresso machine detergent as its maker specifies.</li>
+              <li>Lock in the portafilter firmly.</li>
+              <li>On the GaggiMate, select the <strong><code>[Utility] Backflush</code></strong> profile.</li>
+              <li>Start the profile.</li>
+              <li>The program runs the <span data-bfg="cycles">5</span> × <strong><span data-bfg="press">5</span> s Pressurize + <span data-bfg="depress">10</span> s Depressurize</strong> cycle by itself.</li>
+              <li>During the Depressurize phases, water and detergent leaving through the 3-way valve into the drip tray is normal.</li>
+              <li>After the program, let the detergent work as its maker specifies.</li>
+              <li>Remove the portafilter and rinse the blind basket thoroughly.</li>
+            </ol>
+            <p class="bfg-hint">Steps 5–7 can also be done from here: <em>Run backflush</em> in the Cleaning card selects the profile and starts it.</p>
+            </details>
+            <details class="bfg-more"><summary>Rinse with clean water</summary>
+            <ol>
+              <li>Put the <strong>clean, empty blind basket</strong> back.</li>
+              <li>Run the <strong><code>[Utility] Backflush</code></strong> profile again with clean water.</li>
+              <li>Repeat as needed until no detergent residue is left in the system.</li>
+              <li>Remove the portafilter and rinse it.</li>
+              <li>Run water through the group head without the blind basket.</li>
+              <li>After a backflush with detergent, it is worth pulling one throw-away shot with a little coffee.</li>
+            </ol>
+            </details>
+            <details class="bfg-more"><summary>What to watch</summary>
+            <p>Watch the machine on the first run. With the blind basket the pressure builds up quickly; that is part of how a backflush works.</p>
+            <ul>
+              <li>Pressurize: pump <strong>100%</strong>, <strong><span data-bfg="press">5</span> s</strong></li>
+              <li>Depressurize: pump <strong>0%</strong>, <strong><span data-bfg="depress">10</span> s</strong></li>
+            </ul>
+            </details>
+          </div>
+          <aside class="bfg-side">
+            <form class="bfg-box" id="bfgForm" novalidate>
+              <h3>Edit the profile</h3>
+              <p>Saved here in BenchMate; nothing is sent until <em>Write to GaggiMate</em>.</p>
+              <div class="bfg-form">
+                <label>Pressurize (s)<input type="number" id="bfgPress" name="pressurize_s" step="1" inputmode="numeric" required></label>
+                <label>Depressurize (s)<input type="number" id="bfgDepress" name="depressurize_s" step="1" inputmode="numeric" required></label>
+                <label>Cycles<input type="number" id="bfgCycles" name="cycles" step="1" inputmode="numeric" required></label>
+                <label>Temperature (°C)<input type="number" id="bfgTemp" name="temperature" step="0.5" inputmode="decimal" required></label>
+              </div>
+              <div class="bfg-form-btns">
+                <button class="btn" id="bfgSave" type="submit" disabled>Save</button>
+                <button class="btn" id="bfgReset" type="button" disabled>Reset to 5 × 5 s / 10 s</button>
+              </div>
+              <p class="bfg-result" id="bfgFormResult" role="status"></p>
+            </form>
+            <div class="bfg-warn"><b>Safety note</b>If you hear unusual noises, see leaks or anything else unusual, stop the cycle and check the machine.</div>
+            <div class="bfg-box">
+              <h3>Profile on the GaggiMate</h3>
+              <p>Writing the saved values replaces the machine’s built-in <code>[Utility] Backflush</code>, so the machine’s own backflush start, its cleaning reminder and <em>Run backflush</em> all run this cycle.</p>
+              <button class="btn" id="bfgWrite" type="button">Write to GaggiMate</button>
+              <span class="gm-tag dg-write" title="This sends the profile to the GaggiMate, and it asks first">Writes to the machine · asks first</span>
+              <button class="btn" id="bfgDownload" type="button">Download JSON</button>
+              <p class="bfg-result" id="bfgResult" role="status"></p>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="card backup-card" id="backup" aria-labelledby="backupTitle">
+      <div class="cardHead"><h2 id="backupTitle">Backup</h2></div>
+      <div class="cardBody">
+        <p class="mb-lead">A firmware update can erase the machine: its profiles, its settings and its shot history. Back up first, then put the profiles and settings back afterwards. The shots BenchMate has synced stay here in any case.</p>
+        <div class="mb-make"><button id="backupMake" class="btn primary" type="button">Back up the GaggiMate now</button><label class="mb-check"><input type="checkbox" id="backupSync" checked> Sync the newest shots first</label></div>
+        <p class="mb-sub">Making a backup only reads the machine. The Wi-Fi name and password, the access point password and the Home Assistant password are never saved. Restoring is the only step that writes to the machine, and it asks first.</p>
+        <div id="backupStatus" class="machine-status" role="status" aria-live="polite"></div>
+        <div id="backupNumbering"></div>
+        <div id="backupList"></div>
+        <div id="backupPlan"></div>
+      </div>
+    </section>
+
+    <section class="card firmware-card" id="firmware" aria-labelledby="firmwareTitle">
+      <div class="cardHead"><h2 id="firmwareTitle">Firmware</h2><a class="btn small gm-own-icon" id="fwOwnUi" href="#" target="_blank" rel="noopener" hidden aria-label="GaggiMate's own interface" title="The GaggiMate's own web interface, served by BenchMate (Settings → GaggiMate)"><span aria-hidden="true"></span></a></div>
+      <div class="cardBody">
+        <p class="mb-lead">The GaggiMate updates itself from the GaggiMate releases on GitHub. Here you see what it runs, choose the channel and start the update: it asks first and makes a backup first.</p>
+        <dl class="fw-facts" id="fwFacts"></dl>
+        <div class="fw-actions">
+          <label class="fw-channel">Channel <select id="fwChannel" aria-label="Update channel"><option value="latest">Latest release</option><option value="nightly">Nightly</option></select></label>
+          <button id="fwCheck" class="btn" type="button">Check for updates</button>
+          <button id="fwUpdate" class="btn primary" type="button" hidden>Update</button>
+        </div>
+        <div id="fwProgress" class="fw-progress" hidden><progress id="fwBar" max="100" value="0"></progress><span id="fwPhase"></span></div>
+        <div id="fwStatus" class="machine-status" role="status" aria-live="polite"></div>
+        <p class="mb-sub">Reading the versions writes nothing. Switching the channel and the update write to the machine and ask first; the update is refused while a shot or steam runs. An older version cannot be put back from here (the machine only updates forward). To go back, for example from a nightly to the stable release, flash it over USB with the GaggiMate's own web installer (Chrome, Edge or Opera on a computer): <a href="https://docs.gaggimate.eu/docs/flashing" target="_blank" rel="noopener noreferrer">Flashing guide</a>. Make a backup first (Backup tab); <em>Restore</em> puts your profiles and settings back afterwards.</p>
+      </div>
+    </section>
+  </div>
+  <p class="footer">The health check only reads the machine; <em>Run backflush</em> and the guide’s <em>Write to GaggiMate</em> are the commands here (with the Firmware tab's channel switch and update), and all of them ask first. The live view, the mode and shot buttons are on the <a href="index.html">Dashboard</a>.</p>
+</main>
+<script type="module" src="diagnose-page.js"></script>
+<script type="module" src="pid-page.js"></script>
+<script type="module" src="machine.js"></script>
+<script type="module" src="link-events-card.js"></script>
+<script type="module" src="support-dump.js"></script>
+<script type="module" src="backup-page.js"></script>
+<script type="module" src="firmware-page.js"></script>
+<script src="shell.js"></script>
+</body>
+</html>

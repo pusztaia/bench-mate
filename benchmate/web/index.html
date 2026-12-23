@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#17110d">
+<script>(function(){document.documentElement.dataset.palette='warm';try{var t=localStorage.getItem('gm-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='dark';}})();</script>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="theme-warm.css">
+<link rel="stylesheet" href="ui.css">
+<title>Dashboard · BenchMate</title>
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="BenchMate">
+<meta name="description" content="The GaggiMate live: gauges, temperature, pressure, flow and weight over time, mode and shot buttons, machine state and profiles.">
+<link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+<header class="gm-bar" data-area="dashboard"></header>
+<script src="ui/shell-bar.js"></script>
+<main class="shell" id="main">
+  <div class="dash-top">
+  <div class="live-head">
+    <h1 class="gm-page-title">Dashboard</h1>
+    <div id="statusLine" class="status-line" role="status">Connecting…</div>
+    <div id="modeResult" class="select-result mode-result" role="status"></div>
+  </div>
+  <div class="control-row">
+    <div class="mode-bar" id="modeBar" role="group" aria-label="Machine mode">
+      <button type="button" class="mode-btn" data-mode="0"><svg class="gm-icon mode-ico" aria-hidden="true"><use href="icons/ui.svg#mode-standby"/></svg><span class="mode-txt">Standby</span></button>
+      <button type="button" class="mode-btn" data-mode="1"><svg class="gm-icon mode-ico" aria-hidden="true"><use href="icons/ui.svg#mode-brew"/></svg><span class="mode-txt">Brew</span></button>
+      <button type="button" class="mode-btn" data-mode="2"><svg class="gm-icon mode-ico" aria-hidden="true"><use href="icons/ui.svg#mode-steam"/></svg><span class="mode-txt">Steam</span></button>
+      <button type="button" class="mode-btn" data-mode="3"><svg class="gm-icon mode-ico" aria-hidden="true"><use href="icons/ui.svg#mode-water"/></svg><span class="mode-txt">Hot water</span></button>
+    </div>
+    <button id="shotBtn" class="btn shot-btn" type="button" disabled>Start shot</button>
+  </div>
+  </div>
+
+  <div class="dash-state" id="dashState">
+    <div class="state-banner" id="stateBanner" data-state="offline" data-tone="crit"><i class="gm-dot" id="stateDot" data-tone="crit"></i><b id="stateWord" role="status">Offline</b><span id="stateDetail"></span></div>
+    <section class="post-shot" id="postShot" aria-label="Last shot" hidden>
+      <div class="post-head"><h2>Shot finished</h2><span class="post-profile" id="postProfile"></span><button type="button" class="gm-close" id="postShotClose" aria-label="Dismiss the last shot">✕</button></div>
+      <div class="post-body"><div class="post-figs" id="postFigs"></div><span class="post-links"><a class="gm-btn" id="postMilk" href="milk.html#log" title="Opens Inventory → Milk with the drink buttons ready; nothing is logged until you press one">Log a drink</a><a class="gm-btn" id="postOpen" href="shot-viewer.html">Open in Viewer</a></span></div>
+    </section>
+  </div>
+
+  <div class="live-grid" id="liveGrid">
+
+  <section class="instruments" aria-label="Live gauges">
+    <div class="instrument" data-ro="temp"><div class="instrument-label">Temperature <i class="live-dot" id="liveDot" title="Green: live data from the machine"></i></div><svg id="tempGauge" class="gauge-svg" viewBox="0 0 300 130" role="img" aria-label="Temperature"></svg><div class="temp-state" id="tempState" data-tone="crit" role="status"><span id="tempStateWord">Offline</span></div></div>
+    <div class="instrument" data-ro="pressure"><div class="instrument-label">Pressure</div><svg id="pressureGauge" class="gauge-svg" viewBox="0 0 300 130" role="img" aria-label="Pressure"></svg></div>
+    <div class="instrument" data-ro="flow"><div class="instrument-label">Flow</div><svg id="flowGauge" class="gauge-svg" viewBox="0 0 300 130" role="img" aria-label="Flow"></svg></div>
+    <div class="instrument" data-ro="weight"><div class="instrument-label">Weight</div><svg id="weightGauge" class="gauge-svg" viewBox="0 0 300 130" role="img" aria-label="Weight"></svg></div>
+    <div class="meters" role="group" aria-label="Pump, heater, puck and water">
+      <div class="meter" id="pumpMeter"><span class="meter-label">Pump</span><svg id="pumpGauge" class="gauge-svg" role="img" aria-label="Pump power"></svg></div>
+      <div class="meter" id="heaterMeter"><span class="meter-label">Heater</span><svg id="heaterGauge" class="gauge-svg" role="img" aria-label="Heater duty"></svg></div>
+      <div class="meter" id="puckMeter"><span class="meter-label">Puck flow</span><svg id="puckGauge" class="gauge-svg" role="img" aria-label="Puck flow"></svg></div>
+      <div class="meter" id="waterMeter"><span class="meter-label">Water</span><svg id="waterGauge" class="gauge-svg" role="img" aria-label="Water pumped"></svg></div>
+    </div>
+  </section>
+
+
+    <section class="card history-card" aria-labelledby="historyTitle">
+      <div class="cardHead"><h2 id="historyTitle">Graphs</h2>
+        <div class="shot-strip" aria-live="off">
+          <span class="shot-phase idle" id="shotPhase">No shot running</span>
+          <span class="shot-fig" hidden><span id="shotStepLabel">Phase left</span><b id="shotStep"></b></span>
+          <span class="shot-fig" hidden>Elapsed<b id="shotElapsed"></b></span>
+          <span class="shot-fig" hidden title="To the profile’s planned length; a weight target can end it sooner">Max left<b id="shotLeft"></b></span>
+        </div>
+        <span class="eyebrow" id="historyRange">–</span></div>
+      <span class="shot-bar" aria-hidden="true"><i id="shotBar"></i></span>
+      <div class="cardBody history-body">
+        <div id="historyChart" class="history-chart lanes" role="group" aria-label="Pressure and flow, temperature and weight over time">
+          <section class="lane lane-pf"><div class="lane-head" id="head-pf"></div><span class="shot-fig lane-extra" hidden title="Puck resistance: √bar per ml/s, from the pressure and the flow through the puck">Puck R<b id="shotResistance"></b></span><svg class="lane-plot" id="plot-pf" aria-hidden="true"></svg></section>
+          <section class="lane lane-temp"><div class="lane-head" id="head-temp"></div><svg class="lane-plot" id="plot-temp" aria-hidden="true"></svg></section>
+          <section class="lane lane-w"><div class="lane-head" id="head-w"></div><svg class="lane-plot" id="plot-w" aria-hidden="true"></svg></section>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="dash-lower">
+    <div class="card state-card">
+      <div class="cardHead"><h2>Machine state</h2></div>
+      <div class="cardBody" id="stateBody">
+        <div class="state-grid" id="stateGrid"></div>
+        <div class="process-strip" id="otaStrip" hidden>
+          <div><div class="eyebrow">Firmware update</div><div class="name" id="otaPhase">–</div></div>
+          <div class="elapsed" id="otaProgress">0%</div>
+        </div>
+      </div>
+    </div>
+    <div class="card profiles-card">
+      <div class="cardHead"><h2>Profiles on GaggiMate</h2><button id="syncProfilesBtn" class="btn small" type="button">Refresh from GaggiMate</button></div>
+      <div class="cardBody">
+        <div class="profile-split">
+          <div id="profileList" class="profile-list" role="listbox" aria-label="Profiles on GaggiMate"><div class="empty">Loading profiles…</div></div>
+          <div id="profileBody" class="profile-detail"><div class="empty">Pick a profile to see its curve.</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <p class="footer">Live status is polled, so expect about a second of delay. The machine health check and its cleaning are on <a href="diagnose.html">Diagnose</a>, shot history on <a href="shot-viewer.html">Shots</a>.</p>
+</main>
+<script type="module" src="dashboard-page.js"></script>
+<script src="profile-engine.js"></script>
+<script src="shell.js"></script>
+</body>
+</html>

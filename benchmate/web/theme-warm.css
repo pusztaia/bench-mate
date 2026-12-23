@@ -1,0 +1,41 @@
+/* PROPOSAL (1.5, decision 11): the warm off-white light theme, "Porcelain Warm". Loaded only by ui-specimen.html until the owner approves the swatches.
+   It changes the light theme's neutrals toward warm stone and deepens the green; the data colours keep their hues (flow and crit are one step darker so that
+   they stay AA on the warm sunken surface).
+   Two ways to use it: data-palette="warm" on <html> (with data-theme="light"), or data-palette-scope="warm" on any element (a scoped preview panel).
+   Tokens only; every text pair is checked by tests/test_theme_contrast.py. Derived tokens are re-declared here because a custom property that
+   contains var() is resolved on the element that declares it. */
+:root[data-theme="light"][data-palette="warm"],
+[data-palette-scope="warm"]{
+  color-scheme:light;
+  --gm-bg:#f3f0ea;
+  --gm-surface:#fbfaf7;
+  --gm-surface-2:#f6f3ee;
+  --gm-sunken:#efebe3;
+  --gm-line:#d6d0c4;
+  --gm-line-strong:#7d7366;
+  --gm-text:#241b15;
+  --gm-muted:#554c43;
+  --gm-faint:#62594f;
+  --gm-accent:#a84a08;
+  --gm-accent-strong:#92400e;
+  --gm-on-accent:#ffffff;
+  --gm-pressure:#2f62c9;
+  --gm-flow:#087060;
+  --gm-temp:#bd3e2a;
+  --gm-weight:#7a4cc8;
+  --gm-good:#1f6b4a;
+  --gm-warn:#9a3412;
+  --gm-crit:#b5361f;
+  --gm-info:#2f62c9;
+  --gm-accent-soft:color-mix(in srgb,var(--gm-accent) 11%,transparent);
+  --gm-bar-bg:color-mix(in srgb,var(--gm-bg) 90%,transparent);
+  --gm-neutral:var(--gm-muted);
+  --gm-neutral-soft:color-mix(in srgb,var(--gm-muted) 14%,transparent);
+  --gm-good-soft:color-mix(in srgb,var(--gm-good) 14%,transparent);
+  --gm-warn-soft:color-mix(in srgb,var(--gm-warn) 16%,transparent);
+  --gm-crit-soft:color-mix(in srgb,var(--gm-crit) 13%,transparent);
+  --gm-info-soft:color-mix(in srgb,var(--gm-info) 13%,transparent);
+  --gm-popover:var(--gm-surface-2);
+  --gm-line-focus:var(--gm-accent);
+}
+[data-palette-scope="warm"]{background:var(--gm-bg);color:var(--gm-text)}

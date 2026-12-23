@@ -1,0 +1,62 @@
+# Tools for GaggiMate: profile-gen node deps and the runtime state synced from the machine, not source
+# (also the coffee library: personal inventory, not source)
+benchmate-*/profile-gen/node_modules/
+benchmate-*/profile-gen/coverage/
+benchmate-*/data/profiles/
+benchmate-*/data/shot-archive/
+benchmate-*/data/beans/
+benchmate-*/data/notes/
+benchmate-*/data/settings.json
+benchmate-*/data/cleaning.json
+benchmate-*/data/coaching/
+benchmate-*/data/shots/*.json
+!benchmate-*/data/shots/sample-shot-v1.json
+
+# Python bytecode and tool caches
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# GaggiMate firmware source (its own clone of github.com/jniebuhr/gaggimate): read-only reference, never uploaded
+# (the folder is named after the version it is at, so the pattern covers every version)
+gaggimate-[0-9]*/
+gaggimate-nightly/
+
+# The install scripts (the image build for the Pi, its test and README): they hold the author's Pi address and paths, so they are kept on this computer only, never uploaded
+benchmate-*/scripts/
+
+# Portainer API key for the deploy script: a secret, never committed
+
+# Deep Dive build workspace (copied firmware web source + node_modules); the built bundle is deepdive/
+benchmate-*/deepdive-src/.build/
+
+# the Telegram bot's state (update offset, questionnaire): runtime state, not source
+benchmate-*/data/telegram/
+
+# Claude Code worktrees and the subagent-driven development workspace: local scratch
+.claude/worktrees/
+.superpowers/
+
+# WCR Varieties Catalog (CC BY-NC-ND 4.0): private, never committed
+benchmate-*/data/varieties.json
+benchmate-*/data/varieties-guide.json
+benchmate-*/data/varieties-hu.json
+coffee_types/
+
+# the owner's own data (never committed)
+benchmate-1.*/data_real/
+
+# the code-graph skill: the built graph (rebuilt on demand); config.json is committed
+.code-graph/graph.json
+**/.code-graph/graph.json
+
+# coffee_flavor_wheel: the WCR Sensory Lexicon (all rights reserved) and the text taken from it stay local
+coffee_flavor_wheel/CoffeeWheel/*.pdf
+coffee_flavor_wheel/CoffeeWheel/wcr_lexicon_database.json
+coffee_flavor_wheel/CoffeeWheel/wcr_lexicon_database.js
+coffee_flavor_wheel/CoffeeWheel/coffee_flavor_wheel.json
+coffee_flavor_wheel/CoffeeWheel/build_lexicon.py
+
+# a local copy of the owner's backups (BenchMate full backups, machine backups): private data, never committed
+machine-backup/

@@ -1,0 +1,66 @@
+  .shell{max-width:var(--gm-max);margin:0 auto;padding:0 var(--gm-pad-r) 48px var(--gm-pad-l)}
+  .shell>section,.shell>.kinds{margin-top:16px}
+  /* the first panel is as low as the Beans toolbar (8px + 42px + 8px), so the Inventory switch beside it lines up on all three pages */
+  .gm-first.panel{padding:8px 10px}
+  .setup-panel{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+  .setup-panel .btn{box-sizing:border-box;height:42px;min-height:42px}
+  .setup-panel .setup{flex:1 1 auto;min-width:0}
+  .setup{display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px;padding-left:6px}
+  .setup .lab{font-family:var(--gm-font-display);font-weight:600;font-size:18px}
+  .setup .pick{display:flex;flex-direction:column;min-width:0}
+  .setup .pick small{color:var(--gm-muted);font-size:12px;line-height:1.2}
+  .setup .pick b{font-weight:600;font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+  .setup .pick b.none{font-weight:400;color:var(--gm-faint)}
+  .kinds{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+  @media (min-width:700px){.kinds{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (min-width:1500px){.kinds{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  .kinds .panel-head h2{margin:0;font-family:var(--gm-font-display);font-size:18px}
+  .cards{display:grid;gap:10px}
+  .item{border:1px solid var(--gm-line);border-radius:var(--gm-radius-item);padding:12px 14px;background:var(--gm-surface)}
+  .item.use{border-color:var(--gm-accent);background:var(--gm-accent-soft)}
+  .item h3{margin:0;font-family:var(--gm-font-display);font-size:16px;overflow-wrap:anywhere}
+  .item .facts{margin:2px 0 0;color:var(--gm-muted);font-size:13px}
+  .item .notes{margin:6px 0 0;color:var(--gm-faint);font-size:12.5px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .item .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .item .row .btn{min-height:34px;padding:4px 12px;font-size:13px}
+  .item .use-btn[aria-pressed="true"]{background:var(--gm-accent);color:var(--gm-on-accent);border-color:transparent}
+  .empty{color:var(--gm-faint);font-size:14px;margin:0}
+  .note{margin:10px 0 0;min-height:20px;font-size:14px;color:var(--gm-muted)}
+  .note:empty{display:none}
+  .note.error{color:var(--gm-crit)}
+  .note.ok{color:var(--gm-good)}
+  .hint{font-size:13px;color:var(--gm-faint);line-height:1.45}
+  dialog.form{width:min(480px,calc(100vw - 32px));padding:0;border:1px solid var(--gm-line);border-radius:var(--gm-radius-panel);background:var(--gm-surface);color:var(--gm-text);box-shadow:var(--gm-shadow)}
+  dialog.form::backdrop{background:rgba(0,0,0,.5)}
+  dialog.form form{display:grid;gap:12px;padding:20px 22px 18px}
+  dialog.form h2{margin:0;font-family:var(--gm-font-display);font-size:19px}
+  dialog.form .two-f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  dialog.form .acts{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+  dialog.form textarea{min-height:96px;resize:vertical}
+  @media (min-width:701px){
+    .gm-toprow{display:flex;align-items:center;gap:10px;margin:14px 0 12px}
+    .gm-toprow>.gm-page-head.compact{display:contents}
+    .gm-toprow .gm-page-title{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+    .gm-toprow>.gm-first{order:1;flex:1 1 0;min-width:0;margin:0}
+    .gm-toprow .gm-subnav{order:2;flex:none}
+  }
+  @media (max-width:520px){dialog.form .two-f{grid-template-columns:minmax(0,1fr)}}
+  /* 1.5: from 701 px the setup is ONE row at the height of the switch beside it: the names are cut with an ellipsis (the full name is the tooltip), Import JSON stays at the right of the row */
+  @media(min-width:701px){
+    .setup-panel{flex-wrap:nowrap}
+    .setup-panel .btn{flex:none;margin-left:auto}
+    .setup{flex-wrap:nowrap;overflow:hidden}
+    .setup .lab{flex:none}
+    .setup .pick{flex:0 1 auto;min-width:7ch;max-width:min(26ch,24vw)}
+    .setup .pick b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+  }
+  @media(min-width:701px) and (max-width:1000px){   /* narrower: the names are shown in full, the setup takes a second line if it must (Import JSON stays at the right) */
+    .setup{flex-wrap:wrap;overflow:visible}
+    .setup .pick{flex:none;max-width:none}
+    .setup .pick b{white-space:normal;overflow-wrap:anywhere}
+  }
+  @media(min-width:701px) and (max-width:1279px){   /* an iPad: the area switch above, the setup under it across the whole width (side by side it was squeezed) */
+    .gm-toprow{flex-wrap:wrap}
+    .gm-toprow .gm-subnav{order:1;margin-left:auto}
+    .gm-toprow>.gm-first{order:2;flex:1 1 100%}
+  }

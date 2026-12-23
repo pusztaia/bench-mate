@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>UI specimen · BenchMate</title>
+<meta name="description" content="Developer page: every shared component of the 1.5 design system in both themes, both densities and the proposed warm light palette. Not linked from the app.">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<script>(function(){try{var t=localStorage.getItem('gm-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t;var s=JSON.parse(localStorage.getItem('gm-specimen')||'{}');if(s.palette==='warm')document.documentElement.dataset.palette='warm';if(s.density==='comfortable'||s.density==='compact')document.documentElement.dataset.density=s.density;}catch(e){document.documentElement.dataset.theme='dark';}})();</script>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="theme-warm.css">
+<link rel="stylesheet" href="ui.css">
+<style>
+  /* the specimen's own layout only: tokens, no colour literals */
+  body{padding-left:var(--gm-pad-l);padding-right:var(--gm-pad-r);padding-bottom:var(--gm-space-7)}
+  .sp-bar{position:sticky;top:0;z-index:40;margin:0 calc(-1 * var(--gm-pad-l)) var(--gm-space-5) calc(-1 * var(--gm-pad-r));padding:var(--gm-space-3) var(--gm-pad-r) var(--gm-space-3) var(--gm-pad-l);padding-top:max(var(--gm-space-3),var(--gm-safe-t));
+    background:var(--gm-bar-bg);-webkit-backdrop-filter:saturate(1.2) blur(12px);backdrop-filter:saturate(1.2) blur(12px);border-bottom:1px solid var(--gm-line)}
+  .sp-bar h1{margin:0 0 var(--gm-space-2);font-family:var(--gm-font-display);font-size:var(--gm-fs-heading)}
+  .sp-controls{display:flex;flex-wrap:wrap;gap:var(--gm-space-2) var(--gm-space-4);align-items:center}
+  .sp-controls label{font-size:var(--gm-fs-micro);color:var(--gm-muted);display:flex;align-items:center;gap:var(--gm-space-2)}
+  .gm-tab[aria-pressed="true"]{background:var(--gm-seg-thumb);color:var(--gm-seg-thumb-text);box-shadow:var(--gm-seg-shadow)}
+  .sp-main{max-width:var(--gm-max);margin:0 auto}
+  .sp-frame{margin:0 auto;max-width:var(--sp-w,none);display:grid;gap:var(--gm-space-6)}
+  .sp-sec{display:grid;gap:var(--gm-gap)}
+  .sp-sec>h2{margin:0;padding-top:var(--gm-space-3);border-top:1px solid var(--gm-line);font-family:var(--gm-font-display);font-size:var(--gm-fs-heading)}
+  .sp-note{margin:0;max-width:70ch;font-size:var(--gm-fs-small);color:var(--gm-muted)}
+  .sp-row{display:flex;flex-wrap:wrap;gap:var(--gm-space-3);align-items:center}
+  .sp-sw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:var(--gm-space-2)}
+  .sp-sw{display:grid;grid-template-columns:36px minmax(0,1fr);gap:0 var(--gm-space-2);align-items:center;padding:var(--gm-space-2);border:1px solid var(--gm-line);border-radius:var(--gm-radius-item);background:var(--gm-surface);font-size:var(--gm-fs-micro)}
+  .sp-sw i{grid-row:span 2;display:block;width:36px;height:36px;border-radius:var(--gm-radius-item);border:1px solid var(--gm-line-strong);background:var(--sp-c)}
+  .sp-sw code{font-size:var(--gm-fs-micro);overflow:hidden;text-overflow:ellipsis}
+  .sp-sw span{color:var(--gm-muted);font-variant-numeric:tabular-nums}
+  .sp-aa{font-weight:700;color:var(--gm-good)}.sp-aa[data-fail]{color:var(--gm-crit)}
+  .sp-cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:var(--gm-space-4)}
+  .sp-cmp>div{padding:var(--gm-space-4);border:1px solid var(--gm-line);border-radius:var(--gm-radius-panel);background:var(--gm-bg);color:var(--gm-text);display:grid;gap:var(--gm-gap);align-content:start}
+  .sp-cmp h3{margin:0;font-size:var(--gm-fs-small);color:var(--gm-muted);font-weight:600}
+  .sp-box{display:grid;place-items:center;min-height:56px;padding:var(--gm-space-2);border:1px solid var(--gm-line);background:var(--gm-surface);font-size:var(--gm-fs-micro);color:var(--gm-muted)}
+  .sp-chart{width:100%;height:auto;background:var(--gm-surface);border:1px solid var(--gm-line);border-radius:var(--gm-radius-panel)}
+  .sp-dock-demo .gm-dock{position:static}
+  .sp-phone{max-width:420px;border:1px solid var(--gm-line-strong);border-radius:var(--gm-radius-dialog);overflow:hidden}
+  .sp-demo-cell{min-width:0;padding:var(--gm-space-3);border:1px dashed var(--gm-line);border-radius:var(--gm-radius-item)}
+  .sp-demo-cell>h3{margin:0 0 var(--gm-space-2);font-size:var(--gm-fs-micro);color:var(--gm-muted);font-weight:600}
+</style>
+</head>
+<body>
+<header class="sp-bar">
+  <h1>UI specimen <span class="gm-micro">· 1.5 design system, developer page (not linked from the app)</span></h1>
+  <div class="sp-controls" id="spControls">
+    <div class="gm-tabs" role="group" aria-label="Theme"><button class="gm-tab" type="button" data-set="theme" data-v="system">System</button><button class="gm-tab" type="button" data-set="theme" data-v="light">Porcelain</button><button class="gm-tab" type="button" data-set="theme" data-v="dark">Espresso</button></div>
+    <div class="gm-tabs" role="group" aria-label="Light palette"><button class="gm-tab" type="button" data-set="palette" data-v="current">Current</button><button class="gm-tab" type="button" data-set="palette" data-v="warm">Warm (proposal)</button></div>
+    <div class="gm-tabs" role="group" aria-label="Density"><button class="gm-tab" type="button" data-set="density" data-v="auto">Auto</button><button class="gm-tab" type="button" data-set="density" data-v="comfortable">Comfortable</button><button class="gm-tab" type="button" data-set="density" data-v="compact">Compact</button></div>
+    <div class="gm-tabs" role="group" aria-label="Frame width"><button class="gm-tab" type="button" data-set="width" data-v="fit">Fit</button><button class="gm-tab" type="button" data-set="width" data-v="440">440</button><button class="gm-tab" type="button" data-set="width" data-v="820">820</button><button class="gm-tab" type="button" data-set="width" data-v="1180">1180</button></div>
+  </div>
+</header>
+
+<main class="sp-main" id="main"><div class="sp-frame" id="frame">
+
+  <p class="sp-note">Container queries (tables, cards) follow the <b>frame width</b> above; media queries (dialog to sheet, dock, drawer, density default) follow the <b>window</b>. Resize the window or use the device emulation to see those. The warm palette only applies in the Porcelain theme.</p>
+
+  <section class="sp-sec" aria-labelledby="h-colour"><h2 id="h-colour">Colour tokens</h2>
+    <p class="sp-note">Resolved colours of the current theme and palette. The ratio is text colour on <code>--gm-surface</code> (AA needs 4.5, the data colours as text too).</p>
+    <div class="sp-sw-grid" id="swatches"></div>
+  </section>
+
+  <section class="sp-sec" aria-labelledby="h-cmp"><h2 id="h-cmp">Light palette: current and warm, side by side</h2>
+    <p class="sp-note">The left panel uses whatever theme the page is in; the right one is the warm Porcelain proposal in a scoped panel. Set the theme to Porcelain for a like-for-like comparison.</p>
+    <div class="sp-cmp"><div id="cmpCurrent"><h3>Current (page theme)</h3></div><div id="cmpWarm" data-palette-scope="warm"><h3>Warm Porcelain (proposal)</h3></div></div>
+    <template id="cmpTpl">
+      <div class="gm-card"><div class="gm-card__head"><h4 class="gm-card__title" style="margin:0">Kirinyaga PB</h4><span class="gm-chip gm-chip--status" data-tone="good"><i class="gm-dot" data-tone="good"></i>Peak · 16 d</span></div>
+        <div class="gm-card__body gm-stack"><div class="gm-stats"><div class="gm-stat"><span class="gm-stat__label">Temperature</span><span class="gm-stat__value" data-series="temp">93.0<span class="gm-stat__unit">°C</span></span></div><div class="gm-stat"><span class="gm-stat__label">Pressure</span><span class="gm-stat__value" data-series="pressure">8.9<span class="gm-stat__unit">bar</span></span></div></div>
+        <div class="gm-cluster"><button class="gm-btn gm-btn--primary" type="button">Start shot</button><button class="gm-btn" type="button">Create profile</button><button class="gm-btn gm-btn--quiet" type="button">Details</button></div>
+        <div class="gm-notice" data-tone="warn" role="note"><i class="gm-dot" data-tone="warn"></i><span>Open bag, 9 days: use within a week.</span></div></div></div>
+    </template>
+  </section>
+
+  <section class="sp-sec" aria-labelledby="h-type"><h2 id="h-type">Typography</h2>
+    <div class="gm-stack">
+      <div class="gm-display">93.0 <span class="gm-stat__unit">°C · display</span></div>
+      <div class="gm-title">Page title · Shots → Viewer</div>
+      <div class="gm-heading">Card heading · Shot chart</div>
+      <p style="margin:0;font-size:var(--gm-fs-body)">Body text, 15 px: the sentence a person reads, with a figure like 38.6 g or 1:2.14 in tabular numerals.</p>
+      <p class="gm-small" style="margin:0">Small, 13 px: labels, table body, helper text.</p>
+      <p class="gm-micro" style="margin:0">Micro, 12 px: units, axis labels, footnotes (never smaller).</p>
+    </div>
+  </section>
+
+  <section class="sp-sec" aria-labelledby="h-space"><h2 id="h-space">Spacing, radii, elevation</h2>
+    <div class="sp-row">
+      <div class="sp-box" style="width:var(--gm-space-1)"></div><div class="sp-box" style="width:var(--gm-space-2)"></div><div class="sp-box" style="width:var(--gm-space-3)"></div><div class="sp-box" style="width:var(--gm-space-4)"></div><div class="sp-box" style="width:var(--gm-space-5)"></div><div class="sp-box" style="width:var(--gm-space-6)"></div><div class="sp-box" style="width:var(--gm-space-7)"></div><span class="gm-micro">4 · 8 · 12 · 16 · 24 · 32 · 48</span>
+    </div>
+    <div class="sp-row">
+      <div class="sp-box" style="width:96px;border-radius:var(--gm-radius-control)">control 6</div><div class="sp-box" style="width:96px;border-radius:var(--gm-radius-panel)">panel 8</div><div class="sp-box" style="width:96px;border-radius:var(--gm-radius-dialog)">dialog 12</div>
+      <div class="sp-box" style="width:96px">E1 flat</div><div class="sp-box" style="width:96px;box-shadow:var(--gm-shadow-soft);background:var(--gm-popover)">E2 popover</div><div class="sp-box" style="width:96px;box-shadow:var(--gm-shadow);background:var(--gm-popover)">E3 dialog</div>
+    </div>
+  </section>
+
+  <section class="sp-sec" aria-labelledby="h-btn"><h2 id="h-btn">Button</h2>
+    <p class="sp-note">One filled primary action per view and state. <b>Write</b> is every action that writes to the GaggiMate (the confirmation dialog stays). <b>Machine</b> is 48 px.</p>
+    <div class="sp-row"><button class="gm-btn gm-btn--primary" type="button">Primary</button><button class="gm-btn" type="button">Secondary</button><button class="gm-btn gm-btn--quiet" type="button">Quiet</button><button class="gm-btn gm-btn--danger" type="button">Delete</button><button class="gm-btn gm-btn--write" type="button">Send to GaggiMate</button><button class="gm-btn gm-btn--machine gm-btn--primary" type="button">Start shot</button><button class="gm-btn gm-btn--sm" type="button">Small</button>
+      <button class="gm-btn" type="button" aria-label="Settings"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#settings"/></svg></button></div>
+    <div class="sp-row"><button class="gm-btn gm-btn--primary" type="button" disabled>Disabled</button><button class="gm-btn" type="button" aria-busy="true">Saving</button><button class="gm-btn" type="button" aria-disabled="true">Aria-disabled</button></div>
+  </section>
+
+  <section class="sp-sec" aria-labelledby="h-field"><h2 id="h-field">Field</h2>
+    <div class="gm-grid" style="--gm-grid-min:220px">
+      <div class="gm-field"><label class="gm-field__label" for="f1">Profile name</label><input class="gm-field__control" id="f1" value="Kirinyaga PB B68"><span class="gm-field__help">Shown on the machine.</span></div>
+      <div class="gm-field"><label class="gm-field__label" for="f2">Dose</label><span class="gm-field__wrap"><input class="gm-field__control" id="f2" inputmode="decimal" value="18.0"><span class="gm-field__unit">g</span></span></div>
+      <div class="gm-field"><label class="gm-field__label" for="f3">Roast</label><select class="gm-field__control" id="f3"><option>Light</option><option selected>Medium-Light</option><option>Medium</option></select></div>
+      <div class="gm-field" data-invalid="true"><label class="gm-field__label" for="f4">Ratio</label><input class="gm-field__control" id="f4" value="0" aria-invalid="true" aria-describedby="f4e"><span class="gm-field__error" id="f4e">Enter a ratio between 1:1 and 1:5.</span></div>
+      <div class="gm-field"><label class="gm-field__label" for="f5">Notes</label><textarea class="gm-field__control" id="f5" rows="2">jammy, long finish</textarea></div>
+      <div class="gm-field"><label class="gm-field__label" for="f6">Read only</label><input class="gm-field__control" id="f6" value="shot-000257" readonly></div>
+    </div>
+  </section>
+
+  <section class="sp-sec" aria-labelledby="h-nav"><h2 id="h-nav">Tabs, chips, tags, scales</h2>
+    <div class="sp-row"><nav class="gm-tabs" aria-label="Shots (page tabs: links)"><a class="gm-tab" href="#h-nav" aria-current="page">Viewer</a><a class="gm-tab" href="#h-nav">Analysis</a><a class="gm-tab" href="#h-nav">Insights</a></nav>
+      <div class="gm-tabs" role="tablist" aria-label="View tabs"><button class="gm-tab" role="tab" aria-selected="true" type="button">Phases</button><button class="gm-tab" role="tab" aria-selected="false" type="button">Notes</button><button class="gm-tab" role="tab" aria-selected="false" type="button">Diagnosis</button><button class="gm-tab" role="tab" aria-selected="false" type="button">PID</button></div></div>
+    <div class="gm-chips"><button class="gm-chip" type="button" aria-pressed="true">Tall <span class="gm-chip__count">12</span></button><button class="gm-chip" type="button" aria-pressed="false">Dwarf/Compact <span class="gm-chip__count">8</span></button><span class="gm-chip gm-chip--status" data-tone="good"><i class="gm-dot" data-tone="good"></i>Ready</span><span class="gm-chip gm-chip--status" data-tone="warn"><i class="gm-dot" data-tone="warn"></i>Heating</span><span class="gm-chip gm-chip--status" data-tone="crit"><i class="gm-dot" data-tone="crit"></i>Offline</span><span class="gm-chip gm-chip--status"><i class="gm-dot"></i>Idle</span></div>
+    <div class="sp-row"><span class="gm-tag" data-kind="calculated">calculated</span><span class="gm-tag" data-kind="model">model</span><span class="gm-tag" data-kind="reference">reference</span><span class="gm-tag" data-kind="recommended">recommended</span><span class="gm-tag" data-kind="observed">observed, last 30 days</span></div>
+    <div class="sp-row"><span class="gm-scale" data-tone="good" role="img" aria-label="Rust resistance: intermediate"><i class="on"></i><i class="on"></i><i></i></span><span class="gm-scale" data-tone="crit" role="img" aria-label="Nematode: susceptible"><i class="on"></i><i></i><i></i></span><span class="gm-scale" role="img" aria-label="Quality: very good"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></div>
+    <div role="radiogroup" aria-label="My rating" class="gm-rating"><button type="button" role="radio" aria-checked="false">1</button><button type="button" role="radio" aria-checked="false">2</button><button type="button" role="radio" aria-checked="false">3</button><button type="button" role="radio" aria-checked="false">4</button><button type="button" role="radio" aria-checked="false">5</button><button type="button" role="radio" aria-checked="false">6</button><button type="button" role="radio" aria-checked="false">7</button><button type="button" role="radio" aria-checked="true">8</button><button type="button" role="radio" aria-checked="false">9</button><button type="button" role="radio" aria-checked="false">10</button></div>
+  </section>
+
+  <section class="sp-sec" aria-labelledby="h-stat"><h2 id="h-stat">Stat tiles and cards</h2>
+    <div class="gm-stats">
+      <div class="gm-stat gm-stat--display"><span class="gm-stat__label"><i class="gm-dot" data-tone="good"></i>Temperature</span><span class="gm-stat__value" data-series="temp">93.0<span class="gm-stat__unit">°C</span></span><span class="gm-stat__hint">target 93.0</span></div>
+      <div class="gm-stat"><span class="gm-stat__label">Yield</span><span class="gm-stat__value" data-series="weight">38.6<span class="gm-stat__unit">g</span></span><span class="gm-stat__hint">1 : 2.14</span></div>
+      <div class="gm-stat"><span class="gm-stat__label">Time</span><span class="gm-stat__value">31.4<span class="gm-stat__unit">s</span></span></div>
+      <div class="gm-stat"><span class="gm-stat__label">Technical <span class="gm-tag" data-kind="calculated">calculated</span></span><span class="gm-stat__value">100</span></div>
+    </div>
+    <div class="gm-grid" style="--gm-grid-min:260px">
+      <article class="gm-card"><div class="gm-card__head"><h3 class="gm-card__title">Card with foot</h3><span class="gm-card__sub">sub line</span></div><div class="gm-card__body"><p class="gm-small" style="margin:0">Flat card: 1 px line, no shadow. The inner block is sunken.</p><div class="gm-sunken" style="margin-top:var(--gm-space-3)">Sunken block</div></div><div class="gm-card__foot"><span class="gm-micro">footer text</span><button class="gm-btn gm-btn--sm" type="button">Action</button></div></article>
+      <article class="gm-card"><div class="gm-card__head"><h3 class="gm-card__title">Empty state</h3></div><div class="gm-card__body"><div class="gm-empty"><span class="gm-empty__title">No shots yet</span><span>Sync with the machine to see its shots here.</span><button class="gm-btn gm-btn--primary" type="button">Sync with GaggiMate</button></div></div></article>
+    </div>
+  </section>
+
+  <section class="sp-sec" aria-labelledby="h-tbl"><h2 id="h-tbl">Table and list</h2>
+    <p class="sp-note">The table becomes key / value rows when its container is narrower than 480 px (use the 440 frame).</p>
+    <div class="gm-table-wrap"><table class="gm-table gm-table--stack"><caption class="gm-sr">Phase table</caption>
+      <thead><tr><th scope="col">Phase</th><th scope="col" class="num" aria-sort="descending">Time<small>s</small></th><th scope="col" class="num">Pressure avg<small>bar</small></th><th scope="col" class="num">Flow avg<small>ml/s</small></th><th scope="col" class="num">Weight<small>g</small></th></tr></thead>
+      <tbody><tr><td data-label="Phase">Tea Wetting</td><td class="num" data-label="Time (s)">4.0</td><td class="num" data-label="Pressure avg (bar)">0.8</td><td class="num" data-label="Flow avg (ml/s)">5.1</td><td class="num" data-label="Weight (g)">7.6</td></tr>
+        <tr aria-selected="true"><td data-label="Phase">Black Tea Extraction</td><td class="num" data-label="Time (s)">17.5</td><td class="num" data-label="Pressure avg (bar)">2.8</td><td class="num" data-label="Flow avg (ml/s)">2.1</td><td class="num" data-label="Weight (g)">28.9</td></tr></tbody>
+      <tfoot><tr><td data-label="Phase">Shot</td><td class="num" data-label="Time (s)">39.9</td><td class="num" data-label="Pressure avg (bar)">2.3</td><td class="num" data-label="Flow avg (ml/s)">2.2</td><td class="num" data-label="Weight (g)">42.9</td></tr></tfoot></table></div>
+    <ul class="gm-list" aria-label="Shots" style="max-width:520px">
+      <li><button class="gm-list__item" type="button" aria-selected="true"><span class="gm-list__main"><span class="gm-list__title">shot 257 · Huila lever 9 bar</span><span class="gm-list__meta">12 Nov, 01:46 · 31.4 s · 38.6 g</span></span><span class="gm-chip gm-chip--status" data-tone="good"><i class="gm-dot" data-tone="good"></i>100</span></button></li>
+      <li><button class="gm-list__item" type="button" aria-selected="false"><span class="gm-list__main"><span class="gm-list__title">shot 256 · Kirinyaga PB B68</span><span class="gm-list__meta">11 Nov, 01:22 · 35.4 s · 42.6 g</span></span><span class="gm-chip gm-chip--status" data-tone="warn"><i class="gm-dot" data-tone="warn"></i>82</span></button></li>
+    </ul>
+  </section>
+
+  <section class="sp-sec" aria-labelledby="h-note"><h2 id="h-note">Notice, popover</h2>
+    <div class="gm-stack">
+      <div class="gm-notice" data-tone="info" role="status"><i class="gm-dot" data-tone="info"></i><span><span class="gm-notice__title">Synced</span>14 shots, newest shot 257.</span></div>
+      <div class="gm-notice" data-tone="good" role="status"><i class="gm-dot" data-tone="good"></i><span>Profile saved.</span></div>
+      <div class="gm-notice" data-tone="warn" role="status"><i class="gm-dot" data-tone="warn"></i><span><span class="gm-notice__title">Backflush due</span>12 shots since the last one.</span></div>
+      <div class="gm-notice" data-tone="crit" role="alert"><i class="gm-dot" data-tone="crit"></i><span><span class="gm-notice__title">The machine is offline</span>Controls are disabled until it answers. Nothing is queued or sent later.</span></div>
+      <span class="gm-popover">Chart tooltip: <b>t 12.4 s</b> · pressure 8.9 bar · flow 2.1 ml/s · phase 3 Gentle Ramp</span>
+    </div>
+  </section>
+
+  <section class="sp-sec" aria-labelledby="h-ovl"><h2 id="h-ovl">Dialog, sheet, drawer, dock</h2>
+    <div class="sp-row"><button class="gm-btn" type="button" data-open="dlg">Open dialog</button><button class="gm-btn" type="button" data-open="sheet">Open sheet</button><button class="gm-btn" type="button" id="drawerBtn" aria-controls="drawer" aria-expanded="false">Open drawer</button></div>
+    <div class="gm-split gm-split--side-first" style="min-height:160px">
+      <aside class="gm-drawer" id="drawer" data-open="false" aria-label="Shot navigator"><div class="gm-card__head"><h3 class="gm-card__title">Shot navigator</h3><button class="gm-btn gm-btn--quiet" type="button" id="drawerClose">Close</button></div><div class="gm-card__body gm-small">Persistent from 960 px; below it slides in from the left over a scrim.</div></aside>
+      <div class="gm-scrim" id="scrim"></div>
+      <div class="gm-sunken gm-small">Main content next to the drawer (960 px and wider).</div>
+    </div>
+    <div class="sp-phone sp-dock-demo"><div class="gm-dock" role="group" aria-label="Machine controls"><button class="gm-btn gm-btn--machine" type="button">Brew</button><button class="gm-btn gm-btn--machine gm-btn--primary" type="button">Start shot</button><button class="gm-btn gm-btn--machine gm-btn--danger" type="button">Stop</button></div></div>
+    <p class="sp-note">The dock sits above the phone's tab bar under 600 px (sticky) and is a card from 600 px; machine controls are 48 px with 12 px gaps. Confirmations stay as they are; nothing is queued.</p>
+  </section>
+
+  <section class="sp-sec" aria-labelledby="h-chart"><h2 id="h-chart">Chart conventions</h2>
+    <p class="sp-note">Measured: solid. Target / setpoint: the same colour, dashed. Model estimate: dotted and thicker. Phase bands: sunken. All text 12 px, muted, tabular.</p>
+    <svg class="sp-chart" viewBox="0 0 640 220" role="img" aria-label="Sample chart: pressure and flow with a dashed target, a dotted model estimate and two phase bands">
+      <rect class="gm-chart-band" x="90" y="10" width="110" height="170"/><rect class="gm-chart-band" x="360" y="10" width="140" height="170"/>
+      <g class="gm-chart-grid"><line x1="50" y1="30" x2="620" y2="30"/><line x1="50" y1="80" x2="620" y2="80"/><line x1="50" y1="130" x2="620" y2="130"/><line x1="50" y1="180" x2="620" y2="180"/></g>
+      <g class="gm-chart-text"><text x="8" y="34">9</text><text x="8" y="84">6</text><text x="8" y="134">3</text><text x="8" y="184">0 bar</text><text x="90" y="205">5 s</text><text x="300" y="205">15 s</text><text x="540" y="205">30 s</text></g>
+      <polyline class="gm-series" data-series="pressure" points="50,180 90,150 130,120 170,110 230,60 300,52 380,50 460,56 540,70 620,78"/>
+      <polyline class="gm-series" data-series="pressure" data-kind="target" points="50,180 90,150 130,125 170,110 230,55 300,50 380,50 460,60 540,72 620,80"/>
+      <polyline class="gm-series" data-series="flow" points="50,180 90,120 130,112 170,150 230,120 300,128 380,126 460,134 540,140 620,150"/>
+      <polyline class="gm-series" data-series="flow" data-kind="model" points="50,178 100,124 150,126 200,140 260,126 320,128 400,128 480,136 560,144 620,152"/>
+    </svg>
+    <div class="gm-chips"><button class="gm-chip" type="button" aria-pressed="true">Pressure</button><button class="gm-chip" type="button" aria-pressed="true">Flow</button><button class="gm-chip" type="button" aria-pressed="true">Target</button><button class="gm-chip" type="button" aria-pressed="false">Weight</button><span class="gm-tag" data-kind="model">flow: model</span></div>
+  </section>
+
+  <section class="sp-sec" aria-labelledby="h-lay"><h2 id="h-lay">Layout primitives</h2>
+    <div class="gm-split"><div class="gm-sunken gm-small">.gm-split main (minmax(0,1fr))</div><div class="gm-sunken gm-small">side 280–360 px from 960 px</div></div>
+    <div class="gm-grid" style="--gm-grid-min:140px"><div class="gm-sunken gm-small">.gm-grid 1</div><div class="gm-sunken gm-small">2</div><div class="gm-sunken gm-small">3</div><div class="gm-sunken gm-small">4</div></div>
+  </section>
+
+</div></main>
+
+<dialog class="gm-dialog" id="dlg" aria-labelledby="dlgT"><div class="gm-dialog__handle"></div>
+  <div class="gm-dialog__head"><h2 class="gm-dialog__title" id="dlgT">Delete this profile?</h2><form method="dialog"><button class="gm-btn gm-btn--quiet" aria-label="Close">✕</button></form></div>
+  <div class="gm-dialog__body"><p class="gm-small" style="margin:0">The header never scrolls; below 600 px this dialog is a bottom sheet. A long body scrolls inside.</p><div class="gm-notice" data-tone="warn" style="margin-top:var(--gm-space-3)"><i class="gm-dot" data-tone="warn"></i><span>This also removes it from the machine if you tick the box.</span></div></div>
+  <form method="dialog" class="gm-dialog__foot"><button class="gm-btn">Cancel</button><button class="gm-btn gm-btn--danger gm-btn--write">Delete</button></form></dialog>
+<dialog class="gm-dialog gm-dialog--sheet" id="sheet" aria-labelledby="shT"><div class="gm-dialog__handle"></div>
+  <div class="gm-dialog__head"><h2 class="gm-dialog__title" id="shT">Filters</h2><form method="dialog"><button class="gm-btn gm-btn--quiet" aria-label="Close">✕</button></form></div>
+  <div class="gm-dialog__body gm-stack"><div class="gm-chips"><button class="gm-chip" type="button" aria-pressed="true">Good</button><button class="gm-chip" type="button" aria-pressed="false">Very good</button><button class="gm-chip" type="button" aria-pressed="false">Exceptional</button></div></div>
+  <form method="dialog" class="gm-dialog__foot"><button class="gm-btn gm-btn--primary">Show 12 results</button></form></dialog>
+
+<script type="module" src="ui-specimen.js"></script>
+</body>
+</html>

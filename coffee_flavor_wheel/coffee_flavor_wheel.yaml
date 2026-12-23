@@ -1,0 +1,190 @@
+# Coffee Flavor Wheel
+# Structure: category -> (subcategories ->) notes, each with a hex color
+# Colors are approximations picked by eye from the source image.
+# Note: bergamot, hops, black tea and green tea sit on the Floral/Veggie
+# border on the source image; placed under Veggie here.
+
+flavor_wheel:
+  fruity:
+    color: "#C73B5F"
+    subcategories:
+      citrus:
+        color: "#F3E66B"
+        notes:
+          - {name: lemon & lemonade, color: "#F7E84A"}
+          - {name: lime, color: "#6BAF3C"}
+          - {name: grapefruit, color: "#F2D24C"}
+          - {name: clementine, color: "#F5E07A"}
+          - {name: tangerine, color: "#F5C9A0"}
+          - {name: mandarin orange, color: "#F59A6B"}
+          - {name: orange, color: "#F07C3A"}
+      apple:
+        color: "#A8C64A"
+        notes:
+          - {name: green apple, color: "#B8D9A0"}
+          - {name: red apple, color: "#E0303C"}
+      melon:
+        color: "#8DC66A"
+        notes:
+          - {name: watermelon, color: "#E8434F"}
+          - {name: honeydew, color: "#6DB04E"}
+          - {name: cantaloupe, color: "#D5E86A"}
+      grape:
+        color: "#8A4FA6"
+        notes:
+          - {name: white grape, color: "#F2EFD0"}
+          - {name: green grape, color: "#D3E6A0"}
+          - {name: red grape, color: "#C77D9A"}
+          - {name: concord grape, color: "#6F4A8E"}
+          - {name: wine, color: "#C04A7C"}
+      tropical_fruit:
+        color: "#EEEA6A"
+        notes:
+          - {name: lychee, color: "#F5EDE0"}
+          - {name: star fruit, color: "#F7EFA0"}
+          - {name: tamarind, color: "#C9DCEF"}
+          - {name: passion fruit, color: "#F3D47A"}
+          - {name: pineapple, color: "#F5E7A0"}
+          - {name: mango, color: "#F7B34C"}
+          - {name: papaya, color: "#F5C3A0"}
+          - {name: kiwi, color: "#A9C77A"}
+          - {name: banana, color: "#F7E8A0"}
+          - {name: coconut, color: "#F4F0E6"}
+      stone_fruit:
+        color: "#F5C9A0"
+        notes:
+          - {name: peach, color: "#F6B26B"}
+          - {name: nectarine, color: "#F39C4E"}
+          - {name: apricot, color: "#F5A85A"}
+          - {name: plum, color: "#E86FB0"}
+          - {name: cherry, color: "#D9324A"}
+          - {name: black cherry, color: "#8E2F4A"}
+      berry:
+        color: "#2E3A6E"
+        notes:
+          - {name: cranberry, color: "#C2304E"}
+          - {name: raspberry, color: "#E8358A"}
+          - {name: strawberry, color: "#D6303F"}
+          - {name: blueberry, color: "#3F6FCF"}
+          - {name: red currant, color: "#E04A5A"}
+          - {name: black currant, color: "#4A3F6E"}
+      dried_fruit:
+        color: "#5B8FD1"
+        notes:
+          - {name: golden raisin, color: "#E8C27A"}
+          - {name: raisin, color: "#6E4A7A"}
+          - {name: dried fig, color: "#9A7FB8"}
+          - {name: dried dates, color: "#7A5A8E"}
+          - {name: prune, color: "#3E2F5E"}
+
+  chocolaty:
+    color: "#9C7A5B"
+    notes:
+      - {name: cacao nibs, color: "#6E5A5A"}
+      - {name: dark chocolate, color: "#4A3328"}
+      - {name: bakers chocolate, color: "#5A3A2E"}
+      - {name: bitter chocolate, color: "#6B4636"}
+      - {name: cocoa powder, color: "#A0785A"}
+      - {name: milk chocolate, color: "#C49A7A"}
+
+  sweet:
+    color: "#FBF3C7"
+    notes:
+      - {name: vanilla, color: "#F7F0D5"}
+      - {name: nougat, color: "#EFE3C2"}
+      - {name: honey, color: "#F2C14E"}
+      - {name: butter, color: "#F6E7A0"}
+      - {name: cream, color: "#FAF4E4"}
+      - {name: marshmallow, color: "#FBF7F0"}
+      - {name: sugar cane, color: "#EFE6C7"}
+      - {name: brown sugar, color: "#C88A5A"}
+      - {name: caramel, color: "#D58A3A"}
+      - {name: maple syrup, color: "#B8692E"}
+      - {name: molasses, color: "#5A3A2A"}
+      - {name: cola, color: "#4A2E26"}
+
+  nutty:
+    color: "#F7DCAA"
+    notes:
+      - {name: walnut, color: "#8A6A4E"}
+      - {name: peanut, color: "#D9B07A"}
+      - {name: cashew, color: "#F2E2C0"}
+      - {name: pecan, color: "#A8714A"}
+      - {name: hazelnut, color: "#C08A5A"}
+      - {name: almond, color: "#E8CFA0"}
+
+  grain:
+    color: "#E8D8B4"
+    notes:
+      - {name: sweet bread pastry, color: "#F2D3A0"}
+      - {name: granola, color: "#C99A5E"}
+      - {name: graham cracker, color: "#D9A86A"}
+      - {name: rye, color: "#A8865E"}
+      - {name: wheat, color: "#E8C98A"}
+      - {name: barley, color: "#DCC08A"}
+      - {name: fresh bread, color: "#E6B97A"}
+
+  roasty:
+    color: "#A79F9E"
+    notes:
+      - {name: toast, color: "#C8A060"}
+      - {name: burnt sugar, color: "#6A4A30"}
+      - {name: smokey, color: "#8A8580"}
+      - {name: carbon, color: "#2E3A44"}
+
+  spice:
+    color: "#EE9AA1"
+    notes:
+      - {name: black pepper, color: "#3A3A3A"}
+      - {name: white pepper, color: "#E8E2D0"}
+      - {name: cinnamon, color: "#B8642E"}
+      - {name: coriander, color: "#D8C79A"}
+      - {name: ginger, color: "#E0B060"}
+      - {name: nutmeg, color: "#A0704A"}
+      - {name: curry, color: "#E0A830"}
+      - {name: licorice-anise, color: "#2E2E2E"}
+      - {name: clove, color: "#6A4A3E"}
+
+  savory:
+    color: "#E0585A"
+    notes:
+      - {name: leathery, color: "#9A5A3A"}
+      - {name: meat-like, color: "#8A3A3A"}
+      - {name: soy sauce, color: "#5A3A2E"}
+      - {name: sundried tomato, color: "#C8403A"}
+      - {name: tomato, color: "#E0302E"}
+
+  veggie:
+    color: "#A9BE5A"
+    notes:
+      - {name: bergamot, color: "#F2C46A"}
+      - {name: hops, color: "#D9C77A"}
+      - {name: black tea, color: "#5A4A3A"}
+      - {name: green tea, color: "#A8B86A"}
+      - {name: mint, color: "#9FDCB0"}
+      - {name: sage, color: "#9AAA80"}
+      - {name: dill, color: "#B8C96A"}
+      - {name: grassy, color: "#7CC45A"}
+      - {name: snow pea, color: "#CDE6A8"}
+      - {name: sweet pea, color: "#A9D07A"}
+      - {name: mushroom, color: "#A8906E"}
+      - {name: squash, color: "#F2D44A"}
+      - {name: green pepper, color: "#4E8A4A"}
+      - {name: olive, color: "#7A8A3E"}
+      - {name: leafy green, color: "#2E8A4A"}
+      - {name: hay/straw, color: "#E6D27A"}
+      - {name: tobacco, color: "#8A5A3A"}
+      - {name: cedar, color: "#C8805A"}
+      - {name: fresh wood, color: "#D9A060"}
+      - {name: soil, color: "#2A2420"}
+
+  floral:
+    color: "#F6EFA0"
+    notes:
+      - {name: hibiscus, color: "#C7335A"}
+      - {name: rose hips, color: "#E8A0B0"}
+      - {name: lavender, color: "#A88ACC"}
+      - {name: magnolia, color: "#F2EAF0"}
+      - {name: jasmine honeysuckle, color: "#FBF5E0"}
+      - {name: orange blossom, color: "#F7E8C0"}
+      - {name: lemongrass, color: "#E6E07A"}

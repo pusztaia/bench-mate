@@ -1,0 +1,546 @@
+{
+ "shot": "shot-000257.json",
+ "tables": {
+  "Standard|Start/End": [
+   [
+    "#",
+    "Phase",
+    "Time",
+    "Water",
+    "Weight (g)",
+    "Pressure (bar) S/E",
+    "Flow (ml/s) S/E",
+    "Puck Flow (ml/s) S/E",
+    "°C Avg"
+   ],
+   [
+    "1",
+    "Tea Wettingvia time limit",
+    "4.0 s",
+    "20.1 ml",
+    "0.0 gCalc: 7.6 g",
+    "0.3/1.7",
+    "0.0/7.5",
+    "0.0/6.8",
+    "94.5°"
+   ],
+   [
+    "2",
+    "Even Saturationvia time limit",
+    "6.0 s",
+    "16.0 ml",
+    "2.3 gCalc: 24.4 g",
+    "2.0/2.0",
+    "7.5/1.1",
+    "6.8/1.4",
+    "94.5°"
+   ],
+   [
+    "3",
+    "Hibiscus Bloomvia time limit",
+    "4.3 s",
+    "1.2 ml",
+    "2.8 gCalc: 4.7 g",
+    "2.2/0.9",
+    "1.0/0.0",
+    "1.2/0.7",
+    "94.4°"
+   ],
+   [
+    "4",
+    "Gentle Rampvia time limit",
+    "5.0 s",
+    "9.3 ml",
+    "5.2 gCalc: 4.1 g",
+    "0.9/3.3",
+    "0.0/2.4",
+    "0.6/2.0",
+    "94.5°"
+   ],
+   [
+    "5",
+    "Black Tea Extractionvia weight stop",
+    "17.5 s",
+    "36.9 ml",
+    "29.3 gCalc: 37.8 g",
+    "3.3/2.8",
+    "2.4/2.1",
+    "2.1/2.1",
+    "94.6°"
+   ],
+   [
+    "6",
+    "Rosehip Finishvia weight stopBrew by Weight",
+    "3.1 s",
+    "3.4 ml",
+    "3.3 g",
+    "2.9/3.4",
+    "2.1/0.0",
+    "2.2/0.0",
+    "94.0°"
+   ],
+   [
+    "",
+    "Total",
+    "39.9 s",
+    "86.9 ml",
+    "42.9 g",
+    "0.3/3.4",
+    "0.0/0.0",
+    "0.0/0.0",
+    "94.5°"
+   ]
+  ],
+  "Standard|Avg": [
+   [
+    "#",
+    "Phase",
+    "Time",
+    "Water",
+    "Weight (g)",
+    "Pressure (bar) Avg",
+    "Flow (ml/s) Avg",
+    "Puck Flow (ml/s) Avg",
+    "°C Avg"
+   ],
+   [
+    "1",
+    "Tea Wettingvia time limit",
+    "4.0 s",
+    "20.1 ml",
+    "0.0 gCalc: 7.6 g",
+    "0.8",
+    "5.0",
+    "0.4",
+    "94.5°"
+   ],
+   [
+    "2",
+    "Even Saturationvia time limit",
+    "6.0 s",
+    "16.0 ml",
+    "2.3 gCalc: 24.4 g",
+    "1.7",
+    "2.7",
+    "4.0",
+    "94.5°"
+   ],
+   [
+    "3",
+    "Hibiscus Bloomvia time limit",
+    "4.3 s",
+    "1.2 ml",
+    "2.8 gCalc: 4.7 g",
+    "1.4",
+    "0.3",
+    "1.1",
+    "94.4°"
+   ],
+   [
+    "4",
+    "Gentle Rampvia time limit",
+    "5.0 s",
+    "9.3 ml",
+    "5.2 gCalc: 4.1 g",
+    "2.4",
+    "1.9",
+    "0.9",
+    "94.5°"
+   ],
+   [
+    "5",
+    "Black Tea Extractionvia weight stop",
+    "17.5 s",
+    "36.9 ml",
+    "29.3 gCalc: 37.8 g",
+    "2.8",
+    "2.1",
+    "2.2",
+    "94.6°"
+   ],
+   [
+    "6",
+    "Rosehip Finishvia weight stopBrew by Weight",
+    "3.1 s",
+    "3.4 ml",
+    "3.3 g",
+    "2.9",
+    "1.0",
+    "1.0",
+    "94.0°"
+   ],
+   [
+    "",
+    "Total",
+    "39.9 s",
+    "86.9 ml",
+    "42.9 g",
+    "2.3",
+    "2.2",
+    "1.9",
+    "94.5°"
+   ]
+  ],
+  "Standard|Min/Max": [
+   [
+    "#",
+    "Phase",
+    "Time",
+    "Water",
+    "Weight (g)",
+    "Pressure (bar) Range",
+    "Flow (ml/s) Range",
+    "Puck Flow (ml/s) Range",
+    "°C Avg"
+   ],
+   [
+    "1",
+    "Tea Wettingvia time limit",
+    "4.0 s",
+    "20.1 ml",
+    "0.0 gCalc: 7.6 g",
+    "0.3/1.7",
+    "0.0/7.5",
+    "0.0/6.8",
+    "94.5°"
+   ],
+   [
+    "2",
+    "Even Saturationvia time limit",
+    "6.0 s",
+    "16.0 ml",
+    "2.3 gCalc: 24.4 g",
+    "1.1/2.1",
+    "1.0/7.5",
+    "1.4/7.2",
+    "94.5°"
+   ],
+   [
+    "3",
+    "Hibiscus Bloomvia time limit",
+    "4.3 s",
+    "1.2 ml",
+    "2.8 gCalc: 4.7 g",
+    "0.9/2.2",
+    "0.0/1.0",
+    "0.7/1.3",
+    "94.4°"
+   ],
+   [
+    "4",
+    "Gentle Rampvia time limit",
+    "5.0 s",
+    "9.3 ml",
+    "5.2 gCalc: 4.1 g",
+    "0.8/3.5",
+    "0.0/2.4",
+    "0.3/2.0",
+    "94.5°"
+   ],
+   [
+    "5",
+    "Black Tea Extractionvia weight stop",
+    "17.5 s",
+    "36.9 ml",
+    "29.3 gCalc: 37.8 g",
+    "2.7/3.3",
+    "2.1/2.4",
+    "2.0/2.4",
+    "94.6°"
+   ],
+   [
+    "6",
+    "Rosehip Finishvia weight stopBrew by Weight",
+    "3.1 s",
+    "3.4 ml",
+    "3.3 g",
+    "2.5/3.4",
+    "0.0/2.1",
+    "0.0/2.2",
+    "94.0°"
+   ],
+   [
+    "",
+    "Total",
+    "39.9 s",
+    "86.9 ml",
+    "42.9 g",
+    "0.3/3.5",
+    "0.0/7.5",
+    "0.0/7.2",
+    "94.5°"
+   ]
+  ],
+  "System Info|Start/End": [
+   [
+    "#",
+    "Phase",
+    "Samples",
+    "Start Volumetric",
+    "Currently Volumetric",
+    "BT Scale Connected",
+    "Scale Connected",
+    "Volumetric Avail.",
+    "Extended Record"
+   ],
+   [
+    "1",
+    "Tea Wetting",
+    "16",
+    "✓",
+    "✗",
+    "✓",
+    "✓",
+    "✓",
+    "✗"
+   ],
+   [
+    "2",
+    "Even Saturation",
+    "24",
+    "✓",
+    "✗",
+    "✓",
+    "✓",
+    "✓",
+    "✗"
+   ],
+   [
+    "3",
+    "Hibiscus Bloom",
+    "17",
+    "✓",
+    "✗",
+    "✓",
+    "✓",
+    "✓",
+    "✗"
+   ],
+   [
+    "4",
+    "Gentle Ramp",
+    "20",
+    "✓",
+    "✗",
+    "✓",
+    "✓",
+    "✓",
+    "✗"
+   ],
+   [
+    "5",
+    "Black Tea Extraction",
+    "70",
+    "✓",
+    "✓",
+    "✓",
+    "✓",
+    "✓",
+    "✗"
+   ],
+   [
+    "6",
+    "Rosehip Finish",
+    "13",
+    "✓",
+    "✓Sample 6 (152) → false",
+    "✓",
+    "✓",
+    "✓",
+    "✗Sample 6 (152) → true"
+   ],
+   [
+    "",
+    "Total",
+    "160",
+    "✓",
+    "✗",
+    "✓",
+    "✓",
+    "✓",
+    "✗"
+   ]
+  ],
+  "System Info|Avg": [
+   [
+    "#",
+    "Phase",
+    "Samples",
+    "Start Volumetric",
+    "Currently Volumetric",
+    "BT Scale Connected",
+    "Scale Connected",
+    "Volumetric Avail.",
+    "Extended Record"
+   ],
+   [
+    "1",
+    "Tea Wetting",
+    "16",
+    "✓",
+    "✗",
+    "✓",
+    "✓",
+    "✓",
+    "✗"
+   ],
+   [
+    "2",
+    "Even Saturation",
+    "24",
+    "✓",
+    "✗",
+    "✓",
+    "✓",
+    "✓",
+    "✗"
+   ],
+   [
+    "3",
+    "Hibiscus Bloom",
+    "17",
+    "✓",
+    "✗",
+    "✓",
+    "✓",
+    "✓",
+    "✗"
+   ],
+   [
+    "4",
+    "Gentle Ramp",
+    "20",
+    "✓",
+    "✗",
+    "✓",
+    "✓",
+    "✓",
+    "✗"
+   ],
+   [
+    "5",
+    "Black Tea Extraction",
+    "70",
+    "✓",
+    "✓",
+    "✓",
+    "✓",
+    "✓",
+    "✗"
+   ],
+   [
+    "6",
+    "Rosehip Finish",
+    "13",
+    "✓",
+    "✓Sample 6 (152) → false",
+    "✓",
+    "✓",
+    "✓",
+    "✗Sample 6 (152) → true"
+   ],
+   [
+    "",
+    "Total",
+    "160",
+    "✓",
+    "✗",
+    "✓",
+    "✓",
+    "✓",
+    "✗"
+   ]
+  ],
+  "System Info|Min/Max": [
+   [
+    "#",
+    "Phase",
+    "Samples",
+    "Start Volumetric",
+    "Currently Volumetric",
+    "BT Scale Connected",
+    "Scale Connected",
+    "Volumetric Avail.",
+    "Extended Record"
+   ],
+   [
+    "1",
+    "Tea Wetting",
+    "16",
+    "✓",
+    "✗",
+    "✓",
+    "✓",
+    "✓",
+    "✗"
+   ],
+   [
+    "2",
+    "Even Saturation",
+    "24",
+    "✓",
+    "✗",
+    "✓",
+    "✓",
+    "✓",
+    "✗"
+   ],
+   [
+    "3",
+    "Hibiscus Bloom",
+    "17",
+    "✓",
+    "✗",
+    "✓",
+    "✓",
+    "✓",
+    "✗"
+   ],
+   [
+    "4",
+    "Gentle Ramp",
+    "20",
+    "✓",
+    "✗",
+    "✓",
+    "✓",
+    "✓",
+    "✗"
+   ],
+   [
+    "5",
+    "Black Tea Extraction",
+    "70",
+    "✓",
+    "✓",
+    "✓",
+    "✓",
+    "✓",
+    "✗"
+   ],
+   [
+    "6",
+    "Rosehip Finish",
+    "13",
+    "✓",
+    "✓Sample 6 (152) → false",
+    "✓",
+    "✓",
+    "✓",
+    "✗Sample 6 (152) → true"
+   ],
+   [
+    "",
+    "Total",
+    "160",
+    "✓",
+    "✗",
+    "✓",
+    "✓",
+    "✓",
+    "✗"
+   ]
+  ]
+ },
+ "hint": "Swipe the table sideways for more columns →"
+}

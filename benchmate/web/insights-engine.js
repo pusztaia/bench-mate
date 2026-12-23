@@ -1,0 +1,312 @@
+// @ts-check
+// Shots -> Insights without the DOM: the filter, the headline, the score trend, the recipe on average,
+// the coffee year and the streaks, from the rows of GET /api/insights. shot-insights.html draws with
+// these; tests/run-tests.mjs tests them. Dates are the browser's local days.
+
+export const DAY_MS = 24 * 60 * 60 * 1000;
+export const RANGES = [['7', '7 d', 7], ['30', '30 d', 30], ['90', '90 d', 90], ['all', 'All', Infinity]];
+
+// The rating's stars (1-5) as a 0-100 score; unrated (0) is none.
+export const starScore = rating => (Number(rating) >= 1 ? Math.min(5, Number(rating)) * 20 : null);
+export const isPerfect = row => Number(row?.rating) === 5;
+
+const fold = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+const mean = xs => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
+const num = v => { const n = typeof v === 'string' ? parseFloat(v.replace(',', '.')) : Number(v); return Number.isFinite(n) ? n : null; };
+
+export const shotTime = row => { const t = Date.parse(row?.timestamp_iso_utc || ''); return Number.isFinite(t) ? t : null; };
+export function dayKey(t) {
+  const d = new Date(t);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+const startOfDay = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
+const addDays = (t, n) => { const d = new Date(t); d.setDate(d.getDate() + n); return d.getTime(); };
+
+// The coffee of a shot in the library: the linked bean, else the one bean of that name.
+export function beanForShot(row, beans) {
+  const id = row?.notes?.bean_id;
+  if (id) { const b = beans.find(x => x.id === id); if (b) return b; }
+  const name = fold(row?.notes?.beanType);
+  if (!name) return null;
+  const same = beans.filter(b => fold(b.name) === name);
+  return same.length === 1 ? same[0] : null;
+}
+export const coffeeName = (row, beans) => beanForShot(row, beans)?.name || row?.notes?.beanType || '';
+
+// The shots of the last `days` days (Infinity: all) whose coffee, its origin country or the profile contains the query,
+// and, with a beanId, of that library coffee only.
+export function filterShots(rows, { days = Infinity, query = '', now = Date.now(), beans = [], beanId = '' } = {}) {
+  const q = fold(query);
+  const from = Number.isFinite(days) ? startOfDay(addDays(now, -(days - 1))) : -Infinity;
+  return rows.filter(r => {
+    const t = shotTime(r);
+    if (t == null || t < from || t > now + DAY_MS) return false;
+    if (beanId && beanForShot(r, beans)?.id !== beanId) return false;
+    return !q || fold(coffeeName(r, beans)).includes(q) || fold(r.profile_name).includes(q)
+      || (beanForShot(r, beans)?.origins || []).some(o => fold(o.country).includes(q));
+  });
+}
+
+// The library's coffees that have shots, for the coffee picker: [{bean, count}], by name.
+export function beansWithShots(rows, beans) {
+  const counts = new Map();
+  for (const r of rows) { const b = beanForShot(r, beans); if (b) counts.set(b, (counts.get(b) || 0) + 1); }
+  return [...counts].map(([bean, count]) => ({ bean, count }))
+    .sort((a, b) => String(a.bean.name).localeCompare(String(b.bean.name)) || String(a.bean.roaster || '').localeCompare(String(b.bean.roaster || '')));
+}
+
+// How many shots have a coffee of the library (beanForShot): the map and the coffee picker only see those.
+export const linkedCount = (rows, beans) => rows.filter(r => beanForShot(r, beans)).length;
+
+// The headline: shot count, the mean star score and technical score, last week's star mean against it.
+export const HIGH_SCORE = 85;
+export function headline(rows, { days = Infinity, now = Date.now() } = {}) {
+  const stars = rows.map(r => starScore(r.rating)).filter(v => v != null);
+  const techs = rows.map(r => r.tech_score).filter(Number.isFinite);
+  const weekFrom = startOfDay(addDays(now, -6));
+  const week = rows.filter(r => shotTime(r) >= weekFrom).map(r => starScore(r.rating)).filter(v => v != null);
+  const starMean = mean(stars), techMean = mean(techs), weekMean = mean(week);
+  const span = Number.isFinite(days) ? `in the last ${days} days` : 'in all';
+  const count = `${rows.length} shot${rows.length === 1 ? '' : 's'} ${span}`;
+  let word, detail;
+  if (!rows.length) { word = 'No shots yet.'; detail = `No shots ${span}`; }
+  else if (starMean == null) { word = 'Not rated yet.'; detail = `${count} · rate them in the Viewer to see how they taste`; }
+  else if (weekMean == null) { word = 'Quiet week.'; detail = `${count} · none rated last week`; }
+  else {
+    const diff = weekMean - starMean;
+    // a week that is still excellent (≥ 85, four stars and up) is not "dipping" for a few points below a high average
+    word = diff >= 3 ? 'Improving.' : diff <= -3 ? (weekMean >= HIGH_SCORE ? 'Holding high.' : 'Dipping.') : 'Steady.';
+    detail = `${count} · last week Ø ${Math.round(weekMean)} vs. Ø ${Math.round(starMean)} on average`;
+  }
+  return { count: rows.length, rated: stars.length, scored: techs.length, starMean, techMean, weekMean, word, detail };
+}
+
+// One trend point per shot, oldest first: its star score and technical score (either can be null).
+export const trendPoints = rows => rows.map(r => ({ t: shotTime(r), id: r.id, star: starScore(r.rating), tech: Number.isFinite(r.tech_score) ? r.tech_score : null }));
+
+// The moving average of `key` at each point (oldest first): the mean of the values of the last `days` days up to
+// and including that shot (null while there is none). Set as `${key}Avg`.
+export function movingAverage(points, key, days = 7) {
+  const span = days * DAY_MS;
+  let from = 0;
+  return points.map((p, i) => {
+    while (points[from].t <= p.t - span) from++;
+    const vals = points.slice(from, i + 1).map(q => q[key]).filter(v => v != null);
+    return { ...p, [`${key}Avg`]: vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null };
+  });
+}
+
+// The recipe on average: brew time, grind range, dose, yield (entered, else measured) and ratio.
+export function recipe(rows) {
+  const times = rows.map(r => num(r.duration_s)).filter(v => v != null && v > 0);
+  const doses = rows.map(r => num(r.notes?.doseIn)).filter(v => v != null && v > 0);
+  const yieldOf = r => num(r.notes?.doseOut) ?? num(r.final_weight_g);
+  const yields = rows.map(yieldOf).filter(v => v != null && v > 0);
+  const ratios = rows.map(r => { const d = num(r.notes?.doseIn), y = yieldOf(r); return d > 0 && y > 0 ? y / d : null; }).filter(v => v != null);
+  const grinds = rows.map(r => String(r.notes?.grindSetting ?? '').trim()).filter(Boolean);
+  let grind = null;
+  if (grinds.length && grinds.every(g => /^\d+([.,]\d+)?$/.test(g))) {  // settings as numbers: the range
+    const numeric = grinds.map(num), lo = Math.min(...numeric), hi = Math.max(...numeric);
+    grind = lo === hi ? fmt(lo) : `${fmt(lo)}–${fmt(hi)}`;
+  } else if (grinds.length) {  // words or mixed: the most used settings
+    const counts = new Map();
+    grinds.forEach(g => counts.set(g, (counts.get(g) || 0) + 1));
+    grind = [...counts].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([g]) => g).join(', ');
+  }
+  return { brewTimeS: mean(times), grind, doseG: mean(doses), yieldG: mean(yields), ratio: mean(ratios) };
+}
+const fmt = v => (Number.isInteger(v) ? String(v) : v.toFixed(1));
+
+// One recipe per coffee (a grind range over two coffees is no recipe): [{name, count, ...recipe}], the most
+// brewed first; shots without a coffee together under name '' at the end.
+export function recipesByCoffee(rows, beans = []) {
+  const groups = new Map();
+  for (const r of rows) {
+    const name = coffeeName(r, beans).trim(), key = fold(name);
+    if (!groups.has(key)) groups.set(key, { name, rows: [] });
+    groups.get(key).rows.push(r);
+  }
+  return [...groups.values()]
+    .map(g => ({ name: g.name, count: g.rows.length, ...recipe(g.rows) }))
+    .sort((a, b) => /** @type {any} */ ((!a.name)) - /** @type {any} */ ((!b.name)) || b.count - a.count || a.name.localeCompare(b.name));
+}
+
+// The coffee year's length in weeks: the last 12 months, but a short history starts at its first shot (at least
+// 9 weeks), so the grid is not a year of empty cells.
+export function yearWeeks(rows, { now = Date.now(), max = 53, min = 9 } = {}) {
+  const times = rows.map(shotTime).filter(t => t != null && t <= now + DAY_MS);
+  if (!times.length) return min;
+  // whole weeks between the two Mondays (rounded: a clock change makes a week an hour shorter or longer)
+  const weeks = Math.round((mondayOf(now) - mondayOf(Math.min(...times))) / (7 * DAY_MS)) + 1;
+  return Math.max(min, Math.min(max, weeks));
+}
+
+// --- What the coffee cost: per shot, per week -------------------------------------
+export const DEFAULT_DOSE_G = 18;  // as the Beans page's stock (a shot without a dose and a coffee without a recipe)
+
+// A shot's coffee in grams: the dose in its note, else its coffee's recipe dose, else 18 g.
+export function shotDose(row, bean) {
+  return [num(row?.notes?.doseIn), num(bean?.brew?.dose_g)].find(v => v != null && v > 0) ?? DEFAULT_DOSE_G;
+}
+// What one gram of a coffee costs: its price over its pack size (else the weight of its first bag); null without both.
+export function pricePerGram(bean) {
+  const price = num(bean?.price);
+  const pack = num(bean?.pack_weight_g) ?? num((bean?.bags || []).find(b => num(b.weight_g) > 0)?.weight_g);
+  return price > 0 && pack > 0 ? price / pack : null;
+}
+// One gram of one bag: its own price over its weight; without its own price, the coffee's.
+export function bagPricePerGram(bean, bag) {
+  const price = num(bag?.price), weight = num(bag?.weight_g);
+  return price > 0 && weight > 0 ? price / weight : pricePerGram(bean);
+}
+// The bag open on a day: the latest one opened up to that day ('Opened' in the Bags table); null before the first.
+const bagOpenOn = (bean, day) => (bean?.bags || []).reduce((best, b) => (b.opened_at && b.opened_at <= day && (!best || b.opened_at >= best.opened_at) ? b : best), null);
+// One gram of a shot's coffee: by the grams it took from each bag (a rated shot has usage rows); an unrecorded shot by the bag open on its day; else the coffee's price.
+export function shotPricePerGram(row, bean) {
+  let grams = 0, cost = 0;
+  for (const bag of bean?.bags || []) {
+    const per = bagPricePerGram(bean, bag);
+    for (const u of bag.usage || []) {
+      if (per != null && !u.adj && u.shot === row.id && u.g > 0) { grams += u.g; cost += u.g * per; }
+    }
+  }
+  if (grams > 0) return cost / grams;
+  const t = shotTime(row);
+  return bagPricePerGram(bean, t == null ? null : bagOpenOn(bean, dayKey(t)));
+}
+const mondayOf = t => { const d = startOfDay(t); return addDays(d, -((new Date(d).getDay() + 6) % 7)); };
+
+// The coffee bought for the shots, week by week (Monday first, local time): only shots whose coffee is in the
+// library with a price count (the others are counted apart, `unpriced`). One currency is summed: the most used
+// one (a coffee's own currency, else `currency`, the one in Settings); shots in another are counted apart too.
+// `days`: the time range (at least `minWeeks` weeks are shown); Infinity: from the first shot (at most `maxWeeks`).
+// A week also has the grams of its shots without a price (`unpricedShots`, `unpricedGrams`: the coffee drunk).
+// Returns {weeks: [{t, total, shots, grams, unpricedShots, unpricedGrams, byCoffee: {name: {cost, shots, grams}}}],
+// coffees (by cost, biggest first), total, shots, grams, unpriced, unpricedGrams, otherCurrency, assumedCurrency, currency}.
+export function weeklySpend(rows, beans, { now = Date.now(), days = Infinity, currency = '', minWeeks = 4, maxWeeks = 104 } = {}) {
+  const all = [];
+  for (const r of rows) {
+    const t = shotTime(r);
+    if (t == null || t > now + DAY_MS) continue;
+    const bean = beanForShot(r, beans), per = shotPricePerGram(r, bean);
+    const grams = shotDose(r, bean);
+    all.push({ t, priced: per != null, name: bean?.name, grams, cost: per == null ? 0 : grams * per,
+      currency: String(bean?.currency || currency || '').trim() });
+  }
+  const priced = all.filter(s => s.priced);
+  // the most used currency named; a price with none (no currency on the coffee, none in Settings) is taken as that one
+  const counts = new Map();
+  priced.filter(s => s.currency).forEach(s => counts.set(s.currency, (counts.get(s.currency) || 0) + 1));
+  const cur = [...counts].sort((a, b) => b[1] - a[1])[0]?.[0] ?? (currency || '');
+  const lastMonday = mondayOf(now);
+  // the weeks shown: from the week the range's first day falls in (the same first day as filterShots), else from
+  // the first shot; whole weeks, so the first one may start a few days before the range
+  const weeksFrom = t => Math.round((lastMonday - mondayOf(t)) / (7 * DAY_MS)) + 1;
+  let n = Number.isFinite(days) ? weeksFrom(startOfDay(addDays(now, -(days - 1))))
+    : all.length ? weeksFrom(Math.min(...all.map(s => s.t))) : minWeeks;
+  n = Math.max(minWeeks, Math.min(maxWeeks, n));
+  const from = addDays(lastMonday, -(n - 1) * 7);
+  const shown = all.filter(s => s.t >= from);
+  const kept = shown.filter(s => s.priced && (s.currency === cur || !s.currency));
+  const unpriced = shown.filter(s => !s.priced).length;
+  const otherCurrency = shown.filter(s => s.priced && s.currency && s.currency !== cur).length;
+  const assumedCurrency = cur ? shown.filter(s => s.priced && !s.currency).length : 0;
+  const weeks = Array.from({ length: n }, (_, i) => ({ t: addDays(lastMonday, -(n - 1 - i) * 7), total: 0, shots: 0, grams: 0, unpricedShots: 0, unpricedGrams: 0, byCoffee: {} }));
+  const weekOf = t => n - 1 - Math.round((lastMonday - mondayOf(t)) / (7 * DAY_MS));
+  const totals = new Map();
+  let total = 0, count = 0, grams = 0;
+  for (const s of kept) {
+    const i = weekOf(s.t);
+    if (i < 0 || i >= n) continue;
+    const w = weeks[i], c = (w.byCoffee[s.name] ||= { cost: 0, shots: 0, grams: 0 });
+    c.cost += s.cost; c.shots++; c.grams += s.grams;
+    w.total += s.cost; w.shots++; w.grams += s.grams;
+    totals.set(s.name, (totals.get(s.name) || 0) + s.cost);
+    total += s.cost; count++; grams += s.grams;
+  }
+  // the coffee of the shots without a price: no cost, but grams all the same (the coffee drunk, week by week)
+  let unpricedGrams = 0;
+  for (const s of shown.filter(x => !x.priced)) {
+    const i = weekOf(s.t);
+    if (i < 0 || i >= n) continue;
+    weeks[i].unpricedShots++; weeks[i].unpricedGrams += s.grams; unpricedGrams += s.grams;
+  }
+  // no empty weeks before the first one with a shot (at least `minWeeks` stay)
+  while (weeks.length > minWeeks && !weeks[0].shots && !weeks[0].unpricedShots) weeks.shift();
+  const coffees = [...totals].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([name]) => name);
+  return { weeks, coffees, total, shots: count, grams, unpriced, unpricedGrams, otherCurrency, assumedCurrency, currency: cur };
+}
+
+// Shots per local day: Map(dayKey -> {count, perfect}).
+export function perDay(rows) {
+  const days = new Map();
+  for (const r of rows) {
+    const t = shotTime(r);
+    if (t == null) continue;
+    const k = dayKey(t), d = days.get(k) || { count: 0, perfect: 0 };
+    d.count++; if (isPerfect(r)) d.perfect++;
+    days.set(k, d);
+  }
+  return days;
+}
+
+// The coffee year: `weeks` columns (Monday first) ending with this week; each cell {key, t, count, perfect, future};
+// months: the column where each month starts.
+export function coffeeYear(rows, { now = Date.now(), weeks = 53 } = {}) {
+  const days = perDay(rows);
+  const today = startOfDay(now);
+  const monday = addDays(today, -((new Date(today).getDay() + 6) % 7));
+  const first = addDays(monday, -(weeks - 1) * 7);
+  const cols = [], months = [];
+  let max = 0, lastMonth = null;
+  for (let w = 0; w < weeks; w++) {
+    const col = [];
+    for (let d = 0; d < 7; d++) {
+      const t = addDays(first, w * 7 + d), k = dayKey(t), v = days.get(k) || { count: 0, perfect: 0 };
+      max = Math.max(max, v.count);
+      col.push({ key: k, t, count: v.count, perfect: v.perfect, future: t > today });
+    }
+    const month = new Date(col[0].t).getMonth();
+    if (month !== lastMonth) { months.push({ col: w, label: new Date(col[0].t).toLocaleDateString('en-GB', { month: 'short' }) }); lastMonth = month; }
+    cols.push(col);
+  }
+  return { cols, months, max };
+}
+
+// Streaks of days with a shot (the current one counts from yesterday when today has none yet),
+// the busiest day and the perfect (5-star) shots.
+export function streaks(rows, { now = Date.now() } = {}) {
+  const days = perDay(rows);
+  const today = startOfDay(now);
+  const start = days.has(dayKey(today)) ? today : addDays(today, -1);
+  let current = 0;
+  while (days.has(dayKey(addDays(start, -current)))) current++;
+  const sorted = [...days.keys()].sort();
+  let longest = { days: 0, from: null, to: null }, runFrom = null, prev = null, run = 0;
+  for (const k of sorted) {
+    const t = Date.parse(`${k}T12:00:00`);
+    run = prev != null && Math.round((t - prev) / DAY_MS) === 1 ? run + 1 : 1;
+    if (run === 1) runFrom = k;
+    if (run > longest.days) longest = { days: run, from: runFrom, to: k };
+    prev = t;
+  }
+  let busiest = null;
+  for (const [k, v] of days) if (!busiest || v.count > busiest.count || v.count === busiest.count && k > busiest.key) busiest = { key: k, count: v.count };
+  const perfect = rows.filter(isPerfect).length;
+  return { current, longest, busiest, perfect, perfectShare: rows.length ? perfect / rows.length : null };
+}
+
+// A local day key as "9 July" (en-GB, like the rest of the app).
+export const dayLabel = k => (k ? new Date(`${k}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }) : '');
+
+/**
+ * The y range of the score trend (scores 0 to 100): it follows the data, in multiples of 10, at least 20 wide and never past 0..100 (no data: the whole range).
+ * When every shot scores 100 the old fixed 60..100 range drew one flat line at the top; this one gives the axis 80..100 so that a dip would show.
+ */
+export function scoreRange(values) {
+  const v = (values ?? []).filter(x => typeof x === 'number' && Number.isFinite(x));
+  if (!v.length) return [0, 100];
+  let lo = Math.max(0, Math.floor((Math.min(...v) - 5) / 10) * 10), hi = Math.min(100, Math.ceil((Math.max(...v) + 5) / 10) * 10);
+  if (hi - lo < 20) { if (hi >= 100) lo = Math.max(0, hi - 20); else hi = Math.min(100, lo + 20); }
+  return [lo, hi];
+}

@@ -1,0 +1,65 @@
+{
+  "about": "Taking one dose from a coffee's bags. The Beans page (inventory.js takeDose, the 'Use 18 g' button) and the server (shot_notes.record_usage, a rated shot) must agree: tests/run-tests.mjs and tests/test_inventory_cases.py run every case. A bag is {weight_g, status, used}; expect.bags gives each bag's status after the dose and the grams this dose took from it; left is the coffee's stock after.",
+  "cases": [
+    {
+      "name": "the open bag has enough",
+      "dose": 18,
+      "bags": [{"weight_g": 250, "status": "open", "used": 0}],
+      "expect": {"bags": [{"status": "open", "taken": 18}], "left": 232}
+    },
+    {
+      "name": "the open bag runs out: the rest from the next bag, which is opened",
+      "dose": 18,
+      "bags": [{"weight_g": 250, "status": "open", "used": 240}, {"weight_g": 250, "status": "unopened", "used": 0}],
+      "expect": {"bags": [{"status": "empty", "taken": 10}, {"status": "open", "taken": 8, "opened": true}], "left": 242}
+    },
+    {
+      "name": "the open bag first, wherever it is in the list",
+      "dose": 18,
+      "bags": [{"weight_g": 250, "status": "unopened", "used": 0}, {"weight_g": 250, "status": "open", "used": 100}],
+      "expect": {"bags": [{"status": "unopened", "taken": 0}, {"status": "open", "taken": 18}], "left": 382}
+    },
+    {
+      "name": "no open bag: the first waiting one is opened",
+      "dose": 18,
+      "bags": [{"weight_g": 250, "status": "unopened", "used": 0}, {"weight_g": 1000, "status": "unopened", "used": 0}],
+      "expect": {"bags": [{"status": "open", "taken": 18, "opened": true}, {"status": "unopened", "taken": 0}], "left": 1232}
+    },
+    {
+      "name": "empty bags are skipped",
+      "dose": 18,
+      "bags": [{"weight_g": 250, "status": "empty", "used": 250}, {"weight_g": 250, "status": "open", "used": 0}],
+      "expect": {"bags": [{"status": "empty", "taken": 0}, {"status": "open", "taken": 18}], "left": 232}
+    },
+    {
+      "name": "the dose empties the bag exactly: the next one stays closed",
+      "dose": 18,
+      "bags": [{"weight_g": 250, "status": "open", "used": 232}, {"weight_g": 250, "status": "unopened", "used": 0}],
+      "expect": {"bags": [{"status": "empty", "taken": 18}, {"status": "unopened", "taken": 0}], "left": 250}
+    },
+    {
+      "name": "short by less than 0.05 g: the dose is complete, the next bag stays closed",
+      "dose": 18,
+      "bags": [{"weight_g": 250, "status": "open", "used": 232.04}, {"weight_g": 250, "status": "unopened", "used": 0}],
+      "expect": {"bags": [{"status": "empty", "taken": 18}, {"status": "unopened", "taken": 0}], "left": 250}
+    },
+    {
+      "name": "less coffee left than the dose: what is there is taken, every bag ends empty",
+      "dose": 18,
+      "bags": [{"weight_g": 250, "status": "open", "used": 245}, {"weight_g": 250, "status": "empty", "used": 250}],
+      "expect": {"bags": [{"status": "empty", "taken": 5}, {"status": "empty", "taken": 0}], "left": 0}
+    },
+    {
+      "name": "a dose over two waiting bags opens both",
+      "dose": 18,
+      "bags": [{"weight_g": 250, "status": "open", "used": 245}, {"weight_g": 10, "status": "unopened", "used": 0}, {"weight_g": 250, "status": "unopened", "used": 0}],
+      "expect": {"bags": [{"status": "empty", "taken": 5}, {"status": "empty", "taken": 10, "opened": true}, {"status": "open", "taken": 3, "opened": true}], "left": 247}
+    },
+    {
+      "name": "an older bag without a weight (saved before weights were required) holds nothing: it is marked empty and the dose comes from the next",
+      "dose": 18,
+      "bags": [{"weight_g": null, "status": "open", "used": 0}, {"weight_g": 250, "status": "unopened", "used": 0}],
+      "expect": {"bags": [{"status": "empty", "taken": 0}, {"status": "open", "taken": 18, "opened": true}], "left": 232}
+    }
+  ]
+}

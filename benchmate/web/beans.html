@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>Beans · Inventory · BenchMate</title>
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="BenchMate">
+<meta name="description" content="Your coffee inventory: beans, bags in stock, roast freshness, and import from a roaster's web page.">
+<meta name="theme-color" content="#17110d">
+<script>(function(){document.documentElement.dataset.palette='warm';try{var t=localStorage.getItem('gm-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='dark';}})();</script>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="theme-warm.css">
+<link rel="stylesheet" href="world-map.css">
+<link rel="stylesheet" href="flavor-wheel.css">
+
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="beans.css">
+<link rel="stylesheet" href="sheet.css">
+</head>
+<body>
+<header class="gm-bar" data-area="inventory"></header>
+<script src="ui/shell-bar.js"></script>
+<script src="shot-offsets.js"></script>
+
+<main class="shell" id="main">
+  <div class="gm-toprow">
+  <div class="gm-page-head compact">
+    <h1 class="gm-page-title">Beans</h1>
+    <nav class="gm-subnav" aria-label="Inventory" data-subnav="inventory" data-current="beans"></nav>
+  </div>
+
+  <section class="panel toolbar gm-first" aria-label="Find and add beans">
+    <div class="filters">
+      <div class="field"><label for="search">Search</label><input id="search" type="search" placeholder="Name, roaster, origin, note…" autocomplete="off"></div>
+      <div class="field"><label for="show">Show</label><select id="show"><option value="stock">In stock</option><option value="all">All beans</option><option value="empty">Out of stock</option><option value="disabled">Disabled</option></select></div>
+      <div class="field"><label for="sort">Sort by</label><select id="sort"><option value="name">Name</option><option value="fresh">Roast date (newest)</option><option value="left">Most left</option><option value="added">Recently added</option><option value="rating">My rating (best first)</option></select></div>
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="newBtn" type="button" aria-label="New bean" title="Add a coffee by hand">New bean</button>
+    </div>
+  </section>
+  </div>
+
+  <p class="sum-line" id="sumLine" aria-live="polite"></p>
+  <section class="summary" aria-label="Inventory summary">
+    <div class="metric"><div class="k">Beans in stock</div><div class="v" id="sumBeans">–</div><div class="s" id="sumBeansSub"></div></div>
+    <div class="metric"><div class="k">Coffee left</div><div class="v" id="sumGrams">–</div><div class="s" id="sumGramsSub"></div></div>
+    <div class="metric"><div class="k">Bags open / waiting</div><div class="v" id="sumBags">–</div><div class="s">open now · unopened</div></div>
+    <div class="metric"><div class="k">At peak</div><div class="v" id="sumPeak">–</div><div class="s">7–35 days after roast</div></div>
+  </section>
+
+  <div class="status" id="status" role="status" style="margin-top:12px"></div>
+  <section class="panel advice" id="advicePanel" aria-label="Coffee advice"></section>
+  <div class="list-head" id="listHead" hidden><span id="listCount"></span>
+    <span class="seg" role="group" aria-label="Layout"><button type="button" data-layout="cards" aria-pressed="true">Cards</button><button type="button" data-layout="list" aria-pressed="false">List</button></span></div>
+  <section class="beans" id="beans" aria-label="Beans"></section>
+
+  <!-- 1.5 phase 6a: the map is a fold at the end of the page (open on a wide screen, closed on a phone), so the coffees come first -->
+  <details class="panel world-map" id="worldMap" aria-labelledby="wmTitle">
+    <summary class="wm-head"><h2 id="wmTitle">Coffee world map</h2><span class="wm-count"></span></summary>
+    <div class="wm-wrap"><div class="wm-stage"></div><div class="wm-tip" hidden></div></div>
+    <div class="wm-pick" id="wmPick" hidden><span id="wmPicked"></span><button class="btn" id="wmShowAll" type="button" title="Clear the country and show the coffees as before">Show all</button></div>
+    <div class="wm-chips"></div>
+    <p class="wm-hint"></p>
+  </details>
+</main>
+
+<dialog class="modal" id="editor" aria-labelledby="editorTitle">
+  <form method="dialog" class="modal-head"><h3 id="editorTitle">Bean</h3><button class="gm-close" value="cancel" aria-label="Close" title="Close">✕</button></form>
+  <div class="modal-body">
+    <div class="import-box" id="importBox" hidden>   <!-- a new bean only: the roaster's page fills the empty fields (after 1.5.65; was the Import dialog) -->
+      <div class="field"><label for="importUrl">Read from the roaster's page</label><div class="import-row"><input id="importUrl" type="url" inputmode="url" placeholder="https://roaster.example/products/ethiopia-guji" autocomplete="off" spellcheck="false"><button class="btn" id="importRun" type="button">Read page</button></div></div>
+      <details class="paste" id="pasteBox"><summary>The shop blocks the import, or builds the page with JavaScript? Paste the page text instead</summary>
+        <div class="field"><textarea id="importText" placeholder="Select everything on the product page (Ctrl+A), copy and paste it here."></textarea></div>
+      </details>
+      <p class="hint">The page is read once by the BenchMate server (only public web addresses). It fills the fields you left empty; nothing is saved until you press <b>Save</b>.</p>
+      <div class="import-preview" id="importPreview" hidden></div>
+      <div class="import-json"><button class="btn" id="importJsonBtn" type="button">Open JSON file…</button><span class="hint">Or add coffees saved by BenchMate (one, or a list) as they are; the ones already in the library stay.</span>
+        <input type="file" id="importJsonFile" accept=".json,application/json" hidden></div>
+    </div>
+    <div class="reread" id="rereadBox" hidden>
+      <div class="ai-row"><button class="btn ai-btn" id="rereadBtn" type="button">Re-read with AI</button><span class="hint" id="rereadHint"></span></div>
+      <div class="import-preview" id="rereadPreview" hidden></div>
+    </div>
+    <fieldset><legend>Coffee</legend>
+      <div class="grid g2">
+        <div class="field"><label for="fName">Name *</label><input id="fName" type="text" required maxlength="200"></div>
+        <div class="field"><label for="fRoaster">Roaster</label><input id="fRoaster" type="text" maxlength="200"></div>
+      </div>
+      <div class="grid g4">
+        <div class="field"><label for="fSpecies">Species</label><select id="fSpecies"><option value="">–</option></select></div>
+        <div class="field"><label for="fCategory">Category</label><select id="fCategory"><option value="normal">Everyday</option><option value="specialty">Specialty</option></select></div>
+        <label class="check"><input id="fDecaf" type="checkbox"> Decaf</label>
+        <label class="check"><input id="fEnabled" type="checkbox" checked> In use (shown in stock)</label>
+      </div>
+    </fieldset>
+    <fieldset><legend>Origin</legend>
+      <div class="field"><label for="originInput">Countries (more than one = blend; % optional)</label>
+        <div class="chips" id="originChips"><input id="originInput" list="countryList" placeholder="Add a country…" autocomplete="off"></div>
+      </div>
+      <div class="grid g4">
+        <div class="field"><label for="fRegion">Region</label><input id="fRegion" type="text"></div>
+        <div class="field"><label for="fFarm">Farm / station</label><input id="fFarm" type="text"></div>
+        <div class="field"><label for="fProducer">Producer</label><input id="fProducer" type="text"></div>
+        <div class="field"><label for="fAltitude">Altitude</label><input id="fAltitude" type="text" placeholder="1800–2000 masl"></div>
+      </div>
+    </fieldset>
+    <fieldset><legend>Bean &amp; roast</legend>
+      <div class="grid g3">
+        <div class="field"><label for="fVariety">Variety</label><input id="fVariety" type="text" list="varietyList"></div>
+        <div class="field"><label for="fProcess">Process (as the roaster writes it)</label><input id="fProcess" type="text" list="processList"></div>
+        <div class="field"><label for="fRoast">Roast (as the roaster writes it)</label><input id="fRoast" type="text"></div>
+      </div>
+      <div class="grid g4">
+        <div class="field"><label for="fBase">Base process</label><select id="fBase"><option value="">–</option></select></div>
+        <div class="field"><label for="fFerm">Fermentation</label><select id="fFerm"><option value="">–</option></select></div>
+        <div class="field"><label for="fRoastLevel">Roast level</label><select id="fRoastLevel"><option value="">–</option></select></div>
+        <div class="field"><label for="fRoastProfile">Roasted for</label><select id="fRoastProfile"><option value="">–</option><option value="espresso">Espresso</option><option value="filter">Filter</option><option value="omni">Omni</option></select></div>
+      </div>
+      <div class="grid g4">
+        <div class="field"><label for="fRoastDate">Roast date</label><input id="fRoastDate" type="date"></div>
+        <p class="hint roast-date-hint" id="fRoastDateHint" style="grid-column:span 3;align-self:end;margin:0 0 10px"></p>
+      </div>
+      <p class="hint">Base process, fermentation and roast level are what the profile generator uses.</p>
+      <div class="field"><label for="noteInput">Tasting notes</label>
+        <div class="chips" id="noteChips"><input id="noteInput" placeholder="Type a note and press Enter…" autocomplete="off"></div>
+      </div>
+      <div class="ai-row" id="translateNotesRow" hidden>
+        <button class="btn ai-btn" id="translateNotesBtn" type="button">Translate to English</button>
+        <span class="hint">Sends only the tasting notes' text to the AI of Settings → AI (Gemini, Groq or OmniRoute, in the order set there). The flavour wheel reads English notes.</span>
+        <span class="hint" id="translateNotesMsg" role="status"></span>
+      </div>
+    </fieldset>
+    <fieldset><legend>Bags</legend>
+      <div class="bags-table"><table><thead><tr><th>Roast date</th><th>Weight (g)</th><th title="This bag's price; empty: the coffee's">Price</th><th>Batch / lot</th><th>Opened</th><th>Status</th><th>Used (g)</th><th>Left</th><th></th></tr></thead><tbody id="bagRows"></tbody></table></div>
+      <div><button class="btn" id="addBag" type="button">+ Add bag</button></div>
+      <p class="hint">The first open bag is the one in use; <b>Log dose</b> on the card takes from it and opens the next bag when it runs out. Reorder the waiting bags with the arrows. A bag's <b>Price</b> is only needed when it differs from the coffee's.</p>
+    </fieldset>
+    <fieldset><legend>Brew recommendation</legend>
+      <div class="grid g5">
+        <div class="field"><label for="bDose">Dose (g)</label><input id="bDose" type="number" min="1" max="40" step="0.1"></div>
+        <div class="field"><label for="bRatio">Ratio</label><input id="bRatio" type="text" inputmode="decimal" placeholder="1:2.25" autocomplete="off" spellcheck="false"></div>
+        <div class="field"><label for="bYield">Yield (g)</label><input id="bYield" type="number" min="5" max="200" step="0.1"></div>
+        <div class="field"><label for="bTemp">Temperature (°C)</label><input id="bTemp" type="number" min="60" max="110" step="0.5"></div>
+        <div class="field"><label for="bTime">Time (s)</label><input id="bTime" type="number" min="1" max="600" step="1"></div>
+      </div>
+      <div class="field"><label for="bNote">Brew note</label><input id="bNote" type="text" maxlength="300"></div>
+      <p class="hint">Give the ratio or the yield: the other one is worked out from the dose.</p>
+    </fieldset>
+    <fieldset><legend>Purchase &amp; details</legend>
+      <div class="grid g4">
+        <div class="field"><label for="fPrice">Price</label><input id="fPrice" type="number" min="0" step="0.01"></div>
+        <div class="field"><label for="fCurrency">Currency</label><input id="fCurrency" type="text" maxlength="8" placeholder="HUF"></div>
+        <div class="field"><label for="fPack">Pack size (g)</label><input id="fPack" type="number" min="1" step="1"></div>
+        <div class="field"><label for="fScore">SCA score</label><input id="fScore" type="number" min="0" max="100" step="0.25"></div>
+      </div>
+      <div class="grid g3">
+        <div class="field"><label for="fHarvest">Harvest</label><input id="fHarvest" type="text"></div>
+        <div class="field"><label for="fImporter">Importer</label><input id="fImporter" type="text"></div>
+        <div class="field"><label for="fCert">Certification</label><input id="fCert" type="text"></div>
+      </div>
+      <div class="grid g2">
+        <div class="field"><label for="fUrl">Product page</label><input id="fUrl" type="url" spellcheck="false"></div>
+        <div class="field"><label for="fImage">Image address</label><input id="fImage" type="url" spellcheck="false"></div>
+      </div>
+      <div class="field"><label for="fDescription">Roaster's description</label><textarea id="fDescription" class="grow" rows="4" maxlength="3000"></textarea></div>
+      <div class="field"><label for="fNotes">My notes</label><textarea id="fNotes" class="grow" rows="4" maxlength="3000"></textarea></div>
+    </fieldset>
+  </div>
+  <div class="modal-foot"><span class="form-error" id="editorError"></span><span class="actions"><button class="btn danger" id="editorDelete" type="button">Delete</button><button class="btn primary" id="editorSave" type="button">Save</button></span></div>
+</dialog>
+<dialog class="modal wheel-dialog" id="wheelDialog" aria-labelledby="wheelTitle">
+  <form method="dialog" class="modal-head"><h3 id="wheelTitle">Flavour wheel</h3><span class="wheel-lang" role="group" aria-label="Language of the flavour names"><button type="button" class="btn ghost" data-lang="en" aria-pressed="true">EN</button><button type="button" class="btn ghost" data-lang="hu" aria-pressed="false">HU</button></span><button class="gm-close" value="cancel" aria-label="Close" title="Close">✕</button></form>
+  <div class="modal-body">
+    <nav class="wheel-crumbs" id="wheelCrumbs" aria-label="Wheel level"></nav>
+    <div class="wheel-main">
+      <div class="wheel-chart" id="wheelChart"></div>
+      <div class="wheel-side"><h4>On the wheel</h4><ul class="wheel-list" id="wheelList"></ul><div id="wheelRest"></div><div class="wheel-detail" id="wheelDetail" aria-live="polite"></div></div>
+    </div>
+    <p class="wheel-credit">Hierarchy and colours: SCA Coffee Taster's Flavor Wheel. Hungarian names: unofficial translation.</p>
+  </div>
+</dialog>
+
+<datalist id="countryList"></datalist><datalist id="varietyList"></datalist><datalist id="processList"></datalist>
+<div class="toast" id="toast" role="status" hidden><span id="toastText"></span><button class="btn" id="toastUndo" type="button">Undo</button></div>
+
+<script src="inventory.js"></script>
+<script src="bean-merge.js"></script>
+<script src="beans-page.js"></script>
+<script type="module">
+  import { mount } from './coffee-advice.js';
+  const api = (p, o) => fetch(p, o).then(async r => { const b = await r.json().catch(() => ({})); if (!r.ok) throw new Error(b.error || `${r.status} ${r.statusText}`); return b; });
+  api('/api/explain/status').catch(() => ({ enabled: false })).then(ai => mount({ host: document.getElementById('advicePanel'), getBeans: () => BEANS, api, aiEnabled: () => !!ai.enabled }));
+</script>
+<script type="module">
+  import * as water from './water-recipes.js';
+  window.gmWater = water;   // the water fold-out of a coffee (waterCard); the module scripts run in order, so it is set before the flavour module redraws the cards
+</script>
+<script type="module">
+  import { sheetSelects, sheetWeights } from './viewer/coffee-picker.js';   // every drop-down of the page as the choice sheet
+  sheetSelects(document.querySelector('main'), document.getElementById('editor'));
+  sheetWeights(document.getElementById('editor'), '#fPack, input[data-k="weight_g"]', 'Bag weight');
+</script>
+<script type="module">
+  import * as match from './flavor-match.js';
+  import * as wheel from './flavor-wheel.js';
+  import * as card from './flavor-card.js';
+  window.gmFlavor = { ...match, ...wheel, ...card };
+  document.dispatchEvent(new Event('gm-flavor-ready'));
+</script>
+<script src="shell.js"></script>
+</body>
+</html>

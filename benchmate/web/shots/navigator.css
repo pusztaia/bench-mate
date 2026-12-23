@@ -1,0 +1,11 @@
+/* The shot navigator's bar (shots/navigator.js), the same on Shots -> Viewer and Shots -> Analysis: search and sort in one row, the two filters under it, then the count and the chips. Tokens only. */
+.nv-bar{display:grid;gap:8px;margin:0 0 8px;min-width:0}
+.nv-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.nv-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+.nv-bar input[type=search],.nv-bar select{min-height:38px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-control);background:var(--gm-surface);color:inherit;font:inherit;padding:4px 8px;min-width:0}
+.nv-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13px;color:var(--gm-muted)}
+.nv-count{margin-right:auto;font-variant-numeric:tabular-nums}
+@media (max-width:420px){.nv-meta{gap:5px;font-size:12px}.nv-meta .chip{padding-inline:8px;font-size:12px}.nv-meta #helpBtn{min-width:40px}}   /* an iPhone 13 mini (375 px): the count and the four chips (Unrated, Tests, ?, Select) stay in one row (1.5.157) */
+@media (pointer:coarse){.nv-bar input[type=search],.nv-bar select,.nv-bar .chip{min-height:44px}}
+@media (min-width:761px){.nv-bar{grid-template-columns:minmax(180px,1.4fr) minmax(0,1fr) minmax(0,1fr) auto auto;align-items:center}.nv-tools,.nv-filters{display:contents}.nv-meta{flex-wrap:nowrap}}
+@media (min-width:761px){#libSort{display:none}}   /* the table's headings sort; the menu stays for the phone's cards */

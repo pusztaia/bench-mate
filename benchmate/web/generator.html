@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#17110d">
+<script>(function(){document.documentElement.dataset.palette='warm';try{var t=localStorage.getItem('gm-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='dark';}})();</script>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="theme-warm.css">
+<link rel="stylesheet" href="ui.css">
+<title>Profiles · BenchMate</title>
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="BenchMate">
+<link rel="stylesheet" href="generator.css">
+</head>
+<body>
+<header class="gm-bar" data-area="profiles"></header>
+<script src="ui/shell-bar.js"></script>
+<script src="shot-offsets.js"></script>
+<main class="shell" id="main">
+  <div class="gm-page-head compact">
+    <h1 class="gm-page-title">Profiles</h1>
+  </div>
+
+  <div class="layout">
+    <div class="stack">
+      <section class="card c-coffee" id="sec-coffee">
+        <div class="cardHead"><h2><span class="step">1</span>Coffee &amp; shot</h2></div>
+        <div class="cardBody stack">
+          <div id="beanTag" class="note" hidden></div>
+          <div>
+            <div class="label" style="margin-bottom:7px">Processing</div>
+            <div class="grid2">
+              <label class="field"><span>Base process</span><select id="baseProcess"></select></label>
+              <label class="field"><span>Fermentation</span><select id="fermentation"></select></label>
+            </div>
+            <div id="processTag" class="note" style="margin-top:9px"></div>
+          </div>
+          <div class="grid2">
+            <label class="field"><span>Roast</span><select id="roast"></select></label>
+            <label class="field"><span>Bean age</span><select id="age"></select></label>
+            <label class="field"><span>Dose (g)</span><input id="dose" type="number" min="5" max="30" step="0.1"></label>
+            <label class="field"><span>Ratio</span><input id="ratio" type="text" inputmode="decimal" placeholder="1:2.30" autocomplete="off" spellcheck="false"></label>
+          </div>
+          <label class="checkField"><input id="bluetoothScale" type="checkbox"><span><b>Bluetooth scale available <button type="button" class="info-i" id="btScaleI" aria-label="What does this do?" aria-expanded="false" aria-controls="btScaleInfo">i</button></b><small id="btScaleInfo" hidden>When enabled, the final scale target stops the pump 1.5 g before the desired cup yield to allow for post-stop flow. Intermediate weight targets remain unchanged. When disabled, brew yield targets are removed and phase duration is used as the fallback.</small></span></label>
+          <div class="gs-line" id="gearStrip" aria-label="Gear in use (Inventory → Gear)" hidden></div>
+          <div id="ratioRecommendation" class="note"></div>
+          <div>
+            <div class="label" style="margin-bottom:7px">Archetype · the top 3 for this coffee <span class="gm-tag" data-kind="reference" title="Archetypes are reference profiles; the ranking is the generator's own scoring of your coffee">Reference</span></div>
+            <div id="archetypeCompare" class="archCompare"></div>
+          </div>
+          <div id="aiSuggest" class="aiSuggest">
+            <div class="label" style="margin-bottom:7px">AI suggestion · Settings → AI</div>
+            <div id="aiSent" class="aiLine"></div>
+            <div class="actions"><button class="btn ai-btn" id="aiAsk" type="button" hidden>Suggest with AI</button><button class="btn" id="aiPrompt" type="button" hidden title="The text the AI would get: the instruction and this coffee's summary. Nothing is sent.">Show the prompt</button></div>
+            <div id="aiMeta" class="aiLine" aria-live="polite"></div>
+            <div id="aiAnswer" class="aiAnswer" hidden></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card c-radar" id="sec-radar">
+        <div class="cardHead"><h2>Flavour radar</h2><span class="eyebrow">Drag the points</span></div>
+        <div class="cardBody">
+          <div class="radarWrap"><svg id="radar" viewBox="-80 -10 760 620" role="img" aria-label="Interactive flavour radar"></svg></div>
+          <div class="legend">
+            <span><i class="swatch" style="background:var(--radar-bean)"></i>Bean flavour</span>
+            <span><i class="swatch" style="background:var(--radar-cup)"></i>Intended cup</span>
+            <span><i class="swatch" style="background:repeating-linear-gradient(90deg,var(--radar-arch) 0 5px,transparent 5px 9px)"></i>Archetype</span>
+            <span><i class="swatch" style="background:var(--radar-pred)"></i>Predicted</span>
+          </div>
+          <div class="hint"><b>Teal</b> is the bean flavour estimated from roast, age, process and fermentation. <b>Gold</b> is the cup you want. Drag either set of points (or use the sliders in Flavour values, also with the keyboard) and the profile updates immediately.</div>
+        </div>
+      </section>
+
+
+      <section class="card c-flavour" id="sec-flavour">
+        <div class="cardHead"><h2><span class="step">2</span>Flavour values</h2><span class="eyebrow">Scale 0–10</span></div>
+        <div class="cardBody stack">
+          <div class="flavourTable"><table><thead><tr><th>Axis</th><th><i class="swatch" style="background:var(--radar-bean)"></i> Bean</th><th><i class="swatch" style="background:var(--radar-cup)"></i> Intended cup</th><th>Predicted</th></tr></thead><tbody id="flavourRows"></tbody></table></div>
+          <div class="actions"><button class="btn" id="neutralBean">Neutral bean</button><button class="btn" id="matchCup">Cup = bean</button><button class="btn danger" id="resetAll">Reset all</button></div>
+        </div>
+      </section>
+
+    </div>
+
+    <div class="stack sticky">
+      <section class="card c-curve" id="sec-curve">
+        <div class="cardHead"><h2>Extraction curve</h2><span class="eyebrow">Pressure and flow from the generated phases</span></div>
+        <div class="cardBody stack">
+          <div class="gen-prov"><span class="gm-tag" data-kind="calculated" title="Worked out from the settings on the left, not measured">Calculated</span> from your settings, not measured</div>
+          <div class="metrics" id="metrics"></div>
+          <div class="curve"><div class="curveLegend"><span><i class="swatch" style="background:var(--pressure)"></i>Pressure (bar)</span><span><i class="swatch" style="background:var(--flow)"></i>Flow (ml/s)</span></div><svg id="curve" viewBox="0 0 760 250"></svg></div>
+          <details open><summary>Phases</summary><div class="detailsBody"><div class="phaseTable"><table><thead><tr><th>Name</th><th>Type</th><th>s</th><th>°C</th><th>Target</th><th>P</th><th>Flow</th><th>Transition</th></tr></thead><tbody id="phaseRows"></tbody></table></div></div></details>
+        </div>
+      </section>
+
+      <!-- the last step: the name, the description and Save; a saved profile is sent to the machine from Profiles -->
+      <section class="card c-name" id="sec-name">
+        <div class="cardHead"><h2><span class="step">3</span>Name, description &amp; save</h2></div>
+        <div class="cardBody stack">
+          <div class="grid2"><label class="field"><span>ID</span><input id="profileId" type="text" readonly></label><label class="field"><span>Profile name</span><input id="profileLabel" type="text" readonly></label></div>
+          <label class="field"><span>Description</span><textarea id="profileDescription" rows="2" placeholder="Auto if blank"></textarea></label>
+          <div class="actions">
+            <button class="btn primary" id="saveGenerated" type="button" title="Keep this profile under Profiles → Saved here (on this server); send it to the GaggiMate from there">Save</button>
+          </div>
+          <div class="status" id="status" role="status"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- the profiles kept here and the ones on the machine: apart from designing a new one -->
+  <div class="gen-scrim" id="libScrim" hidden></div>
+  <section class="card yourProfiles" id="sec-profiles" role="dialog" aria-modal="true" aria-labelledby="libTitle">
+    <div class="cardHead"><h2 id="libTitle">Profiles</h2><button type="button" class="gm-close gen-libclose" id="libClose" aria-label="Close" title="Close">✕</button>
+      <div class="gm-seg lib-seg" role="radiogroup" aria-label="Which profiles"><button type="button" role="radio" data-lib="saved">BenchMate</button><button type="button" role="radio" data-lib="machine">GaggiMate</button></div></div>
+    <div class="cardBody profilesSplit">
+      <div data-libpane="saved"><div class="listTools"><button class="btn" id="uploadProfiles" type="button">Upload JSON files</button><input id="uploadProfilesInput" type="file" accept=".json,application/json" multiple hidden></div><div class="savedList" id="savedList"><div class="savedEmpty">No generated profiles saved yet.</div></div></div>
+      <div data-libpane="machine"><div class="listTools"><button class="btn" id="refreshMachineProfiles" type="button">Refresh from GaggiMate</button></div><div class="savedList" id="machineList"><div class="savedEmpty">No cached machine profiles — press Refresh.</div></div></div>
+    </div>
+  </section>
+</div>
+<dialog class="editor" id="profileEditor" aria-labelledby="editorTitle">
+  <div class="editorHead">
+    <div><h3 id="editorTitle">Edit saved profile</h3><span class="m mono" id="editorFile"></span></div>
+    <div class="headTools">
+      <button class="btn ghost iconBtn" id="editorRawToggle" type="button" aria-label="Raw JSON" aria-pressed="false" title="Raw JSON"><svg class="gm-icon btn-ico" aria-hidden="true"><use href="icons/ui.svg#json"/></svg></button>
+      <details class="menu" id="editorMenu"><summary class="btn iconBtn" aria-label="More actions" title="More"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#more"/></svg></summary><div class="pop">
+        <button class="btn ghost" id="editorDownload" type="button">Download JSON</button>
+        <button class="btn ghost" id="editorRename" type="button">Rename</button>
+        <button class="btn ghost danger" id="editorDelete" type="button">Delete</button>
+        <button class="btn ghost danger" id="editorMachineDelete" type="button">Delete from GaggiMate</button>
+      </div></details><button type="button" class="gm-close" id="editorCancel" aria-label="Close" title="Close">✕</button>
+    </div>
+  </div>
+  <div class="editorBody">
+    <div class="editorProposal" id="editorProposal" hidden></div>
+    <div class="curve editorCurveWrap">
+      <div class="curveLegend"><span><i class="swatch" style="background:var(--pressure)"></i>Pressure (bar)</span><span><i class="swatch" style="background:var(--flow)"></i>Flow (ml/s)</span></div>
+      <svg id="editorCurve" viewBox="0 0 760 250" role="img" aria-label="Pressure and flow curve of the edited profile"></svg>
+      <div class="editorCurveNote" id="editorCurveNote"></div>
+    </div>
+    <div id="editorForm" class="stack">
+      <div class="grid2"><label class="field"><span>Profile name</span><input id="editLabel" type="text"></label><label class="field"><span>Base temperature (°C)</span><input id="editTemperature" type="number" min="60" max="110" step="0.1"></label></div>
+      <label class="field"><span>Description</span><textarea id="editDescription" rows="2"></textarea></label>
+      <div class="editTable"><table><thead><tr><th>Name</th><th>Phase</th><th>s</th><th>°C</th><th>Pump</th><th>P (bar)</th><th>Flow (ml/s)</th><th>Transition</th><th>Tr. s</th><th title="Comma separated, e.g. volumetric>=36, pressure>=1.5">Stop targets</th><th></th></tr></thead><tbody id="editPhaseRows"></tbody></table></div>
+      <div class="actions"><button class="btn" id="editAddPhase" type="button">+ Add phase</button></div>
+      <div class="note">Stop targets: comma-separated <span class="mono">type&gt;=value</span> or <span class="mono">type&lt;=value</span> — types: volumetric, ratio, pumped, pressure, flow. A ratio target (e.g. <span class="mono">ratio&gt;=2</span>) needs a profile dose. Fields not shown here (e.g. valve, adaptive) are kept as they were; use Raw JSON to change them.</div>
+    </div>
+    <textarea id="editorRaw" spellcheck="false" hidden></textarea>
+  </div>
+  <div class="editorFoot">
+    <span class="editorError" id="editorError"></span>
+    <span class="actions"><button class="btn" id="editorSaveCopy" type="button" hidden>Save a copy here</button><button class="btn" id="editorSelect" type="button" title="Make this the active profile on the machine (asked first)" hidden>Select</button><button class="btn" id="editorSend" type="button" title="Sends this profile to the machine (asked first); changes are saved here first">Send to GaggiMate</button><button class="btn primary" id="editorSave" type="button">Save</button></span>
+  </div>
+</dialog>
+<dialog class="editor promptDlg" id="aiPromptDialog" aria-labelledby="aiPromptTitle">
+  <div class="editorHead"><div><h3 id="aiPromptTitle">The prompt for the AI</h3><span class="m" id="aiPromptMeta"></span></div><button type="button" class="gm-close" id="aiPromptClose" aria-label="Close" title="Close">✕</button></div>
+  <div class="editorBody"><textarea id="aiPromptText" class="mono promptText" readonly spellcheck="false" aria-label="The text the AI would get"></textarea></div>
+  <div class="editorFoot"><span class="m" id="aiPromptStatus" role="status" aria-live="polite"></span><span class="actions"><button class="btn primary" id="aiPromptCopy" type="button">Copy</button></span></div>
+</dialog>
+<script src="./profile-engine.js"></script>
+<script src="./profile-page.js"></script>
+<script type="module" src="generator-page.js"></script>
+<script>
+// the small "i" beside a setting: it shows or hides the explanation (a click on it does not toggle the checkbox)
+document.addEventListener('click', e => {
+  const b = e.target.closest('.info-i'); if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  const open = b.getAttribute('aria-expanded') !== 'true';
+  b.setAttribute('aria-expanded', String(open)); document.getElementById(b.getAttribute('aria-controls')).hidden = !open;
+});
+</script>
+<script type="module">
+// Saved profiles by coffee: the module is loaded here, the (classic) list code above draws with it once it is there
+import { splitLabel, groupProfiles } from './profile-groups.js';
+import { mountGearStrip } from './gear-strip.js';
+mountGearStrip(document.getElementById('gearStrip'));   // the gear in use, read only (the scale step reads from it)
+window.gmProfileGroups = { splitLabel, groupProfiles };
+if (typeof savedRows !== 'undefined' && savedRows.length) renderSavedList(savedRows);
+</script>
+<script src="shell.js"></script>
+<script type="module" src="generator-page-2.js"></script>
+<script type="module" src="generator-page-3.js"></script>
+</body>
+</html>

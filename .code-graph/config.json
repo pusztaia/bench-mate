@@ -1,0 +1,1 @@
+{"root": "benchmate", "build": "python project-map/build_map.py --graph-only", "watch": ["../docs/claude"]}

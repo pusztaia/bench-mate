@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>Viewer · Shots · BenchMate</title>
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="BenchMate">
+<meta name="description" content="Browse, rate and read your GaggiMate shots.">
+<meta name="theme-color" content="#17110d">
+<script>(function(){document.documentElement.dataset.palette='warm';try{var t=localStorage.getItem('gm-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='dark';}})();</script>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="theme-warm.css">
+<link rel="stylesheet" href="viewer/chart-card.css">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="shots/navigator.css">
+<link rel="stylesheet" href="shots/shots.css">
+<link rel="stylesheet" href="sheet.css">
+<link rel="stylesheet" href="shot-diagnosis.css">
+<style>
+  /* Shots -> Viewer (viewer/main.js): the list view (shots/shot-table.js, shots.css) or one shot, full width; colours are tokens only */
+  #headActions{display:contents}   /* the Sync icon and the ⋯ menu sit in the head row, at its right */
+  .st-statusline{display:grid;gap:8px;margin:0 0 10px}
+  .st-statusline .status:empty{display:none}
+  .vw-main{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}   /* one track no wider than the page: an auto track grew to a long facts row or title and the shot view ran off a phone (the old side layout gave .vw-main a minmax(0,1fr) track) */
+  .vw-tools select,.vw-form select,.vw-form input,.vw-form textarea{min-height:38px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-control);background:var(--gm-surface);color:inherit;font:inherit;padding:4px 8px;min-width:0}
+  .vw-batch{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px;padding:8px;border:1px dashed var(--gm-line-strong);border-radius:var(--gm-radius-item)}
+  .vw-head1{position:relative;display:flex;align-items:flex-start;gap:10px}
+  .vw-head-title{min-width:0;flex:1}
+  .vw-head-title h2{margin:0;font-size:16px;line-height:1.25;font-family:var(--gm-font-display)}
+  .vw-coffee{margin-top:2px;font-size:13px;color:var(--gm-muted);overflow-wrap:anywhere}
+  .vw-rate .pid-wrap .vw-icon{padding:0;width:40px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;color:var(--gm-muted)}   /* the PID button: a square icon like the edit pencil beside it (the values are in its popover and its label) */
+  .vw-rate .pid-wrap{margin-left:auto;flex:none}   /* the PID button sits with the edit pencil in the rating row; its popover hangs under it */
+  .vw-rate .pid-wrap + #ntEdit{margin-left:0}
+  .vw-saved{display:grid;justify-items:end;gap:3px;flex:none}   /* where the PID was: whether the note is kept in BenchMate only or on the GaggiMate too */
+  .vw-saved>span{font-size:11.5px;color:var(--gm-faint)}
+  .vw-numbers{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:10px}
+  .vw-numbers .vw-facts,.vw-numbers .nt-body{display:contents}   /* the shot's numbers and the note's numbers are one row */
+  .vw-numbers .nt-body{margin:0}
+  .vw-facts .vw-stop{order:9}
+  .vw-rate{margin-top:10px;padding-top:10px;border-top:1px solid var(--gm-line)}
+  /* the rating row: stars, drinks, milk brand, then the edit pencil at the right (JSON and Delete are in its dialog); on a phone two rows (stars, drinks and the pencil; the milk brand) */
+  .vw-rate .nt-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 4px}
+  .vw-rate .nt-tools{display:contents}
+  .vw-rate #ntEdit{margin-left:auto}
+  @media (min-width:761px) and (max-width:1000px){.vw-rate #milkBrand + .cp-open{min-width:0;flex:0 1 120px}}   /* 1.5.32: on a tablet the card is narrow; the Favourite heart took 48 px, so the milk brand gives 16 back before the pencil wraps */
+  .iconBtn{display:inline-flex;align-items:center;justify-content:center;width:40px;min-height:40px;padding:0}
+  .vw-facts{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0}
+  .vw-facts div{display:grid}
+  .vw-facts dt{font-size:11.5px;color:var(--gm-faint)}
+  .vw-facts dd{margin:0;font-variant-numeric:tabular-nums;font-weight:600}
+  .vw-small{font-size:12px;font-weight:500;color:var(--gm-muted)}
+  .nt-on-machine{display:inline-flex;align-items:center;color:var(--gm-good)}
+  .vw-seg{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-item);background:var(--gm-sunken)}
+  .vw-seg button{min-height:30px;padding:2px 12px;border:0;border-radius:var(--gm-radius-control);background:transparent;color:var(--gm-muted);font:inherit;font-weight:600;cursor:pointer}
+  .vw-seg button[aria-pressed="true"]{background:var(--gm-surface);color:var(--gm-text);box-shadow:var(--gm-shadow-soft)}
+  .vw-table-wrap{overflow-x:auto;max-width:100%}
+  .vw-table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}
+  .vw-table th,.vw-table td{padding:6px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--gm-line);vertical-align:top}
+  .vw-table th[scope=row]{text-align:left;font-weight:600}
+  .vw-table thead th{color:var(--gm-muted);font-weight:600;vertical-align:bottom}
+  .vw-table td:first-child{text-align:left;color:var(--gm-faint)}
+  .vw-table tr.total td,.vw-table tr.total th{font-weight:600;border-top:2px solid var(--gm-line-strong)}
+  .vw-table small{display:block;font-weight:400;color:var(--gm-faint);font-size:11.5px}
+  .vw-table small.tag{color:var(--gm-accent-strong)}
+  .vw-table-wrap.dense .vw-table th,.vw-table-wrap.dense .vw-table td{padding:2px 8px;font-size:13px}
+  .vw-hint{margin:6px 0 0;font-size:12.5px;color:var(--gm-faint)}
+  .vw-drop{outline:2px dashed var(--gm-accent);outline-offset:-6px}
+  @media (max-width:760px){
+    .vw-rate .nt-head{justify-content:space-between;gap:8px 0}   /* one line: stars, drinks, ♥ and Test, PID, pencil; the milk brand under it */
+    .vw-rate .nt-drinks{order:1;gap:0}
+    .vw-rate .nt-marks{order:2}
+    .vw-rate .pid-wrap{order:3;margin-left:0}
+    .vw-rate #ntEdit{order:4;margin-left:0}
+    .vw-rate #milkBrand + .cp-open{order:5;flex:1 0 100%;min-width:0}
+  }
+  @media (pointer:coarse){
+    .vw-tools select,.vw-form select,.vw-form input,.vw-form textarea,.legend-toggle,.chip,.vw-icon,.vw-seg button,.star,.nt-star,.nt-tools select{min-height:44px}
+    .vw-icon,.star,.nt-star{min-width:44px}
+    .nt-stars .nt-star,.vw-rate .nt-fav,button.vw-icon.drink,.legend-toggle,#helpBtn,#ntEdit{min-width:44px;min-height:44px}   /* 1.5 phase 9: later single-class rules had made these 38-42 px wide */
+    .vw-rate .nt-head .pid-wrap .vw-icon{width:44px;min-height:44px}
+  }
+  /* the rating row is icons without a frame (1.5.84); the chosen drink keeps its fill */
+  .vw-rate .vw-icon,.vw-rate #ntEdit{border-color:transparent;background:transparent;box-shadow:none}
+  @media (hover:hover){.vw-rate .vw-icon:not([aria-pressed="true"]):hover,.vw-rate #ntEdit:hover{background:var(--gm-sunken)}}
+  @media (max-width:760px){
+    /* eight in one line: 44 px each, on a phone narrower than 420 px each takes an eighth of the card (68 px = its margins and padding) */
+    .vw-rate .nt-head button,.vw-rate .nt-head .pid-wrap .vw-icon,.vw-rate #ntEdit{min-width:0;width:min(44px,calc((100vw - 68px) / 8))}
+  }
+
+  .nt-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+  .nt-stars{display:inline-flex;gap:2px}
+  .nt-star{display:inline-flex;align-items:center;justify-content:center;position:relative;min-width:40px;min-height:40px;border:0;background:transparent;color:var(--gm-faint);cursor:pointer}
+  .nt-star[data-rated="true"]{color:var(--gm-warn)}
+  .nt-fav{display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:40px;border:0;background:transparent;color:var(--gm-faint);cursor:pointer}
+  .nt-fav[hidden]{display:none}
+  .nt-fav svg{fill:none}
+  .nt-fav[aria-pressed="true"]{color:var(--gm-warn)}
+  .nt-fav[aria-pressed="true"] svg{fill:currentColor}
+  .nt-marks{display:inline-flex;align-items:center}   /* the ♥ and the Test mark share one place (one grid cell on a phone) */
+  .nt-test .f{fill:none}   /* the flask (the list's mark too): outlined and grey (.nt-fav) until the shot is marked as a test */
+  .nt-test[aria-pressed="true"]{color:var(--gm-accent)}
+  .nt-test[aria-pressed="true"] svg{fill:none}   /* not the ♥'s whole fill: only the flask's lower part (.f) */
+  .nt-test[aria-pressed="true"] svg{--ico-part:currentColor}
+  .nt-star .nt-star-ico{width:30px;height:30px;stroke-width:1.6}.nt-star[data-rated="true"] .nt-star-ico{fill:currentColor}
+  .nt-star b{position:absolute;font-size:11px;line-height:1;color:var(--gm-on-accent);padding-top:2px}
+  .nt-star:not([data-rated="true"]) b{display:none}
+  .star{min-width:36px;min-height:36px;border:0;background:transparent;color:var(--gm-line-strong);font-size:24px;line-height:1;cursor:pointer}
+  .star[aria-pressed="true"]{color:var(--gm-warn)}
+  .nt-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-left:auto}
+  .nt-tools select{min-height:38px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-control);background:var(--gm-surface);color:inherit;font:inherit;padding:4px 8px}
+  .nt-drinks{display:inline-flex;gap:6px}
+  .vw-icon.drink{display:inline-flex;align-items:center;justify-content:center;min-width:34px;font-weight:700}
+  .vw-icon.drink svg{display:block}   /* small two-tone pictograms: a cortado, a cappuccino, a flat white */
+  .vw-icon.drink[aria-pressed="true"]{--ico-coffee:var(--gm-coffee-deep)}
+  .nt-on-machine svg{flex:none;color:var(--gm-accent)}
+  .nt-saved{order:10}
+  .nt-saved-ico{display:inline-flex;align-items:center;gap:6px;min-height:1.6em;color:var(--gm-accent)}
+  .nt-saved-ico svg,.nt-saved-ico img{flex:none}.nt-saved-ico img{width:24px;height:24px}
+  .vw-icon.drink[aria-pressed="true"]{background:var(--gm-accent);color:var(--gm-on-accent);border-color:var(--gm-accent)}
+  .nt-body{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:8px}
+  .nt-fact{display:grid;min-width:0}
+  .nt-fact span{font-size:11.5px;color:var(--gm-faint)}
+  .nt-fact b{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .nt-hint{margin:0;font-size:13px;color:var(--gm-muted)}
+  .vw-form [data-prefilled]{border-color:var(--gm-accent)}   /* a value the editor filled in for you: outlined until you save it */
+  .nt-state{margin-top:8px}
+  .nt-warn{padding:8px 10px;border:1px solid var(--gm-warn);border-radius:var(--gm-radius-item);background:var(--gm-sunken)}
+  .nt-warn p{margin:0 0 6px}
+  .nt-write{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--gm-muted)}
+  .pid-wrap{position:relative;display:inline-block}
+  .pid-pop{position:absolute;right:0;top:calc(100% + 6px);z-index:20;min-width:230px;padding:10px 12px;border:1px solid var(--gm-line-strong);border-radius:var(--gm-radius-item);background:var(--gm-surface);box-shadow:var(--gm-shadow)}
+  .vw-icon.empty{color:var(--gm-faint)}
+  .pid-none{margin:6px 0 0;color:var(--gm-muted);font-size:13px}
+  .pid-pop dl{margin:6px 0 0;display:grid;gap:3px}
+  .pid-pop dl div{display:flex;justify-content:space-between;gap:12px}
+  .pid-pop dt{color:var(--gm-muted)}
+  .pid-pop dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+  .vw-dialog{max-width:min(560px,calc(100vw - 24px));width:100%;padding:0;border:1px solid var(--gm-line-strong);border-radius:var(--gm-radius-panel);background:var(--gm-surface);color:var(--gm-text)}
+  .vw-dialog::backdrop{background:rgba(0,0,0,.45)}
+  .vw-form{display:grid;gap:10px;padding:16px}
+  .vw-form h3{margin:0;font-family:var(--gm-font-display);font-size:19px}
+  .vw-form label{display:grid;gap:3px;font-size:13px;color:var(--gm-muted)}
+  .vw-form .cp-field{display:grid;gap:3px;font-size:13px;color:var(--gm-muted)}
+  .vw-form .nt-row{display:flex;align-items:center;gap:10px}
+  .vw-dlg-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px 12px;margin:6px -16px -16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--gm-line);position:sticky;bottom:-16px;z-index:1;background:var(--gm-surface)}   /* every button at the right (after 1.5.62), the help sheet's Close too; stuck to the bottom of the dialog while the form scrolls (1.5.155: Save was out of sight on a phone) */
+  .vw-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-16px -16px 0;padding:10px 16px;background:var(--gm-surface)}   /* the ✕ stays in reach while the form scrolls */
+  .vw-dlg-tools,.vw-dlg-main{display:flex;gap:8px}
+  .vw-dlg-main{flex-wrap:wrap;justify-content:flex-end}
+  .vw-form .btn.withIco{display:inline-flex;align-items:center;gap:7px}
+  .btn-ico,.vw-form .btn .machine-ico{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .vw-form .btn .machine-ico{--ico-acc:currentColor}
+  @media (max-width:760px){   /* the editor's five buttons in one row (1.5.85): Close is its ✕ alone, the two Save buttons their words */
+    #dialog .vw-dlg-actions,#dialog .vw-dlg-main{flex-wrap:nowrap;gap:6px}
+    #dialog .vw-dlg-tools{gap:6px}
+    #dialog .vw-dlg-main .btn{justify-content:center;min-width:44px;padding-inline:10px;white-space:nowrap}
+    #dialog .vw-dlg-main [data-save] svg{display:none}
+  }
+  .nt-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .keys{margin:0;display:grid;gap:6px}
+  .keys div{display:flex;justify-content:space-between;gap:16px}
+  .keys dd{margin:0;color:var(--gm-muted)}
+  kbd{padding:1px 6px;border:1px solid var(--gm-line-strong);border-radius:5px;background:var(--gm-sunken);font:inherit;font-family:var(--gm-font-mono);font-size:12.5px}
+  .gm-check{display:flex;gap:8px;align-items:flex-start}
+  .vw-chart-card:fullscreen{background:var(--gm-surface);padding:16px;overflow:auto}
+  /* the result card: the strip of Analysis (styles.css .shot-score), allowed to wrap here and with the tags and a Details button */
+  .vw-result{padding:0}
+  .vw-result .shot-score{height:auto;min-height:44px;padding:10px 14px;border-bottom:0;flex-wrap:wrap;overflow:visible}
+  .vw-result .sc-score{font-size:22px}
+  .vw-result .sc-next{flex:1 1 260px;white-space:normal;color:var(--gm-text)}
+  .vw-result .sc-next .gm-tag{margin-right:8px;vertical-align:1px}
+  .vw-result .sc-next b{color:var(--gm-muted);font-weight:600}
+  .vw-result .sc-details{margin-left:auto;flex:none}
+  .vw-result .sc-shot{flex:1 1 auto;min-width:0;flex-wrap:wrap;white-space:normal}
+  .vw-result .sc-sub{white-space:normal}
+  .vw-result .shot-score .sc-label,.vw-result .shot-score .sc-sub{display:inline}   /* a phone shows the word and the parts too: this card has the room, a lone number would not say what it is */
+  .vw-tabs{margin:0 0 12px;max-width:100%}
+  .vw-detail [role="tabpanel"][hidden]{display:none}
+  .vw-pid dl{margin:0;display:grid;gap:0;max-width:460px}
+  .vw-pid dl div{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--gm-line)}
+  .vw-pid dt{color:var(--gm-muted)}
+  .vw-pid dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<header class="gm-bar" data-area="shots"></header>
+<script src="ui/shell-bar.js"></script>
+<script src="shot-offsets.js"></script>
+<main class="shell" id="main">
+  <div class="gm-toprow">
+  <div class="gm-page-head compact">
+    <h1 class="gm-page-title">Viewer</h1>
+    <nav class="gm-subnav" aria-label="Shots" data-subnav="shots" data-current="viewer"></nav>
+    <details class="st-pages"><summary class="btn" aria-label="Shots pages: Viewer">Viewer ▾</summary><nav class="st-menu" aria-label="Shots pages">
+      <a href="shot-viewer.html" aria-current="page">Viewer</a><a href="shot-analysis.html">Analysis</a><a href="shot-insights.html">Insights</a>
+    </nav></details>
+    <div id="headActions"></div>
+  </div>
+  </div>
+  <div class="st-statusline">
+    <div id="status" class="status" role="status"></div>
+    <input id="filePick" type="file" accept=".json,application/json" multiple hidden>
+    <input id="folderPick" type="file" webkitdirectory hidden>
+    <div id="archiveProgress" class="archive-progress hidden" aria-live="polite">
+    <div class="archive-progress-head"><span id="archiveProgressLabel">Preparing sync…</span><span id="archiveProgressPct">0%</span></div>
+    <div class="archive-progress-track" role="progressbar" aria-label="Sync progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="archiveProgressBar" class="archive-progress-bar"></div></div>
+    <div class="archive-progress-stats"><span id="archiveProgressCurrent">Waiting for shot index…</span><span id="archiveProgressCounts">New 0 · Existing 0 · Errors 0</span></div>
+  </div>
+  </div>
+
+  <section id="listView" class="st-listview" aria-label="Shots">
+      <div class="nv-bar" id="navBar" data-select data-help data-tests></div>
+      <div id="batchBar" class="vw-batch" hidden>
+        <span id="batchCount">0 selected</span>
+        <button id="batchAll" class="chip" type="button">All shown</button>
+        <button id="batchRate" class="btn" type="button" disabled>Rate selected</button>
+        <button id="batchDelete" class="btn" type="button" disabled>Delete selected</button>
+      </div>
+      <div class="st-wrap" id="stList"></div>
+  </section>
+
+    <div id="shotView" class="vw-main" hidden>
+      <div id="stBar"></div>
+
+      <!-- one card: the shot's name with the coffee under it and the PID at the top right, the numbers, then the rating row (notesCard) with the buttons -->
+      <section class="panel vw-card" id="headCard" aria-label="Shot" hidden>
+        <div class="vw-head1">
+          <div class="vw-head-title"><h2 id="shotTitle"></h2><div class="vw-coffee" id="shotCoffee" hidden></div></div>
+          <div class="vw-saved" id="shotSaved" hidden></div>
+        </div>
+        <div class="vw-numbers"><dl class="vw-facts" id="shotFacts"></dl><div class="nt-body" id="ntBody"></div></div>
+        <div class="vw-rate" id="notesCard" aria-label="Rating and notes" hidden>
+          <div class="nt-head">
+            <span class="nt-stars" id="ntStars" role="group" aria-label="Rating"></span>
+            <span class="nt-marks"><button type="button" class="nt-fav" id="ntFav" aria-pressed="false" aria-label="Favourite" title="Mark as a favourite: a shot you liked (BenchMate keeps it, nothing is written to the machine)" hidden><svg class="gm-icon gm-icon-l" aria-hidden="true"><use href="icons/ui.svg#heart"/></svg></button><button type="button" class="nt-fav nt-test" id="ntTest" aria-pressed="false" aria-label="Mark as a test" title="Mark as a test shot (a blind basket, a trial): left out of Insights, no coffee or rating needed (BenchMate keeps it, nothing is written to the machine)" hidden><svg class="gm-icon gm-icon-l" aria-hidden="true"><use href="icons/ui.svg#flask"/></svg></button></span>
+            <div class="nt-tools">
+              <span class="nt-drinks" id="milkRow" hidden></span>
+              <select id="milkBrand" aria-label="Milk brand for the drink"></select>
+              <span class="pid-wrap"><button id="pidIcon" class="vw-icon" type="button" aria-expanded="false"></button><div id="pidPop" class="pid-pop" role="tooltip" hidden></div></span>
+              <button id="ntEdit" class="btn iconBtn" type="button" aria-label="Edit shot" title="Edit the details, download as JSON, delete"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#edit"/></svg></button>
+            </div>
+          </div>
+          <div class="nt-state" id="ntState" hidden></div>
+        </div>
+      </section>
+
+      <!-- how the shot went, before the chart: the technical score (calculated), its machine / puck parts, the one change to try next (a recommendation); the Diagnosis card below has the details -->
+      <section class="panel vw-card vw-result" id="resultCard" aria-label="Result of this shot" hidden><div class="shot-score" id="vwScore" role="status" aria-live="polite"></div></section>
+
+      <section class="panel vw-card vw-chart-card" id="chartCard" aria-label="Shot chart">
+        <div class="vw-chart-head">
+          <h2>Shot chart</h2>
+          <div class="vw-tools">
+            <button id="cvPlay" class="vw-icon" type="button" aria-label="Play" title="Play" aria-pressed="false">▶</button>
+            <button id="cvStop" class="vw-icon" type="button" aria-label="Stop" title="Stop">⏹</button>
+            <button id="cvZoomOut" class="vw-icon" type="button" aria-label="Zoom out" title="Zoom out">−</button>
+            <button id="cvZoomIn" class="vw-icon" type="button" aria-label="Zoom in" title="Zoom in">+</button>
+            <button id="cvZoomReset" class="vw-icon" type="button" aria-label="Whole shot" title="Whole shot">↔</button>
+            <button id="cvFull" class="vw-icon" type="button" aria-label="Fullscreen" title="Fullscreen">⛶</button>
+          </div>
+        </div>
+        <div class="vw-legend" id="cvLegend" role="group" aria-label="Curves"></div>
+        <div class="vw-phasebar">
+          <button id="cvPrev" class="vw-icon" type="button" aria-label="Previous phase" title="Previous phase">‹</button>
+          <span id="cvPhase" class="chip" role="status">Phase: all</span>
+          <button id="cvNext" class="vw-icon" type="button" aria-label="Next phase" title="Next phase">›</button>
+        </div>
+        <div class="vw-chart" id="cvMain"><div class="vw-empty">Pick a shot from the list.</div></div>
+        <div class="gm-ro" id="cvReadout" role="status" aria-live="off" hidden></div>
+        <h2 class="vw-chart-sub">Temperature</h2>
+        <div class="vw-chart" id="cvTemp"></div>
+      </section>
+
+      <!-- the shot's details, one at a time: the phase table, the diagnosis, the PID (the rating and notes are part of the shot's card above) -->
+      <section class="panel vw-card vw-detail" id="detailCard" aria-label="Shot details" hidden>
+        <div class="gm-tabs vw-tabs" id="vwTabs" role="tablist" aria-label="Shot details">
+          <button class="gm-tab" role="tab" type="button" id="tabBtnPhases" data-tab="phases" aria-controls="tabPhases" aria-selected="true">Phases</button>
+          <button class="gm-tab" role="tab" type="button" id="tabBtnDiagnosis" data-tab="diagnosis" aria-controls="tabDiagnosis" aria-selected="false" tabindex="-1">Diagnosis</button>
+          <button class="gm-tab" role="tab" type="button" id="tabBtnPid" data-tab="pid" aria-controls="tabPid" aria-selected="false" tabindex="-1">PID</button>
+        </div>
+        <div id="tabPhases" role="tabpanel" aria-labelledby="tabBtnPhases">
+        <div class="vw-chart-head">
+          <h2>Phase analysis</h2>
+          <div class="vw-tools">
+            <select id="tbView" aria-label="Table view"></select>
+            <span class="vw-seg" id="tbAgg" role="group" aria-label="Aggregation"></span>
+            <button id="tbCompact" class="vw-icon" type="button" aria-label="Compact view" title="Compact view">–</button>
+            <button id="tbComfort" class="vw-icon" type="button" aria-label="Comfortable view" title="Comfortable view">+</button>
+          </div>
+        </div>
+        <div class="vw-table-wrap" id="tbWrap"><table class="vw-table" id="tbTable"></table></div>
+        <p class="vw-hint" id="tbHint"></p>
+        </div>
+        <div id="tabDiagnosis" role="tabpanel" aria-labelledby="tabBtnDiagnosis" hidden><div id="dxHost"></div></div>
+        <div id="tabPid" role="tabpanel" aria-labelledby="tabBtnPid" hidden><div class="vw-pid" id="pidBody"></div></div>
+      </section>
+    </div>
+  <dialog id="dialog" class="vw-dialog"></dialog>
+  <dialog id="coffeePick" class="cp-sheet"></dialog>
+  <dialog id="help" class="vw-dialog"></dialog>
+</main>
+<script src="inventory.js"></script>
+<script type="module" src="viewer/main.js"></script>
+<script src="shell.js"></script>
+</body>
+</html>

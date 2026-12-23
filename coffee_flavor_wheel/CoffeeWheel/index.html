@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kávékóstolók Íztérképe / Coffee Taster's Flavor Wheel & WCR Lexicon 2.0</title>
+  <style>
+    :root {
+      --bg-dark: #121316;
+      --panel-bg: #1a1c23;
+      --card-bg: #232630;
+      --border-color: #2e323e;
+      --text-main: #f0f2f5;
+      --text-muted: #9ba1b0;
+      --accent-color: #e59344;
+      --accent-hover: #ffaa55;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    header {
+      padding: 20px 32px 16px;
+      background: #17181e;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .header-titles h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-titles p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .lang-toggle {
+      display: flex;
+      background: #242733;
+      border: 1px solid #363b4d;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .lang-btn {
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--accent-color);
+      color: #fff;
+    }
+
+    .search-box {
+      position: relative;
+    }
+
+    .search-input {
+      background: #242733;
+      border: 1px solid #363b4d;
+      border-radius: 8px;
+      padding: 7px 12px 7px 32px;
+      color: #fff;
+      font-size: 13px;
+      width: 250px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent-color);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 14px;
+      pointer-events: none;
+    }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 450px;
+      min-height: calc(100vh - 80px);
+    }
+
+    @media (max-width: 1100px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .wheel-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      position: relative;
+    }
+
+    #wheel-container {
+      position: relative;
+      width: 820px;
+      height: 820px;
+      max-width: 90vw;
+      max-height: 90vw;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    svg#wheel-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .slice {
+      cursor: pointer;
+      transition: opacity 0.2s ease, filter 0.2s ease;
+      stroke: var(--bg-dark);
+      stroke-width: 1.5px;
+    }
+
+    .slice:hover {
+      filter: brightness(1.22);
+    }
+
+    .slice-text {
+      font-size: 10px;
+      font-weight: 600;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    #center-info {
+      position: absolute;
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      background: #1d1f27;
+      border: 3px solid #2e323e;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 16px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+
+    #center-badge {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 700;
+      color: var(--accent-color);
+      margin-bottom: 4px;
+    }
+
+    #info-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 3px;
+      line-height: 1.2;
+    }
+
+    #info-sub {
+      font-size: 12px;
+      color: #abb2bf;
+      margin-bottom: 6px;
+    }
+
+    #info-path {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    #info-color {
+      margin-top: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: #111215;
+      color: #ffffff;
+      border: 1px solid #3c4049;
+    }
+
+    .supplementary-bar {
+      display: flex;
+      gap: 14px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .supp-group {
+      background: #1a1c24;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .supp-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+    }
+
+    .supp-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: #252834;
+      color: #e0e4ee;
+      cursor: pointer;
+      border: 1px solid #383c4e;
+      transition: all 0.2s;
+    }
+
+    .supp-pill:hover {
+      background: #323747;
+      border-color: var(--accent-color);
+      color: #fff;
+    }
+
+    .detail-panel {
+      background: var(--panel-bg);
+      border-left: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      height: calc(100vh - 80px);
+      padding: 24px;
+      gap: 20px;
+    }
+
+    .detail-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .color-swatch {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      flex-shrink: 0;
+      border: 2px solid rgba(255,255,255,0.2);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+
+    .card-title-group h2 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.2;
+    }
+
+    .card-title-group .card-sub {
+      font-size: 13px;
+      color: var(--accent-color);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .card-meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+      background: #181921;
+      border: 1px solid #333745;
+      color: #bcc2cf;
+    }
+
+    .badge.cat {
+      background: rgba(229, 147, 68, 0.15);
+      border-color: rgba(229, 147, 68, 0.4);
+      color: #f5b066;
+    }
+
+    .section-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .desc-text {
+      font-size: 14px;
+      line-height: 1.5;
+      color: #dbe0ea;
+    }
+
+    .ref-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ref-item {
+      background: #1b1d25;
+      border: 1px solid #2f3444;
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ref-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ref-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .intensities {
+      display: flex;
+      gap: 6px;
+    }
+
+    .intensity-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #352b20;
+      color: #f7a23c;
+      border: 1px solid #574127;
+    }
+
+    .intensity-tag.flavor {
+      background: #252e3e;
+      color: #5ea8ff;
+      border-color: #2e4369;
+    }
+
+    .ref-prep {
+      font-size: 12px;
+      color: #9da3af;
+      line-height: 1.4;
+    }
+
+    .ref-link {
+      font-size: 11px;
+      color: #5599ff;
+      text-decoration: none;
+      word-break: break-all;
+    }
+
+    .ref-link:hover {
+      text-decoration: underline;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 30px 15px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    footer {
+      padding: 12px 32px;
+      background: #121316;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #6c7280;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-titles">
+      <h1 id="header-title">☕ Kávékóstolók Íztérképe <span style="font-size:16px; color:#888; font-weight:400;">| SCA & WCR Érzékszervi Lexikon</span></h1>
+      <p id="header-desc">A World Coffee Research hivatalos érzékszervi lexikonának (54 oldal) interaktív digitális íztérképe és adatbázisa laboratóriumi referenciasztenderdekkel.</p>
+    </div>
+
+    <div class="header-controls">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="flavor-search" class="search-input" placeholder="Keresés az ízek között (pl. Málna, Csokoládé)...">
+      </div>
+      <div class="lang-toggle">
+        <button id="btn-hu" class="lang-btn active">Magyar</button>
+        <button id="btn-en" class="lang-btn">English</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Bal oldal: Ízkerék és kiegészítő skálák -->
+    <section class="wheel-section">
+      <div id="wheel-container">
+        <svg id="wheel-svg" viewBox="-420 -420 840 840"></svg>
+        <div id="center-info">
+          <div id="center-badge">Ízkategória</div>
+          <div id="info-name">Kávé Ízkerék</div>
+          <div id="info-sub" style="display:none;"></div>
+          <div id="info-path">Közép → Kifele haladva</div>
+          <div id="info-color" style="display:none;"></div>
+        </div>
+      </div>
+
+      <!-- Kiegészítő skálák a WCR Lexikon alapján -->
+      <div class="supplementary-bar">
+        <div class="supp-group">
+          <span class="supp-label" id="label-taste-basics">Alapízek:</span>
+          <span class="supp-pill" id="pill-sweet" onclick="selectAttributeById('sweet')">Édes</span>
+          <span class="supp-pill" id="pill-sour" onclick="selectAttributeById('sour')">Savanyú</span>
+          <span class="supp-pill" id="pill-bitter" onclick="selectAttributeById('bitter')">Keserű</span>
+          <span class="supp-pill" id="pill-salty" onclick="selectAttributeById('salty')">Sós</span>
+        </div>
+
+        <div class="supp-group">
+          <span class="supp-label" id="label-mouthfeel">Szájérzet:</span>
+          <span class="supp-pill" id="pill-mouth_drying" onclick="selectAttributeById('mouth_drying')">Szájszárazság</span>
+          <span class="supp-pill" id="pill-thickness" onclick="selectAttributeById('thickness')">Vastagság</span>
+          <span class="supp-pill" id="pill-metallic" onclick="selectAttributeById('metallic')">Fémes</span>
+          <span class="supp-pill" id="pill-oily" onclick="selectAttributeById('oily')">Olajosság</span>
+        </div>
+
+        <div class="supp-group">
+          <span class="supp-label" id="label-amplitude">Amplitúdó:</span>
+          <span class="supp-pill" id="pill-overall_impact" onclick="selectAttributeById('overall_impact')">Összhatás</span>
+          <span class="supp-pill" id="pill-blended" onclick="selectAttributeById('blended')">Harmónia</span>
+          <span class="supp-pill" id="pill-longevity" onclick="selectAttributeById('longevity')">Lecsengés</span>
+          <span class="supp-pill" id="pill-body_fullness" onclick="selectAttributeById('body_fullness')">Testesség</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Jobb oldal: Részletes adatlap és lexikon referenciasztenderdek -->
+    <aside class="detail-panel" id="detail-panel">
+      <div class="detail-card" id="detail-card">
+        <div class="card-header">
+          <div class="color-swatch" id="card-swatch" style="background:#DA1D23;"></div>
+          <div class="card-title-group">
+            <h2 id="card-title-main">Válassz ki egy ízt</h2>
+            <div class="card-sub" id="card-title-sub" style="display:none;"></div>
+          </div>
+        </div>
+
+        <div class="card-meta">
+          <span class="badge cat" id="card-cat">Kategória: -</span>
+          <span class="badge" id="card-page">Lexikon oldal: -</span>
+          <span class="badge" id="card-color-hex">HEX színkód: #FFFFFF</span>
+        </div>
+
+        <div class="card-section">
+          <div class="section-title" id="sec-title-def">📖 Érzékszervi definíció</div>
+          <div class="desc-text" id="card-def-primary">Vidd a kurzort az ízkerék egy szelete fölé a hivatalos érzékszervi leírás és a laboratóriumi kalibrációs referenciák megtekintéséhez.</div>
+        </div>
+
+        <div class="card-section">
+          <div class="section-title" id="sec-title-ref">🧪 Laboratóriumi referenciák (15-ös skála)</div>
+          <div class="ref-list" id="card-refs">
+            <div class="empty-state" id="card-refs-empty">Nincs közvetlen referencia kiválasztva.</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    <div id="footer-source">Adatforrás: <strong>World Coffee Research (WCR) és Specialty Coffee Association (SCA)</strong> | Érzékszervi Lexikon 2.0 (2017)</div>
+    <div id="footer-stats">Összesen <strong>110 hivatalos érzékszervi deskriptor</strong> és kalibrációs referencia</div>
+  </footer>
+
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <script src="wcr_lexicon_database.js"></script>
+  <script>
+    let currentLang = 'hu';
+    let fullDb = null;
+    let selectedNode = null;
+    let attributeLookup = {};
+    let wheelSlices = null;
+
+    const UI_TEXT = {
+      hu: {
+        title: `☕ Kávékóstolók Íztérképe <span style="font-size:16px; color:#888; font-weight:400;">| SCA & WCR Érzékszervi Lexikon</span>`,
+        desc: `A World Coffee Research hivatalos érzékszervi lexikonának (54 oldal) interaktív digitális íztérképe és adatbázisa laboratóriumi referenciasztenderdekkel.`,
+        searchPlaceholder: `Keresés az ízek között (pl. Málna, Csokoládé)...`,
+        centerBadge: `Ízkategória`,
+        centerDefaultName: `Kávé Ízkerék`,
+        centerDefaultPath: `Közép → Kifele haladva`,
+        tasteBasicsLabel: `Alapízek:`,
+        mouthfeelLabel: `Szájérzet:`,
+        amplitudeLabel: `Amplitúdó:`,
+        pills: {
+          sweet: `Édes`,
+          sour: `Savanyú`,
+          bitter: `Keserű`,
+          salty: `Sós`,
+          mouth_drying: `Szájszárazság`,
+          thickness: `Vastagság`,
+          metallic: `Fémes`,
+          oily: `Olajosság`,
+          overall_impact: `Összhatás`,
+          blended: `Harmónia`,
+          longevity: `Lecsengés`,
+          body_fullness: `Testesség`
+        },
+        cardPlaceholderTitle: `Válassz ki egy ízt`,
+        catLabel: `Kategória:`,
+        pageLabel: `Lexikon oldal:`,
+        colorLabel: `HEX színkód:`,
+        defSectionTitle: `📖 Érzékszervi definíció`,
+        refSectionTitle: `🧪 Laboratóriumi referenciák (15-ös skála)`,
+        prepLabel: `Előkészítés / Adagolás:`,
+        flavorLabel: `Ízintenzitás:`,
+        aromaLabel: `Illatintenzitás:`,
+        linkText: `🔗 FlavorActiV laboratóriumi szabvány ↗`,
+        noRefText: `Ehhez a tételhez nincs közvetlen kalibrációs etalon rögzítve a lexikonban.`,
+        footerSource: `Adatforrás: <strong>World Coffee Research (WCR) és Specialty Coffee Association (SCA)</strong> | Érzékszervi Lexikon 2.0 (2017)`,
+        footerStats: `Összesen <strong>110 hivatalos érzékszervi deskriptor</strong> és kalibrációs referencia`
+      },
+      en: {
+        title: `☕ Coffee Taster's Flavor Wheel <span style="font-size:16px; color:#888; font-weight:400;">| SCA & WCR Sensory Lexicon 2.0</span>`,
+        desc: `Interactive digital flavor wheel and sensory database based on the official World Coffee Research Sensory Lexicon (54 pages) with laboratory reference standards.`,
+        searchPlaceholder: `Search flavor (e.g. Raspberry, Chocolate)...`,
+        centerBadge: `Flavor Category`,
+        centerDefaultName: `Coffee Flavor Wheel`,
+        centerDefaultPath: `Center → Outward`,
+        tasteBasicsLabel: `Taste Basics:`,
+        mouthfeelLabel: `Mouthfeel:`,
+        amplitudeLabel: `Amplitude:`,
+        pills: {
+          sweet: `Sweet`,
+          sour: `Sour`,
+          bitter: `Bitter`,
+          salty: `Salty`,
+          mouth_drying: `Mouth Drying`,
+          thickness: `Thickness`,
+          metallic: `Metallic`,
+          oily: `Oily`,
+          overall_impact: `Overall Impact`,
+          blended: `Blended`,
+          longevity: `Longevity`,
+          body_fullness: `Body/Fullness`
+        },
+        cardPlaceholderTitle: `Select a flavor`,
+        catLabel: `Category:`,
+        pageLabel: `Lexicon Page:`,
+        colorLabel: `HEX Code:`,
+        defSectionTitle: `📖 Sensory Definition (WCR Lexicon)`,
+        refSectionTitle: `🧪 Sensory References & Calibration (15-point Scale)`,
+        prepLabel: `Preparation:`,
+        flavorLabel: `Flavor:`,
+        aromaLabel: `Aroma:`,
+        linkText: `🔗 FlavorActiV Standard Info ↗`,
+        noRefText: `No direct calibration standard recorded in the WCR lexicon for this item.`,
+        footerSource: `Data Source: <strong>Specialty Coffee Association (SCA) & World Coffee Research (WCR)</strong> | Sensory Lexicon 2.0 (2017)`,
+        footerStats: `A total of <strong>110 standardized sensory descriptors</strong> and official calibration references`
+      }
+    };
+
+    function initApp(data) {
+      fullDb = data;
+      data.all_attributes.forEach(attr => {
+        attributeLookup[attr.id] = attr;
+        const cleanName = attr.name.toLowerCase().replace(/[^a-z0-9]/g, '');
+        attributeLookup[cleanName] = attr;
+      });
+
+      [...data.taste_basics, ...data.mouthfeel, ...data.amplitude].forEach(item => {
+        attributeLookup[item.id] = item;
+        const clean = item.name.toLowerCase().replace(/[^a-z0-9]/g, '');
+        attributeLookup[clean] = item;
+      });
+
+      renderWheel(data.wheel);
+      setupSearch();
+    }
+
+    if (window.WCR_LEXICON_DATA) {
+      initApp(window.WCR_LEXICON_DATA);
+    } else {
+      fetch('wcr_lexicon_database.json')
+        .then(res => res.json())
+        .then(data => initApp(data))
+        .catch(err => {
+          console.error('Hiba az adatbázis betöltésekor:', err);
+        });
+    }
+
+    document.getElementById('btn-hu').addEventListener('click', () => setLanguage('hu'));
+    document.getElementById('btn-en').addEventListener('click', () => setLanguage('en'));
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.getElementById('btn-hu').classList.toggle('active', lang === 'hu');
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+      
+      const t = UI_TEXT[lang];
+
+      document.getElementById('header-title').innerHTML = t.title;
+      document.getElementById('header-desc').innerText = t.desc;
+      document.getElementById('flavor-search').placeholder = t.searchPlaceholder;
+      document.getElementById('center-badge').innerText = t.centerBadge;
+      
+      document.getElementById('label-taste-basics').innerText = t.tasteBasicsLabel;
+      document.getElementById('label-mouthfeel').innerText = t.mouthfeelLabel;
+      document.getElementById('label-amplitude').innerText = t.amplitudeLabel;
+
+      Object.keys(t.pills).forEach(id => {
+        const pillEl = document.getElementById('pill-' + id);
+        if (pillEl) pillEl.innerText = t.pills[id];
+      });
+
+      document.getElementById('sec-title-def').innerText = t.defSectionTitle;
+      document.getElementById('sec-title-ref').innerText = t.refSectionTitle;
+
+      document.getElementById('footer-source').innerHTML = t.footerSource;
+      document.getElementById('footer-stats').innerHTML = t.footerStats;
+
+      // Re-render wheel labels
+      if (wheelSlices) {
+        renderSliceLabels();
+      }
+
+      if (selectedNode) {
+        updateCard(selectedNode);
+        updateCenterInfo(selectedNode);
+      } else {
+        resetHighlight();
+      }
+    }
+
+    function getLabelCoords(d, r, type) {
+      const angleRad = (d.x0 + d.x1) / 2;
+      const angleDeg = ((angleRad * 180 / Math.PI) % 360 + 360) % 360;
+
+      const x = Math.sin(angleRad) * r;
+      const y = -Math.cos(angleRad) * r;
+
+      let rot = 0;
+      if (type === "radial") {
+        if (angleDeg >= 0 && angleDeg < 180) {
+          rot = angleDeg - 90;
+        } else {
+          rot = angleDeg - 270;
+        }
+      } else {
+        if (angleDeg > 90 && angleDeg < 270) {
+          rot = angleDeg - 180;
+        } else if (angleDeg >= 270) {
+          rot = angleDeg - 360;
+        } else {
+          rot = angleDeg;
+        }
+      }
+      return { x, y, rot };
+    }
+
+    function renderWheel(categories) {
+      const rootData = {
+        name: "Coffee",
+        name_hu: "Kávé",
+        color: "#ffffff",
+        children: categories
+      };
+
+      const width = 840;
+      const radius = width / 2;
+
+      const hierarchy = d3.hierarchy(rootData)
+        .sum(d => (d.children && d.children.length > 0) ? 0 : 1)
+        .sort((a, b) => b.value - a.value);
+
+      const partition = d3.partition()
+        .size([2 * Math.PI, radius]);
+
+      partition(hierarchy);
+
+      const svg = d3.select("#wheel-svg");
+
+      const arc = d3.arc()
+        .startAngle(d => d.x0)
+        .endAngle(d => d.x1)
+        .innerRadius(d => d.depth === 1 ? 105 : d.depth === 2 ? 185 : 280)
+        .outerRadius(d => d.depth === 1 ? 180 : d.depth === 2 ? 275 : 395)
+        .padAngle(0.003)
+        .padRadius(radius / 2);
+
+      const nodes = hierarchy.descendants().filter(d => d.depth > 0);
+
+      const slices = svg.selectAll("g")
+        .data(nodes)
+        .join("g");
+
+      wheelSlices = slices;
+
+      slices.append("path")
+        .attr("class", "slice")
+        .attr("d", arc)
+        .attr("fill", d => d.data.color || "#888888")
+        .on("mouseenter", (event, d) => {
+          highlightAncestors(d);
+          updateCenterInfo(d);
+        })
+        .on("click", (event, d) => {
+          selectedNode = d;
+          updateCard(d);
+          updateCenterInfo(d);
+        })
+        .on("mouseleave", () => {
+          if (!selectedNode) {
+            resetHighlight();
+          } else {
+            highlightAncestors(selectedNode);
+            updateCenterInfo(selectedNode);
+          }
+        });
+
+      renderSliceLabels();
+
+      // Default selection to Blackberry (Szeder)
+      const initialNode = nodes.find(n => n.data.name === "Blackberry") || nodes[0];
+      selectedNode = initialNode;
+      updateCard(initialNode);
+      updateCenterInfo(initialNode);
+      highlightAncestors(initialNode);
+    }
+
+    function renderSliceLabels() {
+      if (!wheelSlices) return;
+      
+      wheelSlices.selectAll(".label-container").remove();
+
+      const labelContainers = wheelSlices.append("g")
+        .attr("class", "label-container")
+        .attr("pointer-events", "none");
+
+      labelContainers.each(function(d) {
+        const g = d3.select(this);
+        const name = currentLang === 'hu' ? (d.data.name_hu || d.data.name) : d.data.name;
+        const arcLength = (d.x1 - d.x0) * (d.depth === 1 ? 142.5 : d.depth === 2 ? 230 : 337.5);
+
+        // 1. DEPTH 1 (Főkategóriák - belső gyűrű, r=142.5)
+        if (d.depth === 1) {
+          const { x, y, rot } = getLabelCoords(d, 142.5, "tangential");
+          const text = g.append("text")
+            .attr("class", "slice-text")
+            .attr("transform", `translate(${x}, ${y}) rotate(${rot})`)
+            .attr("dy", "0.35em")
+            .attr("text-anchor", "middle")
+            .attr("fill", getContrastColor(d.data.color))
+            .attr("font-size", name.length > 12 ? "9.5px" : "11px")
+            .attr("font-weight", "700");
+
+          if (name.includes(" / ")) {
+            const parts = name.split(" / ");
+            text.append("tspan").attr("x", 0).attr("dy", "-0.6em").text(parts[0]);
+            text.append("tspan").attr("x", 0).attr("dy", "1.2em").text(parts[1]);
+          } else {
+            text.text(name);
+          }
+          return;
+        }
+
+        // 2. DEPTH 2 (Alkategóriák - középső gyűrű, r=230)
+        if (d.depth === 2) {
+          const isRadial = arcLength < 48;
+          const { x, y, rot } = getLabelCoords(d, 230, isRadial ? "radial" : "tangential");
+
+          const text = g.append("text")
+            .attr("class", "slice-text")
+            .attr("transform", `translate(${x}, ${y}) rotate(${rot})`)
+            .attr("dy", "0.35em")
+            .attr("text-anchor", "middle")
+            .attr("fill", getContrastColor(d.data.color))
+            .attr("font-size", name.length > 13 ? "8px" : name.length > 9 ? "9px" : "10px")
+            .attr("font-weight", "600");
+
+          if (!isRadial && name.includes(" / ") && arcLength < 110) {
+            const parts = name.split(" / ");
+            text.append("tspan").attr("x", 0).attr("dy", "-0.55em").text(parts[0]);
+            text.append("tspan").attr("x", 0).attr("dy", "1.15em").text(parts[1]);
+          } else {
+            text.text(name);
+          }
+          return;
+        }
+
+        // 3. DEPTH 3 (Levél ízjegyek - külső gyűrű, r=337.5)
+        if (d.depth === 3) {
+          const { x, y, rot } = getLabelCoords(d, 337.5, "radial");
+          const fontSize = name.length > 12 ? "7.5px" : name.length > 9 ? "8.5px" : "9.5px";
+
+          g.append("text")
+            .attr("class", "slice-text")
+            .attr("transform", `translate(${x}, ${y}) rotate(${rot})`)
+            .attr("dy", "0.35em")
+            .attr("text-anchor", "middle")
+            .attr("fill", getContrastColor(d.data.color))
+            .attr("font-size", fontSize)
+            .attr("font-weight", "600")
+            .text(name);
+        }
+      });
+    }
+
+    function updateCenterInfo(d) {
+      const data = d.data || d;
+      const pathNodes = d.ancestors ? d.ancestors().reverse().slice(1) : [d];
+      
+      const pathText = pathNodes.map(a => {
+        const nodeData = a.data || a;
+        return currentLang === 'hu' ? (nodeData.name_hu || nodeData.name) : nodeData.name;
+      }).join(" → ");
+
+      if (currentLang === 'hu') {
+        document.getElementById("info-name").innerText = data.name_hu || data.name;
+        document.getElementById("info-sub").innerText = "";
+        document.getElementById("info-sub").style.display = "none";
+      } else {
+        document.getElementById("info-name").innerText = data.name;
+        document.getElementById("info-sub").innerText = "";
+        document.getElementById("info-sub").style.display = "none";
+      }
+
+      document.getElementById("info-path").innerText = pathText;
+      
+      const colorBox = document.getElementById("info-color");
+      if (data.color) {
+        colorBox.style.display = "inline-block";
+        colorBox.innerText = data.color;
+        colorBox.style.borderColor = data.color;
+      } else {
+        colorBox.style.display = "none";
+      }
+    }
+
+    function updateCard(d) {
+      const data = d.data || d;
+      const cleanKey = (data.name || "").toLowerCase().replace(/[^a-z0-9]/g, '');
+      const lexAttr = attributeLookup[cleanKey] || data;
+      const t = UI_TEXT[currentLang];
+
+      document.getElementById("card-swatch").style.background = data.color || "#888";
+
+      if (currentLang === 'hu') {
+        // KIZÁRÓLAG MAGYAR SZÖVEGEK
+        document.getElementById("card-title-main").innerText = data.name_hu || data.name;
+        document.getElementById("card-title-sub").innerText = "";
+        document.getElementById("card-title-sub").style.display = "none";
+
+        const catName = lexAttr.category_hu || data.category_hu || "Kávé";
+        document.getElementById("card-cat").innerText = `${t.catLabel} ${catName}`;
+
+        document.getElementById("card-def-primary").innerText = lexAttr.definition_hu || data.definition_hu || "Nincs definíció rögzítve.";
+      } else {
+        // STRICT ENGLISH MODE - NO Hungarian words
+        document.getElementById("card-title-main").innerText = data.name;
+        document.getElementById("card-title-sub").innerText = "";
+        document.getElementById("card-title-sub").style.display = "none";
+
+        document.getElementById("card-cat").innerText = `${t.catLabel} ${lexAttr.category || data.category || "Coffee"}`;
+
+        document.getElementById("card-def-primary").innerText = lexAttr.definition || "No definition recorded.";
+      }
+
+      document.getElementById("card-page").innerText = `${t.pageLabel} ${lexAttr.page ? (currentLang === 'hu' ? `${lexAttr.page}. oldal` : `p. ${lexAttr.page}`) : '-'}`;
+      document.getElementById("card-color-hex").innerText = `${t.colorLabel} ${data.color || '-'}`;
+
+      // Render references
+      const refsContainer = document.getElementById("card-refs");
+      refsContainer.innerHTML = "";
+
+      const refs = lexAttr.references || [];
+      if (refs.length === 0) {
+        refsContainer.innerHTML = `<div class="empty-state">${t.noRefText}</div>`;
+        return;
+      }
+
+      refs.forEach(r => {
+        const itemEl = document.createElement("div");
+        itemEl.className = "ref-item";
+
+        let intensityBadges = "";
+        (r.intensities || []).forEach(int => {
+          const isFlavor = int.type.toLowerCase().includes('flavor');
+          const typeLabel = currentLang === 'hu' ? (isFlavor ? t.flavorLabel : t.aromaLabel) : `${int.type}:`;
+          intensityBadges += `<span class="intensity-tag ${isFlavor ? 'flavor' : ''}">${typeLabel} ${int.value.toFixed(1)}</span>`;
+        });
+
+        const prepText = currentLang === 'hu' ? (r.prep_hu || r.prep) : r.prep;
+
+        itemEl.innerHTML = `
+          <div class="ref-head">
+            <span class="ref-title">${r.title}</span>
+            <div class="intensities">${intensityBadges}</div>
+          </div>
+          ${prepText ? `<div class="ref-prep"><strong>${t.prepLabel}</strong> ${prepText}</div>` : ''}
+          ${r.url ? `<a class="ref-link" href="${r.url}" target="_blank" rel="noopener">${t.linkText}</a>` : ''}
+        `;
+        refsContainer.appendChild(itemEl);
+      });
+    }
+
+    function highlightAncestors(d) {
+      if (!d.ancestors) return;
+      const ancestors = new Set(d.ancestors());
+      d3.selectAll(".slice")
+        .style("opacity", node => ancestors.has(node) ? 1 : 0.3);
+    }
+
+    function resetHighlight() {
+      const t = UI_TEXT[currentLang];
+      d3.selectAll(".slice").style("opacity", 1);
+      document.getElementById("info-name").innerText = t.centerDefaultName;
+      document.getElementById("info-sub").innerText = "";
+      document.getElementById("info-sub").style.display = "none";
+      document.getElementById("info-path").innerText = t.centerDefaultPath;
+      document.getElementById("info-color").style.display = "none";
+    }
+
+    function selectAttributeById(id) {
+      const item = attributeLookup[id];
+      if (item) {
+        selectedNode = { data: item };
+        updateCard(item);
+        updateCenterInfo(item);
+      }
+    }
+
+    function setupSearch() {
+      const input = document.getElementById("flavor-search");
+      input.addEventListener("input", (e) => {
+        const query = e.target.value.trim().toLowerCase();
+        if (!query) {
+          d3.selectAll(".slice").style("opacity", 1);
+          return;
+        }
+
+        let firstMatch = null;
+        d3.selectAll(".slice").style("opacity", d => {
+          const nameEn = (d.data.name || "").toLowerCase();
+          const nameHu = (d.data.name_hu || "").toLowerCase();
+          const match = nameEn.includes(query) || nameHu.includes(query);
+          if (match) {
+            if (!firstMatch) firstMatch = d;
+            return 1;
+          }
+          return 0.15;
+        });
+
+        if (firstMatch) {
+          selectedNode = firstMatch;
+          updateCard(firstMatch);
+          updateCenterInfo(firstMatch);
+        }
+      });
+    }
+
+    function getContrastColor(hex) {
+      if (!hex) return "#ffffff";
+      hex = hex.replace("#", "");
+      if (hex.length === 3) hex = hex.split("").map(c => c + c).join("");
+      const r = parseInt(hex.substr(0, 2), 16);
+      const g = parseInt(hex.substr(2, 2), 16);
+      const b = parseInt(hex.substr(4, 2), 16);
+      const yiq = (r * 299 + g * 587 + b * 114) / 1000;
+      return yiq >= 160 ? "#111111" : "#ffffff";
+    }
+  </script>
+</body>
+</html>

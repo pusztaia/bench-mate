@@ -1,0 +1,450 @@
+  :root{
+    --bg:var(--gm-bg);--surface:var(--gm-surface);--surface2:var(--gm-surface-2);--surface3:var(--gm-sunken);
+    --text:var(--gm-text);--muted:var(--gm-muted);--border:var(--gm-line);--accent:var(--gm-accent);--on-accent:var(--gm-on-accent);
+    --teal:var(--gm-info);--gold:var(--gm-warn);--brown:var(--gm-temp);--pressure:var(--gm-pressure);--flow:var(--gm-flow);
+    --danger:var(--gm-crit);--good:var(--gm-good);--warn:var(--gm-warn);
+  }
+  button,input,select,textarea{font:inherit;color:inherit}
+  a{color:var(--gm-accent)}
+  .shell{max-width:var(--gm-max);margin:0 auto;padding:0 var(--gm-pad-r) 48px var(--gm-pad-l)}
+
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+  .field label{display:block;font-size:13px;font-weight:500;color:var(--gm-muted);margin-bottom:6px}
+  .field input{min-height:42px;border:1px solid var(--gm-line);background:var(--gm-sunken);color:var(--gm-text);border-radius:var(--gm-radius-control);padding:9px 12px;outline:none;min-width:220px}
+  .field input:focus{border-color:var(--gm-accent)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;border:1px solid var(--gm-line-strong);background:transparent;color:var(--gm-text);border-radius:var(--gm-radius-control);padding:9px 16px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background-color .15s ease,border-color .15s ease}
+  .btn:hover{background:var(--gm-surface-2);border-color:var(--gm-accent)}
+  .btn.primary{background:var(--gm-accent);color:var(--gm-on-accent);border-color:transparent}
+  .btn.primary:hover{background:var(--gm-accent-strong)}
+  .status-line{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--gm-muted);margin-top:12px;min-height:20px}
+  .status-line::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gm-faint);flex:0 0 auto}
+  .status-line.ok::before{background:var(--gm-good);box-shadow:0 0 0 0 color-mix(in srgb,var(--gm-good) 60%,transparent);animation:livePulse 2s ease-out infinite}
+  .status-line.error{color:var(--gm-crit)}
+  .status-line.error::before{background:var(--gm-crit)}
+  .status-line.offline::before{display:none}
+  @keyframes livePulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--gm-good) 55%,transparent)}100%{box-shadow:0 0 0 8px transparent}}
+  :root[data-shot="1"] .status-line.ok::before{background:var(--gm-accent);animation-duration:1s}  /* the pulse quickens while a shot runs */
+
+  .grid{display:grid;gap:16px}
+  .card{background:var(--gm-sheen),var(--gm-surface);border:1px solid var(--gm-line);border-radius:var(--gm-radius-panel)}
+  .cardHead{padding:18px 20px 0;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .cardHead h2{margin:0;font-family:var(--gm-font-display);font-size:18px;font-weight:600}
+  .eyebrow{font-size:13px;color:var(--gm-faint)}
+  .cardBody{padding:14px 20px 20px}
+
+  /* The instrument panel: the four readouts on one face (gauges.js: a big figure over a straight scale; the
+     label sits in the face's free top-left corner) */
+  .instruments{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:16px;background:var(--gm-sheen),var(--gm-surface);border:1px solid var(--gm-line);border-radius:var(--gm-radius-panel);overflow:hidden}
+  .instrument{padding:14px 18px 10px;display:grid;align-content:center;min-width:0}
+  .instrument>*{grid-area:1/1}
+  .instrument+.instrument{border-left:1px solid var(--gm-line)}
+  .instrument-label{align-self:start;font-size:14px;font-weight:600;line-height:1;color:var(--gm-muted)}
+  .gauge-svg{width:100%;height:auto;display:block;overflow:visible}
+  .gauge-value{font-family:var(--gm-font-display);font-weight:500;font-variant-numeric:tabular-nums lining-nums;font-size:66px;letter-spacing:-.01em;fill:var(--gm-text)}
+  .gauge-unit{font-family:var(--gm-font);font-size:18px;font-weight:500;fill:var(--gm-muted)}
+  .gauge-target{font-size:14px;fill:var(--gm-muted)}
+  .gauge-tick-label{font-size:13px;fill:var(--gm-faint)}
+  /* the round face (gauges.js, opts.round): a ring with the figure in its middle; sized by its height, centred in its cell */
+  .gauge-svg.round{justify-self:center;max-width:210px;margin:0 auto}
+  :root{--ring-edge:color-mix(in srgb,var(--gm-text) 12%,transparent)}   /* the light lower edge of a ring's groove */
+  :root[data-theme="light"]{--ring-edge:var(--gm-surface)}
+  .gauge-svg.round .gauge-value{font-size:30px;letter-spacing:0}
+  .gauge-svg.round .gauge-unit{font-size:11px}
+  .gauge-svg.round .gauge-target{font-size:11px}
+
+  .history-chart{width:100%;height:400px;display:block;background:var(--gm-sunken);border-radius:var(--gm-radius-item)}
+  /* the chart in three lanes (dash-lanes.js): pressure and flow, temperature, weight; each has its header (the live number of every curve, a button that hides it) */
+  .history-chart.lanes{display:flex;flex-direction:column;gap:2px;padding:2px 0 0;overflow:hidden}
+  .lane{display:flex;flex-direction:column;min-height:0}
+  .lane-pf{position:relative}
+  .lane-extra{position:absolute;top:3px;right:14px;z-index:1;pointer-events:none}   /* the puck resistance (pressure over flow) at the right of the pressure and flow header, not in the Graphs head where it wrapped the row (1.5.157) */
+  @media(max-width:700px){.lane-extra{position:static;align-self:flex-end;padding:0 12px}}   /* a phone upright: the header has no room beside it, so a line of its own */
+  .lane-pf{flex:4.4 1 0}.lane-temp{flex:2.4 1 0}.lane-w{flex:3.2 1 0}   /* the last lane also carries the time axis */
+  .lane-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px;padding:0 12px 0 40px;min-height:30px}  /* the left space keeps the numbers over the plot, not over its scale */
+  .lane-chip{display:inline-flex;align-items:baseline;gap:6px;min-height:30px;text-align:left;padding:2px 6px;border:0;border-radius:6px;background:transparent;color:var(--gm-muted);font:inherit;cursor:pointer}
+  .lane-chip:hover{background:var(--gm-surface-2)}
+  .lane-chip:focus-visible{outline:2px solid var(--gm-accent);outline-offset:0}
+  .lane-chip .lab{font-size:12px}
+  .lane-chip b{font-family:var(--gm-font-display);font-size:21px;font-weight:600;line-height:1;color:var(--c);font-variant-numeric:tabular-nums lining-nums}
+  .lane-chip i{font-style:normal;font-size:12px}
+  .lane-chip[aria-pressed="false"]{opacity:.4}
+  .lane-note{margin-left:auto;align-self:center;font-size:12px;color:var(--gm-faint);white-space:nowrap}
+  .lane-plot{flex:1 1 0;min-height:0;width:100%;display:block;touch-action:pan-y;cursor:crosshair}
+  .lane-plot *{pointer-events:none}  /* redrawn with every reading: a removed element under the pointer would swallow pointerleave and leave the crosshair */
+  /* under the gauges and the chart: the machine state as a slim strip, then the profiles (list | curve) */
+  .dash-lower{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:16px}
+  .state-card .cardHead{padding-bottom:0}
+  .state-card .cardBody{padding-top:10px}
+
+  .state-grid{display:flex;flex-wrap:wrap;gap:1px;background:var(--gm-line);border:1px solid var(--gm-line);border-radius:var(--gm-radius-item);overflow:hidden}
+  .state-grid[hidden]{display:none}   /* while a shot runs and nothing is wrong, there is no grid */
+  .state-card:has(#stateGrid[hidden]):has(#otaStrip[hidden]){display:none}   /* below 1100 px the facts are a card of their own: no empty card with only its title */
+  .state-grid:empty{display:none}
+  .state-item{flex:1 1 170px;background:var(--gm-sunken);padding:6px 12px;min-width:0}  /* the cells of the last row grow to fill it: no empty cell */
+  .state-item.wide{flex:3 1 340px}
+  .state-item .k{font-size:13px;color:var(--gm-muted)}
+  .state-item .v{font-size:15px;font-weight:600;margin-top:1px}
+  .state-item .v.good{color:var(--gm-good)}
+  .state-item .v.warn{color:var(--gm-warn)}
+  .state-item .v.bad{color:var(--gm-crit)}
+  .warn-chips{display:flex;flex-wrap:wrap;gap:3px 14px;margin-top:2px}
+  .warn-chip{display:inline-flex;align-items:center;gap:5px;font-size:14px;font-weight:600}
+  .warn-chip svg{flex:none}
+  .warn-chip.good{color:var(--gm-good)}.warn-chip.warn{color:var(--gm-warn)}.warn-chip.bad{color:var(--gm-crit)}
+  .process-strip{margin-top:12px;padding:12px 14px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-item);background:var(--gm-sunken);display:flex;justify-content:space-between;gap:10px;align-items:center}
+  .process-strip .eyebrow{color:var(--gm-muted)}
+  .process-strip .name{font-weight:600;font-size:17px}
+  .process-strip .elapsed{font-family:var(--gm-font-display);font-size:26px;font-weight:600;color:var(--gm-accent)}
+  .process-strip.warn{border-color:var(--gm-warn);background:color-mix(in srgb,var(--gm-warn) 10%,var(--gm-sunken))}
+  .process-strip.warn .elapsed{color:var(--gm-warn)}
+  .profile-title{font-family:var(--gm-font-display);font-size:26px;font-weight:600;line-height:1.1;margin:0}
+  .profile-sub{font-size:13px;color:var(--gm-muted);margin-top:4px}
+  .pill{display:inline-flex;gap:6px;align-items:center;padding:4px 10px;border:1px solid var(--gm-line);border-radius:999px;font-size:13px;font-weight:600;color:var(--gm-muted)}
+  .pill.good{border-color:color-mix(in srgb,var(--gm-good) 45%,transparent);color:var(--gm-good)}
+  .pill.warning{border-color:color-mix(in srgb,var(--gm-warn) 45%,transparent);color:var(--gm-warn)}
+  .phaseTable{overflow:auto;border:1px solid var(--gm-line);border-radius:var(--gm-radius-item);margin-top:14px}
+  .phaseTable table{width:100%;border-collapse:collapse;font-size:14px}
+  .phaseTable th,.phaseTable td{padding:9px 10px;border-bottom:1px solid var(--gm-line);vertical-align:middle;white-space:nowrap;text-align:left}
+  .phaseTable tr:last-child td{border-bottom:0}
+  .phaseTable th{font-size:13px;font-weight:500;color:var(--gm-muted);background:var(--gm-surface-2)}
+  .phase-type{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:var(--gm-surface-2);color:var(--gm-muted)}
+  .phase-type.brew{background:var(--gm-accent-soft);color:var(--gm-accent)}
+  .phase-type.preinfusion{background:color-mix(in srgb,var(--gm-info) 14%,transparent);color:var(--gm-info)}
+  .empty{color:var(--gm-muted);padding:22px;text-align:center;border:1px dashed var(--gm-line);border-radius:var(--gm-radius-item)}
+  .findings{margin-top:14px}
+  .finding{display:grid;grid-template-columns:10px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--gm-line);font-size:14px}
+  .finding:last-child{border-bottom:0}
+  .finding-dot{width:10px;height:10px;margin-top:5px;border-radius:50%}
+  .finding.critical .finding-dot{background:var(--gm-crit)}
+  .finding.warning .finding-dot{background:var(--gm-warn)}
+  .finding.info .finding-dot{background:var(--gm-info)}
+  .finding b{display:block;font-weight:600}
+  .finding .detail{color:var(--gm-muted);margin-top:2px}
+  .footer{color:var(--gm-faint);font-size:13px;text-align:center;margin:28px auto 0;max-width:80ch}
+
+  /* profiles on the machine: list, curve preview, select */
+  .btn.small{min-height:36px;padding:6px 12px;font-size:14px}
+  .profile-split{display:grid;grid-template-columns:minmax(220px,320px) minmax(0,1fr);gap:20px;align-items:start}
+  .profile-list{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;align-content:start;max-height:640px;overflow-x:hidden;overflow-y:auto;padding:2px}   /* a long name is cut with an ellipsis, never a sideways scrollbar */
+  .profile-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid transparent;background:transparent;border-radius:var(--gm-radius-control);padding:8px 10px;cursor:pointer;color:var(--gm-text)}
+  .profile-row:hover{background:var(--gm-surface-2)}
+  .profile-row[aria-selected="true"]{background:var(--gm-accent-soft);border-color:color-mix(in srgb,var(--gm-accent) 40%,transparent)}
+  .profile-row .pr-main{flex:1;min-width:0}
+  .profile-row .pr-name{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .profile-row .pr-meta{display:block;font-size:13px;color:var(--gm-muted)}
+  .badge{flex:0 0 auto;font-size:12px;font-weight:600;padding:3px 8px;border-radius:999px;border:1px solid var(--gm-line);color:var(--gm-muted)}
+  .badge.on{color:var(--gm-good);border-color:color-mix(in srgb,var(--gm-good) 45%,transparent)}
+  .profile-detail{min-width:0;border-left:1px solid var(--gm-line);padding-left:20px}
+  .profile-detail .profile-curve:first-child,.profile-detail .profile-title:first-child{margin-top:0}
+  .profile-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px}
+  .profile-curve{margin-top:14px;background:var(--gm-sunken);border-radius:var(--gm-radius-item);padding:10px 10px 4px}
+  .profile-curve svg{width:100%;height:auto;display:block}
+  .curve-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--gm-muted);margin:2px 4px 8px}
+  .curve-legend i{display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+  .select-result{font-size:14px;color:var(--gm-muted)}
+  .select-result.ok{color:var(--gm-good)}.select-result.error{color:var(--gm-crit)}
+  /* machine mode buttons (above the gauges) */
+  .mode-bar{--n:4;--i:0;position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:2px;margin-top:16px;background:var(--gm-sunken);border:1px solid var(--gm-line);border-radius:var(--gm-radius-control)}
+  /* one thumb slides under the current mode (--i, set by renderModeBar); none while the mode is unknown */
+  .mode-bar::before{content:"";position:absolute;z-index:-1;top:2px;bottom:2px;left:2px;width:calc((100% - 4px) / var(--n));border-radius:calc(var(--gm-radius-control) - 2px);background:var(--gm-seg-thumb);box-shadow:var(--gm-seg-shadow);transform:translateX(calc(var(--i) * 100%));transition:transform .28s cubic-bezier(.3,1.25,.5,1),opacity .2s}
+  .mode-bar.no-thumb::before{opacity:0}
+  /* each mode is a switch with its pilot lamp: lit on the current mode */
+  .mode-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:40px;padding:6px 4px;white-space:nowrap;border:1px solid transparent;border-radius:calc(var(--gm-radius-control) - 2px);background:transparent;color:var(--gm-muted);font:inherit;font-weight:600;cursor:pointer;transition:background-color .15s ease,color .15s ease}
+  .mode-btn .mode-ico{flex:0 0 auto;color:var(--gm-faint);transition:color .15s ease,filter .15s ease}  /* a pictogram per mode; the current one is lit like the pilot lamp it replaced */
+  .mode-btn:hover:not(:disabled){background:var(--gm-surface-2);color:var(--gm-text)}
+  .mode-btn[aria-pressed="true"]{background:transparent;border-color:transparent;color:var(--gm-seg-thumb-text)}
+  .mode-btn[aria-pressed="true"] .mode-ico{color:var(--gm-accent);filter:drop-shadow(0 0 5px color-mix(in srgb,var(--gm-accent) 60%,transparent))}
+  .mode-btn:disabled{cursor:not-allowed}
+  .mode-btn:disabled:not([aria-pressed="true"]){opacity:.5}
+  .mode-result{display:block;margin:8px 0 0}
+  .mode-result:empty{display:none}
+  @media (max-width:480px){.mode-btn{font-size:13px;gap:4px}.mode-btn .mode-ico{width:16px;height:16px}}
+
+  /* machine address + health check */
+  .machine-status{margin:12px 0 0;font-size:14px;color:var(--gm-muted);line-height:1.45}
+  .machine-status:empty{display:none}
+  /* the first screen: title + status, mode bar + shot button, then gauges and the over-time chart,
+     sized to the window (--live-h, set by fitLive) so nothing needs scrolling on a tablet */
+  .live-head{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 16px;margin:14px 0 12px}  /* as .gm-page-head.compact: the title at the same height */
+  .live-head .status-line,.live-head .mode-result{align-self:center}
+  .live-head .gm-page-title{font-size:28px;line-height:1.1}
+  .live-head .status-line{margin:0;flex:1;min-width:200px}
+  .live-head .mode-result{margin:0;font-weight:600}  /* mode / shot results: in the head row, nothing below moves */
+  .control-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:stretch}
+  .control-row .mode-bar{margin-top:0}
+  .shot-btn{min-width:150px;font-size:16px;transition:none}   /* no fade between the gradient and the green: it showed as a blink */
+  .shot-btn:not(:disabled){background:var(--gm-accent);color:var(--gm-on-accent);border-color:transparent}
+  /* dark text on the bright red (white was 2.8:1); the light theme's deeper red keeps white */
+  /* the amber-orange-pink gradient until the temperature is stable, green when it is (the accent is amber, so the base state must not be it) */
+  .shot-btn:not(:disabled):not(.ready):not(.stop){background:var(--gm-warn-fill);color:var(--gm-on-warn-fill)}
+  .shot-btn.stop:not(:disabled){background:var(--gm-crit);color:var(--gm-on-accent)}
+  :root[data-theme="light"] .shot-btn.stop:not(:disabled){color:#fff}
+  /* green: the temperature is stable at the target (server: HeatupWatch 'stable') */
+  .shot-btn.ready:not(:disabled){background:var(--gm-good);color:var(--gm-on-accent)}
+  :root[data-theme="light"] .shot-btn.ready:not(:disabled){background:color-mix(in srgb,var(--gm-good) 82%,#000);color:#fff}
+  .shot-btn:disabled{opacity:.55;cursor:not-allowed}
+  .live-grid{display:grid;gap:16px;margin-top:12px}
+  .live-grid .instruments{margin-top:0}
+  /* the machine's state in one word and one line (dash-state.js), and the last shot */
+  .dash-state{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:0}  /* minmax(0,..): a long banner line is cut with an ellipsis, it does not widen the page */
+  .state-banner{display:flex;align-items:center;gap:10px;min-height:36px;padding:6px 12px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-item);background:var(--gm-neutral-soft);font-size:14px;line-height:1.3}
+  .state-banner:not([data-state="offline"],[data-state="notready"]){display:none}   /* the gauge says the rest; a problem needs its explanation */
+  /* the state in one word under the temperature ring and the live dot beside its name (no line and no banner of their own) */
+  .instrument>.temp-state{grid-area:2/1;justify-self:center;align-self:end;font-size:13px;font-weight:700;line-height:1.2;color:var(--gm-muted)}
+  .temp-state[data-tone="good"]{color:var(--gm-good)}.temp-state[data-tone="warn"]{color:var(--gm-warn)}.temp-state[data-tone="crit"]{color:var(--gm-crit)}.temp-state[data-tone="info"]{color:var(--gm-info)}
+  .live-dot{display:inline-block;width:8px;height:8px;margin-left:4px;border-radius:50%;background:var(--gm-faint);vertical-align:1px}
+  #main:has(.status-line.ok) .live-dot{background:var(--gm-good);animation:livePulse 2s ease-out infinite}
+  #main:has(.status-line.error,.status-line.offline) .live-dot{background:var(--gm-crit)}
+  :root[data-shot="1"] #main:has(.status-line.ok) .live-dot{background:var(--gm-accent);animation-duration:1s}
+  .live-head .status-line.ok,.dash-top .live-head .status-line.ok{display:none}   /* "Live" is the dot */
+  .state-item.wide{flex:3 1 340px}
+  @media(max-width:999px){.instrument>.temp-state{grid-area:auto}}
+  @media(max-width:700px){   /* a phone: the lower cards in smaller type, the profile rows still 44 px to tap */
+    .instrument>.temp-state{margin-top:-8px;font-size:12px}
+    .state-card h2,.profiles-card h2{font-size:16px}
+    .state-item{padding:4px 10px}.state-item .k{font-size:11px}.state-item .v{font-size:13px}.warn-chip{font-size:12px}
+    .profile-row{min-height:44px;padding:4px 8px}.profile-row .pr-name{font-size:14px}.profile-row .pr-meta{font-size:12px}
+  }
+  .state-banner span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--gm-muted);font-variant-numeric:tabular-nums}
+  .state-banner[data-tone="good"]{background:var(--gm-good-soft);border-color:color-mix(in srgb,var(--gm-good) 40%,transparent)}
+  .state-banner[data-tone="warn"]{background:var(--gm-warn-soft);border-color:color-mix(in srgb,var(--gm-warn) 45%,transparent)}
+  .state-banner[data-tone="crit"]{background:var(--gm-crit-soft);border-color:color-mix(in srgb,var(--gm-crit) 45%,transparent)}
+  .state-banner[data-tone="info"]{background:var(--gm-info-soft);border-color:color-mix(in srgb,var(--gm-info) 40%,transparent)}
+  .post-shot{padding:10px 14px;background:var(--gm-surface);border:1px solid var(--gm-line);border-radius:var(--gm-radius-panel)}
+  .post-head{display:flex;align-items:center;gap:12px}
+  .post-head h2{margin:0;font-family:var(--gm-font-display);font-size:17px;font-weight:600}
+  .post-profile{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:var(--gm-muted)}
+  .post-links{display:flex;flex-wrap:wrap;gap:8px}
+  .post-body{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;margin-top:6px}
+  .post-figs{display:flex;flex-wrap:wrap;gap:6px 28px}
+  .post-fig{display:flex;align-items:baseline;gap:6px;font-size:13px;color:var(--gm-muted)}
+  .post-fig b{font-family:var(--gm-font-display);font-size:26px;line-height:1;font-weight:600;color:var(--gm-text);font-variant-numeric:tabular-nums lining-nums}
+  /* no shot is running: the weight and the pressure lanes hold nothing to read, so the temperature lane (the heat-up) gets the room */
+  .live-grid[data-dash="standby"] .lane-pf,.live-grid[data-dash="steam"] .lane-pf,.live-grid[data-dash="water"] .lane-pf,.live-grid[data-dash="grind"] .lane-pf,.live-grid[data-dash="offline"] .lane-pf,.live-grid[data-dash="notready"] .lane-pf,.live-grid[data-dash="heating"] .lane-pf,.live-grid[data-dash="settling"] .lane-pf{flex:2.4 1 0}
+  .live-grid[data-dash="standby"] .lane-temp,.live-grid[data-dash="steam"] .lane-temp,.live-grid[data-dash="water"] .lane-temp,.live-grid[data-dash="grind"] .lane-temp,.live-grid[data-dash="offline"] .lane-temp,.live-grid[data-dash="notready"] .lane-temp,.live-grid[data-dash="heating"] .lane-temp,.live-grid[data-dash="settling"] .lane-temp{flex:4.4 1 0}
+  .live-grid[data-dash="standby"] .lane-w,.live-grid[data-dash="steam"] .lane-w,.live-grid[data-dash="water"] .lane-w,.live-grid[data-dash="grind"] .lane-w,.live-grid[data-dash="offline"] .lane-w,.live-grid[data-dash="notready"] .lane-w,.live-grid[data-dash="heating"] .lane-w,.live-grid[data-dash="settling"] .lane-w{flex:1.8 1 0}
+  .history-card{display:flex;flex-direction:column;min-height:0}
+  /* The running shot above the chart: phase, its time or weight left, elapsed, left to the planned length, puck resistance */
+  .shot-strip{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 18px;flex:1 1 180px;min-width:0}  /* in the card's head row, between the title and the range */
+  .shot-phase{font-family:var(--gm-font-display);font-size:20px;font-weight:600;line-height:1.1;margin-right:auto}
+  .shot-phase.idle{font-family:var(--gm-font);font-size:15px;font-weight:500;color:var(--gm-muted)}
+  .shot-fig{font-size:13px;color:var(--gm-muted);white-space:nowrap}
+  .shot-fig b{font-family:var(--gm-font-display);font-size:19px;font-weight:600;color:var(--gm-text);margin-left:4px;font-variant-numeric:tabular-nums}
+  .shot-bar[hidden]{display:none}
+  .shot-bar{display:block;height:4px;border-radius:99px;background:var(--gm-line);overflow:hidden;margin:6px 20px 0}
+  .shot-bar i{display:block;height:100%;width:0;background:var(--gm-accent);transition:width .8s linear}
+  .history-card .cardHead{padding-top:14px;flex-wrap:nowrap;align-items:baseline;gap:2px 12px}  /* title, state and range stay on one row; the state wraps inside its own space while a shot runs */
+  .history-card .cardHead h2{flex:none}
+  .history-card .cardHead .eyebrow{flex:none;white-space:nowrap;font-size:12px}
+  .history-body{flex:1;display:flex;flex-direction:column;min-height:0;padding-top:10px}
+  @media(min-width:701px){
+    .live-grid{height:var(--live-h,auto);grid-template-rows:auto minmax(0,1fr)}
+    .history-chart{flex:1;height:auto;min-height:180px}
+  }
+  @media(min-width:1000px){  /* the four readouts stacked at the left, the bar meters under them, the chart beside them */
+    .live-grid{grid-template-columns:minmax(300px,min(360px,27vw)) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+    .live-grid .instruments{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;align-content:start;overflow-y:auto}  /* a short window scrolls the card. Two by two: a line right of the left column and under each row */
+    .live-grid .instrument{border:0;border-bottom:1px solid var(--gm-line);padding:12px 10px 8px}
+    .live-grid .instrument[data-ro="temp"],.live-grid .instrument[data-ro="flow"]{border-right:1px solid var(--gm-line)}
+    .live-grid .meters{border-top:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;padding:12px 16px 14px}  /* the free height under the big rings: the small ones two by two, larger */
+    .live-grid .meters .meter .gauge-svg.round{max-width:min(104px,11vh)}
+    .live-grid .gauge-svg.round{width:100%;max-width:min(170px,11.5vh);margin-top:8px}   /* the rings shrink with the window so the foot (Start shot) fits */
+    .live-grid[data-dash="brewing"] .gauge-svg.round{max-width:min(170px,13vh);margin-top:4px}   /* a shot adds a row of rings: they shrink with the window, */
+    .live-grid[data-dash="brewing"] .meters{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:8px 6px}   /* and the small ones stand in one row */
+    @media(max-height:900px){.live-grid .meters{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:8px 6px}.live-grid[data-dash="brewing"] .gauge-svg.round{max-width:min(170px,10vh)}}   /* a window under 900 px high (an iPad sideways in its browser): the small ones in one row at every state, so the machine facts and Start shot fit under them; the rings of a shot are smaller too (1.5.156) */
+  }
+  @media(max-width:999px){  /* narrow faces: the label above the face, not in its corner */
+    .instrument>*{grid-area:auto}
+    .instrument-label{margin-bottom:6px}
+    .gauge-tick-label{font-size:16px}.gauge-target{font-size:17px}.gauge-unit{font-size:21px}
+  }
+  /* The small round meters: pump and heater power, puck flow, water pumped (the cup's weight, then what the puck holds, lighter); four in a row */
+  .meters{grid-column:1/-1;border-top:1px solid var(--gm-line);background:var(--gm-surface-2);padding:8px 12px 10px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 8px}
+  .meter{display:grid;justify-items:center;align-content:start;gap:2px;min-width:0}
+  .meter-label{font-size:13px;font-weight:600;white-space:nowrap;color:var(--gm-muted)}
+  .live-grid .meters .gauge-svg.round{width:100%;max-width:120px;max-height:none;margin:0 auto}
+  .meters .gauge-svg.round .gauge-value{font-size:36px}
+  .meters .gauge-svg.round .gauge-unit{font-size:15px}
+  .meters .g-arc2{transition:stroke-dasharray .45s ease}
+  /* moving water in the pump and water rings; a hot heater ring breathes */
+  .meter.flowing .g-fills,.meter.hot .g-fills{animation:ringPulse 1.3s ease-in-out infinite}
+  @keyframes ringPulse{50%{opacity:.7}}
+  .instrument{position:relative}
+  @media(prefers-reduced-motion:reduce){.mode-bar::before{transition:none}}
+  /* wide screens: one head row (the menu names the page); the mode bar is the top of the gauge card and Start shot its foot (placeModeBar) */
+  @media(min-width:1100px){
+    .dash-top{display:flex;align-items:center;gap:12px;margin:0}   /* no row of its own: what it held (mode bar, Start shot, the result) is in the cards; only a problem (the unplugged icon, an error) opens it */
+    .dash-top:has(.status-line:not(.ok)){margin:14px 0 0;min-height:44px}
+    .dash-top .status-line:not(.error,.offline){display:none}   /* "Connecting…" is not worth a row */
+    .shot-strip .mode-result{flex:0 1 auto;margin:0 12px 0 0;min-width:0;max-width:30ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .dash-top .live-head,.dash-top .control-row{display:contents}
+    .dash-top .gm-page-title{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+    .dash-top .status-line{order:2;flex:none;min-width:0;margin:0}
+    .instruments>.mode-bar{grid-column:1/-1;margin:0;border:0;border-bottom:1px solid var(--gm-line);border-radius:0}
+    .instruments .mode-btn{flex-direction:column;gap:2px;padding:3px 2px;font-size:12px}   /* icon over its word: four fit the column */
+    .state-card{display:none}   /* its body (#stateBody) is the foot of the gauge card, under the small rings */
+    .instruments>#stateBody{order:7;grid-column:1/-1;padding:10px 14px 0}
+    .instruments>#stateBody .state-item{flex-basis:120px;padding:4px 10px}
+    .instruments>#stateBody .state-item.wide{flex-basis:100%}
+    .instruments>.shot-btn{order:8;grid-column:1/-1;position:sticky;bottom:8px;margin:8px 14px 10px;min-height:46px}   /* the foot of the gauge card; stays in view when the card scrolls */
+  }
+  @media(prefers-reduced-motion:reduce){.meter .g-fills,.meters .g-arc2{transition:none;animation:none}}
+
+  .phase-hint{margin:6px 2px 0;font-size:12px;color:var(--gm-muted);text-align:right}
+  @media(max-width:860px){  /* the curve under the list; the whole list, no scroll box inside the page */
+    .profile-split{grid-template-columns:minmax(0,1fr)}
+    .profile-list{max-height:none;overflow:visible}
+    .profile-detail{scroll-margin-top:72px}
+    .profile-detail{border-left:0;padding-left:0;border-top:1px solid var(--gm-line);padding-top:16px}
+  }
+  @media(max-width:700px){  /* phones: the four readouts in one row, like the meters under them */
+    .gauge-tick-label{font-size:17px}.gauge-target{font-size:20px}.gauge-unit{font-size:22px}
+    .control-row{grid-template-columns:minmax(0,1fr)}
+    .instrument-label{font-size:13px;text-align:center;white-space:nowrap}
+    .gauge-tick-label.optional{display:none}  /* every other scale label: they collided on a narrow face */
+  }
+  /* A phone held upright: a compact first screen (the title, switches, mode bar, gauges and meters take the least height, the chart's
+     start shows under them). The gauges use their compact face (gauges.js), the meters are four small rings in a row. */
+  @media(max-width:700px){
+    .live-head{margin:8px 0;gap:8px;align-items:center}
+    .live-head .gm-page-title{display:none}  /* the bottom tab bar names the page; the switches take the row */
+    .live-head .status-line{flex-basis:100%;min-width:0}
+    .live-head .status-line:has(.gm-offline){flex:0 0 auto}  /* only the unplugged icon: beside the switches, not on a row of its own */
+    .control-row{gap:8px}
+    .mode-bar{margin-top:0}
+    .mode-btn{min-height:30px;padding:4px 2px;font-size:12px}
+    .shot-btn{min-height:34px;padding:5px 12px;font-size:14px}
+    .live-grid{gap:10px;margin-top:8px}
+    .instrument{padding:6px 2px 4px;align-content:start}
+    .instrument-label{margin-bottom:0;font-size:12px}
+    .gauge-value{font-size:40px}.gauge-unit{font-size:15px}
+    .gauge-target{display:none}  /* the target's mark on the bar or ring says it */
+    .gauge-svg.round{width:100%;max-width:90px}
+    .meters{gap:2px 6px;padding:6px 8px 8px}  /* smaller rings, the unit left to the label */
+    .meter-label{font-size:11px}
+    .live-grid .meters .gauge-svg.round{max-width:68px}
+    .meters .gauge-svg.round .gauge-unit{display:none}
+    .history-card .cardHead{padding-top:10px}.history-card .cardHead h2{font-size:16px}
+    .shot-phase{font-size:17px}.shot-bar{margin:4px 14px 0}
+    .history-chart{height:230px}
+  }
+  @media(max-width:640px){
+    .toolbar{flex-direction:column;align-items:stretch}
+    .field input{min-width:0;width:100%}
+    .state-item{flex-basis:140px}
+    .history-chart,.history-chart.lanes{height:440px}  /* three lanes with their headers */
+    .cardHead{padding:16px 16px 0}
+    .shot-bar{margin:6px 16px 0}
+    .cardBody{padding:12px 16px 16px}
+  }
+  /* a phone turned sideways (a short screen) and a tablet held upright (701-1099 px wide): the whole head in one row, without the title
+     (the menu names the page); the machine and the graphs of a sideways phone then share the rest of the screen height (--live-h,
+     fitLive) and fit it, the drawing scaled to the row's height */
+  @media(orientation:landscape) and (max-height:520px),(min-width:701px) and (max-width:1099px){
+    .dash-top{display:flex;align-items:center;gap:8px;margin:8px 0}
+    .dash-top .live-head,.dash-top .control-row{display:contents}
+    .dash-top .live-head .gm-page-title{display:none}
+    .dash-top .live-head .status-line{order:2;flex:0 0 auto;min-width:0;margin:0}
+    .dash-top .mode-bar{order:3;flex:1 1 200px;min-width:0}
+    .dash-top .shot-btn{order:4;flex:none;min-width:0}
+    .dash-top .live-head .mode-result{order:5;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  }
+  /* while a shot runs (every screen): the *Live* line and the state banner leave, the gauges and the chart get the height; a lost connection
+     (the unplugged icon) or an error banner stays, and both are back when the shot ends. A phone upright has nothing else in the head row. */
+  :root[data-shot="1"] .live-head .status-line:not(:has(.gm-offline)){display:none}
+  :root[data-shot="1"] .state-banner:not([data-tone="crit"]){display:none}
+  @media(max-width:700px){:root[data-shot="1"] .live-head:not(:has(.gm-offline)){display:none}}
+  /* a phone upright, no shot running: the Graphs head (title, "No shot running", range) says nothing the screen does not, so the chart starts at the card's top */
+  @media(max-width:700px){:root:not([data-shot="1"]) .history-card>.cardHead{display:none}}
+  /* a sideways phone, the Instruments view: the chart over the whole width (three lanes with their numbers in the headers, within the screen height: --live-h, fitLive),
+     the gauges and the bar meters under it, one scroll away */
+  @media(orientation:landscape) and (max-height:520px) and (max-width:999px){
+    .state-banner:not([data-state="offline"],[data-state="notready"]){display:flex}   /* the gauges are below the graphs here */
+    .live-grid{height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;margin-top:0}
+    .live-grid .history-card{order:-1;height:var(--live-h,300px);min-height:0;overflow:hidden}
+    .live-grid .history-card .cardHead{padding:6px 12px 0}
+    .live-grid .history-card .cardHead h2{display:none}
+    .live-grid .history-body{min-height:0;padding:4px 8px 6px}
+    .live-grid .history-chart{flex:1;height:auto;min-height:0}
+    .live-grid #historyRange{display:none}
+    /* the headers stand left of their lane (no height to spare): the label, the number and its unit stacked */
+    .live-grid .lane{flex-direction:row}
+    .live-grid .lane-head{flex:none;flex-direction:column;flex-wrap:nowrap;align-items:flex-start;justify-content:center;gap:0;width:96px;min-height:0;padding:0}
+    .live-grid .lane-chip{display:grid;grid-template-columns:auto auto;justify-content:start;column-gap:4px;row-gap:0;min-height:44px;padding:0 4px;align-items:baseline;align-content:center}
+    .live-grid .lane-chip .lab{grid-column:1/-1}
+    .live-grid .lane-note{margin:0 0 0 4px;font-size:11px}
+    .live-grid .instruments{grid-template-columns:repeat(4,minmax(0,1fr));align-content:start}
+    .live-grid .instrument{border-top:0}
+    .live-grid .instrument + .instrument{border-left:1px solid var(--gm-line)}
+  }
+  /* the narrower tablets (701-899 px): the one-row head needs smaller buttons and pictograms; below 800 px the view switch keeps only its words */
+  @media(min-width:701px) and (max-width:899px){
+    .dash-top .mode-btn{font-size:13px;padding:4px 4px;gap:4px}
+    .dash-top .mode-btn .mode-ico{width:16px;height:16px}
+  }
+  @media(min-width:701px) and (max-width:799px){
+    .dash-top .shot-btn{padding:5px 10px;font-size:14px}
+  }
+  /* a phone held upright: pictograms only on the mode and view buttons (their words are the tooltip and the screen reader's), one-line
+     messages, a two-line shot strip, and no tab bar while a shot runs */
+  @media(max-width:700px){
+    .mode-btn .mode-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+    .mode-btn{gap:0}.mode-btn .mode-ico{width:24px;height:24px}
+    .live-head .mode-result{flex:1 1 100%;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:clamp(10px,2.9vw,13px);font-weight:600}
+    .history-card .cardHead{flex-wrap:wrap;gap:2px 10px}
+    :root[data-shot="1"] .history-card .cardHead h2,:root[data-shot="1"] #historyRange{display:none}
+    .shot-strip{flex:1 1 100%;gap:1px 12px}
+    .shot-phase{font-size:15px}.shot-phase.idle{font-size:13px}
+    .shot-fig{font-size:11px}.shot-fig b{font-size:15px;margin-left:3px}
+    :root[data-shot="1"] body{padding-bottom:16px}
+  }
+  /* the live grid appears once, gently, when the page loads (not under reduced motion; on the grid, which stays displayed) */
+  @media (prefers-reduced-motion:no-preference){
+    .live-grid{animation:gm-reveal .5s ease-out both}
+  }
+  @keyframes gm-reveal{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  /* a finger (iPhone, iPad): the controls at least 44 px high */
+  @media (pointer:coarse){
+    .mode-btn{min-height:44px}
+    .shot-btn,.dash-top .shot-btn{min-height:46px}
+    .history-card,.history-body{min-width:0}
+    .lane-chip{min-height:44px}.lane-head{min-height:44px}  /* a finger */
+    .btn.small{min-height:44px}
+  }
+  /* a phone upright: the machine controls are a slim dock at the bottom of the screen, so Stop is always in reach while the page scrolls; 44 px to tap */
+  @media(max-width:700px){
+    .control-row{position:fixed;left:0;right:0;bottom:var(--gm-safe-b);z-index:35;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;
+      padding:4px max(12px,var(--gm-safe-r)) 4px max(12px,var(--gm-safe-l));background:var(--gm-popover);border-top:1px solid var(--gm-line-strong);
+      box-shadow:0 80px 0 80px var(--gm-popover)}   /* some iPhones end a fixed bar above the screen's edge: the dock's colour goes on below it */
+    .control-row .mode-bar{padding:2px}
+    .control-row .mode-btn{flex-direction:column;gap:1px;min-height:44px;padding:2px;font-size:10px}   /* icon over its word: a machine control says what it does */
+    .control-row .mode-btn .mode-ico{width:18px;height:18px}
+    .control-row .mode-btn .mode-txt{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:nowrap}
+    .control-row .shot-btn{min-height:44px!important;min-width:104px;padding:5px 12px;font-size:15px;touch-action:manipulation}
+    .control-row .mode-bar{touch-action:manipulation}
+    .shell{padding-bottom:calc(var(--gm-safe-b) + 70px)}
+  }
+  /* a shot is running (dash-state.js sets data-dash="brewing"): pressure, flow and weight lead, the temperature steps back (the time is in the Graphs head and on the Stop button).
+     Only the order and the sizes change; the readouts themselves (gauges.js) and every value are the same. Not on a sideways phone (no room): there only the order changes. */
+  .live-grid[data-dash="brewing"] .instrument[data-ro="pressure"]{order:1}
+  .live-grid[data-dash="brewing"] .instrument[data-ro="flow"]{order:2}
+  .live-grid[data-dash="brewing"] .instrument[data-ro="weight"]{order:3}
+  .live-grid[data-dash="brewing"] .instrument[data-ro="temp"]{order:4}
+  .live-grid[data-dash="brewing"] .meters{order:5}
+  @media(min-width:1000px){
+    .live-grid[data-dash="brewing"] .instrument[data-ro="flow"],.live-grid[data-dash="brewing"] .instrument[data-ro="temp"]{border-right:0}  /* pressure | flow, weight | temperature, two by two */
+    .live-grid[data-dash="brewing"] .instrument[data-ro="pressure"],.live-grid[data-dash="brewing"] .instrument[data-ro="weight"]{border-right:1px solid var(--gm-line)}
+  }
+  @media(min-width:701px) and (max-width:999px) and (min-height:521px){   /* a tablet upright: pressure, flow, weight in a row, then the temperature across */
+    .live-grid[data-dash="brewing"] .instruments{grid-template-columns:repeat(6,minmax(0,1fr))}
+    .live-grid[data-dash="brewing"] .instrument{border-left:0;border-top:0}
+    .live-grid[data-dash="brewing"] .instrument[data-ro="pressure"],.live-grid[data-dash="brewing"] .instrument[data-ro="flow"],.live-grid[data-dash="brewing"] .instrument[data-ro="weight"]{grid-column:span 2}
+    .live-grid[data-dash="brewing"] .instrument[data-ro="temp"]{grid-column:1/-1;border-top:1px solid var(--gm-line)}
+    .live-grid[data-dash="brewing"] .instrument[data-ro="flow"],.live-grid[data-dash="brewing"] .instrument[data-ro="weight"]{border-left:1px solid var(--gm-line)}
+  }
+  @media(max-width:700px){   /* a phone upright: pressure, flow, weight, temperature in the one row; the time is on the Stop button */
+    .live-grid[data-dash="brewing"] .instrument[data-ro="pressure"]{border-left:0}
+    .live-grid[data-dash="brewing"] .instrument[data-ro="temp"]{border-left:1px solid var(--gm-line)}
+    .live-grid[data-dash="brewing"] .instrument[data-ro="temp"]{order:4}
+  }
+  }

@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>Analysis · Shots · BenchMate</title>
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="BenchMate">
+<meta name="description" content="Analyse a GaggiMate shot and get one change to try on the next shot.">
+<meta name="theme-color" content="#17110d">
+<script>(function(){document.documentElement.dataset.palette='warm';try{var t=localStorage.getItem('gm-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='dark';}})();</script>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="theme-warm.css">
+<link rel="stylesheet" href="viewer/chart-card.css">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="shots/navigator.css">
+<link rel="stylesheet" href="shots/shots.css">
+<link rel="stylesheet" href="sheet.css">
+<style>
+  /* Shots -> Analysis (analysis-page.js): the list view (shots/shot-table.js, shots.css) with the Compare ticks and the pins, or one shot, Compare or Statistics, full width */
+  #headActions{display:contents}   /* the Sync icon sits in the head row, at its right */
+  .st-statusline{display:grid;gap:8px;margin:0 0 10px}
+  .st-statusline .status:empty{display:none}
+  /* the head row (shots.css: the title, the Shots switch / the phone's menu): Shot | Compare | Statistics at the left, as tall as theme.css's Shots switch
+     (32+10 px with a mouse, 44+10 on a finger, 48+10 from 1000 px) */
+  .an-views{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-control);background:var(--gm-sunken);margin:0 auto 0 0;order:1}
+  .an-views button{min-height:32px;padding:4px 14px;border:0;border-radius:calc(var(--gm-radius-control) - 2px);background:transparent;color:var(--gm-muted);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+  @media (min-width:1000px){.gm-page-head .an-views{margin:0;order:1}.gm-page-head .an-views button{min-height:38px;padding:4px 18px;font-size:15px}}   /* over the coarse block's 44 px below */
+  @media (min-width:1000px) and (pointer:coarse){.gm-page-head .an-views button{min-height:44px}}   /* the 38 px of the mouse block below is not for a finger */
+  @media (max-width:760px){.an-views{gap:2px}.an-views button{padding:4px 9px}}   /* beside the phone's Analysis ▾ menu */
+  .an-views button[aria-pressed="true"]{background:var(--gm-surface);color:var(--gm-text);box-shadow:var(--gm-shadow-soft)}
+  .an-card{padding:12px 14px;min-width:0}
+  .an-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:0 0 6px}
+  .an-head h2{margin:0;font-size:20px}
+  .an-head small{color:var(--gm-muted)}
+  .an-chart-wrap{position:relative;min-width:0;touch-action:pan-y}
+  .an-chart{display:block;width:100%;height:auto}
+  .an-card{position:relative}
+  .an-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 8px}
+  .an-tools select{min-height:38px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-control);background:var(--gm-surface);color:inherit;font:inherit;padding:4px 8px}
+  .tbl-scroll{overflow-x:auto;max-width:100%}
+  .an-table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}
+  .an-table th,.an-table td{padding:6px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--gm-line)}
+  .an-table th:first-child,.an-table td:first-child{text-align:left;position:sticky;left:0;background:var(--gm-surface)}
+  .an-table th{color:var(--gm-muted);font-weight:600}
+  .an-table th small{display:block;font-weight:400;font-size:12px;color:var(--gm-faint)}
+  .an-table tr.total td{font-weight:600;border-top:2px solid var(--gm-line-strong)}
+  .an-note{margin:0;font-size:13px;color:var(--gm-faint);line-height:1.45}
+  .an-empty{padding:28px 12px;text-align:center;color:var(--gm-muted)}
+  .an-picks{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+  .an-pick{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:2px 4px 2px 12px;border:1px solid var(--gm-line);border-radius:999px;font-size:13px}
+  .an-metrics{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+  .an-metric{display:inline-flex;align-items:center;gap:8px;min-height:34px;padding:2px 14px 2px 10px;border:1px solid var(--gm-line);border-radius:999px;background:transparent;color:var(--gm-text);font:inherit;font-size:13px;cursor:pointer}
+  .an-metric svg,.an-pick-ic{flex:none;color:var(--c,var(--gm-muted))}
+  .an-metric[aria-pressed="true"]{background:var(--gm-accent-soft);border-color:var(--gm-line-strong)}
+  .an-pick-ic{display:inline-flex}
+  .an-pick i{width:12px;height:3px;border-radius:2px;background:var(--c)}
+  .an-pick button{min-width:30px;min-height:30px;border:0;border-radius:50%;background:transparent;color:var(--gm-muted);cursor:pointer;font:inherit}
+  @media (pointer:coarse){
+    .an-views button,.legend-toggle,.an-metric,.an-pick,.an-pick button,.an-tools select{min-height:44px}
+    .an-pick button,.legend-toggle{min-width:44px}
+  }
+</style>
+</head>
+<body>
+<header class="gm-bar" data-area="shots"></header>
+<script src="ui/shell-bar.js"></script>
+<script src="shot-offsets.js"></script>
+<main class="shell" id="main">
+  <!-- one low row: the title, Viewer · Analysis · Insights, the Sync icon -->
+  <div class="gm-toprow">
+  <div class="gm-page-head compact">
+    <h1 class="gm-page-title">Analysis</h1>
+    <div class="an-views" id="viewSwitch" role="group" aria-label="Analysis view">
+      <button type="button" data-view="shot" aria-pressed="true">Shot</button>
+      <button type="button" data-view="compare" aria-pressed="false">Compare</button>
+      <button type="button" data-view="stats" aria-pressed="false">Statistics</button>
+    </div>
+    <nav class="gm-subnav" aria-label="Shots" data-subnav="shots" data-current="analysis"></nav>
+    <details class="st-pages"><summary class="btn" aria-label="Shots pages: Analysis">Analysis ▾</summary><nav class="st-menu" aria-label="Shots pages">
+      <a href="shot-viewer.html">Viewer</a><a href="shot-analysis.html" aria-current="page">Analysis</a><a href="shot-insights.html">Insights</a>
+    </nav></details>
+    <div id="headActions"></div>
+  </div>
+  </div>
+  <div class="st-statusline">
+    <div id="status" class="status" role="status"></div>
+    <div id="archiveProgress" class="archive-progress hidden" aria-live="polite">
+      <div class="archive-progress-head"><span id="archiveProgressLabel">Preparing sync…</span><span id="archiveProgressPct">0%</span></div>
+      <div class="archive-progress-track" role="progressbar" aria-label="Sync progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="archiveProgressBar" class="archive-progress-bar"></div></div>
+      <div class="archive-progress-stats">
+        <span id="archiveProgressCurrent">Waiting for shot index…</span>
+        <span id="archiveProgressCounts">New 0 · Existing 0 · Errors 0</span>
+      </div>
+    </div>
+  </div>
+  <section id="listView" class="st-listview" aria-label="Shots">
+    <div class="nv-bar" id="navBar"></div>
+    <div class="st-wrap" id="stList"></div>
+  </section>
+
+  <div id="shotView" hidden>
+    <div id="stBar"></div>
+    <section class="panel an-card" id="shotCard" aria-label="One shot">
+      <div class="shot-score" id="shotScore" role="status" aria-live="polite" hidden></div>
+      <div class="an-head"><h2 id="shotTitle">Pick a shot</h2><small id="shotSub"></small></div>
+      <div class="vw-chart-card" id="chartCard" aria-label="Shot chart">
+        <div class="vw-chart-head">
+          <h2>Shot chart</h2>
+          <div class="vw-tools">
+            <button id="cvPlay" class="vw-icon" type="button" aria-label="Play" title="Play" aria-pressed="false">▶</button>
+            <button id="cvStop" class="vw-icon" type="button" aria-label="Stop" title="Stop">⏹</button>
+            <button id="cvZoomOut" class="vw-icon" type="button" aria-label="Zoom out" title="Zoom out">−</button>
+            <button id="cvZoomIn" class="vw-icon" type="button" aria-label="Zoom in" title="Zoom in">+</button>
+            <button id="cvZoomReset" class="vw-icon" type="button" aria-label="Whole shot" title="Whole shot">↔</button>
+            <button id="cvFull" class="vw-icon" type="button" aria-label="Fullscreen" title="Fullscreen">⛶</button>
+          </div>
+        </div>
+        <div class="vw-legend" id="cvLegend" role="group" aria-label="Curves"></div>
+        <div class="vw-phasebar">
+          <button id="cvPrev" class="vw-icon" type="button" aria-label="Previous phase" title="Previous phase">‹</button>
+          <span id="cvPhase" class="chip" role="status">Phase: all</span>
+          <button id="cvNext" class="vw-icon" type="button" aria-label="Next phase" title="Next phase">›</button>
+        </div>
+        <div class="vw-chart" id="cvMain"><div class="vw-empty">Pick a shot from the list.</div></div>
+        <div class="gm-ro" id="cvReadout" role="status" aria-live="off" hidden></div>
+        <h2 class="vw-chart-sub">Temperature</h2>
+        <div class="vw-chart" id="cvTemp"></div>
+      </div>
+      <div class="an-tools"><label for="tablePreset">Table</label>
+        <select id="tablePreset"><option value="overview">Overview</option><option value="pressure">Pressure</option><option value="flow">Flow</option><option value="temperature">Temperature</option><option value="all">All figures</option></select></div>
+      <div class="tbl-scroll"><table class="an-table" id="phaseTable"></table></div>
+    </section>
+  </div>
+
+  <section class="panel an-card" id="compareView" aria-label="Compare shots" hidden>
+    <div class="an-head"><h2>Compare</h2><small>Tick two to four shots in the list, then press <b>Compare</b>; the first ticked is the reference.</small></div>
+    <div class="an-picks" id="cmpPicker"></div>
+    <div class="an-metrics" id="cmpMetricBtns" role="group" aria-label="Curve"></div>
+    <div class="an-tools">
+      <select id="cmpMetric" hidden aria-hidden="true"><option value="pressure_bar">Pressure</option><option value="pump_flow_ml_s">Pump flow</option><option value="temperature_c">Temperature</option><option value="weight">Weight</option></select></div>
+    <div class="an-chart-wrap" id="cmpChart"><div class="an-empty">Pick two shots to compare.</div></div>
+    <div class="gm-ro" id="cmpReadout" role="status" aria-live="off" hidden></div>
+    <div class="tbl-scroll"><table class="an-table" id="cmpTable"></table></div>
+    <p class="an-note" id="cmpNote"></p>
+  </section>
+
+  <section class="panel an-card" id="statsView" aria-label="Statistics" hidden>
+    <div class="an-head"><h2>Statistics</h2><small id="statsNote"></small></div>
+    <div class="an-tools">
+      <label for="statsProfile">Profile</label><select id="statsProfile"><option value="">All shots</option></select>
+      <label for="statsDays">Period</label><select id="statsDays"><option value="30">30 days</option><option value="90">90 days</option><option value="365">A year</option><option value="all" selected>All time</option></select>
+    </div>
+    <div class="tbl-scroll"><table class="an-table" id="statsTable"></table></div>
+    <div class="an-tools" style="margin-top:12px"><label for="statsMetric">Trend</label>
+      <select id="statsMetric"><option value="duration">Duration (s)</option><option value="yield">Yield (g)</option><option value="ratio">Ratio</option><option value="score">Score</option><option value="rating">Rating</option></select></div>
+    <div class="an-chart-wrap" id="statsTrend"></div>
+  </section>
+
+  <p class="footer">This app's diagnosis of a shot, with the one change to try next, is in the <a href="shot-viewer.html">Viewer</a>, under the shot.</p>
+</main>
+<script type="module" src="analysis-page.js"></script>
+<script src="shell.js"></script>
+</body>
+</html>

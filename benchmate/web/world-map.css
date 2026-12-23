@@ -1,0 +1,31 @@
+/* The coffee world map (world-map.js): the Beans page and Shots -> Insights. Colours from theme.css;
+   your own country (.wm-home-country) in --gm-info, over an origin tint too (its marker stays). */
+.wm-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 14px;margin-bottom:12px}
+.wm-head h2{margin:0;font-family:var(--gm-font-display);font-size:18px;font-weight:600}
+.wm-count{color:var(--gm-muted);font-size:14px}
+.wm-wrap{position:relative}
+.wm-stage{border-radius:var(--gm-radius-item);background:var(--gm-sunken);overflow:hidden;touch-action:pan-y;min-height:120px}
+.wm-svg{display:block;width:100%;height:auto;cursor:grab;user-select:none}
+.wm-svg:active{cursor:grabbing}
+.wm-country{fill:var(--gm-surface-2);stroke:var(--gm-line-strong);stroke-width:.6;vector-effect:non-scaling-stroke}
+.wm-country.wm-home-country{fill:color-mix(in srgb,var(--gm-info) 55%,var(--gm-surface-2))}
+.wm-home-swatch{display:inline-block;width:12px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:color-mix(in srgb,var(--gm-info) 55%,var(--gm-surface-2))}
+.wm-origin{fill:color-mix(in srgb,var(--gm-accent) calc(var(--wm-share,.4) * 100%),var(--gm-surface-2));cursor:pointer}
+.wm-halo{fill:var(--gm-accent);opacity:.6}
+.wm-dot{fill:var(--gm-accent);stroke:var(--gm-surface);stroke-width:1.2;vector-effect:non-scaling-stroke}
+.wm-mark{cursor:pointer;outline:none}
+.wm-mark:focus-visible .wm-dot{stroke:var(--gm-text);stroke-width:2.5}
+.wm-dim{opacity:.4}
+.wm-tip{position:absolute;z-index:2;max-width:280px;padding:10px 12px;border:1px solid var(--gm-line);border-radius:10px;background:var(--gm-surface);box-shadow:var(--gm-shadow-soft);font-size:13px;pointer-events:none}
+.wm-flag{vertical-align:-3px;margin-right:7px;border-radius:2px;box-shadow:0 0 0 1px var(--gm-line)}
+.wm-tip ul{margin:6px 0 0;padding-left:16px}
+.wm-tip span{color:var(--gm-muted)}
+.wm-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.wm-chip{border:1px solid var(--gm-line-strong);border-radius:999px;padding:5px 12px;background:transparent;color:var(--gm-text);font:inherit;font-size:14px;cursor:pointer}
+.wm-chip:hover{border-color:var(--gm-accent)}
+.wm-chip b{font-weight:600;margin-left:4px}
+.wm-pick{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-top:12px;font-size:14px;color:var(--gm-muted)}   /* the Beans page: the picked country and Show all */
+.wm-pick[hidden]{display:none}
+.wm-hint{font-size:13px;color:var(--gm-faint);margin:10px 0 0}
+.wm-hint a{color:inherit}
+@media (pointer:coarse){.wm-chip,.wm-pick .btn{min-height:44px}}   /* 1.5 phase 9: the country chips are thumb targets */
