@@ -12,7 +12,7 @@
 
 It brings a live dashboard, a machine health check and backflush, a shot viewer with ratings and an execution score, a profile generator that also edits the machine's own profiles, a coffee library with a world map of where your beans come from, a milk and gear inventory, a flavour wheel, and a Telegram bot for the shot questionnaire, the machine's state and notifications.
 
-It runs next to the machine on your home network (for example on a Raspberry Pi, in a container). Nothing leaves your network except the coffee and milk pages you choose to read, what you send to an AI service with an *AI* button (Google Gemini, or Groq / OmniRoute; only with a key set up on the server), and, when the Telegram bot is on, its messages to your Telegram chat.
+It runs next to the machine on your home network (for example on a Raspberry Pi, in a container). Nothing leaves your network except the coffee and milk pages you choose to read, what you send to an AI service with an *AI* button (Google Gemini, Groq, or an OmniRoute gateway on your own network; only with a service set up on the server), and, when the Telegram bot is on, its messages to your Telegram chat.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dashboard-dark.png">
@@ -45,6 +45,8 @@ It runs next to the machine on your home network (for example on a Raspberry Pi,
 <img alt="Settings on its AI part: a side bar of seven parts in four groups" src="docs/screenshots/settings.png" width="640">
 
 *The pictures show the Porcelain light theme and the Espresso dark theme, against a local mock machine and invented sample data, made by `benchmate/tests/capture_pages.py OUT_DIR --docs` (Dashboard, Diagnose, Profiles, Shots, Settings) and `benchmate/tests/capture_readme.py OUT_DIR` (Beans, Gear, Milk, the world map). None of them is made from real data.*
+
+**AI integration (optional).** *Explain this shot* (with follow-up questions), the Insights *AI coach*, the generator's *AI suggestion*, reading a coffee on Beans, the coffee advice, the tasting notes' translation, the PID *Ask AI* and the milk picture search use one shared AI call. Settings → AI sets the order of the services, switches each on or off, names the models and tests them: **Google Gemini** first, then **Groq**, and **OmniRoute**, an OpenAI-compatible gateway you run yourself, which can route to local models. Keys are server-side secrets, never typed into the app; every call happens only when you press its button, and none of them writes to the machine.
 
 ## How it fits together
 
