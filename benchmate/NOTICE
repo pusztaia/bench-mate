@@ -15,8 +15,6 @@ Third-party material shipped in this folder
 -------------------------------------------
 - Newsreader (web/fonts/Newsreader-*.woff2): SIL Open Font License 1.1, licence text in web/fonts/LICENSE-Newsreader.txt.
 - Figtree (web/fonts/Figtree-*.woff2): SIL Open Font License 1.1, licence text in web/fonts/LICENSE-Figtree.txt.
-- SCA Coffee Taster's Flavor Wheel (the hierarchy in web/flavor-data.js and the nine category colours in web/theme.css): the Specialty Coffee Association and World
-  Coffee Research.
 - Map data (web/places.json, web/world-110m.json): Natural Earth (public domain, https://www.naturalearthdata.com/) and
   world-atlas by Michael Bostock (ISC licence), see web/map-data.LICENSE.txt.
 
