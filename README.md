@@ -7,6 +7,8 @@
 
 # BenchMate
 
+**New here? Start with the [user guide](docs/manual/README.md)** (install, first start, how-to, reference).
+
 **Version 1.6.0, the first release.** BenchMate is a local web app for a [GaggiMate](https://github.com/jniebuhr/gaggimate)-equipped espresso machine, made for the phone, the iPad and the computer, in a light and a dark theme. The app is in `benchmate/`; its [README](benchmate/README.md) documents every feature.
 
 
