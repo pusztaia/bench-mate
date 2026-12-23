@@ -1,19 +1,18 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.png">
-    <img alt="BenchMate (formerly Tools for GaggiMate)" src="docs/logo.png" width="520">
+    <img alt="BenchMate" src="docs/logo.png" width="520">
   </picture>
 </p>
 
-# BenchMate (formerly Tools for GaggiMate)
+# BenchMate
 
-**1.5 is the main version** (`APP_VERSION` in `backend/common.py`) (the app was named Tools for GaggiMate up to 1.4): a redesigned interface for the phone, the iPad and the computer, the warm light palette, and the same machine rules as before. It lives in `benchmate/` (its README documents the features); 1.4 and 1.3 are archived (the tags `v1.4` and `v1.3`, their GitHub releases).
+**Version 1.6.0, the first release.** BenchMate is a local web app for a [GaggiMate](https://github.com/jniebuhr/gaggimate)-equipped espresso machine, made for the phone, the iPad and the computer, in a light and a dark theme. The app is in `benchmate/`; its [README](benchmate/README.md) documents every feature.
 
-**New in 1.5:** a Dashboard with the machine's state in the temperature gauge, a *Shot finished* card and, on a phone, a control dock at the bottom and the pages in a menu at the top right; round gauges; Shots as a full-width list (a table, or cards on a phone) and a shot view with a result card and tabs for the details; Profiles in three panes (coffee, flavour, result) with your saved and machine profiles in a pop-up; Beans as cards or as a list; Milk with light stock tiles and carton states; Diagnose that runs its read-only health check when you open it; a Library tab with the flavour wheel; touch targets of 44 px; the warm light palette; and the name BenchMate with a new logo.
 
-A local web app for a [GaggiMate](https://github.com/jniebuhr/gaggimate)-equipped espresso machine: a live dashboard, a machine health check and backflush, a shot viewer with ratings, a profile generator that also edits the machine's own profiles, a coffee library with a world map of where your beans come from, and a Telegram bot for the shot questionnaire, the machine's state and notifications.
+It brings a live dashboard, a machine health check and backflush, a shot viewer with ratings and an execution score, a profile generator that also edits the machine's own profiles, a coffee library with a world map of where your beans come from, a milk and gear inventory, a flavour wheel, and a Telegram bot for the shot questionnaire, the machine's state and notifications.
 
-It runs next to the machine on your home network (here on a Raspberry Pi 4 with Podman). Nothing leaves your network except the coffee and milk pages you choose to read, what you send to an AI service with an *AI* button (Google Gemini, or Groq / OmniRoute; only with a key set up on the server), and, when the Telegram bot is on, its messages to your Telegram chat.
+It runs next to the machine on your home network (for example on a Raspberry Pi, in a container). Nothing leaves your network except the coffee and milk pages you choose to read, what you send to an AI service with an *AI* button (Google Gemini, or Groq / OmniRoute; only with a key set up on the server), and, when the Telegram bot is on, its messages to your Telegram chat.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dashboard-dark.png">
@@ -45,7 +44,7 @@ It runs next to the machine on your home network (here on a Raspberry Pi 4 with 
 
 <img alt="Settings on its AI part: a side bar of seven parts in four groups" src="docs/screenshots/settings.png" width="640">
 
-*The pictures show 1.5 (the Porcelain light theme in its warm off-white form and the Espresso dark theme, gauge-green for actions, Newsreader and Figtree) against a local mock machine and invented sample data, made by `benchmate/tests/capture_pages.py OUT_DIR --docs` (Dashboard, Diagnose, Profiles, Shots, Settings) and `benchmate/tests/capture_readme.py OUT_DIR` (Beans, Gear, Milk, the world map). None of them is made from real data.*
+*The pictures show the Porcelain light theme and the Espresso dark theme, against a local mock machine and invented sample data, made by `benchmate/tests/capture_pages.py OUT_DIR --docs` (Dashboard, Diagnose, Profiles, Shots, Settings) and `benchmate/tests/capture_readme.py OUT_DIR` (Beans, Gear, Milk, the world map). None of them is made from real data.*
 
 ## How it fits together
 
@@ -61,7 +60,7 @@ flowchart LR
 ```
 
 - **One websocket to the machine.** The GaggiMate firmware keeps at most 3 websocket clients and drops the oldest. Every part of the app shares a single connection, which leaves room for the machine's own web UI; switched on in Settings → GaggiMate, that UI is also served through BenchMate on a second port (8764) and shares the same connection.
-- **The Telegram bot runs inside the app.** It uses the same machine connection, coffee library and ratings as the pages, and opens no port: it polls Telegram. It replaced MATEbot (a separate bot that reached the machine through this app).
+- **The Telegram bot runs inside the app.** It uses the same machine connection, coffee library and ratings as the pages, and opens no port: it polls Telegram.
 - **Shot history over HTTP.** New shots and changed notes are found by comparing the machine's `index.bin` with the last run; each shot log is downloaded once into a raw archive.
 - **Notes are merged, never replaced.** Ratings and notes written to the machine keep fields that other tools (the machine's own UI) wrote.
 
@@ -123,10 +122,14 @@ Built for GaggiMate firmware **1.10.0** (the shot sync starts on its *shot saved
 
 | Path | |
 |---|---|
-| `benchmate/` | **The app (1.5, the main version, named BenchMate; the exact version is `APP_VERSION` in `backend/common.py`)**; its [README](benchmate/README.md) documents the features and `docs/ux-redesign/` the design. |
-| ~~`tools-for-gaggimate-v1.3/`~~ | **Archived** (the folder was removed on 2026-11-15; the tag `v1.3` and its GitHub release keep it): the earlier stable version (1.3; documents every feature in detail; earlier versions are in git history): 1.2 with `server.py` split into modules, the execution score, the Copper and Parchment colour scheme, and a reworked Dashboard (the Machine view as an old espresso machine in three looks, sliding switches, a Live switch, a compact phone layout). |
-| `benchmate/scripts/` | **Local only, gitignored**: the owner's install scripts (the image build for the Pi, its offline test and README). Not on GitHub. |
+| `benchmate/` | **The app** (the version is `APP_VERSION` in `backend/common.py`): `backend/` (Python), `web/` (everything the browser loads), `tests/`, `profile-gen/`, `devtools/`, `project-map/`; its [README](benchmate/README.md) documents the features and [CHANGELOG](benchmate/CHANGELOG.md) the releases. |
+| `docs/claude/` | Detailed notes for working on the code, area by area. |
 | `docs/screenshots/` | The images above. |
 | `CLAUDE.md` | Notes for working on the code with Claude Code. |
+| `.github/workflows/` | The test workflow. |
 
 The world map uses Natural Earth data via [world-atlas](https://github.com/topojson/world-atlas); see `benchmate/web/map-data.LICENSE.txt`.
+
+## Licence
+
+BenchMate is licensed under **CC BY-NC-SA 4.0** (attribution, non-commercial, share alike): see `LICENSE`. Copyright (c) 2026 pusztaia. Third-party material (fonts, map data) keeps its own licence: see `benchmate/NOTICE`.

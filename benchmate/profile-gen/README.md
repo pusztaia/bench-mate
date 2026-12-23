@@ -1,6 +1,6 @@
 # GaggiMate Flavour Profile Generator
 
-Generates GaggiMate espresso extraction profiles (pressure/flow/temperature phases over time) from bean characteristics and a desired flavour target. Folded into Tools for GaggiMate (then `gaggimate-diagnostics-v1.3.7`, now `benchmate/tools-for-gaggimate-v1.2`) as `profile-gen/`; the shared engine lives one level up as `../profile-engine.js` (also used by that app's own `generator.html`), so there is a single canonical copy. Two front ends here over that one engine:
+Generates GaggiMate espresso extraction profiles (pressure/flow/temperature phases over time) from bean characteristics and a desired flavour target. It is part of BenchMate as `profile-gen/`; the shared engine is `../web/profile-engine.js` (also used by the app's own `generator.html`), so there is a single canonical copy. This folder holds a standalone front end and the engine's tests:
 
 - **`index.html`** — a standalone, buildless browser tool. It loads `../web/profile-engine.js` via a plain `<script>` tag; just open the file in a browser, no install or build step required.
 
