@@ -1,11 +1,14 @@
 # The BenchMate container image, built on GitHub when a release tag (vX.Y.Z) is pushed, for the Raspberry Pi (arm64) and for PCs (amd64),
 # and published to the GitHub container registry as ghcr.io/pusztaia/bench-mate:<X.Y.Z> and :latest, so a stack can pull it instead of building it.
+# Every Monday it builds the newest release tag again (a base image only gets Debian's security fixes when someone rebuilds it), so the same version and :latest are refreshed.
 # By hand: "Run workflow" on a tag builds that tag (a branch is refused). The image holds no secret and no data: keys and data/ are mounted at run time.
 name: image
 
 on:
   push:
     tags: ['v*']
+  schedule:
+    - cron: '17 4 * * 1'   # Mondays 04:17 UTC: the newest release tag again, on the current base image
   workflow_dispatch:
 
 permissions:
@@ -18,14 +21,29 @@ jobs:
     timeout-minutes: 40   # the arm64 half is emulated (QEMU): about 10 minutes
     steps:
       - name: Only a release tag is built
-        if: ${{ github.ref_type != 'tag' }}
+        if: ${{ github.event_name != 'schedule' && github.ref_type != 'tag' }}
         run: echo "Run this workflow on a tag (vX.Y.Z), not on a branch." && exit 1
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # all tags: the weekly run needs the newest one
+      - name: The tag to build
+        id: tag
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
+            tag=$(git tag --list 'v*' --sort=-v:refname | head -1)
+            [ -n "$tag" ] || { echo "No release tag yet"; exit 1; }
+            git checkout --quiet "$tag"
+          else
+            tag="$GITHUB_REF_NAME"
+          fi
+          echo "name=$tag" >> "$GITHUB_OUTPUT"
       - name: The tag must be the app's own version
         id: ver
+        env:
+          TAG_NAME: ${{ steps.tag.outputs.name }}
         run: |
           app=$(sed -n "s/^APP_VERSION = '\(.*\)'/\1/p" benchmate/backend/common.py)
-          tag="${GITHUB_REF_NAME#v}"
+          tag="${TAG_NAME#v}"
           echo "app=$app tag=$tag"
           [ -n "$app" ] && [ "$app" = "$tag" ] || { echo "The tag v$tag does not match APP_VERSION $app"; exit 1; }
           echo "version=$app" >> "$GITHUB_OUTPUT"
@@ -41,6 +59,7 @@ jobs:
           context: benchmate
           platforms: linux/amd64,linux/arm64
           push: true
+          pull: true   # the newest base image, not a cached one
           tags: |
             ghcr.io/pusztaia/bench-mate:${{ steps.ver.outputs.version }}
             ghcr.io/pusztaia/bench-mate:latest
