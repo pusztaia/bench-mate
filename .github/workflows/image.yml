@@ -1,0 +1,50 @@
+# The BenchMate container image, built on GitHub when a release tag (vX.Y.Z) is pushed, for the Raspberry Pi (arm64) and for PCs (amd64),
+# and published to the GitHub container registry as ghcr.io/pusztaia/bench-mate:<X.Y.Z> and :latest, so a stack can pull it instead of building it.
+# By hand: "Run workflow" on a tag builds that tag (a branch is refused). The image holds no secret and no data: keys and data/ are mounted at run time.
+name: image
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write   # push to ghcr.io with the run's own token
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40   # the arm64 half is emulated (QEMU): about 10 minutes
+    steps:
+      - name: Only a release tag is built
+        if: ${{ github.ref_type != 'tag' }}
+        run: echo "Run this workflow on a tag (vX.Y.Z), not on a branch." && exit 1
+      - uses: actions/checkout@v7
+      - name: The tag must be the app's own version
+        id: ver
+        run: |
+          app=$(sed -n "s/^APP_VERSION = '\(.*\)'/\1/p" benchmate/backend/common.py)
+          tag="${GITHUB_REF_NAME#v}"
+          echo "app=$app tag=$tag"
+          [ -n "$app" ] && [ "$app" = "$tag" ] || { echo "The tag v$tag does not match APP_VERSION $app"; exit 1; }
+          echo "version=$app" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: benchmate
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ghcr.io/pusztaia/bench-mate:${{ steps.ver.outputs.version }}
+            ghcr.io/pusztaia/bench-mate:latest
+          labels: |
+            org.opencontainers.image.source=https://github.com/pusztaia/bench-mate
+            org.opencontainers.image.version=${{ steps.ver.outputs.version }}
+            org.opencontainers.image.licenses=CC-BY-NC-SA-4.0

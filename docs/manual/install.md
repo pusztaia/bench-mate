@@ -66,6 +66,16 @@ cd bench-mate/benchmate
 podman build -t benchmate .          # or: docker build -t benchmate .
 ```
 
+### 4.1b Or use the ready-made image
+
+From version 1.6.2 on, GitHub builds the image when a release is tagged (workflow `image.yml`, for `linux/arm64` (Raspberry Pi) and `linux/amd64`) and publishes it as `ghcr.io/pusztaia/bench-mate:<version>` and `:latest`. Then you need no build on the computer:
+
+```bash
+podman pull ghcr.io/pusztaia/bench-mate:1.6.2
+```
+
+and in the commands below use that name in place of `benchmate`. A stack manager that pulls images (for example Stack UI) updates by pointing at the new tag and pulling. The package must be public to be pulled without a login; that is a one-time setting of the repository's owner on GitHub (the package's page, *Package settings*, *Change visibility*).
+
 ### 4.2 Prepare the data folder
 
 Make a folder on the host for the data and give it to uid 1000, because that is the user inside the container:
