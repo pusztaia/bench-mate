@@ -146,11 +146,11 @@ All of them are optional, need a service set up on the server, and only run when
 
 ### AI services
 
-One call (`backend/gemini_client.py`) serves every AI feature. It asks the services in the order set in **Settings → AI**; the first that answers wins, and the next is asked when one is busy, refused, unreachable, gives no answer, or returns text that fails the feature's own check (a profile with figures out of range, a shot id that was not sent). A service is skipped when it is switched off in Settings or not set up. The answer names the model that wrote it (a model from Groq or OmniRoute ends in *(Groq)* or *(OmniRoute)*).
+One call (`backend/gemini_client.py`) serves every AI feature. It asks the services in the order set in **Settings → AI** (the built-in order is Gemini, Groq, OmniRoute; moving OmniRoute to the top makes your own gateway the first to be asked); the first that answers wins, and the next is asked when one is busy, refused, unreachable, gives no answer, or returns text that fails the feature's own check (a profile with figures out of range, a shot id that was not sent). A service is skipped when it is switched off in Settings or not set up. The answer names the model that wrote it (a model from Groq or OmniRoute ends in *(Groq)* or *(OmniRoute)*).
 
-- **Google Gemini** (cloud): the only service with web search (Google Search), which the Beans readings use for a coffee's origin details; its sources come back with the answer. A busy model is asked again after 2 s and 5 s, then a fallback model once. Key: `GEMINI_API_KEY`, or the file named by `BENCHMATE_GEMINI_KEY_FILE` (a Podman secret `benchmate-gemini-api-key`). Model: Settings, else `BENCHMATE_GEMINI_MODEL` (default `gemini-3.8-flash`); the fallback `BENCHMATE_GEMINI_FALLBACK_MODEL` (default `gemini-3.5-flash-lite`, `none` switches it off).
-- **Groq** (cloud, OpenAI-compatible): asked when Gemini cannot answer. Key: `GROQ_API_KEY` or `BENCHMATE_GROQ_KEY_FILE` (`benchmate-groq-api-key`). Model: Settings, else `BENCHMATE_GROQ_MODEL` (default `openai/gpt-oss-120b`, which keeps to a strict JSON schema).
 - **OmniRoute** (an AI gateway on your own network, OpenAI-compatible, `http://<host>:20128/v1`): lets BenchMate use whatever models the gateway routes to (what it forwards, and where, is the gateway's business). Its address and model are set in Settings → AI (or `BENCHMATE_OMNIROUTE_URL` and `BENCHMATE_OMNIROUTE_MODEL`); it has no default and stays off until both are set. A key is optional and the gateway's own (`OMNIROUTE_API_KEY` or `BENCHMATE_OMNIROUTE_KEY_FILE`, secret `benchmate-omniroute-api-key`). Its models answer slowly, so it waits up to five minutes (set it from 10 to 600 s in Settings → AI).
+- **Google Gemini** (cloud): the only service with web search (Google Search), which the Beans readings use for a coffee's origin details; its sources come back with the answer. A busy model is asked again after 2 s and 5 s, then a fallback model once. Key: `GEMINI_API_KEY`, or the file named by `BENCHMATE_GEMINI_KEY_FILE` (a Podman secret `benchmate-gemini-api-key`). Model: Settings, else `BENCHMATE_GEMINI_MODEL` (default `gemini-3.8-flash`); the fallback `BENCHMATE_GEMINI_FALLBACK_MODEL` (default `gemini-3.5-flash-lite`, `none` switches it off).
+- **Groq** (cloud, OpenAI-compatible): asked when the services before it in the order cannot answer. Key: `GROQ_API_KEY` or `BENCHMATE_GROQ_KEY_FILE` (`benchmate-groq-api-key`). Model: Settings, else `BENCHMATE_GROQ_MODEL` (default `openai/gpt-oss-120b`, which keeps to a strict JSON schema).
 
 Keys are only ever read from the server's environment or secret files: never typed into Settings, never stored in `data/`, never returned by an API. Groq and OmniRoute have no web search, so the readings of the Beans page then work from the page's text alone. Settings → AI also has a *Test* for each service and sets how many shots go with a profile suggestion. Without a service nothing is sent and the panel says so. What each feature sends is listed with the feature below, and in *What leaves the home network*.
 
@@ -211,6 +211,10 @@ flowchart LR
   GM <-- "/ws" --- UI
   APP --- DATA
   APP --- SEC
+  OMNI["OmniRoute gateway<br/>(your own network, optional)"]
+  CLOUD["Google Gemini · Groq<br/>(cloud, optional)"]
+  APP -. "AI calls on a button press,<br/>in the order of Settings → AI" .-> OMNI
+  APP -. "optional" .-> CLOUD
 ```
 
 The data folder is a volume mounted into the container.

@@ -46,7 +46,7 @@ It runs next to the machine on your home network (for example on a Raspberry Pi,
 
 *The pictures show the Porcelain light theme and the Espresso dark theme, against a local mock machine and invented sample data, made by `benchmate/tests/capture_pages.py OUT_DIR --docs` (Dashboard, Diagnose, Profiles, Shots, Settings) and `benchmate/tests/capture_readme.py OUT_DIR` (Beans, Gear, Milk, the world map). None of them is made from real data.*
 
-**AI integration (optional).** *Explain this shot* (with follow-up questions), the Insights *AI coach*, the generator's *AI suggestion*, reading a coffee on Beans, the coffee advice, the tasting notes' translation, the PID *Ask AI* and the milk picture search use one shared AI call. Settings → AI sets the order of the services, switches each on or off, names the models and tests them: **Google Gemini** first, then **Groq**, and **OmniRoute**, an OpenAI-compatible gateway you run yourself, which can route to local models. Keys are server-side secrets, never typed into the app; every call happens only when you press its button, and none of them writes to the machine.
+**AI integration (optional).** *Explain this shot* (with follow-up questions), the Insights *AI coach*, the generator's *AI suggestion*, reading a coffee on Beans, the coffee advice, the tasting notes' translation, the PID *Ask AI* and the milk picture search use one shared AI call. Settings → AI sets the order of the services, switches each on or off, names the models and tests them: **OmniRoute**, an OpenAI-compatible gateway you run on your own network, **Google Gemini** and **Groq** (the built-in order is Gemini, Groq, OmniRoute; put OmniRoute first to try it first). Keys are server-side secrets, never typed into the app; every call happens only when you press its button, and none of them writes to the machine.
 
 ## How it fits together
 
@@ -59,6 +59,8 @@ flowchart LR
   PROXY --- TOOLS
   UI["GaggiMate web UI"] -- "/ws" --> GM
   TOOLS --- DATA[("data/<br/>shots · archive · profiles<br/>beans · notes · settings")]
+  TOOLS -. "AI calls on a button press,<br/>in the order of Settings → AI" .-> OMNI["OmniRoute gateway<br/>(your own network, optional)"]
+  TOOLS -. "optional" .-> CLOUD["Google Gemini · Groq<br/>(cloud, optional)"]
 ```
 
 - **One websocket to the machine.** The GaggiMate firmware keeps at most 3 websocket clients and drops the oldest. Every part of the app shares a single connection, which leaves room for the machine's own web UI; switched on in Settings → GaggiMate, that UI is also served through BenchMate on a second port (8764) and shares the same connection.
