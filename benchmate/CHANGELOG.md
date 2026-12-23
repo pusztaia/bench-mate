@@ -2,6 +2,8 @@
 
 BenchMate, newest first: one paragraph per release, added in the release commit.
 
+Since 1.6.8 the container image is built with the newer versions of the GitHub actions it uses (login, QEMU, Buildx, build and push); nothing changes in the app.
+
 Since 1.6.7 every link to the machine (Diagnose head and Firmware card, Settings) looks exactly like the GaggiMate lamp in the top bar: the same rounded pill with the lamp dot and the logo.
 
 Since 1.6.6 the GaggiMate lamp in the top bar is also the way to the machine: a click opens the machine's own web interface (through BenchMate's proxy port when it is switched on in Settings, else straight from the machine), and every other link to the machine (Diagnose head and Firmware card, Settings) is the same GaggiMate icon with a lamp dot, always shown, green while the machine can be reached and red when not.
