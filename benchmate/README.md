@@ -78,7 +78,7 @@ A *Viewer | Analysis | Insights* switch at the top of the three pages. Every sho
 
 ### Library (`flavour-wheel.html`)
 
-The SCA Coffee Taster's Flavor Wheel, large and searchable in English and Hungarian words (nine families, 28 groups, 85 notes). Pick a wedge to see where it sits, other ways the word is written and the flavours inside it. The wheel is read only. The Hungarian names are an unofficial translation.
+A coffee flavour wheel, large and searchable in English and Hungarian words (nine families, 28 groups, 85 notes). Pick a wedge to see where it sits, other ways the word is written and the flavours inside it. The wheel is read only. The Hungarian names are an unofficial translation.
 
 ### Diagnose (`diagnose.html`)
 
