@@ -1,6 +1,6 @@
 // @ts-check
 // The card of one wheel node (the Beans wheel dialog and the Library page): its name in both languages, where it sits on the wheel, the words roasters write that land on it,
-// and what is inside it. Pure: it returns a string. Everything comes from flavor-data.js (the SCA wheel's hierarchy, the Hungarian names, the aliases); nothing is fetched.
+// and what is inside it. Pure: it returns a string. Everything comes from flavor-data.js (the wheel's hierarchy, the Hungarian names, the aliases); nothing is fetched.
 import { esc } from './util.js';
 
 const LEVEL = { en: ['Category', 'Group', 'Note'], hu: ['Kategória', 'Csoport', 'Íz'] };

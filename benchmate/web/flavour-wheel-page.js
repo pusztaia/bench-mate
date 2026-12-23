@@ -1,5 +1,5 @@
 // @ts-check
-// The Library page: the SCA flavour wheel, big, searchable in English and Hungarian, with a card for the picked wedge (flavor-card.js).
+// The Library page: the flavour wheel, big, searchable in English and Hungarian, with a card for the picked wedge (flavor-card.js).
 // Read only: the page's modules only; nothing is fetched, sent or written.
 import { findNode, crumbs, searchNodes, wheelSvg, nameOf, toneVar } from './flavor-wheel.js';
 import { matchNotes, litIds } from './flavor-match.js';
@@ -15,11 +15,11 @@ const keepLang = l => { try { localStorage.setItem(LANG_KEY, l); } catch { /* no
 // the page's own words (the markup's data-t, data-t-ph and data-t-aria); tests/check_flavor_wheel.py looks at both
 const TEXT = {
   en: { title: 'Flavour wheel · BenchMate', h1: 'Flavour wheel', barLabel: 'Search', search: 'Search a flavour: raspberry, málna…', searchLabel: 'Search the wheel',
-    credit: "Hierarchy and colours: SCA Coffee Taster's Flavor Wheel (2016, SCA and World Coffee Research). The Hungarian names are an unofficial translation.",
+    credit: "The Hungarian names are an unofficial translation.",
     pick: 'Pick a wedge or a result to see where it sits and which words land on it.', matches: 'Matches', nothing: 'Nothing found for that word.', level: 'Wheel level',
     wheelName: 'Flavour wheel', coffee: 'Coffee' },
   hu: { title: 'Íztérkép · BenchMate', h1: 'Íztérkép', barLabel: 'Keresés', search: 'Keress egy ízt: málna, raspberry…', searchLabel: 'Keresés a kerékben',
-    credit: 'A hierarchia és a színek: SCA Coffee Taster\'s Flavor Wheel (2016, SCA és World Coffee Research). A magyar nevek nem hivatalos fordítások.',
+    credit: 'A magyar nevek nem hivatalos fordítások.',
     pick: 'Válassz egy szeletet vagy találatot: látod, hol van, és milyen szavak tartoznak hozzá.', matches: 'Találatok', nothing: 'Erre a szóra nincs találat.', level: 'A kerék szintje',
     wheelName: 'Íztérkép', coffee: 'Kávé' },
 };

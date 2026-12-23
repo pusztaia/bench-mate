@@ -1,4 +1,4 @@
-"""The nine flavour colours are the SCA wheel's official ones, in both themes, and the label on each (white or near-black, whichever reads better) has a contrast
+"""The nine flavour colours are the wheel's official ones, in both themes, and the label on each (white or near-black, whichever reads better) has a contrast
 of at least 4.5 : 1. Every group and note has its own colour (a --gm-fn-N token of theme.css, generated from the CoffeeWheel wheel file); its label is the better of
 white and near-black and reads at 4 : 1 or more (a few of the wheel's own colours are just under 4.5)."""
 import testmode  # noqa: F401  (first: no connection off this computer)

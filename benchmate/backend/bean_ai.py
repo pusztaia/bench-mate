@@ -68,7 +68,7 @@ _FIELD_OF = {'species': 'origins', 'altitude_min_m': 'altitude', 'altitude_max_m
              'base_process': 'process', 'fermentation': 'process'}
 
 SEARCH_RULES = """- Web search: use Google Search to find what is still missing of these fields: """ + ', '.join(SEARCH_FIELDS) + """
-  (importer: the green coffee importer; certification: e.g. "Organic", "Fairtrade"; score: the SCA cupping score).
+  (importer: the green coffee importer; certification: e.g. "Organic", "Fairtrade"; score: the cupping score).
   Search for THIS coffee only: its farm, washing station, cooperative or producer, its lot, the importer's page of
   it, other roasters selling the same lot. A fact about the region in general, or another lot, does not count.
   The page (and a saved fact) always wins over the web. List every field you filled from the web in from_search,

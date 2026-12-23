@@ -57,7 +57,7 @@
   --gm-cat-1:#3987e5;--gm-cat-2:#d95926;--gm-cat-3:#199e70;--gm-cat-4:#c98500;--gm-cat-5:#d55181;--gm-cat-6:#008300;--gm-cat-7:#9085e9;
   --gm-sim-p:#5aa2ff;--gm-sim-i:#ff8a5c;--gm-sim-d:#3fd19b;--gm-sim-ff:#f2b53a;--gm-sim-pin1:#f08fb4;--gm-sim-pin2:#6fd16f;--gm-sim-pin3:#b39bff;   /* the PID simulator's lines, 3:1 on the card */
   --gm-cat-other:#7a6a58;
-  --gm-flavor-1:#DA0D68;--gm-flavor-2:#DA1D23;--gm-flavor-3:#EBB40D;--gm-flavor-4:#197A2F;--gm-flavor-5:#0AA3B5;--gm-flavor-6:#C94930;--gm-flavor-7:#AD213E;--gm-flavor-8:#A87B64;--gm-flavor-9:#E65832;   /* the SCA Coffee Taster's Flavor Wheel's category colours */
+  --gm-flavor-1:#DA0D68;--gm-flavor-2:#DA1D23;--gm-flavor-3:#EBB40D;--gm-flavor-4:#197A2F;--gm-flavor-5:#0AA3B5;--gm-flavor-6:#C94930;--gm-flavor-7:#AD213E;--gm-flavor-8:#A87B64;--gm-flavor-9:#E65832;   /* the Coffee Taster's Flavor Wheel's category colours */
   --gm-danger-line:#6b3a2c;
   --gm-danger-text:#ffc9b8;
   --gm-shadow:0 20px 50px rgba(10,6,3,.5),0 2px 8px rgba(10,6,3,.3);
@@ -129,7 +129,7 @@
   --gm-cat-1:#2a78d6;--gm-cat-2:#eb6834;--gm-cat-3:#1baf7a;--gm-cat-4:#eda100;--gm-cat-5:#e87ba4;--gm-cat-6:#008300;--gm-cat-7:#6250d6;
   --gm-sim-p:#1f5fbf;--gm-sim-i:#b8410f;--gm-sim-d:#0f7a55;--gm-sim-ff:#8a5a00;--gm-sim-pin1:#b02a63;--gm-sim-pin2:#2c7a1a;--gm-sim-pin3:#5b3fb0;
   --gm-cat-other:#9a8a72;
-  --gm-flavor-1:#DA0D68;--gm-flavor-2:#DA1D23;--gm-flavor-3:#EBB40D;--gm-flavor-4:#197A2F;--gm-flavor-5:#0AA3B5;--gm-flavor-6:#C94930;--gm-flavor-7:#AD213E;--gm-flavor-8:#A87B64;--gm-flavor-9:#E65832;   /* the SCA Coffee Taster's Flavor Wheel's category colours */
+  --gm-flavor-1:#DA0D68;--gm-flavor-2:#DA1D23;--gm-flavor-3:#EBB40D;--gm-flavor-4:#197A2F;--gm-flavor-5:#0AA3B5;--gm-flavor-6:#C94930;--gm-flavor-7:#AD213E;--gm-flavor-8:#A87B64;--gm-flavor-9:#E65832;   /* the Coffee Taster's Flavor Wheel's category colours */
   --gm-danger-line:#e3b3a8;
   --gm-danger-text:#8f2a18;
   --gm-shadow:0 12px 32px rgba(34,26,22,.14);

@@ -146,7 +146,7 @@ JS = {
  'profile-ref': ('Profiles', "A shot's profile_ref: which profile version it was made with."),
  'profile-suggest': ('Profiles', "What goes to the AI for the generator's suggestion."),
  'profile-page': ('Profiles', "The Profiles page's logic (1.5): the first inline script of generator.html, moved out unchanged; a classic script after profile-engine.js."),
- 'flavor-data': ('Coffee and flavour', "The flavour taxonomy (generated): the SCA wheel's 9 categories, 28 groups, 85 notes in English and Hungarian, the aliases and the number of the CoffeeWheel group and note colours (the colours are in theme.css)."),
+ 'flavor-data': ('Coffee and flavour', "The flavour taxonomy (generated): the wheel's 9 categories, 28 groups, 85 notes in English and Hungarian, the aliases and the number of the CoffeeWheel group and note colours (the colours are in theme.css)."),
  'flavor-match': ('Coffee and flavour', 'Matching free-text flavour notes to the taxonomy: English and Hungarian names, aliases, accent- and plural-insensitive; the match tells its level (note, group, family).'),
  'flavor-wheel': ('Coffee and flavour', "The flavour wheel's SVG: every segment in its own colour (the CoffeeWheel colours), a thick outer ring, every name in white on its segment (a long name in two lines or along the arc); matches and the selected path stay coloured, the rest recedes (Beans, Lexicon), or the small wheel's spotlight. English or Hungarian labels."),
  'flavor-card': ('Coffee and flavour', "The detail card of one flavour (name in both languages, path, level, other spellings, the flavours inside it); pure, returns HTML."),

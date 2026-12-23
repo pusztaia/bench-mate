@@ -82,7 +82,7 @@ assert.deepEqual([...lit].sort(), ['floral', 'floral/floral', 'fruity', 'fruity/
 assert.equal(litIds([]).size, 0);
 
 // ---- nothing of the old wheel is lost, and nothing moves to another node unseen: the fixture writes out where each of its 120 notes and their aliases lands (a person read the
-// list); the few no node of the SCA hierarchy is near stay unmatched on purpose (intentionally_unmatched)
+// list); the few no node of the hierarchy is near stay unmatched on purpose (intentionally_unmatched)
 const old = JSON.parse(fs.readFileSync(new URL('./fixtures/flavour-old-notes.json', import.meta.url), 'utf8'));
 const gone = new Set(old.intentionally_unmatched.map(norm));
 assert.equal(old.notes.length, 120);
