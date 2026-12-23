@@ -12,7 +12,14 @@ from datetime import UTC, datetime
 
 # The app's version (the source directory is benchmate-v<major.minor>; the image tag in podman/benchmate.env
 # matches the deployed one).
-APP_VERSION = '1.6.3'
+APP_VERSION = '1.6.4'
+
+
+def image_tag():
+    """The image tag the stack runs (BENCHMATE_VERSION), or None when started by hand. A stack that follows `latest` has no version in
+    its tag: the app's own version then stands for it."""
+    tag = os.environ.get('BENCHMATE_VERSION') or None
+    return APP_VERSION if tag == 'latest' else tag
 
 
 _LOGGED = set()

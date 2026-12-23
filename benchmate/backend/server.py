@@ -41,7 +41,7 @@ from app_settings import (
     save_machine_host,
 )
 from bot_app import start_telegram, telegram_overview
-from common import APP_VERSION, NotFound, _json_file, looks_unreachable, unreachable_message
+from common import APP_VERSION, NotFound, _json_file, image_tag, looks_unreachable, unreachable_message
 from generated_profiles import (
     delete_generated_profile, list_generated_profiles, rename_generated_profile, save_generated_profile,
 )
@@ -277,8 +277,8 @@ class Handler(MachineRoutes, ShotRoutes, PidRoutes, LibraryRoutes, AiRoutes, Bac
         srv = self.server
         # version: the image tag the stack runs (BENCHMATE_VERSION, set from benchmate.env), else APP_VERSION;
         # image: whether it runs as the stack's image (False when started by hand)
-        image_tag = os.environ.get('BENCHMATE_VERSION') or None
-        return {'ok': True, 'version': image_tag or APP_VERSION, 'image': bool(image_tag),
+        tag = image_tag()
+        return {'ok': True, 'version': tag or APP_VERSION, 'image': bool(tag),
                 'gaggimate_host': srv.default_gaggimate, 'shots_dir': str(srv.shots_dir), 'archive_dir': str(srv.archive_dir),
                 'profiles_dir': str(srv.profiles_dir), 'profiles_source': 'GaggiMate /ws req:profiles:list'}
 

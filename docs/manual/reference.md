@@ -78,7 +78,7 @@ None is required. Keys are only ever read from the environment or from files; th
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `BENCHMATE_VERSION` | the app's own version | The image tag; shown as the version and marks the app as running as an image. |
+| `BENCHMATE_VERSION` | the app's own version | The image tag; shown as the version and marks the app as running as an image. `latest` shows the app's own version instead. |
 | `BENCHMATE_NODE` | `node` on the path | Node.js used for the bot's score lines. Without it those lines say so. |
 | `BENCHMATE_TEST_MODE` | unset | `1` makes the app refuse every connection except to this computer (used by the tests; never set it in use). |
 

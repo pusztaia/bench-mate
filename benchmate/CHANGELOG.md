@@ -2,6 +2,8 @@
 
 BenchMate, newest first: one paragraph per release, added in the release commit.
 
+Since 1.6.4 a stack that follows the image tag `latest` (so that the stack manager can offer newer releases) shows the app's own version on the Info page instead of the word "latest".
+
 Since 1.6.3 the flavour wheel's credit lines are gone: the Knowledge and Beans pages, the Info card and its footer no longer name the wheel's source, the Beans score field is called *Cupping score*, and the licence notice no longer lists the wheel. The Hungarian names are still marked as an unofficial translation.
 
 Since 1.6.2 the container image is built on GitHub: pushing a release tag runs a workflow that builds it for the Raspberry Pi (arm64) and for PCs (amd64) and publishes it as `ghcr.io/pusztaia/bench-mate:<version>` and `:latest`, so a stack can pull it instead of building it on the machine. The user guide has a long installation chapter, a page for every screen and a chapter on the Telegram bot, the AI services and the machine's own interface. The app itself is unchanged.

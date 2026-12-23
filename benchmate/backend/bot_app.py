@@ -22,7 +22,7 @@ import shot_notes
 import telegram_api
 import telegram_bot
 from app_settings import _fold_name, load_settings
-from common import APP_VERSION, NotFound, utc_now
+from common import APP_VERSION, NotFound, image_tag, utc_now
 from machine_control import (
     SYSTEM_PROFILE_IDS, change_machine_mode, cleaning_status, fetch_machine_profiles, select_machine_profile,
     sync_profiles,
@@ -42,7 +42,7 @@ from shot_list import insights_rows, save_insights_scores, shot_list_rows
 class BotApp:
     def __init__(self, srv, link):
         self.srv, self.link = srv, link
-        self.version = os.environ.get('BENCHMATE_VERSION') or APP_VERSION
+        self.version = image_tag() or APP_VERSION
 
     @property
     def host(self):
