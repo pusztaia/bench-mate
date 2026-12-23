@@ -1,6 +1,17 @@
 # BenchMate user guide
 
-For the person who uses BenchMate at the machine, and for whoever sets it up. It says how to install it, what each page is for and how to get common jobs done. The exact lists (settings, environment variables, ports, data files, API routes) are in [reference.md](reference.md); step-by-step jobs are in [how-to.md](how-to.md). The feature descriptions, scoring tables and diagrams are in [the app README](../../benchmate/README.md).
+For the person who uses BenchMate at the machine, and for whoever sets it up. The guide has these parts:
+
+| Part | What is in it |
+|---|---|
+| This page | What BenchMate is, a short install, the first start, the screen, safety rules, common problems. |
+| [install.md](install.md) | The installation in detail: Python or a container, the data folder, starting it by itself, secrets, a reverse proxy, who can reach it, update, backup and restore, moving, removing. |
+| [pages.md](pages.md) | Every page and every function on it, page by page. |
+| [how-to.md](how-to.md) | Step-by-step jobs: rate a shot, add a coffee, make and send a profile, log milk, clean the machine, back up. |
+| [integrations.md](integrations.md) | The Telegram bot, the AI services and what each AI button sends, the machine's own interface through BenchMate. |
+| [reference.md](reference.md) | Lists: command line, ports, environment variables, Settings, the data folder, refused requests, API routes, tests. |
+
+The feature descriptions, scoring tables and diagrams are in [the app README](../../benchmate/README.md).
 
 Contents
 
@@ -24,7 +35,7 @@ It does **not**:
 
 ## 2. Install
 
-You need Python 3 and a computer that stays on and can reach the machine. No package has to be installed.
+(The long version is [install.md](install.md).) You need Python 3.14 (the version the project is tested with) and a computer that stays on and can reach the machine. No package has to be installed.
 
 **Straight from the folder** (good for trying it):
 
@@ -56,7 +67,7 @@ Node.js is optional: the image has it, and only the Telegram bot's score lines n
 
 1. Open `http://<computer>:8765`. The top bar's **GaggiMate lamp** is red until the machine is found.
 2. **Settings** (the gear, top right; on a phone in the menu) → *GaggiMate*: type the machine's address (`gaggimate.local` or its IP). The change is saved at once, and the lamp turns green when the machine answers.
-3. Optional, same place: *Coffee* (default currency for prices), *Location* (a country and a city, where the routes on the world map start), *Appearance* (light, dark or follow the system), *AI* and *Telegram* (they need keys on the server, see [how-to.md](how-to.md)).
+3. Optional, same place: *Coffee* (default currency for prices), *Location* (a country and a city, where the routes on the world map start), *Appearance* (light, dark or follow the system), *AI* and *Telegram* (they need keys on the server, see [integrations.md](integrations.md)).
 4. Open **Shots**. The first sync downloads the whole history from the machine, gently, one shot at a time, with a progress bar; later syncs fetch only what is new. A brew that ends while BenchMate runs is picked up by itself.
 5. Take a first full backup: Settings → *Data*. Do it before you ever restore or update anything.
 
@@ -100,7 +111,7 @@ More detail for each: the app README, *The pages*.
 | The page says it cannot be reached from another device | The container needs `--bind 0.0.0.0` (the image has it) and the port published; the device's network must be in `BENCHMATE_ALLOWED_NETS` (default: private networks only). Behind a reverse proxy, set `BENCHMATE_TRUSTED_PROXIES`. |
 | Shots do not appear | *Sync with GaggiMate* in the Viewer. Check the lamp first; a brew that ended while the server was off is fetched at the next sync. |
 | The machine's own interface through BenchMate does not open | It is off until switched on in Settings → GaggiMate, and port 8764 must be published. A page from another site is refused by design. |
-| An AI button says nothing is set up | The key is missing on the server: see *AI services* in [how-to.md](how-to.md). Without a key nothing is sent. |
+| An AI button says nothing is set up | The key is missing on the server: see [integrations.md](integrations.md). Without a key nothing is sent. |
 | Telegram lamp red | Red means the token was refused, or another program is reading the same bot (only one may). Amber means connecting or Telegram unreachable. |
 | A rating shows another value than you saved | The machine's note changed afterwards (its own web interface); the panel says *Changed on GaggiMate since you saved*; use *Keep mine* or *Use GaggiMate's*. |
 | The Dashboard's heat-up shows *Not measured yet* after a restart | The heat-up figures are kept in memory only and are measured while the server watches the machine. |

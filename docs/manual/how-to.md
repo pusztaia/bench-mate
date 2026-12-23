@@ -1,6 +1,6 @@
 # How to
 
-Step-by-step jobs. The first start and the install are in [README.md](README.md); names of settings, variables and files are in [reference.md](reference.md).
+Step-by-step jobs. The first start is in [README.md](README.md), the installation in [install.md](install.md), every screen in [pages.md](pages.md), the optional services in [integrations.md](integrations.md); names of settings, variables and files are in [reference.md](reference.md).
 
 Contents
 
@@ -17,11 +17,8 @@ Contents
 - [Look at the PID](#look-at-the-pid)
 - [Back up and restore](#back-up-and-restore)
 - [Update the machine's firmware](#update-the-machines-firmware)
-- [Set up the AI services](#set-up-the-ai-services)
-- [Set up the Telegram bot](#set-up-the-telegram-bot)
-- [Open the machine's own web interface through BenchMate](#open-the-machines-own-web-interface-through-benchmate)
-- [Limit who can reach the app](#limit-who-can-reach-the-app)
-- [Update BenchMate](#update-benchmate)
+- [Set up the AI services, the Telegram bot and the machine's own interface](#set-up-the-ai-services-the-telegram-bot-and-the-machines-own-interface)
+- [Limit who can reach the app, run behind a proxy, update, back up, move](#limit-who-can-reach-the-app-run-behind-a-proxy-update-back-up-move)
 
 ## Rate a shot
 
@@ -111,43 +108,10 @@ Diagnose → *PID*: the values the machine has, how heat-ups and shots went unde
 
 Diagnose → *Firmware*: see the versions and the update channel (latest or nightly; switching is confirmed). *Update* asks two questions, makes a machine backup first, and is refused during a shot. The machine downloads the new version from GitHub itself.
 
-## Set up the AI services
+## Set up the AI services, the Telegram bot and the machine's own interface
 
-AI features are optional and run only when you press their button. Give the server a key for at least one service:
+These have their own guide with every step: [integrations.md](integrations.md) (getting a key, where the server finds it, Settings → AI, what each AI button sends; BotFather, the chat id, every command and notification; the machine's interface on port 8764).
 
-| Service | Key as an environment variable | or a file (default path in the image) |
-|---|---|---|
-| Gemini | `GEMINI_API_KEY` | `/app/secrets/gemini-api-key`, or the path in `BENCHMATE_GEMINI_KEY_FILE` |
-| Groq | `GROQ_API_KEY` | `/app/secrets/groq-api-key`, or `BENCHMATE_GROQ_KEY_FILE` |
-| OmniRoute | `OMNIROUTE_API_KEY` (optional) | `/app/secrets/omniroute-api-key`, or `BENCHMATE_OMNIROUTE_KEY_FILE` |
+## Limit who can reach the app, run behind a proxy, update, back up, move
 
-With Podman, mount each secret read-only at that path (or anywhere, and point the variable at it).
-
-Then **Settings → AI**: set the order (the first service that answers wins), switch each on or off, choose models, press *Test*. OmniRoute needs an address (`http://<host>:20128/v1`) and a model; it stays off until both are set. The keys themselves are never typed into the app and never shown by it. The exact file paths the image looks at are in [reference.md](reference.md).
-
-## Set up the Telegram bot
-
-1. Make a bot with Telegram's BotFather, note the token, and find your chat id.
-2. Give them to the server: `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`, or as files (default `/app/secrets/telegram-bot-token` and `/app/secrets/telegram-chat-id`; `BENCHMATE_TELEGRAM_TOKEN_FILE` and `BENCHMATE_TELEGRAM_CHAT_ID_FILE` name others).
-3. **Settings → Telegram:** switch *Telegram bot* on, choose which notifications you want and the quiet hours, press *Send test message*.
-4. The lamp in the top bar turns green when the bot is reading Telegram.
-
-Only your chat id can use it. A bot can be read by only one program; a second one turns the lamp red. `BENCHMATE_TELEGRAM=0` keeps the bot off whatever Settings says. The commands and notifications are listed in the app README, *Telegram bot*.
-
-## Open the machine's own web interface through BenchMate
-
-Why: its websocket shares BenchMate's one connection, so BenchMate and the machine's page do not push each other off.
-
-1. Publish port 8764 (container) and switch it on in **Settings → GaggiMate** (*Open it through BenchMate*).
-2. Open `http://<computer>:8764`. What you click there is your own action on the machine; there is no login on that port.
-3. Another site's page cannot use it. Behind a reverse proxy keep the `Host` header, or list the names in `BENCHMATE_ALLOWED_ORIGINS`.
-
-## Limit who can reach the app
-
-Set `BENCHMATE_ALLOWED_NETS` to a comma-separated list of networks, e.g. `192.168.1.0/24,10.8.0.0/24`. Unset or empty means every private network; `any` lifts the limit (not advised). Behind a reverse proxy, name its network in `BENCHMATE_TRUSTED_PROXIES` so the forwarded client address is the one checked. The proxy port only reaches machine addresses in `192.168.0.0/16` (`BENCHMATE_PROXY_ALLOWED_NETS` for another range).
-
-## Update BenchMate
-
-1. Take a full backup (Settings → *Data*).
-2. Container: pull the repository, rebuild the image, start it with the same data mount (the image tag is the version). Plain run: stop the server, pull, start it again.
-3. Open the app; the version shows under the logo and in Settings. Rolling back is an older image or checkout with the same `data/`.
+See [install.md](install.md): sections 7 (reverse proxy), 8 (who can reach it), 10 (update), 11 (back up and restore), 12 (move to another computer).

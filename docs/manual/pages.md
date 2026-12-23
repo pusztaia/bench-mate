@@ -1,0 +1,248 @@
+# Every page, every function
+
+A page-by-page guide to what each screen shows and what each control does. The step-by-step jobs are in [how-to.md](how-to.md), the optional services in [integrations.md](integrations.md), the scoring tables and diagrams in [the app README](../../benchmate/README.md). Names in *italics* are the labels you see on screen.
+
+Contents
+
+- [Everywhere: the top bar, lamps and common controls](#everywhere-the-top-bar-lamps-and-common-controls)
+- [Dashboard](#dashboard)
+- [Shots → Viewer](#shots--viewer)
+- [Shots → Analysis](#shots--analysis)
+- [Shots → Insights](#shots--insights)
+- [Profiles](#profiles)
+- [Inventory → Beans](#inventory--beans)
+- [Inventory → Milk](#inventory--milk)
+- [Inventory → Gear](#inventory--gear)
+- [Knowledge](#knowledge)
+- [Diagnose](#diagnose)
+- [Info](#info)
+- [Settings](#settings)
+- [What writes to the machine, in one table](#what-writes-to-the-machine-in-one-table)
+
+## Everywhere: the top bar, lamps and common controls
+
+- **Tabs:** Dashboard, Shots, Profiles, Inventory, Knowledge, Diagnose, Info. The tab you are in is marked. On a phone the tabs, *Settings* and the pages' own switches are behind the menu button at the top right (it works upright and sideways; Esc or a tap outside closes it).
+- **Sub-switches** next to a page's title: Shots (*Viewer | Analysis | Insights*), Inventory (*Beans | Milk | Gear*), Knowledge (*Flavour wheel | Coffee water*).
+- **GaggiMate lamp:** green with the machine's mode (for example *GaggiMate · Brew*) when it answers, red when it cannot be reached. A tooltip says why (switched off, not on the network).
+- **Telegram lamp:** only while the bot is on; see [integrations.md](integrations.md).
+- **Gear icon:** Settings (see below).
+- **Confirmations:** every write to the machine and every delete asks first, in a window that names the action. *Esc* or *Cancel* does nothing.
+- **Windows** close with the round **✕** at the top; their action buttons are at the right of the foot.
+- **Waiting:** a button that waits for the machine or an AI service shows a spinner and is disabled.
+- **Theme:** light *Porcelain* and dark *Espresso*, or the system's; set in Settings → Appearance.
+- **Unreachable machine:** pages that need it say "The GaggiMate at … cannot be reached. Is it switched on and on the same network?". Cached shots, profiles and everything BenchMate keeps itself stay usable.
+
+## Dashboard
+
+The machine, live. The page is kept up to date by a stream from the server; it works the same on a phone, an iPad and a computer.
+
+**Gauges**
+
+- Four large round gauges: **Temperature**, **Pressure**, **Flow**, **Weight**. Each is a ring with the figure inside and the target as a mark. The temperature gauge shows the machine's state in words (*Ready*, *Settling*, *Heating*, *Offline*, *Not ready*, and so on) and goes up to 160 °C in Steam mode. The weight gauge shows the scale's weight, or the machine's estimate without a scale, and the target when the running phase stops on weight.
+- Four smaller round meters: **Pump**, **Heater**, **Puck flow**, **Water**. The pump and water rings glow while water moves; the heater ring breathes above 60 % duty.
+- In standby the heater duty reads 0.
+
+**Graphs**
+
+- The last five minutes of all four values, with targets dashed and shot phases shaded. The legend turns a line on or off. The server keeps this history, so it is there when you open the page, even if you were on another page.
+- While a shot runs the chart shows only that shot, with its phase, the time left and the puck resistance.
+- On the temperature chart a grey band shows the stable range (±0.5 °C around the target).
+
+**Mode buttons and shot control**
+
+- *Standby*, *Brew*, *Steam*, *Hot water*: each switch asks for confirmation. They are disabled while a shot runs, while the machine is not ready, or without a live connection. Stopping steam, hot water or a flush this way is allowed.
+- **Start shot:** works in Brew mode with the profile selected on the machine. Its confirmation shows the profile's name and a small pressure/flow picture, and asks "Portafilter locked in, cup in place?". The button turns **green** while the temperature has been within ±0.5 °C of the target for 30 seconds. It is refused when the machine is not ready, when something already runs, or when the machine reports an error-level warning (low water and the like).
+- While anything runs the button reads **Stop** with the time (for example *Stop · 12.3 s*), and a press stops at once, without a question.
+
+**Machine state:** only what matters: the scale (connected or not), brew-by-weight (available or not), the **heat-up** figures (how far the temperature went past the target and how long it took from that peak to be stable within ±0.5 °C for 30 s; *Not measured yet* until one has been watched), and any active warnings or system state. The heat-up is measured while the server watches the machine; a shot, standby or a gap interrupts it; the figures live in memory only.
+
+**Profiles on GaggiMate:** the machine's profiles with the selected one marked. A click shows the pressure/flow curve by phase, the phase table and the profile checker. *Select on GaggiMate* (confirmed) makes it the active profile; it never starts a brew. *Refresh from GaggiMate* re-reads the list.
+
+**On a phone upright:** a compact first screen with the mode buttons and *Start shot* in a dock at the bottom, the gauges in one row, and the *Graphs* card under them. While no shot runs the Graphs head is hidden; while one runs the live line is hidden to give the chart room.
+
+## Shots → Viewer
+
+Every shot, synced from the machine (see *How shots are synced* in the app README).
+
+**The list.** A sortable table (cards on a phone), newest first: the coffee, dose → yield, ratio, grind, taste, stars and the technical score. A click on a heading sorts. Search by profile, coffee or `#id`; filters for profile and coffee (with their counts); *Unrated*; a *Tests* filter. A row opens the shot with *‹ List* and previous / next above it (also ← → and Esc on a keyboard). New shots arrive by themselves; the circular-arrows button (*Sync with GaggiMate*) fetches on demand and shows progress (percentage, current shot, new / existing / error counts). The **⋯ menu** opens shot files or a folder from your computer (parsed in your browser, never uploaded).
+
+**The shot's card:** the profile name with the coffee under it, the PID, the numbers (date, duration, yield, dose, ratio, grind, how it stopped) and the rating row:
+
+- **Stars** 1–5.
+- **♥ Favourite** (kept in BenchMate only).
+- **Flask: test shot** (a blind basket or trial: left out of Insights, no coffee or rating asked; kept in BenchMate only).
+- **Drinks:** the *Milk drink* choice (see Milk).
+- **Edit** (the pencil): the coffee from the library, ground coffee (dose), yield, taste balance, grind, tasting notes, the basket and puck screen used. A new shot starts with the coffee used last.
+- **Save** keeps the rating in BenchMate. **Save & write to GaggiMate** (confirmed) also writes the note to the machine, merged into the machine's own note. If the machine's note changed after you saved, the panel says so and offers *Use GaggiMate's* or *Keep mine*.
+- **JSON** downloads the shot with its rating. **Delete** removes it from BenchMate; only with *Also delete on the GaggiMate* ticked and a second question answered is it deleted on the machine too. A shot deleted on the machine stays here with a *deleted* tag.
+- **Select → Rate selected:** rate up to 50 shots at once; only the fields you fill in change.
+
+**The dose** is taken from the coffee's open bag when a rated shot is saved, once per shot. Saving again with another dose or coffee first gives the earlier amount back.
+
+**The chart:** pressure, flow, weight and a separate temperature panel with targets; phase boundaries as bands with the phase names and how each ended (only a stop by hand or a safety stop is marked); a crosshair with a card beside the pointer; legend buttons with a pictogram for each curve; zoom (− +), fit (↔), **replay** (▶ ⏹) and fullscreen (⛶). Puck and scale flow are available as curves.
+
+**The phase table:** *Standard* and *System Info* views; *Start/End*, *Avg* or *Min/Max* columns.
+
+**Tabs under the chart:** *Phases*, *Diagnosis* (the technical score and its breakdown, the one change to try next, findings, the profile check, repeatability and trends), *PID* (the PID in force for the shot and how its heater and temperature held).
+
+**Explain this shot** (optional AI): see [integrations.md](integrations.md).
+
+## Shots → Analysis
+
+The same list as the Viewer, with a **Compare** tick at the start of each row and a **☆** at the end that pins a shot to the top (kept on the server, so a phone and a tablet agree). The view, the open shot and the compared shots are in the address, so a reload or a shared link keeps them. Analysis never writes to the machine.
+
+- **Shot:** the technical score and the change to try next, the Viewer's chart, and a table per phase and for the whole shot: time, pressure, pump and puck flow, temperature and how far off target, weight gained, water pumped, puck resistance. Column presets: *Overview*, *Pressure*, *Flow*, *Temperature*, *All figures*.
+- **Compare:** tick two to four shots (a fifth is refused; once one is ticked the shots of other profiles are dimmed), then choose *Compare* in the switch. One curve of each (pressure, pump flow, temperature or weight, chosen with pictogram buttons) on one time axis, and a table of the whole-shot figures with the difference to the first.
+- **Statistics:** per profile, over 30 days, 90 days, a year or all time: how many shots, the average with its spread of time, yield, ratio, score and rating, and the trend of one figure. Backflush runs and shots deleted on the machine are left out.
+- The sync button is also in the head row.
+
+## Shots → Insights
+
+How your shots go over time.
+
+- **Filters:** 7, 30, 90 days or all; one coffee from your library; or filter by coffee, origin or profile.
+- **Summary:** the average of your stars and of the technical score, and last week against it (*Improving*, *Steady*, *Holding high*, *Dipping*).
+- **Score trend:** the technical score and its 7-day average, your stars and their average, per shot; choose the lines.
+- **Your recipe on average:** brew time, grind, dose, yield and ratio, one row per coffee.
+- **Coffee world map** of the coffees of your shots (it says how many shots have a coffee from the library).
+- **Coffee year** from your first shot: shots per day, streaks, the busiest day, the 5-star shots.
+- **Coffee spend:** what the coffee of your shots cost and how many grams it was, week by week, stacked by coffee, with a table view. Cost = dose × the price of a gram (the bag's own price over its weight when it has one, else the coffee's price ÷ pack size; a rated shot by the bags it was taken from, an unrated one by the bag open on its day), for the shots whose coffee has a price. Total, a week, a shot. How many shots that covers stands above the figures; grams of the others are shown grey.
+- **AI coach** (optional): see [integrations.md](integrations.md).
+- The technical score is worked out once per shot in your browser and kept here.
+
+## Profiles
+
+**The generator**, four steps with the result at the right:
+
+1. **Coffee:** the roast, the bean age (fresh, rested…), the base process and the fermentation. The tool works out a flavour baseline for that bean.
+2. **Flavour:** a 10-axis radar. Drag the "intended cup" to where you want it; the tool corrects the baseline toward it. Then choose (or accept the recommended) brew ratio and extraction archetype: *Traditional Italian*, *Modern Sweet*, *Lever Style*, *Nordic Clarity*, *Turbo Shot*, *Syrupy Body*, *Cafe Allrounder*, *Adaptive Dynamic*, *Bloom & Decline*.
+3. **Name** it.
+4. **Save.**
+
+The phases, the pressure/flow curve and the raw GaggiMate JSON update live. *Bluetooth scale available* follows the scale in use on Inventory → Gear. *Suggest with AI* and *Show the prompt* are described in [integrations.md](integrations.md).
+
+**Profiles · BenchMate** (the profiles saved here; a switch at the top of the pop-up chooses the side): upload JSON files (a `label`, a non-empty `phases` list and a temperature of 60–110 °C are checked). One pencil per row opens the **editor**: the name, base temperature, description and every phase (name, type, duration, temperature, pump target, pressure, flow, transition; stop targets such as `weight>=36`; add, reorder or remove phases; a *Raw JSON* toggle), with a live pressure/flow chart. Fields the form does not show are kept. The **⋯ menu** has *Send to GaggiMate*, *Download*, *Rename*, *Delete*. *Save & send to GaggiMate* does both at once.
+
+- Sending asks first. If a profile of the same name is already on the machine it asks a second time before replacing it; a new profile is sent without an id so the firmware gives it one. Sending does not select or run it; afterwards the page offers to select it.
+
+**Profiles · GaggiMate** (the machine's own profiles): one pencil per row opens the editor. *Save to GaggiMate* replaces the profile under its own id after confirmation (renaming is allowed, but not to another machine profile's name); *Save a copy here* keeps a copy in BenchMate. In the ⋯ menu: *Select* (makes it the active profile) and *Delete* (never the selected one, never the built-in Flush and Descale, which only keep a *Select* button). A machine profile's `id`, `selected` and `favorite` are never sent back.
+
+**Ratio stop targets** (stop at yield ÷ the profile's dose, for example `ratio 2`) are understood everywhere: the checker, the health check, the Dashboard table and the editor. Sending requires a profile `type`.
+
+**From a bean:** *Create profile* on a Beans card opens the generator with that coffee's process, fermentation, roast, age (from the bag's roast date), dose and ratio, and names the profile after the coffee.
+
+## Inventory → Beans
+
+The coffee library.
+
+**The page:** search (name, roaster, origin, note), a view (*In stock*, *All*, *Out of stock*, *Disabled*), sorting (name, rating and more), *+ New bean*, and *Cards | List*. A summary row: beans in stock, coffee left (kg and doses), bags open and waiting, beans at peak. A **Coffee advice** panel (see below) and a **world map** of where your coffees come from.
+
+**A coffee card** shows: the origin countries (with shares for a blend), the name, the roaster (a link to their page), the grams left with a stock bar and a freshness badge (*Resting*, *Peak*, *Fading*, *Old* with days since roast), your rating, tasting-note tags, the recipe, the cost of a double shot, and folded parts: *Taste details*, *Water* (the water recipe that suits the coffee, with a link to Coffee water), *Details*, *What works*. Buttons: *Create profile*, disable/enable, edit (pencil).
+
+**+ New bean:** paste a roaster's web page address and press *Read page*, or paste the page's text, or load a JSON file of coffees saved by this app (new ones are added, existing ones kept). It reads structured data, attribute tables, `Label: value` text and accordion layouts, in English and Hungarian, and fills only the fields you left empty. Check the draft, then *Save*. Only public web addresses are fetched; local and private ones are refused. *Read with AI* is optional (see [integrations.md](integrations.md)).
+
+**The editor** holds the name, roaster, website, origin countries (several = a blend), region, farm, producer, variety (free text with a list of common names), process, fermentation, altitude, tasting notes (*Translate to English* is optional AI), roast level, harvest, pack size, price and currency, an image, the brew recommendation and the **bags**.
+
+**Bags:** each has a roast date, weight, batch or lot, an opened date and a status (*unopened*, *open*, *empty*). The first open bag is the one in use; a rated shot takes its dose from it and opens the next waiting bag when it runs out. A bag can carry its own price.
+
+**Brew recommendation:** dose, ratio (written like `1:2.25`) or yield, temperature and time. Give the ratio or the yield and the other is worked out from the dose.
+
+**Cost per double shot:** price ÷ pack size × the dose (18 g by default), in the coffee's currency; Settings → Coffee sets the default currency.
+
+**My rating (1–10)** and six optional **taste marks** (acidity, body, sweetness, bitterness, aftertaste, balance: how strong you find it, not how good it is). A tap on the same number clears the rating. With **three** coffees rated, the **Coffee advice** panel can ask the AI what to look for, what to avoid, what to search for at a roaster, and which products of your listed roasters to check.
+
+**What works:** a folded card built from your own shots of the coffee, using the favourites (♥ in the Viewer): the lowest to highest dose, yield, ratio, time and grind, with the latest shot marked inside or outside, and, in 7-day windows since the roast date, the mean execution score and the number of favourites. It needs at least 3 favourites and a roast date, and says so in words when there is too little.
+
+**Flavour wheel:** each coffee with tasting notes has a small wheel in its card header; a tap opens the large wheel. A note the wheel does not name (mango, bergamot…) lights its nearest group.
+
+**World map:** each origin country is tinted by its number of beans and has a marker (dim when none is in stock); routes start at *Your location* from Settings. Scroll or pinch to zoom, drag to pan, double-click to reset; a click on a country shows its beans. The map data is offline.
+
+Each coffee is one file under `data/beans/`. Nothing is sent anywhere unless you press an AI or *Read page* button.
+
+## Inventory → Milk
+
+For the milk of cappuccinos and cortados.
+
+- **Cartons:** name, volume, best-before date, optional price. *How many* makes up to 24 identical cartons at once. A carton shows as a bottle: capped and full while sealed, open and filled to what is left once started, faint when empty.
+- **One tap per drink:** *Cortado* (50 ml) and *Cappuccino* (85 ml) by default; *Edit drinks* changes them (up to 8) and *Other* takes any amount. A drink takes milk from the open carton, then from the sealed carton that expires first; a drink larger than what is left takes the rest and the remainder from the next carton.
+- **Undo** takes a drink back. **Out of milk** closes a carton by hand. **Seal again** closes a carton opened by mistake (only while unused).
+- **Cartons list:** identical sealed cartons are grouped ("Sealed × 3": *Open*, *Edit*, *Delete one*, *Delete all*); used-up ones are folded away.
+- **Use and cost:** milk a day (14 days), milk a week (12 weeks), drinks by kind, and cost this week, this month, per drink and in all. A carton without a price is counted as *no price*, never as free; two currencies are shown apart.
+- **A drink on a shot:** the Viewer's *Milk drink* row tags the shot (a shot is a double, so it takes the milk of two drinks); changing or tapping it again gives the milk back. A *Milk* choice takes the milk from one milk name only. Nothing is written to the machine.
+- **Logos:** *Choose a picture…*, or *Find a picture* (see [integrations.md](integrations.md)).
+- Data: `data/milk/`, `milk-log.json`, `milk-settings.json`, `milk-logos.json`.
+
+## Inventory → Gear
+
+Grinders, baskets, puck screens and scales.
+
+- **Items:** a name and the properties of each kind (a grinder: burrs, grind scale, espresso range; a basket: diameter and dose range; a scale: connection, capacity, resolution, response time; a puck screen: size and material) and *Notes for the AI*.
+- **In use:** one of each kind is marked *in use*; the first of a kind starts in use, and deleting the one in use clears it. Those four are the *Current setup* at the top.
+- **Import JSON** adds the items of a file; the same kind and name as one already here is skipped.
+- **Where it goes:** the setup in use, with its notes, is part of what *Explain this shot* and the generator's AI suggestion send to the AI, only when you ask for one. A Bluetooth scale in use switches the generator's *Bluetooth scale available* on. The basket and puck screen in use are what a new shot's rating row offers. Nothing is written to the machine.
+
+## Knowledge
+
+Two pages behind one tab, with a switch.
+
+- **Flavour wheel:** a large, searchable coffee flavour wheel in English and Hungarian (nine families, 28 groups, 85 notes). Search a flavour (*raspberry*, *málna*) or pick a wedge to see where it sits, the other ways the word is written and the flavours inside it; the breadcrumbs go back up a level. *EN | HU* beside the title switches the language. Read only. The Hungarian names are an unofficial translation.
+- **Coffee water:** four recipes for 5 L of distilled water with Epsom salt (GH) and baking soda (KH): *A · Clarity* (GH 70, KH 30), *B · Juicy* (75/35), *C · Balanced* (70/40) and *D · Round* (70/50), each with the grams of both salts and what it suits; how to make one; how to fine-tune; when to change the water; and a caution that protects the machine (these waters set only GH and KH, so they are a taste experiment). A coffee card on Beans suggests one of the four and links here.
+
+## Diagnose
+
+Read only, except where it says otherwise. On opening it runs the health check by itself when the machine answers.
+
+- **Machine health:** samples the machine for 8 seconds and looks at your recent shots: the live connection, brew-temperature stability, the pressure sensor's idle zero and noise (only when the machine looks idle), pump and flow target tracking, the Bluetooth scale, brew-by-weight, the active warnings, the controller link, the machine's own storage and firmware tasks (firmware 1.10.0), and the firmware versions with update availability. A test that cannot be measured says *Not tested* and is left out, not treated as a fault. When all is fine it is one line with a lamp per check; details open on request. It never starts the pump, heater, autotune or a brew.
+- **Cleaning:** when the machine was last backflushed and descaled, the shots since, the interval and whether it is due. Firmware with a cleaning schedule reports this itself; otherwise the date is the last backflush run here, a synced backflush shot, or *Mark as done*, and "due" is unknown.
+- **Run backflush** (asks first; blind basket in): the machine's own program on firmware with a cleaning schedule, otherwise the machine profile you pick (one with "Backflush" in its name). The card shows the phase and the seconds with *Stop*; the previous profile can be selected again afterwards. *Mark as done* records one made at the machine.
+- **Backflush guide:** the steps (detergent, rinse, what to watch; folded), a pump on/off chart, and four values you can edit (*Pressurize* 1–30 s, *Depressurize* 1–60 s, *Cycles* 1–10, *Temperature* 80–100 °C) that update the tiles, the steps and the chart. *Write to GaggiMate* (confirmed) writes the profile they make over the machine's `flush` profile; *Reset to 5 × 5 s / 10 s* restores the defaults (93 °C).
+- **PID:** the PID the machine has; how its heat-ups and shots went under each value (heat-ups, rest ripple and shot heater figures are collected while BenchMate runs, with raw curves kept in `data/pid-curves/`); a rule-based suggestion; *Ask AI* on request; a *Last 20 heat-ups* card (a row opens its curve); cold-start columns. Type your heater's watts and the Kff advice names the value (Kff = 1000 ÷ watts; 0 switches it off). **Model from your heat-ups:** the boiler's delay, climb rate and lag worked out from the kept heat-up curves, with the PID that implies. It never writes a PID to the machine.
+- **PID simulator:** sliders for Kp, Ki, Kd and Kff; it shows what the heater and temperature would do in a heat-up, a shot, a target step or one of your own recorded shots; it can search the best values and pin up to three runs. A teaching model: a direction, not a number.
+- **Pump flow:** the machine's pump flow model (flow at 1 and 9 bar and the curve), how the scale agreed with it in your recent shots, and a history of the values the machine has had.
+- **Connection log:** every time the machine was silent for 3 seconds or more: how long, whether BenchMate itself was held up, what was being asked, and (firmware 1.10.0) the controller link's signal, delay and resent frames.
+- **Crash dump:** when the firmware has crashed it keeps a core dump; *Fetch the crash dump* reads it (nothing is written to the machine) and keeps a copy to download for a bug report.
+- **Backup:** *Back up the GaggiMate now* saves the machine's profiles, settings and machine profiles to a ZIP here, before a firmware flash. *Restore* shows what it would change and lets you tick items one by one (chosen profiles, chosen groups of settings, machine profiles, and the note of a shot whose note on the machine is empty), then confirms. The Wi-Fi and passwords are never saved or restored. The server refuses a restore without confirmation.
+- **Shot numbering:** after a machine reset the shot numbers can restart and clash with older ones; this card says so and offers *Start a new numbering*, which gives the shots from after the reset their own numbers here.
+- **Firmware:** the versions, the update channel (*latest* or *nightly*; switching is confirmed) and the machine's own over-the-air update (two questions, a machine backup first, never during a shot; the machine downloads the new version from GitHub itself). The display's uptime, last restart reason and addresses are shown when the machine sends them. A link opens the machine's own interface through BenchMate while that is on.
+
+## Info
+
+What each page does and what writes to the machine, how syncing and the one machine connection work, live facts read from this server (the version, the machine's reachability, the Telegram bot, counts of shots, profiles and beans), your data and privacy (what each AI button sends), the installation notes, and the page's contents as a chip row under the title. The long parts fold; what you open stays open in this browser.
+
+## Settings
+
+The gear (on a phone, in the menu). Seven parts in four groups, saved as you change them (there is no Save button):
+
+| Group | Part | What you do |
+|---|---|---|
+| Machine | **GaggiMate** | Type the machine's address (name or IP). Switch *Open it through BenchMate* on or off (the machine's own interface on port 8764; see [integrations.md](integrations.md)). |
+| Machine | **Coffee** | The default currency of coffee prices (used when a coffee has none of its own). |
+| Services | **AI** | Order, on/off, models, OmniRoute's address and wait, *Test*, how many shots go with a profile suggestion. Shows whether a key file was found; never a key. |
+| Services | **Telegram** | The bot on or off, each notification, quiet hours, *Send test message*, *Reconnect*. |
+| This device | **Appearance** | Light, dark or the system's (kept in this browser). |
+| This device | **Location** | A country and a city; the routes on the world map start there. |
+| This server | **Data** | *Download full backup*: a ZIP of everything under `data/`, never a key. Restoring is by hand (see [install.md](install.md)). |
+
+The last part you opened is remembered in this browser. On a phone the window fills the screen.
+
+## What writes to the machine, in one table
+
+BenchMate reads freely and writes only on a clear press, almost always with a confirmation.
+
+| Where | What is written | How you trigger it |
+|---|---|---|
+| Dashboard | Mode (Standby, Brew, Steam, Hot water) | The mode buttons, confirmed |
+| Dashboard | Start or stop a shot | *Start shot* (confirmed), *Stop* |
+| Dashboard, Profiles | The selected profile (never starts a brew) | *Select on GaggiMate*, confirmed |
+| Profiles | Send, replace, edit or delete a machine profile | *Send to GaggiMate*, *Save to GaggiMate*, *Delete*, each confirmed; a name clash asks again |
+| Shots → Viewer | A shot's note and rating (merged into the machine's note) | *Save & write to GaggiMate*, confirmed |
+| Shots → Viewer | Delete a shot on the machine | *Delete* with *Also delete on the GaggiMate* ticked and a second question |
+| Shots → Viewer | Update a profile after an AI proposal | The proposal's button, confirmed |
+| Diagnose | Run a backflush | *Run backflush*, confirmed |
+| Diagnose | The `flush` profile (four backflush values) | *Write to GaggiMate*, confirmed |
+| Diagnose | Restore profiles, settings and notes | *Restore*, ticked item by item, then confirmed |
+| Diagnose | Firmware update, update channel | Two questions and a backup first; the switch is confirmed |
+| The machine's own interface (port 8764) | Whatever you do there | Your own clicks; nothing is filtered |
+| Telegram bot | Wake / Sleep, select a profile, a shot's note | After *Yes* in the chat |
+
+Everything else only reads: Analysis, Insights, Beans, Milk, Gear, Knowledge, Info, the PID pages, the health check.
