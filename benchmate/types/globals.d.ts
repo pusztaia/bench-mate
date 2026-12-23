@@ -3,6 +3,7 @@ declare var gmTheme: any;
 declare var gmConfirm: any;
 declare var gmOfflineIcon: any;
 declare var gmMachineCheck: any;
+declare var gmMachinePaint: any;
 declare var gmOpenSettings: any;
 declare var gmSpinner: any;
 declare var gmVarieties: any;
