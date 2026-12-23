@@ -1,6 +1,6 @@
 """Developer script (not a test: run_all.py skips it): the version under the name in the app bar, in a real browser against a temporary copy of the app
 (see capture_pages.py; the real machine, the Pi and data/ are never touched). On the phones and iPads (both ways) and a laptop, on four pages, it checks
-- the version ("v1.5.N") is there, inside the bar, under the name when the name shows, and not cut off,
+- the version ("v1.N.N") is there, inside the bar, under the name when the name shows, and not cut off,
 - the bar did not grow a horizontal scroll and the brand does not run into the area tabs or the lamps.
 
     python tests/check_brand_version.py [OUT_DIR]        # exit code 1 on a failure"""
@@ -32,7 +32,7 @@ with c.Rig() as rig, sync_playwright() as p:
                 tag = f'{dev} {theme} {page}'
                 pg.goto(rig.url(page))
                 try:
-                    pg.wait_for_function("document.querySelector('.gm-brand-ver') && /^v1\.5\.\d+$/.test(document.querySelector('.gm-brand-ver').textContent)", timeout=10000)
+                    pg.wait_for_function("document.querySelector('.gm-brand-ver') && /^v\d+\.\d+\.\d+$/.test(document.querySelector('.gm-brand-ver').textContent)", timeout=10000)
                 except Exception:
                     failures.append(f'{tag}: no version text in the bar: {pg.evaluate("document.querySelector(\'.gm-brand-ver\')?.textContent")!r}')
                     continue
