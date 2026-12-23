@@ -46,6 +46,7 @@ The machine, live. The page is kept up to date by a stream from the server; it w
 
 - The last five minutes of all four values, with targets dashed and shot phases shaded. The legend turns a line on or off. The server keeps this history, so it is there when you open the page, even if you were on another page.
 - While a shot runs the chart shows only that shot, with its phase, the time left and the puck resistance.
+- **Zoom (with a mouse):** the wheel over the graphs zooms the time axis around the pointer, a drag moves the zoomed range, a double click shows the whole window again. The range line above the chart then says *zoomed*. A shot starting or ending shows its own window again. A phone or an iPad has no wheel: the chart is not zoomable there.
 - On the temperature chart a grey band shows the stable range (±0.5 °C around the target).
 
 **Mode buttons and shot control**

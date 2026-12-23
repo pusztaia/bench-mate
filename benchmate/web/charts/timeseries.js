@@ -18,6 +18,21 @@ export function timeAt(px, geom) {
   return geom.t0 + Math.min(1, Math.max(0, (px - geom.L) / (geom.W - geom.L - geom.R))) * (geom.t1 - geom.t0);
 }
 
+/** The zoomed time range after a wheel step (1.6.5). `range` {a,b} is what is shown, `full` {a,b} all there is, `factor` < 1 zooms in, the moment `anchor` stays under the pointer;
+ * the span stays between `minSpan` and the whole; the whole (or more) is null: not zoomed. Pure. */
+export function zoomRange(range, full, factor, anchor, minSpan = 5000) {
+  const whole = full.b - full.a, span = Math.max(Math.min(minSpan, whole), (range.b - range.a) * factor);
+  if (span >= whole - 1) return null;
+  const f = (anchor - range.a) / (range.b - range.a), a = Math.min(Math.max(anchor - f * span, full.a), full.b - span);
+  return { a, b: a + span };
+}
+
+/** The range moved by `dt` ms, kept inside `full`. Pure. */
+export function panRange(range, full, dt) {
+  const span = range.b - range.a, a = Math.min(Math.max(range.a + dt, full.a), full.b - span);
+  return { a, b: a + span };
+}
+
 /** The hidden curves of this browser: a Set of keys, read from `storage` (localStorage) under `key`; a broken or missing value is an empty set. */
 export function readHidden(storage, key) {
   try { const v = JSON.parse(storage?.getItem(key) || '[]'); return new Set(Array.isArray(v) ? v.filter(k => typeof k === 'string') : []); } catch { return new Set(); }
@@ -47,7 +62,7 @@ export function createTimeSeries({ host, lanes, getPoints, getWindow = pts => ({
   const keys = lanes.flatMap(l => l.series.map(s => s.key));
   const hidden = readHidden(storage, storageKey);
   const parts = lanes.map(l => ({ lane: l, head: host.querySelector(`.lane-${l.id} .lane-head`), plot: host.querySelector(`.lane-${l.id} .lane-plot`) }));
-  let cursor = null, geom = null, queued = false;
+  let cursor = null, geom = null, queued = false, view = null, full = null, drag = null, wasFocus = false;   // view: the zoomed range {a, b} in ms, or null
   const shownSet = () => new Set(keys.filter(k => !hidden.has(k)));
 
   function render() {
@@ -60,7 +75,14 @@ export function createTimeSeries({ host, lanes, getPoints, getWindow = pts => ({
     const win = getWindow(points), focus = !!win.focus;
     points = win.points;
     const shown = shownSet();
-    const t0 = points[0].t, t1 = points[points.length - 1].t;
+    full = { a: points[0].t, b: points[points.length - 1].t };
+    if (focus !== wasFocus) { view = null; wasFocus = focus; }   // a shot starting or ending shows its own window again
+    if (view) {
+      view = view.b - view.a >= full.b - full.a - 1 ? null : panRange(view, full, 0);   // the old data trims away: the view moves with it
+      const inView = view ? points.filter(p => p.t >= view.a && p.t <= view.b) : points;
+      if (inView.length < 2) view = null; else points = inView;
+    }
+    const t0 = view ? view.a : points[0].t, t1 = view ? view.b : points[points.length - 1].t;
     const W = Math.max(200, Math.round(parts[0].plot.getBoundingClientRect().width) || 1000);   // the plots are as wide as each other
     const x = t => (t1 === t0 ? L : L + (W - L - R) * (t - t0) / (t1 - t0));
     geom = { t0, t1, W, L, R };
@@ -77,6 +99,7 @@ export function createTimeSeries({ host, lanes, getPoints, getWindow = pts => ({
     });
     if (keep) host.querySelector(`.lane-head [data-series="${keep}"]`)?.focus();
     const spanS = (t1 - t0) / 1000;
+    if (view) { onRange(`zoomed · ${spanS < 60 ? spanS.toFixed(0) + ' s' : (spanS / 60).toFixed(1) + ' min'}`); return; }
     onRange(focus ? `this run · ${spanS.toFixed(0)} s` : `last ${spanS < 60 ? spanS.toFixed(0) + ' s' : (spanS / 60).toFixed(1) + ' min'} · ${points.length} samples`);
   }
 
@@ -96,9 +119,30 @@ export function createTimeSeries({ host, lanes, getPoints, getWindow = pts => ({
       render();
     }),
     // a pointer or a finger on a lane: the crosshair follows it (a vertical scroll with a finger still scrolls the page)
-    on('pointermove', e => { const t = cursorFrom(e); if (t != null && t !== cursor) { cursor = t; render(); } }),
-    on('pointerdown', e => { const t = cursorFrom(e); if (t != null) { cursor = t; render(); } }),
-    ...['pointerleave', 'pointerup', 'pointercancel'].map(ev => on(ev, () => { if (cursor != null) { cursor = null; render(); } })),
+    // (a mouse drag on a zoomed chart moves the range; a double click shows it all again)
+    on('pointermove', e => {
+      if (drag && geom) {
+        const w = (e.target?.closest?.('.lane-plot')?.getBoundingClientRect().width || geom.W) - geom.L - geom.R;
+        view = panRange(drag, full, -(e.clientX - drag.x) / w * (drag.b - drag.a));
+      }
+      const t = cursorFrom(e);
+      if (drag || (t != null && t !== cursor)) { if (t != null) cursor = t; render(); }
+    }),
+    on('pointerdown', e => {
+      const t = cursorFrom(e);
+      if (view && t != null && e.pointerType === 'mouse' && e.button === 0) drag = { x: e.clientX, a: view.a, b: view.b };
+      if (t != null) { cursor = t; render(); }
+    }),
+    on('wheel', e => {
+      const t = cursorFrom(e);
+      if (t == null || !full) return;
+      e.preventDefault?.();
+      const dy = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
+      view = zoomRange(view || { a: geom.t0, b: geom.t1 }, full, Math.exp(Math.max(-300, Math.min(300, dy)) * 0.002), t);
+      render();
+    }),
+    on('dblclick', e => { if (view && cursorFrom(e) != null) { view = null; render(); } }),
+    ...['pointerleave', 'pointerup', 'pointercancel'].map(ev => on(ev, () => { drag = null; if (cursor != null) { cursor = null; render(); } })),
   ];
   // the box changes size without a window resize (a view switch, a tablet turned, a card that grows): the lanes are drawn again at the new size
   let observer = null;

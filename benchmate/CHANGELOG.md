@@ -2,6 +2,8 @@
 
 BenchMate, newest first: one paragraph per release, added in the release commit.
 
+Since 1.6.5 the Dashboard's Graphs can be zoomed with the mouse wheel: the wheel over the chart zooms the time axis around the pointer, a drag moves the zoomed range, a double click shows the whole five minutes again, and the range line above the chart says *zoomed*. A shot starting or ending shows its own window again. A phone or an iPad has no wheel and is unchanged.
+
 Since 1.6.4 a stack that follows the image tag `latest` (so that the stack manager can offer newer releases) shows the app's own version on the Info page instead of the word "latest".
 
 Since 1.6.3 the flavour wheel's credit lines are gone: the Knowledge and Beans pages, the Info card and its footer no longer name the wheel's source, the Beans score field is called *Cupping score*, and the licence notice no longer lists the wheel. The Hungarian names are still marked as an unofficial translation.

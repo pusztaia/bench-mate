@@ -87,3 +87,24 @@ assert.ok(parts.w.plot.innerHTML.includes('>start<') || parts.w.plot.innerHTML.i
 chart.destroy(); win.destroy();
 assert.deepEqual(Object.keys(listeners), [], 'destroy removes every listener');
 console.log('timeseries: ok');
+
+// ---- the wheel zooms the time axis around the pointer (1.6.5)
+import { zoomRange, panRange } from '../web/charts/timeseries.js';
+const full = { a: 0, b: 300000 };
+assert.deepEqual(zoomRange(full, full, 0.5, 150000), { a: 75000, b: 225000 }, 'zoom in keeps the moment under the pointer in the middle');
+assert.deepEqual(zoomRange(full, full, 0.5, 0), { a: 0, b: 150000 }, 'at the left edge it stays at the left edge');
+assert.equal(zoomRange({ a: 75000, b: 225000 }, full, 2, 150000), null, 'zoomed out to the whole: not zoomed');
+assert.equal(zoomRange(full, full, 1.25, 1000), null, 'cannot zoom out past the whole');
+const tiny = zoomRange({ a: 0, b: 6000 }, full, 0.1, 0); assert.equal(tiny.b - tiny.a, 5000, 'not narrower than 5 s');
+assert.deepEqual(panRange({ a: 100000, b: 160000 }, full, 500000), { a: 240000, b: 300000 }, 'a pan stops at the end of the data');
+assert.deepEqual(panRange({ a: 100000, b: 160000 }, full, -500000), { a: 0, b: 60000 }, 'and at the start');
+// in the fake page: a wheel step in, the range line says so, the crosshair stays right; a double click shows it all
+const zc = createTimeSeries({ host, lanes: LANES, getPoints: () => points, onRange: t => { range = t; }, storage, storageKey: 'hid3' });
+zc.render();
+let prevented = 0;
+const wheel = (dy, clientX) => listeners.wheel({ ...onPlot('pf', clientX), deltaY: dy, deltaMode: 0, preventDefault() { prevented++; } });
+wheel(-300, 100 + L + (W - L - R) / 2);
+assert.equal(prevented, 1, 'the page does not scroll under the wheel');
+assert.match(range, /^zoomed · \d+ s$/, 'the range line says zoomed');
+listeners.dblclick(onPlot('pf', 300)); assert.match(range, /^last 20 s/, 'a double click shows the whole window again');
+listeners.wheel({ target: { closest: () => null }, clientX: 5, deltaY: -100, preventDefault() { prevented++; } }); assert.equal(prevented, 1, 'a wheel outside the lanes is left to the page');

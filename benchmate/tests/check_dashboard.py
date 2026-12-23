@@ -52,6 +52,19 @@ with c.Rig() as rig, sync_playwright() as p:
         check(pg.locator('#stateGrid').is_visible(), f'{dev}: the machine facts show while no shot runs')
         shot('1-standby')
 
+        if dev == 'laptop':   # 1.6.5: the wheel over the graphs zooms the time axis; a double click shows it all
+            pg.wait_for_function("!document.getElementById('historyRange').textContent.startsWith('Waiting')", timeout=15000)
+            box = pg.locator('#plot-pf').bounding_box()
+            pg.mouse.move(box['x'] + box['width'] * 0.6, box['y'] + box['height'] / 2)
+            scrolled = pg.evaluate('window.scrollY')
+            pg.mouse.wheel(0, -300)
+            pg.wait_for_timeout(300)
+            check(pg.locator('#historyRange').inner_text().startswith('zoomed'), f'{dev}: the wheel over the graphs zooms (got {pg.locator("#historyRange").inner_text()!r})')
+            check(pg.evaluate('window.scrollY') == scrolled, f'{dev}: the page does not scroll under the wheel')
+            pg.mouse.dblclick(box['x'] + box['width'] * 0.6, box['y'] + box['height'] / 2)
+            pg.wait_for_timeout(300)
+            check(not pg.locator('#historyRange').inner_text().startswith('zoomed'), f'{dev}: a double click shows the whole window again')
+
         if dev == 'laptop':   # the mode buttons top the gauge card, Start shot its foot, the top bar's lamps are icons only
             for width, height in ((w, h), (1100, h), (1180, 820), (1180, 760), (2560, 1440), (3840, 2160)):   # the last two: a 4K monitor at 150 % and at 100 %
                 pg.set_viewport_size({'width': width, 'height': height})
