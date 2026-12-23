@@ -46,7 +46,7 @@ It runs next to the machine on your home network (for example on a Raspberry Pi,
 
 *The pictures show the Porcelain light theme and the Espresso dark theme, against a local mock machine and invented sample data, made by `benchmate/tests/capture_pages.py OUT_DIR --docs` (Dashboard, Diagnose, Profiles, Shots, Settings) and `benchmate/tests/capture_readme.py OUT_DIR` (Beans, Gear, Milk, the world map). None of them is made from real data.*
 
-**AI integration (optional).** *Explain this shot* (with follow-up questions), the Insights *AI coach*, the generator's *AI suggestion*, reading a coffee on Beans, the coffee advice, the tasting notes' translation, the PID *Ask AI* and the milk picture search use one shared AI call. Settings → AI sets the order of the services, switches each on or off, names the models and tests them: **OmniRoute**, an OpenAI-compatible gateway you run on your own network, **Google Gemini** and **Groq** (the built-in order is Gemini, Groq, OmniRoute; put OmniRoute first to try it first). Keys are server-side secrets, never typed into the app; every call happens only when you press its button, and none of them writes to the machine.
+**AI integration (optional).** *Explain this shot* (with follow-up questions), the Insights *AI coach*, the generator's *AI suggestion*, reading a coffee on Beans, the coffee advice, the tasting notes' translation, the PID *Ask AI* and the milk picture search use one shared AI call. Settings → AI sets the order of the services, switches each on or off, names the models and tests them: **[OmniRoute](https://github.com/cheaper-inference/OmniRoute)**, an OpenAI-compatible gateway you run on your own network, **[Google Gemini](https://ai.google.dev/gemini-api/docs)** and **[Groq](https://console.groq.com/docs)** (the built-in order is Gemini, Groq, OmniRoute; put OmniRoute first to try it first). Keys are server-side secrets, never typed into the app; every call happens only when you press its button, and none of them writes to the machine.
 
 ## How it fits together
 
@@ -132,7 +132,15 @@ Built for GaggiMate firmware **1.10.0** (the shot sync starts on its *shot saved
 | `CLAUDE.md` | Notes for working on the code with Claude Code. |
 | `.github/workflows/` | The test workflow. |
 
-The world map uses Natural Earth data via [world-atlas](https://github.com/topojson/world-atlas); see `benchmate/web/map-data.LICENSE.txt`.
+## References
+
+- [GaggiMate](https://github.com/jniebuhr/gaggimate): the machine controller and firmware BenchMate talks to (its websocket messages, HTTP routes and shot-log format; none of its code is in this repository).
+- [OmniRoute](https://github.com/cheaper-inference/OmniRoute) ([omniroute.online](https://omniroute.online)): the self-hosted, OpenAI-compatible AI gateway BenchMate can use (default endpoint `http://<host>:20128/v1`).
+- [Google Gemini API](https://ai.google.dev/gemini-api/docs) and [Groq](https://console.groq.com/docs): the cloud AI services.
+- [Telegram Bot API](https://core.telegram.org/bots/api): the bot's interface (long polling).
+- [Podman](https://podman.io/): the container engine the author runs it with (Docker works too).
+- [Natural Earth](https://www.naturalearthdata.com/) and [world-atlas](https://github.com/topojson/world-atlas): the offline map data of the coffee world map (`benchmate/web/map-data.LICENSE.txt`).
+- Fonts: [Newsreader](https://fonts.google.com/specimen/Newsreader) and [Figtree](https://fonts.google.com/specimen/Figtree) (SIL Open Font License 1.1), served by BenchMate itself.
 
 ## Licence
 
