@@ -23,7 +23,7 @@ Contents
 
 - **Tabs:** Dashboard, Shots, Profiles, Inventory, Knowledge, Diagnose, Info. The tab you are in is marked. On a phone the tabs, *Settings* and the pages' own switches are behind the menu button at the top right (it works upright and sideways; Esc or a tap outside closes it).
 - **Sub-switches** next to a page's title: Shots (*Viewer | Analysis | Insights*), Inventory (*Beans | Milk | Gear*), Knowledge (*Flavour wheel | Coffee water*).
-- **GaggiMate lamp:** green with the machine's mode (for example *GaggiMate · Brew*) when it answers, red when it cannot be reached. A tooltip says why (switched off, not on the network).
+- **GaggiMate lamp:** green with the machine's mode (for example *GaggiMate · Brew*) when it answers, red when it cannot be reached. A tooltip says why (switched off, not on the network). **A click on it opens the machine's own web interface** (BenchMate's proxy port when *Open it through BenchMate* is on, else the machine's own address). The same GaggiMate icon with a lamp dot is the link to the machine on Diagnose (page head and Firmware card) and in Settings, so each of them shows whether the machine can be reached.
 - **Telegram lamp:** only while the bot is on; see [integrations.md](integrations.md).
 - **Gear icon:** Settings (see below).
 - **Confirmations:** every write to the machine and every delete asks first, in a window that names the action. *Esc* or *Cancel* does nothing.

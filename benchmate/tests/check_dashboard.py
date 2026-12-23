@@ -64,6 +64,17 @@ with c.Rig() as rig, sync_playwright() as p:
             pg.mouse.dblclick(box['x'] + box['width'] * 0.6, box['y'] + box['height'] / 2)
             pg.wait_for_timeout(300)
             check(not pg.locator('#historyRange').inner_text().startswith('zoomed'), f'{dev}: a double click shows the whole window again')
+            # 1.6.6: the lamp in the top bar is the way to the machine's own address (the proxy is off here), with its state
+            lamp = pg.locator('a.gm-lamp-machine')
+            pg.wait_for_function("document.querySelector('a.gm-lamp-machine')?.dataset.state")
+            href = lamp.get_attribute('href') or ''
+            check(href.startswith('http://127.0.0.1:') and lamp.get_attribute('target') == '_blank' and lamp.get_attribute('data-state') == 'on', f'{dev}: the top lamp links to the machine and is green (got {href!r})')
+            pg.goto(rig.url('diagnose'))
+            pg.wait_for_function("document.getElementById('gmOwnUi')?.dataset.state")
+            own = pg.locator('#gmOwnUi')
+            check(own.is_visible() and own.get_attribute('href') == href and pg.locator('#fwOwnUi').get_attribute('href') == href, f'{dev}: the Diagnose head and the Firmware card link to the same address with a lamp')
+            pg.goto(rig.url('index'))
+            settle(pg)
 
         if dev == 'laptop':   # the mode buttons top the gauge card, Start shot its foot, the top bar's lamps are icons only
             for width, height in ((w, h), (1100, h), (1180, 820), (1180, 760), (2560, 1440), (3840, 2160)):   # the last two: a 4K monitor at 150 % and at 100 %

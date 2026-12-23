@@ -104,31 +104,53 @@ window.gmOfflineIcon=function(tip){
 // GaggiMate lamp in the top bar: green = reachable,
 // red = not reachable; its tooltip says which. GET /api/machine/state is cheap: the shared link's
 // state, else a short TCP check (no websocket slot is taken for it).
+// The lamp is also the way to the machine's own web interface: a click opens BenchMate's proxy port when it is on
+// (Settings -> GaggiMate; it shares BenchMate's one connection), else the machine's own address. Every other link to the
+// machine in BenchMate (Diagnose, Firmware, Settings) is an `a[data-machine-link]` with a lamp dot: this code sets its
+// address and state, so each of them shows at once whether the machine can be reached.
 (function(){
   var end=document.querySelector('.gm-bar-end');
   if(!end||!window.fetch)return;
-  var lamp=document.createElement('span');
+  var lamp=document.createElement('a');
   lamp.className='gm-lamp gm-lamp-machine';
-  lamp.setAttribute('role','status');
-  lamp.tabIndex=0;
+  lamp.setAttribute('data-machine-link','');
+  lamp.target='_blank'; lamp.rel='noopener';
   lamp.hidden=true;
   lamp.innerHTML='<i class="gm-lamp-dot" aria-hidden="true"></i><span class="gm-lamp-mark" aria-hidden="true"></span>';
   end.insertBefore(lamp,end.firstChild);
+  var known=null,proxy=null;   // known: the last /api/machine/state; proxy: the last /api/proxy
+  function machineUrl(){
+    if(proxy&&proxy.running&&proxy.port)return location.protocol+'//'+location.hostname+':'+proxy.port+'/';
+    return known&&known.host?(/^https?:\/\//.test(known.host)?known.host:'http://'+known.host)+'/':'';
+  }
+  function paint(){
+    var url=machineUrl(),on=!!(proxy&&proxy.running&&proxy.port);
+    var where=known?String(known.host).replace(/^https?:\/\//,''):'';
+    var text=!known?'':(known.reachable?'GaggiMate '+where+': reachable'+(known.mode_label?' · mode '+known.mode_label:'')
+      :'GaggiMate '+where+': not reachable — switched off, or not on the network. The address is in Settings.')
+      +(url?' Click: its own interface'+(on?' through BenchMate.':', straight from the machine.'):'');
+    document.querySelectorAll('[data-machine-link]').forEach(function(a){
+      a.hidden=!known;
+      if(!known)return;
+      if(url)a.href=url; else a.removeAttribute('href');
+      a.dataset.state=known.reachable?'on':'off';
+      a.setAttribute('aria-label',text); a.title=a===lamp?'':text;
+      if(a===lamp)a.dataset.tip=text;
+    });
+  }
   function check(){
-    fetch('/api/machine/state',{cache:'no-store'}).then(function(r){return r.ok?r.json():Promise.reject();}).then(function(s){
-      lamp.hidden=false;
-      lamp.dataset.state=s.reachable?'on':'off';
-      var where=String(s.host).replace(/^https?:\/\//,'');
-      var text=s.reachable?'GaggiMate '+where+': reachable'+(s.mode_label?' · mode '+s.mode_label:'')
-        :'GaggiMate '+where+': not reachable — switched off, or not on the network. The address is in Settings.';
-      lamp.dataset.tip=text; lamp.setAttribute('aria-label',text);
-    }).catch(function(){lamp.hidden=true;});  // no server (files opened directly)
+    var st=fetch('/api/machine/state',{cache:'no-store'}).then(function(r){return r.ok?r.json():Promise.reject();});
+    var px=fetch('/api/proxy',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});
+    Promise.all([st,px]).then(function(v){known=v[0];proxy=v[1];paint();})
+      .catch(function(){known=null;paint();});  // no server (files opened directly)
   }
   check();
   setInterval(function(){if(!document.hidden)check();},30000);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check();});
   document.addEventListener('gm-host-saved',check);
+  document.addEventListener('gm-proxy-changed',function(e){proxy=e.detail;paint();});
   window.gmMachineCheck=check;
+  window.gmMachinePaint=paint;   // a page that adds a machine link later asks for it to be filled in
 })();
 
 // Settings (the gear in the top bar): a side bar of six parts — the theme, the GaggiMate address every page uses,
@@ -221,7 +243,7 @@ window.gmOfflineIcon=function(tip){
     if(st.error){n.className='gm-settings-note error';n.textContent='Not started: '+st.error+'.';}
     else if(st.running){
       n.className='gm-settings-note ok';
-      n.innerHTML='On · <a class="gm-own-icon" href="'+esc(url)+'" target="_blank" rel="noopener" aria-label="GaggiMate\'s own interface" title="'+esc(url)+'"><span aria-hidden="true"></span></a> · '+st.clients+' browser'+(st.clients===1?'':'s')+' connected. There is no login: anyone on this network who opens it can control the machine.';
+      n.innerHTML='On · <a class="gm-own-icon" data-machine-link href="'+esc(url)+'" target="_blank" rel="noopener" aria-label="GaggiMate\'s own interface" title="'+esc(url)+'"><i class="gm-lamp-dot" aria-hidden="true"></i><span aria-hidden="true"></span></a> · '+st.clients+' browser'+(st.clients===1?'':'s')+' connected. There is no login: anyone on this network who opens it can control the machine.';
     }else{n.className='gm-settings-note';n.textContent='Off.';}
     if(st.target_error){n.className='gm-settings-note error';n.innerHTML+='<br>The proxy would refuse the saved machine address: '+esc(st.target_error)+'.';}  // (resolved server-side: only the allowed networks)
     document.dispatchEvent(new CustomEvent('gm-proxy-changed',{detail:st}));

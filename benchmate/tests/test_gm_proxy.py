@@ -325,7 +325,8 @@ assert 'server.gm_proxy.stop()' in src, 'the second port is closed when the serv
 web = Path(__file__).resolve().parents[1] / 'web'
 shell, diag, info = (web / 'shell.js').read_text(encoding='utf-8'), __import__('shellbar').read_source('diagnose.html'), (web / 'info.html').read_text(encoding='utf-8')
 assert 'id="gmProxyOn"' in shell and "post('/api/proxy',{enabled:on})" in shell and "fetch('/api/proxy'" in shell and "'gm-proxy-changed'" in shell
-assert 'id="gmOwnUi"' in diag and "fetch('/api/proxy'" in diag and 'gm-proxy-changed' in diag and 'id="gmOwnUi" href="#" target="_blank" rel="noopener" hidden' in diag
+assert 'id="gmOwnUi"' in diag and 'id="fwOwnUi"' in diag and diag.count('data-machine-link') >= 2 and 'hidden' in diag.split('id="gmOwnUi"')[1].split('>')[0]   # 1.6.6: both are machine links with a lamp, filled in by shell.js
+assert "fetch('/api/proxy'" in shell and "document.addEventListener('gm-proxy-changed'" in shell and "'[data-machine-link]'" in shell, 'the top lamp and every machine link follow the proxy and the machine state'
 assert 'no login' in info and "own interface" in info, 'the Info page says what the proxy passes through and that it has no login'
 assert 'EXPOSE 8765 8764' in (Path(__file__).resolve().parents[1] / 'Dockerfile').read_text(encoding='utf-8')
 print('the GaggiMate interface through BenchMate: one socket on the machine for every browser')

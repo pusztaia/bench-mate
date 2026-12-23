@@ -195,6 +195,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .gm-nav a[aria-current="page"] svg{color:var(--gm-accent)}
 .gm-bar-end{margin-left:auto;display:flex;align-items:center;gap:8px}
 .gm-lamp{position:relative;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 8px;border:1px solid var(--gm-line);border-radius:999px;font-size:13px;font-weight:600;color:var(--gm-muted);cursor:default;white-space:nowrap}
+a.gm-lamp[href]{cursor:pointer;text-decoration:none}a.gm-lamp[href]:hover{border-color:var(--gm-line-strong);color:var(--gm-text)}
 .gm-lamp[hidden]{display:none}
 /* a lamp is its dot and a mark (the GaggiMate's own logo, Telegram's); the words are in the tooltip and the screen reader's label */
 .gm-lamp-mark{width:23px;height:11px;background:currentColor;-webkit-mask:url(icons/gaggimate.svg) center/contain no-repeat;mask:url(icons/gaggimate.svg) center/contain no-repeat}
@@ -322,7 +323,9 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .gm-own-icon{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;min-height:44px;min-width:64px;border:1px solid var(--gm-line-strong);border-radius:var(--gm-radius-control);color:var(--gm-text)}
 .gm-own-icon span{width:40px;height:19px;background:currentColor;-webkit-mask:url(icons/gaggimate.svg) center/contain no-repeat;mask:url(icons/gaggimate.svg) center/contain no-repeat}.gm-own-icon[hidden]{display:none}
 /* inside a line of text (Settings) it is the size of the text; the ::after keeps a 44 px place to tap */
-.gm-own-icon:not(.btn){position:relative;min-height:26px;min-width:40px}.gm-own-icon:not(.btn) span{width:26px;height:12px}.gm-own-icon:not(.btn)::after{content:"";position:absolute;inset:-9px -2px}
+.gm-own-icon{position:relative}.gm-own-icon .gm-lamp-dot{position:absolute;top:5px;right:5px;width:8px;height:8px;box-shadow:none}
+.gm-own-icon:not([data-state]) .gm-lamp-dot{background:var(--gm-line-strong)}.gm-own-icon[data-state="on"] .gm-lamp-dot{background:var(--gm-good)}
+.gm-own-icon:not(.btn){min-height:26px;min-width:40px}.gm-own-icon:not(.btn) .gm-lamp-dot{top:0;right:0;width:7px;height:7px}.gm-own-icon:not(.btn) span{width:26px;height:12px}.gm-own-icon:not(.btn)::after{content:"";position:absolute;inset:-9px -2px}
 .gm-settings-note.ok{color:var(--gm-good)}.gm-settings-note.warn{color:var(--gm-warn)}.gm-settings-note.error{color:var(--gm-crit)}
 .gm-set-state{padding:10px 12px;border-radius:var(--gm-radius-item);background:var(--gm-sunken)}
 .gm-settings-hint{margin:0;font-size:13px;color:var(--gm-faint)}

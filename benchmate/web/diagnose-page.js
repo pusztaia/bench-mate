@@ -396,12 +396,5 @@ $('cleaningReload').addEventListener('click', loadCleaning);
 document.addEventListener('gm-host-saved', loadCleaning);
 loadCleaning();
 
-// the original interface through BenchMate (Settings -> GaggiMate): a link only while the second port is on
-function showOwnUi(st) {
-  for (const a of [$('gmOwnUi'), $('fwOwnUi')]) {   // the page head's link and the Firmware card's GaggiMate icon
-    a.hidden = !(st && st.running);
-    if (st && st.running) a.href = `${location.protocol}//${location.hostname}:${st.port}/`;
-  }
-}
-fetch('/api/proxy', { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(showOwnUi).catch(() => {});
-document.addEventListener('gm-proxy-changed', e => showOwnUi(e.detail));
+// the page head's and the Firmware card's GaggiMate icons are `[data-machine-link]`: shell.js gives them the address (BenchMate's proxy port when it is on, else the machine's own) and the lamp's state
+window.gmMachinePaint?.();
