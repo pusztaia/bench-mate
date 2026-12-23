@@ -54,7 +54,7 @@ Details: `04` (breakpoints, safe areas, adaptive patterns, PWA evaluation) and `
 - **Scale ticks as a motif.** The gauge ticks (0, 15, 30, …) are the app's most characteristic detail. Reuse the motif as the segmented-scale component for ratings, resistance and altitude (Varieties pictograms already use it), chart axes and range sliders.
 - **Type scale tightened** to six steps (see `03`), with labels in sentence case 12–13 px and figures at display sizes; remove the remaining uppercase tracked labels (12 places) and the unbundled monospace stack in `generator.html`.
 
-**Not changing:** the product name wordmark, the Machine view artwork, the flavour wheel colours (SCA hierarchy), the fonts.
+**Not changing:** the product name wordmark, the Machine view artwork, the flavour wheel colours (hierarchy), the fonts.
 
 ## 4. Mood by area
 

@@ -1055,7 +1055,7 @@ Add the keys `lexicon: 'Lexicon'`, `varieties: 'Varieties'`, `subnavLabel: 'Coff
     <section class="card lex-card" id="knowledge" aria-labelledby="knTitle">
       <div>
         <h2 id="knTitle">Coffee knowledge</h2>
-        <p>The World Coffee Research Sensory Lexicon on the SCA flavour wheel, and the Arabica part of the World Coffee Research Coffee Varieties Catalog, in English and Hungarian.</p>
+        <p>The World Coffee Research Sensory Lexicon on the flavour wheel, and the Arabica part of the World Coffee Research Coffee Varieties Catalog, in English and Hungarian.</p>
       </div>
       <span class="kn-buttons"><a class="lex-open" id="lexicon" href="lexicon.html"><span>Lexicon</span></a><a class="lex-open" href="varieties.html"><span>Varieties</span></a></span>
     </section>

@@ -1,5 +1,5 @@
 {
-  "_comment": "Hand-maintained. target node id -> words roasters write that the WCR/SCA wheel does not name. A target may be a note, a group or a family; a word whose WCR concept is missing goes to the nearest group, never to an invented note. The Hungarian names are matched by themselves; the Hungarian words here are the everyday ones that are not the formal name (eper, bors, dió ...).",
+  "_comment": "Hand-maintained. target node id -> words roasters write that the WCR wheel does not name. A target may be a note, a group or a family; a word whose WCR concept is missing goes to the nearest group, never to an invented note. The Hungarian names are matched by themselves; the Hungarian words here are the everyday ones that are not the formal name (eper, bors, dió ...).",
   "fruity/citrus-fruit/lemon": [
     "lemonade",
     "lemon and lemonade",

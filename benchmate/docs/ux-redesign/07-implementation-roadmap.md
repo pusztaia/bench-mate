@@ -102,4 +102,4 @@ All eleven decisions are made. The first build step is **Phase 2a**: tokens (inc
 - **The app uses no browser Bluetooth.** The scale connects to the machine's firmware; Tools only reads its status (`bc`, `bw`, `scaleSource`). iOS Safari's lack of Web Bluetooth therefore does not affect the product, and the redesign must not introduce Web Bluetooth.
 - **Container queries** need Safari 16+; the owner's devices are current, older browsers would get the single-column layout.
 - **Health history** (Diagnose) and any new stored UI preference beyond `localStorage` need backend changes and are out of the "UI only" scope until approved.
-- **Licences:** the WCR Lexicon and Varieties data and the SCA wheel colours are shown unchanged with their credits; the redesign adds no copy of the data to the repository.
+- **Licences:** the WCR Lexicon and Varieties data and the wheel colours are shown unchanged with their credits; the redesign adds no copy of the data to the repository.

@@ -4,7 +4,7 @@ Status: proposal for review. Planning only. Everything below **extends** `web/th
 
 ## 1. What exists and what is missing
 
-Exists in `theme.css`: colour tokens (surfaces, text, line, accent, data series, status, crema/coffee/foam, the SCA flavour wheel `--gm-fn-*`, machine-view fixed dark tokens), fonts, two radii (`--gm-radius-panel` 8 px, `-item`/`-control` 6 px), page padding and gutter, bar height, a segmented control `.gm-seg`, `.gm-lamp`, `.gm-readout`, `.gm-fold`, `.gm-anchors`, `.gm-icon-btn`, `.gm-switch`, `.gm-confirm`, `.gm-subnav`, `.gm-page-head`, the settings dialog.
+Exists in `theme.css`: colour tokens (surfaces, text, line, accent, data series, status, crema/coffee/foam, the flavour wheel `--gm-fn-*`, machine-view fixed dark tokens), fonts, two radii (`--gm-radius-panel` 8 px, `-item`/`-control` 6 px), page padding and gutter, bar height, a segmented control `.gm-seg`, `.gm-lamp`, `.gm-readout`, `.gm-fold`, `.gm-anchors`, `.gm-icon-btn`, `.gm-switch`, `.gm-confirm`, `.gm-subnav`, `.gm-page-head`, the settings dialog.
 
 Missing (each page re-implements it): button, field/select/textarea, card/panel, chip, tab/anchor navigation, table, generic dialog, stat tile, empty state, tooltip, toast/inline notice, spacing and type scales, breakpoints, elevation, density.
 
@@ -26,7 +26,7 @@ Principle: pages use **roles**, never hues. A role is added to `theme.css` once;
 | Status | `--gm-good`, `--gm-warn`, `--gm-crit`, `--gm-info` | add `--gm-neutral` (idle, unknown) so "nothing to report" is not drawn in a status hue; each has a `-soft` (12–14 % alpha) for chips and rows |
 | Brand / context | `--gm-crema`, `--gm-coffee`, `--gm-foam` | roles written down (see `02`): machine context, not data, not links, not errors |
 | Machine view | `--gm-machine-*` | unchanged (fixed dark frame, intended) |
-| Flavour | `--gm-fn-*`, `--gm-flavor-*` | unchanged (SCA colours); add a computed `--ink` per wedge so labels pass AA (fix for audit 3.11) |
+| Flavour | `--gm-fn-*`, `--gm-flavor-*` | unchanged (colours); add a computed `--ink` per wedge so labels pass AA (fix for audit 3.11) |
 | Danger / write | `--gm-danger-line`, `--gm-danger-text` | used for the single "writes to the machine" treatment (§9) |
 
 Rule: status and series colours are never the only signal. Every status has a lamp **and** a word; every series has a line style (solid / dashed target) **and** a legend chip with the name.

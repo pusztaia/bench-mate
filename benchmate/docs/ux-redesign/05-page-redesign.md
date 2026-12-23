@@ -153,7 +153,7 @@ Documentation layout: contents list (D/P landscape: left rail; M and P portrait:
 ## 9. Inventory → Library → Lexicon (`lexicon.html`)
 Navigation (decision 1): the Inventory switch becomes **Beans · Milk · Gear · Library** (on the phone: Beans · Milk · Library). *Library* opens the Lexicon, and a `Lexicon · Varieties` switch inside it reaches Varieties; the Info page keeps a link. The top-bar tab *Inventory* stays current on both. `test_inventory_nav.py`, `test_lexicon_page.py`, `test_varieties_page.py` and `test_phone_view.py` are updated in the same commit.
 Explorer: search and language on top; the wheel (kept) and a **detail panel that is never empty** (default: how to read the wheel + recently picked descriptors; selected: definition, reference standards, path, Hungarian name, and "Your coffees with this note" from Beans tasting notes, read-only with links). Wedge ink computed per wedge for AA (3.11).
-- D/P landscape: wheel left, detail right; P portrait: wheel above, detail below; M: wheel full width, detail as a bottom sheet, search with keyboard-safe results list. **Keep:** the WCR data, English/Hungarian texts, wheel geometry and SCA colours.
+- D/P landscape: wheel left, detail right; P portrait: wheel above, detail below; M: wheel full width, detail as a bottom sheet, search with keyboard-safe results list. **Keep:** the WCR data, English/Hungarian texts, wheel geometry and colours.
 
 ## 10. Inventory → Library → Varieties (`varieties.html`)
 **Goal:** narrow 70 varieties by traits and compare.

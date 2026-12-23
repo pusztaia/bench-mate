@@ -1,5 +1,5 @@
 {
- "_comment": "The notes and aliases of the wheel before the WCR taxonomy (120 notes). tests/run-flavor-match.mjs requires each to find a place on the new wheel, except the ones listed in intentionally_unmatched: no node of the SCA hierarchy is near them.",
+ "_comment": "The notes and aliases of the wheel before the WCR taxonomy (120 notes). tests/run-flavor-match.mjs requires each to find a place on the new wheel, except the ones listed in intentionally_unmatched: no node of the hierarchy is near them.",
  "notes": [
   {
    "note": "Lemon & lemonade",
