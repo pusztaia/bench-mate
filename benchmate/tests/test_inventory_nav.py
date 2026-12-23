@@ -19,22 +19,25 @@ for name in ('beans', 'milk', 'gear'):
     page = shellbar.read_page(f'{name}.html')
     switch = re.search(r'<nav class="gm-subnav" aria-label="Inventory">.*?</nav>', page, re.S).group(0)
     labels = re.findall(r'<a href="(\w+)\.html"[^>]*>(?:<svg.*?</svg>)(\w+)</a>', switch, re.S)
-    assert labels == [('beans', 'Beans'), ('milk', 'Milk'), ('gear', 'Gear')], (name, labels)   # the Library (the flavour wheel): its own top-bar tab is current (not Inventory, not Info); no Inventory switch
-page = shellbar.read_page('flavour-wheel.html')
-bar = re.search(r'<nav class="gm-nav".*?</nav>', page, re.S).group(0)
-assert re.search(r'<a href="flavour-wheel\.html" aria-current="page">', bar) and bar.count('aria-current') == 1, 'Library is the current tab'
-assert 'aria-label="Inventory"' not in page, 'no Inventory switch'
+    assert labels == [('beans', 'Beans'), ('milk', 'Milk'), ('gear', 'Gear')], (name, labels)   # Knowledge (the flavour wheel and Coffee water): its own top-bar tab is current (not Inventory, not Info); no Inventory switch
+for name in ('knowledge', 'coffee-water'):
+  page = shellbar.read_page(f'{name}.html')
+  bar = re.search(r'<nav class="gm-nav".*?</nav>', page, re.S).group(0)
+  assert re.search(r'<a href="knowledge\.html" aria-current="page">', bar) and bar.count('aria-current') == 1, 'Knowledge is the current tab'
+  assert 'aria-label="Inventory"' not in page, 'no Inventory switch'
+  sw = re.search(r'<nav class="gm-subnav" aria-label="Knowledge">.*?</nav>', page, re.S).group(0)
+  assert re.findall(r'<a href="([\w-]+)\.html"[^>]*>([\w ]+)</a>', sw) == [('knowledge', 'Flavour wheel'), ('coffee-water', 'Coffee water')], sw
 # the shell renders from one list: every page names its area and loads the script, and no page carries its own copy of the bar
 for p in sorted(WEB.glob('*.html')):
     t = p.read_text(encoding='utf-8')
-    if p.name in ('dashboard.html', 'ui-specimen.html'):
+    if p.name in ('dashboard.html', 'ui-specimen.html', 'flavour-wheel.html'):   # (flavour-wheel.html only sends an old bookmark to knowledge.html)
         continue
-    assert re.search(r'<header class="gm-bar" data-area="(dashboard|shots|profiles|inventory|library|diagnose|info)"></header>\s*<script src="ui/shell-bar\.js"></script>', t), (p.name, 'shell header')
+    assert re.search(r'<header class="gm-bar" data-area="(dashboard|shots|profiles|inventory|knowledge|diagnose|info)"></header>\s*<script src="ui/shell-bar\.js"></script>', t), (p.name, 'shell header')
     assert 'class="gm-nav"' not in t and 'id="main"' in t, (p.name, 'no hand-written bar; the skip link target')
 # the Inventory tab is a stock box (not the bean: that is Beans, one level down); the Milk card of the Info page is a carton, not a bean
 BOX = 'M12 3 4 7.2v9.6L12 21l8-4.2V7.2z'
 assert BOX in re.search(r'<symbol id="area-inventory".*?</symbol>', (WEB / 'icons' / 'ui.svg').read_text(encoding='utf-8')).group(0), 'the box'
-for name in PAGES + ['flavour-wheel']:
+for name in PAGES + ['knowledge', 'coffee-water']:
     html = shellbar.read_page(f'{name}.html')
     tab = re.search(r'<a href="beans\.html"[^>]*>.*?</a>', re.search(r'<nav class="gm-nav".*?</nav>', html, re.S).group(0), re.S).group(0)
     assert 'ui.svg#area-inventory' in tab, (name, 'the Inventory tab icon')

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>Flavour wheel · BenchMate</title>
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="BenchMate">
+<meta name="description" content="The SCA flavour wheel, in English and Hungarian.">
+<meta name="theme-color" content="#17110d">
+<script>(function(){document.documentElement.dataset.palette='warm';try{var t=localStorage.getItem('gm-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='dark';}})();</script>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="theme-warm.css">
+<link rel="stylesheet" href="flavor-wheel.css">
+<style>
+  /* Knowledge page (knowledge.html), Flavour wheel: colours, fonts and the app bar come from theme.css, the wheel's and the card's from flavor-wheel.css */
+  .shell{max-width:var(--gm-max);margin:0 auto;padding:0 var(--gm-pad-r) 48px var(--gm-pad-l)}
+  .wp-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 14px;margin-bottom:14px;background:var(--gm-surface);border:1px solid var(--gm-line);border-radius:var(--gm-radius-panel)}
+  .wp-find{position:relative;flex:1 1 240px;min-width:0}
+  .wp-find svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--gm-muted);pointer-events:none}
+  .wp-find input{width:100%;min-height:44px;padding:4px 10px 4px 38px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-control);background:var(--gm-surface-2);color:inherit;font:inherit}
+  .wp-find input:focus{border-color:var(--gm-accent)}
+  .wp-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,420px);gap:16px;align-items:start}
+  @media (max-width:1000px){.wp-layout{grid-template-columns:minmax(0,1fr)}}
+  .wp-panel{min-width:0;padding:14px 16px;background:var(--gm-surface);border:1px solid var(--gm-line);border-radius:var(--gm-radius-panel)}
+  #wpCard{padding:18px 20px;background:var(--gm-surface-2)}
+  @media (min-width:1001px){#wpCard{position:sticky;top:76px;max-height:calc(100vh - 96px);overflow-y:auto}}
+  .wp-crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin-bottom:8px;color:var(--gm-muted)}
+  .wp-crumb{min-height:44px;min-width:44px;padding:0 10px;border:0;border-radius:var(--gm-radius-control);background:transparent;color:var(--gm-text);font:inherit;cursor:pointer}
+  .wp-crumb[aria-current="true"]{font-weight:700;background:var(--gm-accent-soft)}
+  .wp-wheel{position:relative;max-width:820px;margin:0 auto;container-type:inline-size}
+  /* the disc in the hole of the wheel (the hole's share of the width is set by the page): what the pointer is over, or the zoomed level */
+  .wp-centre{position:absolute;left:50%;top:50%;translate:-50% -50%;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4cqw;padding:1cqw;border:2px solid var(--gm-line-strong);border-radius:50%;background:var(--gm-surface);box-shadow:var(--gm-shadow);text-align:center;pointer-events:none;overflow:hidden}
+  .wp-centre-badge{font-size:max(11px,calc(var(--hole) * .07cqw));font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gm-accent)}
+  .wp-centre-name{font-family:var(--gm-font-display);font-size:max(12px,calc(var(--hole) * .15cqw));font-weight:600;line-height:1.15;overflow-wrap:anywhere}
+  .wp-centre-path{font-size:max(8px,calc(var(--hole) * .062cqw));line-height:1.25;color:var(--gm-muted);overflow-wrap:anywhere}
+  .wp-centre-path:empty{display:none}
+  @container (max-width:519px){.wp-centre{display:none}}
+  .wp-items{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;padding:0;list-style:none}
+  .wp-item small{color:var(--gm-muted);font-size:12px}
+  .wp-matches{margin:0 0 12px}
+  .wp-credit{margin:14px 0 0;font-size:12px;color:var(--gm-faint);max-width:90ch}
+</style>
+</head>
+<body>
+<header class="gm-bar" data-area="knowledge"></header>
+<script src="ui/shell-bar.js"></script>
+<main class="shell" id="main">
+  <div class="gm-page-head compact"><h1 class="gm-page-title" data-t="h1">Flavour wheel</h1>
+    <nav class="gm-subnav" aria-label="Knowledge" data-subnav="knowledge" data-current="wheel"></nav>
+    <div class="lib-tools">   <!-- the language beside the title (after 1.5.67) -->
+      <button type="button" class="gm-lang" role="switch" aria-checked="false" data-lang-toggle aria-label="Magyar (Hungarian)" title="English / Magyar"><span data-side="en" aria-hidden="true">EN</span><span class="gm-lang-track" aria-hidden="true"><span class="gm-lang-knob"></span></span><span data-side="hu" aria-hidden="true">HU</span></button></div></div>
+  <section class="wp-bar" aria-label="Search" data-t-aria="barLabel">
+    <label class="wp-find"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#search"/></svg><input id="wpSearch" type="search" placeholder="Search a flavour: raspberry, málna…" data-t-ph="search" aria-label="Search the wheel" data-t-aria="searchLabel" autocomplete="off" maxlength="60"></label>
+  </section>
+  <div class="wp-layout">
+    <section class="wp-panel" id="wpMain" aria-live="polite"></section>
+    <aside class="wp-panel" id="wpCard" aria-live="polite"></aside>
+  </div>
+  <p class="wp-credit" data-t="credit">Hierarchy and colours: SCA Coffee Taster's Flavor Wheel (2016, SCA and World Coffee Research). The Hungarian names are an unofficial translation.</p>
+</main>
+<script type="module" src="flavour-wheel-page.js"></script>
+<script src="shell.js"></script>
+</body>
+</html>

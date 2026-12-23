@@ -15,7 +15,7 @@ function load(doc) {
 }
 const lib = load(undefined).gmShell;
 
-assert.deepEqual([...lib.areas], ['dashboard', 'shots', 'profiles', 'inventory', 'library', 'diagnose', 'info']);
+assert.deepEqual([...lib.areas], ['dashboard', 'shots', 'profiles', 'inventory', 'knowledge', 'diagnose', 'info']);
 const count = (s, re) => (s.match(re) || []).length;
 
 for (const area of lib.areas) {
@@ -30,17 +30,17 @@ for (const area of lib.areas) {
   assert.ok(/<button type="button" class="gm-icon-btn gm-menu-btn" aria-label="Menu" aria-expanded="false"/.test(html) && html.includes('ui.svg#menu'), `${area}: the menu button`);
   assert.equal(count(html, /aria-current="page"/g), 1, `${area}: the current tab`);
 }
-// the order and the destinations of the seven areas (Library: the flavour wheel, out of Inventory)
-assert.deepEqual([...lib.barHtml('shots').matchAll(/<nav class="gm-nav"[\s\S]*?<\/nav>/g)][0][0].match(/<a href="[^"]+"/g).map(a => a.slice(3)), ['href="index.html"', 'href="shot-viewer.html"', 'href="generator.html"', 'href="beans.html"', 'href="flavour-wheel.html"', 'href="diagnose.html"', 'href="info.html"']);
-assert.ok(/<a href="flavour-wheel\.html" aria-current="page"><svg[\s\S]*?<span>Library<\/span><\/a>/.test(lib.barHtml('library')), 'the Library tab: the book, current on its pages');
-assert.ok(!/<a href="flavour-wheel\.html" class="gm-wide-only"/.test(lib.barHtml('library')), 'the Library tab stays on a phone');
+// the order and the destinations of the seven areas (Knowledge: the flavour wheel and Coffee water, out of Inventory)
+assert.deepEqual([...lib.barHtml('shots').matchAll(/<nav class="gm-nav"[\s\S]*?<\/nav>/g)][0][0].match(/<a href="[^"]+"/g).map(a => a.slice(3)), ['href="index.html"', 'href="shot-viewer.html"', 'href="generator.html"', 'href="beans.html"', 'href="knowledge.html"', 'href="diagnose.html"', 'href="info.html"']);
+assert.ok(/<a href="knowledge\.html" aria-current="page"><svg[\s\S]*?<span>Knowledge<\/span><\/a>/.test(lib.barHtml('knowledge')), 'the Knowledge tab: the book, current on its pages');
+assert.ok(!/<a href="knowledge\.html" class="gm-wide-only"/.test(lib.barHtml('knowledge')), 'the Knowledge tab stays on a phone');
 assert.ok(/<a href="shot-viewer\.html" aria-current="page">/.test(lib.barHtml('shots')) && /<a href="beans\.html" aria-current="page">/.test(lib.barHtml('inventory')));
 
-assert.ok(lib.barHtml('library').includes('icons/ui.svg#area-library') && lib.subnavHtml('inventory', 'milk').includes('icons/ui.svg#milk'), 'the pictograms come from the sprite');
+assert.ok(lib.barHtml('knowledge').includes('icons/ui.svg#area-library') && lib.subnavHtml('inventory', 'milk').includes('icons/ui.svg#milk'), 'the pictograms come from the sprite');
 // the switches
 const inv = lib.subnavHtml('inventory', 'gear');
-assert.equal(count(inv, /<a href=/g), 3, 'Beans, Milk, Gear (the Library is a top-bar tab)');
-assert.ok(!inv.includes('flavour-wheel.html') && !inv.includes('Library'), 'no Library in Inventory');
+assert.equal(count(inv, /<a href=/g), 3, 'Beans, Milk, Gear (Knowledge is a top-bar tab)');
+assert.ok(!inv.includes('knowledge.html') && !inv.includes('Knowledge'), 'no Knowledge in Inventory');
 assert.ok(/<a href="gear\.html" class="gm-wide-only" aria-current="page">/.test(inv), 'Gear leaves the phone');
 assert.equal(count(lib.subnavHtml('inventory', 'beans'), /aria-current="page"/g), 1);
 const shots = lib.subnavHtml('shots', 'analysis');

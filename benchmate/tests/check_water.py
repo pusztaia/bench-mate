@@ -1,4 +1,4 @@
-"""Developer script (not a test: run_all.py skips it): the Info page's Coffee water section and the water fold-out on a Beans card in a real browser (an iPhone
+"""Developer script (not a test: run_all.py skips it): the Knowledge tab's Coffee water page and the water fold-out on a Beans card in a real browser (an iPhone
 and an iPad), against a temporary copy of the app (see capture_pages.py; the real machine, the Pi and data/ are never touched). Pictures go to OUT_DIR when given.
 
     python tests/check_water.py [OUT_DIR]        # exit code 1 on a failure"""
@@ -30,23 +30,25 @@ with c.Rig() as rig, sync_playwright() as p:
         errors = []
         pg.on('pageerror', lambda e: errors.append(str(e)))
         pg.goto(rig.url('info'))
-        pg.wait_for_selector('#water')
+        pg.wait_for_selector('#writes')
         pg.wait_for_timeout(400)
-        check(all(pg.locator(f'#{i}.gm-folded').count() == 1 for i in ('writes', 'water', 'how', 'privacy')), f'{dev}: the four parts are not folded at first')
+        check(pg.locator('#water').count() == 0, f'{dev}: Coffee water is still on Info')
+        check(all(pg.locator(f'#{i}.gm-folded').count() == 1 for i in ('writes', 'how', 'privacy')), f'{dev}: the three parts are not folded at first')
         check(pg.locator('#pages.gm-folded').count() == 0, f'{dev}: Pages must not fold')
-        check(all(pg.locator(f'#{i}.gm-folded .gm-fold-sum').first.inner_text().strip() != '' and pg.locator(f'#{i} h2 svg').count() == 1 for i in ('writes', 'water', 'how', 'privacy')), f'{dev}: sentence or pictogram missing')
+        check(all(pg.locator(f'#{i}.gm-folded .gm-fold-sum').first.inner_text().strip() != '' and pg.locator(f'#{i} h2 svg').count() == 1 for i in ('writes', 'how', 'privacy')), f'{dev}: sentence or pictogram missing')
         check(pg.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'{dev}: Info scrolls sideways when folded')
         if OUT:
             pg.screenshot(path=str(OUT / f'info-folded-{dev}.png'), full_page=True)
         pg.locator('#how .gm-fold-btn').click()
         check(pg.locator('#how.gm-folded').count() == 0 and pg.locator('#how li').first.is_visible(), f'{dev}: How it works did not open')
-        pg.goto(rig.url('info') + '#water')
-        pg.wait_for_timeout(600)
-        check(pg.locator('#water.gm-folded').count() == 0, f'{dev}: a #water link did not open Coffee water')
-        check(pg.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'{dev}: Info scrolls sideways')
+        pg.goto(rig.url('coffee-water'))
+        pg.wait_for_selector('#water')
+        pg.wait_for_timeout(400)
+        check(pg.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'{dev}: Coffee water scrolls sideways')
+        check(pg.locator('.gm-subnav a[aria-current="page"]').inner_text().strip() == 'Coffee water', f'{dev}: the switch does not show Coffee water')
         check(pg.locator('#water tbody tr').count() == 4, f'{dev}: four recipes')
         if OUT:
-            pg.locator('#water').screenshot(path=str(OUT / f'water-info-{dev}.png'))
+            pg.locator('#water').screenshot(path=str(OUT / f'water-page-{dev}.png'))
         # the full backup lives in Settings -> Data now
         check(pg.locator('#backup').count() == 0, f'{dev}: the backup card is still on Info')
         pg.evaluate('gmOpenSettings()')

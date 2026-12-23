@@ -51,12 +51,12 @@ benchmate/data_real/
 .code-graph/graph.json
 **/.code-graph/graph.json
 
-# coffee_flavor_wheel: the WCR Sensory Lexicon (all rights reserved) and the text taken from it stay local
-coffee_flavor_wheel/CoffeeWheel/*.pdf
-coffee_flavor_wheel/CoffeeWheel/wcr_lexicon_database.json
-coffee_flavor_wheel/CoffeeWheel/wcr_lexicon_database.js
-coffee_flavor_wheel/CoffeeWheel/coffee_flavor_wheel.json
-coffee_flavor_wheel/CoffeeWheel/build_lexicon.py
+# benchmate/coffee_flavor_wheel: the WCR Sensory Lexicon (all rights reserved) and the text taken from it stay local
+benchmate/coffee_flavor_wheel/CoffeeWheel/*.pdf
+benchmate/coffee_flavor_wheel/CoffeeWheel/wcr_lexicon_database.json
+benchmate/coffee_flavor_wheel/CoffeeWheel/wcr_lexicon_database.js
+benchmate/coffee_flavor_wheel/CoffeeWheel/coffee_flavor_wheel.json
+benchmate/coffee_flavor_wheel/CoffeeWheel/build_lexicon.py
 
 # a local copy of the owner's backups (BenchMate full backups, machine backups): private data, never committed
 machine-backup/

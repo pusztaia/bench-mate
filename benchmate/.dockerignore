@@ -10,3 +10,4 @@ profile-gen
 **/*.pyc
 **/__pycache__
 .code-graph
+coffee_flavor_wheel

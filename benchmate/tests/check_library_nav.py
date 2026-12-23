@@ -1,7 +1,7 @@
-"""Developer script (not a test: run_all.py skips it): the Library tab (the flavour wheel) in the top bar, in a real browser, on an iPhone 16 Pro Max
+"""Developer script (not a test: run_all.py skips it): the Knowledge tab (the flavour wheel and Coffee water) in the top bar, in a real browser, on an iPhone 16 Pro Max
 (portrait, landscape), an iPad 10th gen, a laptop and a narrow 360 px phone, both themes, against a temporary copy of the app (capture_pages.Rig).
 Every tab is inside the bar and at least 44 px on a finger; on the 440 px iPhone the tabs fit without scrolling; on the 360 px phone the bar scrolls
-and the current tab is in view; the Library tab opens the flavour wheel and is current there; Inventory has no Library any more.
+and the current tab is in view; the Knowledge tab opens the flavour wheel and is current there and on Coffee water; Inventory has no Knowledge.
 Pictures go to OUT_DIR when given.
 
     python tests/check_library_nav.py [OUT_DIR]        # exit code 1 on a failure"""
@@ -31,7 +31,7 @@ with c.Rig() as rig, sync_playwright() as p:
             pg = ctx.new_page()
             errors = []
             pg.on('pageerror', lambda e: errors.append(str(e)))
-            for page, current in (('beans', 'Inventory'), ('flavour-wheel', 'Library')):
+            for page, current in (('beans', 'Inventory'), ('knowledge', 'Knowledge'), ('coffee-water', 'Knowledge')):
                 tag = f'{dev} {theme} {page}'
                 pg.goto(rig.url(page))
                 pg.wait_for_selector('.gm-nav a', state='attached')
@@ -42,7 +42,7 @@ with c.Rig() as rig, sync_playwright() as p:
                     pg.click('.gm-menu-btn')
                 tabs = pg.evaluate(TABS)
                 labels = [t['label'] for t in tabs]
-                want = ['Dashboard', 'Shots', 'Profiles', 'Inventory', 'Library', 'Diagnose', 'Info']
+                want = ['Dashboard', 'Shots', 'Profiles', 'Inventory', 'Knowledge', 'Diagnose', 'Info']
                 check(labels == want, f'{tag}: tabs {labels}')
                 check([t['label'] for t in tabs if t['cur']] == [current], f'{tag}: current tab {[t["label"] for t in tabs if t["cur"]]}')
                 check(all(t['inside'] for t in tabs if t['cur']), f'{tag}: the current tab is in view')
@@ -56,13 +56,13 @@ with c.Rig() as rig, sync_playwright() as p:
                 check(pg.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth') <= 1, f'{tag}: horizontal overflow')
                 subnav = pg.locator('.gm-subnav[aria-label="Inventory"]')
                 if page == 'beans':
-                    check('Library' not in subnav.inner_text(), f'{tag}: no Library in Inventory')
+                    check('Knowledge' not in subnav.inner_text(), f'{tag}: no Knowledge in Inventory')
                 else:
-                    check(subnav.count() == 0, f'{tag}: no Inventory switch on the Library pages')
+                    check(subnav.count() == 0, f'{tag}: no Inventory switch on the Knowledge pages')
                 if OUT and theme == 'light' or OUT and dev in ('iphone', 'narrow'):
                     OUT.mkdir(parents=True, exist_ok=True)
                     pg.screenshot(path=str(OUT / f'{page}-{dev}-{theme}.png'))
-            # the Library tab opens the flavour wheel
+            # the Knowledge tab opens the flavour wheel
             pg.goto(rig.url('beans'))
             pg.wait_for_selector('.gm-nav a', state='attached')
             if size[0] <= 760 or size[1] <= 520:
@@ -71,10 +71,10 @@ with c.Rig() as rig, sync_playwright() as p:
                 pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
                 check(pg.evaluate("document.activeElement.classList.contains('gm-menu-btn')"), f'{dev} {theme}: the focus returns to the menu button')
                 pg.click('.gm-menu-btn')
-            pg.locator('.gm-nav a', has_text='Library').click()
-            pg.wait_for_url('**/flavour-wheel.html')
+            pg.locator('.gm-nav a', has_text='Knowledge').click()
+            pg.wait_for_url('**/knowledge.html')
             check(not errors, f'{dev} {theme}: page errors {errors[:2]}')
             ctx.close()
     b.close()
-print('\n'.join(failures) if failures else 'the Library is a top-bar tab (the flavour wheel), on every device')
+print('\n'.join(failures) if failures else 'Knowledge is a top-bar tab (the flavour wheel and Coffee water), on every device')
 sys.exit(1 if failures else 0)

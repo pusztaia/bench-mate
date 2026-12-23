@@ -37,9 +37,9 @@
    "wide": false
   },
   {
-   "id": "library",
-   "href": "flavour-wheel.html",
-   "label": "Library",
+   "id": "knowledge",
+   "href": "knowledge.html",
+   "label": "Knowledge",
    "svg": "<svg class=\"gm-icon\" aria-hidden=\"true\"><use href=\"icons/ui.svg#area-library\"/></svg>",
    "wide": false
   },
@@ -85,6 +85,23 @@
     }
    ]
   },
+  "knowledge": {
+   "label": "Knowledge",
+   "items": [
+    {
+     "id": "wheel",
+     "href": "knowledge.html",
+     "label": "Flavour wheel",
+     "wide": false
+    },
+    {
+     "id": "water",
+     "href": "coffee-water.html",
+     "label": "Coffee water",
+     "wide": false
+    }
+   ]
+  },
   "inventory": {
    "label": "Inventory",
    "items": [
@@ -115,14 +132,14 @@
 };
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;'); }
   function cur(on) { return on ? ' aria-current="page"' : ''; }
-  /* the inner markup of <header class="gm-bar"> for an area: dashboard | shots | profiles | inventory | library | diagnose | info */
+  /* the inner markup of <header class="gm-bar"> for an area: dashboard | shots | profiles | inventory | knowledge | diagnose | info */
   function barHtml(area) {
     var links = DATA.areas.map(function (a) {
       return '<a href="' + a.href + '"' + (a.wide ? ' class="gm-wide-only"' : '') + cur(a.id === area) + '>' + a.svg + '<span>' + a.label + '</span></a>';
     }).join('\n      ');
     return '\n  <div class="gm-bar-inner">\n    ' + DATA.brand + '\n    <nav class="gm-nav" aria-label="Sections">\n      ' + links + '\n      ' + DATA.gear + '\n    </nav>\n    <div class="gm-bar-end">\n      ' + DATA.settings + '\n      ' + DATA.menu + '\n    </div>\n  </div>\n';
   }
-  /* the links of a switch inside an area: group shots | inventory; `current` is the page's id (viewer, beans, library ...) */
+  /* the links of a switch inside an area: group shots | knowledge | inventory; `current` is the page's id (viewer, beans, wheel ...) */
   function subnavHtml(group, current) {
     var g = DATA.subs[group];
     if (!g) return '';

@@ -4,7 +4,7 @@
 
 BenchMate runs next to your machine on the home network, for example as a container (Podman or Docker) on a Raspberry Pi, with its data in a mounted folder. There is no build step and no third-party package: a Python standard-library server and plain ES modules in the browser. It is made for the phone (iPhone 13 mini up to 16 Pro Max), the iPad and the computer, upright and sideways, in a light theme (**Porcelain**) and a dark one (**Espresso**).
 
-The top bar has seven tabs: **Dashboard**, **Shots**, **Profiles**, **Inventory**, **Library**, **Diagnose** and **Info**. **Settings** (the gear at the top right; on a phone in the menu) holds the machine's address, the theme, the AI services, the Telegram bot and the full backup.
+The top bar has seven tabs: **Dashboard**, **Shots**, **Profiles**, **Inventory**, **Knowledge**, **Diagnose** and **Info**. **Settings** (the gear at the top right; on a phone in the menu) holds the machine's address, the theme, the AI services, the Telegram bot and the full backup.
 
 ## The pages
 
@@ -76,9 +76,13 @@ A *Viewer | Analysis | Insights* switch at the top of the three pages. Every sho
 
 **Gear** (`gear.html`): grinders, baskets, puck screens and scales with their properties and a note for the AI; one of each kind is *in use* and goes to the profile suggestion and to *Explain this shot*. A Bluetooth scale in use switches the generator's *Bluetooth scale available* on.
 
-### Library (`flavour-wheel.html`)
+### Knowledge (`knowledge.html`, `coffee-water.html`)
 
-A coffee flavour wheel, large and searchable in English and Hungarian words (nine families, 28 groups, 85 notes). Pick a wedge to see where it sits, other ways the word is written and the flavours inside it. The wheel is read only. The Hungarian names are an unofficial translation.
+Two pages behind one tab, with a switch between them.
+
+**Flavour wheel:** a coffee flavour wheel, large and searchable in English and Hungarian words (nine families, 28 groups, 85 notes). Pick a wedge to see where it sits, other ways the word is written and the flavours inside it. The wheel is read only. The Hungarian names are an unofficial translation.
+
+**Coffee water:** four recipes for 5 L of distilled water with Epsom salt (GH) and baking soda (KH), how to make one, how to fine-tune it, when to change the water and what protects the machine. A taste suggestion, not a machine specification. A coffee card on Beans suggests one of the four and links here.
 
 ### Diagnose (`diagnose.html`)
 
@@ -96,7 +100,7 @@ Read only, except where it says otherwise; it runs the health check by itself on
 
 ### Info (`info.html`)
 
-What each page does and what writes to the machine, how syncing and the one machine connection work, live facts read from this server (the version, the machine's reachability, the Telegram bot, counts of shots, profiles and beans), and coffee water recipes. The full backup (a ZIP of everything under `data/`; never a key) is in Settings → Data.
+What each page does and what writes to the machine, how syncing and the one machine connection work, live facts read from this server (the version, the machine's reachability, the Telegram bot, counts of shots, profiles and beans). The full backup (a ZIP of everything under `data/`; never a key) is in Settings → Data.
 
 ### Settings
 

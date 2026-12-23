@@ -195,7 +195,7 @@ function waterCard(b) {
   return `<details class="more water"><summary>Water: ${esc(line(r))}</summary>
     <p>${esc(s.why[0].toUpperCase() + s.why.slice(1))}.</p>
     <p>For 5 L of distilled water: <b>${r.epsom.toFixed(2)} g</b> Epsom salt + <b>${r.soda.toFixed(2)} g</b> baking soda.${alt ? ` If it tastes flat or sharp, try <b>${esc(line(alt))}</b>.` : ''}</p>
-    <p class="hint">A taste suggestion, not a rule. <a href="info.html#water">How to make it and what to watch</a></p>
+    <p class="hint">A taste suggestion, not a rule. <a href="coffee-water.html">How to make it and what to watch</a></p>
   </details>`;
 }
 

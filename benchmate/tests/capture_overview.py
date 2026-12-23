@@ -13,7 +13,7 @@ import sample_data  # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402
 
 NAMES = {'index': 'dashboard', 'shot-viewer': 'shots-viewer', 'shot-analysis': 'shots-analysis', 'shot-insights': 'shots-insights', 'generator': 'profiles',
-         'beans': 'inventory-beans', 'milk': 'inventory-milk', 'gear': 'inventory-gear', 'diagnose': 'diagnose', 'info': 'info', 'flavour-wheel': 'flavour-wheel'}
+         'beans': 'inventory-beans', 'milk': 'inventory-milk', 'gear': 'inventory-gear', 'diagnose': 'diagnose', 'info': 'info', 'knowledge': 'knowledge', 'coffee-water': 'coffee-water'}
 
 
 def arg(name, default):

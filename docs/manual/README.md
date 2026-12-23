@@ -62,7 +62,7 @@ Node.js is optional: the image has it, and only the Telegram bot's score lines n
 
 ## 4. The screen
 
-- **Top bar:** seven tabs (Dashboard, Shots, Profiles, Inventory, Library, Diagnose, Info), the GaggiMate lamp, the Telegram lamp (hidden while the bot is off) and the gear. On a phone the tabs are in the menu.
+- **Top bar:** seven tabs (Dashboard, Shots, Profiles, Inventory, Knowledge, Diagnose, Info), the GaggiMate lamp, the Telegram lamp (hidden while the bot is off) and the gear. On a phone the tabs are in the menu.
 - **Settings** has no Save button; every change is kept as you make it.
 - **Confirmations:** everything that writes to the machine or deletes something asks first, in a window with a clear title. Esc or *Cancel* does nothing.
 - **Buttons** that wait for the machine or an AI service show a small spinner and are disabled until the answer comes.
@@ -76,9 +76,9 @@ Node.js is optional: the image has it, and only the Telegram bot's score lines n
 | **Shots** | *Viewer:* every shot, its curves, phases, score, your rating and notes. *Analysis:* compare two to four shots, statistics per profile. *Insights:* scores over time, the recipe per coffee, the coffee year, a world map, the spend, the optional AI coach. |
 | **Profiles** | Build a profile for a coffee in four steps, edit saved and machine profiles phase by phase, send one to the machine. |
 | **Inventory** | *Beans:* the coffee library with bags, stock, rating, cost and a flavour wheel per coffee. *Milk:* cartons and drinks. *Gear:* grinders, baskets, puck screens, scales. |
-| **Library** | The coffee flavour wheel, searchable, English and Hungarian. |
+| **Knowledge** | *Flavour wheel:* the coffee flavour wheel, searchable, English and Hungarian. *Coffee water:* four recipes from distilled water and two salts. |
 | **Diagnose** | Machine health check, cleaning (backflush), PID, pump flow, connection log, backup and restore of the machine's own settings, firmware. |
-| **Info** | What each page does, live facts from the server, coffee water recipes. |
+| **Info** | What each page does, live facts from the server. |
 | **Settings** | The machine's address, the machine's own interface through BenchMate, currency, AI services, Telegram, theme, location, full backup. |
 
 More detail for each: the app README, *The pages*.

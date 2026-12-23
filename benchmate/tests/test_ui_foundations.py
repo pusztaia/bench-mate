@@ -47,7 +47,7 @@ for token in ('--gm-neutral-soft', '--gm-popover', '--gm-line-focus'):
 # the warm palette (approved by the owner 2026-11-13) is the light theme of every page: its stylesheet after theme.css and data-palette="warm" set before the first paint; ui.css only on the pages that use it
 for p in sorted(WEB.glob('*.html')):
     t = p.read_text(encoding='utf-8')
-    if p.name not in ('ui-specimen.html', 'dashboard.html'):   # (dashboard.html only redirects to index.html)
+    if p.name not in ('ui-specimen.html', 'dashboard.html', 'flavour-wheel.html'):   # (dashboard.html and flavour-wheel.html only redirect)
         assert 'href="theme-warm.css"' in t and t.index('href="theme.css"') < t.index('href="theme-warm.css"'), f'{p.name}: theme-warm.css follows theme.css'
         assert "dataset.palette='warm'" in t, f'{p.name}: the palette is set before the first paint'
     if p.name not in ('ui-specimen.html', 'index.html', 'shot-viewer.html', 'generator.html', 'diagnose.html'):   # these use ui.css (phases 3, 4, 5, 7)

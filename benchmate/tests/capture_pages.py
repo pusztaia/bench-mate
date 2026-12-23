@@ -30,7 +30,7 @@ sys.path.insert(0, str(APP / 'backend'))
 import testmode  # noqa: E402,F401  (no connection off this computer)
 from mock_machine import ModeMachine  # noqa: E402
 
-PAGES = ['index', 'shot-viewer', 'shot-analysis', 'shot-insights', 'generator', 'beans', 'milk', 'gear', 'diagnose', 'info', 'flavour-wheel']
+PAGES = ['index', 'shot-viewer', 'shot-analysis', 'shot-insights', 'generator', 'beans', 'milk', 'gear', 'diagnose', 'info', 'knowledge', 'coffee-water']
 # the target devices of the global CLAUDE.md, upright and sideways: iPhone 13 mini, iPhone 15 Pro, iPhone 16 Pro Max, iPad 10th generation
 DEVICES = {'mini-portrait': (375, 812, 3), 'mini-landscape': (812, 375, 3), 'pro-portrait': (393, 852, 3), 'pro-landscape': (852, 393, 3),
            'iphone-portrait': (440, 956, 3), 'iphone-landscape': (956, 440, 3), 'ipad-portrait': (820, 1180, 2), 'ipad-landscape': (1180, 820, 2)}

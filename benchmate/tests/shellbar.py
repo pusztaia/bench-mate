@@ -11,9 +11,9 @@ WEB = Path(__file__).resolve().parents[1] / 'web'
 JS = r'''
 const vm=require('vm'),fs=require('fs');
 const ctx={};ctx.globalThis=ctx;vm.createContext(ctx);vm.runInContext(fs.readFileSync(process.argv[1],'utf8'),ctx);
-const g=ctx.gmShell, out={areas:g.areas,bars:{},subs:{},labels:{shots:g.subnavLabel('shots'),inventory:g.subnavLabel('inventory')}};
+const g=ctx.gmShell, out={areas:g.areas,bars:{},subs:{},labels:{shots:g.subnavLabel('shots'),inventory:g.subnavLabel('inventory'),knowledge:g.subnavLabel('knowledge')}};
 for(const a of g.areas) out.bars[a]=g.barHtml(a);
-const cur={shots:['viewer','analysis','insights'],inventory:['beans','milk','gear']};
+const cur={shots:['viewer','analysis','insights'],inventory:['beans','milk','gear'],knowledge:['wheel','water']};
 for(const k in cur){out.subs[k]={};for(const c of cur[k]) out.subs[k][c]=g.subnavHtml(k,c);}
 console.log(JSON.stringify(out));
 '''
