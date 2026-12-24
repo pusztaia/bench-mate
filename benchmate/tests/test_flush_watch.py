@@ -55,10 +55,25 @@ r = got[0]
 assert r['drop_c'] == 5.0 and r['target_c'] == 93.0 and r['pre_c'] == 93.0, r
 assert 34 <= r['recover_s'] <= 38, r   # 92.0 (1 °C under the target) is reached at ~36 s of the climb
 assert r['overshoot_c'] == 1.4, r
+assert r['settle_s'] is None, r   # 94.4 stays above the 1 °C band: back (from below) but never settled
 assert 9 <= r['duration_s'] <= 10.5, r
 assert r['hp_saturated_s'] >= 30 and 20 <= r['hp_avg'] <= 100, r   # the climb at full power
 
-# 2. a flush shorter than MIN_S is not kept
+# 1b. a small overshoot (0.5 °C) stays in the band: settled at once on the way up
+w = FlushWatch()
+got, t = run_flush(w, over=0.5)
+assert len(got) == 1 and got[0]['overshoot_c'] == 0.5 and 34 <= got[0]['settle_s'] <= 38, got
+
+# 2. a flush shorter than MIN_S (3 s) is not kept, one of exactly 3 s is
+w = FlushWatch()
+got = []
+w.on_flush = got.append
+t = feed(w, idle(93.0, 10))
+t = feed(w, [(91.0, 93, 1, 'flush', 100)] * 7, t)
+t = feed(w, [(93.0, 93, 1, None, 20)] * 300, t)
+assert len(got) == 1 and got[0]['duration_s'] == 3.0, got
+
+# 2b. shorter than MIN_S
 w = FlushWatch()
 got = []
 w.on_flush = got.append

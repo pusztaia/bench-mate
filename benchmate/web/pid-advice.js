@@ -122,7 +122,7 @@ function rules({ pid, heatups, flushes, shots, heaterW } = {}) {
   const flushed = (Array.isArray(flushes) ? flushes : []).filter(same);
   const flushRules = flushed.length >= T.minFlushes;
   const flushMed = pick => (flushRules ? median(flushed.map(pick)) : null);
-  const fDip = flushMed(f => f.drop_c), fBack = flushMed(f => f.recover_s), fOver = flushMed(f => f.overshoot_c), fFull = flushMed(f => f.hp_saturated_s);
+  const fDip = flushMed(f => f.drop_c), fBack = flushMed(f => f.settle_s ?? f.recover_s), fOver = flushMed(f => f.overshoot_c), fFull = flushMed(f => f.hp_saturated_s);
   if (flushRules) observations.push(`After a flush the temperature dips ${fDip === null ? '?' : r1(fDip)} °C, is back in ${fBack === null ? '?' : Math.round(fBack)} s and overshoots ${fOver === null ? '?' : r1(fOver)} °C (median of ${flushed.length} flushes).`);
   else if (flushed.length) observations.push(`Flush rules skipped: ${flushed.length} flush(es) under this PID (${T.minFlushes} needed).`);
 

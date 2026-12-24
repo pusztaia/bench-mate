@@ -397,12 +397,13 @@ class FlushWatch:
     backflush), so it is not a shot (ShotHeaterWatch and BrewEndSync skip it). One shorter than MIN_S is not kept. Interrupted (a shot, another
     mode, a new target, a gap in the stream, no recovery within GIVE_UP_S, a new flush) before the temperature was back: not kept; interrupted
     after it, the overshoot seen so far is kept. `on_flush(record)` gets {started_at_utc, duration_s, target_c, pre_c, min_c, drop_c,
-    recover_s, overshoot_c, hp_avg, hp_saturated_s}; the `hp_*` figures are None when the status carries no heater power."""
+    recover_s, settle_s, overshoot_c, hp_avg, hp_saturated_s}; `recover_s` is the first time `ct` is within RECOVER_BAND_C of the target (from below),
+    `settle_s` the time after which it stays within the band (None when it never settled in the window: it shot above the band and stayed); the `hp_*` figures are None when the status carries no heater power."""
 
     RECOVER_BAND_C = 1.0   # "back": within this of the target (the PID advice's rule)
     OVERSHOOT_S = 120.0    # after it was back, the highest `ct` over the target is looked for this long
     GIVE_UP_S = 300.0      # no recovery by then: the measurement is dropped
-    MIN_S = 5.0
+    MIN_S = 3.0
     TARGET_STEP_C = HeatupWatch.TARGET_STEP_C
     HP_FULL = HeatupWatch.HP_FULL
     GAP_S = HeatupWatch.GAP_S
@@ -470,7 +471,7 @@ class FlushWatch:
                 pre = cur['pre_c'] if cur else self.idle_c
                 done = self._close(cur, now) if cur else None
                 self.cur = cur = {'started_at_utc': wall, 't0': now, 'target_c': tt, 'pre_c': pre, 'min_c': ct, 'flush_end': None,
-                                  'back_at': None, 'peak_c': None, 'hp_sum': 0.0, 'hp_t': 0.0, 'hp_full_s': 0.0, 'hp_last': None, 'now': now}
+                                  'back_at': None, 'settled_at': None, 'peak_c': None, 'hp_sum': 0.0, 'hp_t': 0.0, 'hp_full_s': 0.0, 'hp_last': None, 'now': now}
                 if done:
                     return done
             cur['duration_end'] = now
@@ -500,6 +501,11 @@ class FlushWatch:
                 return None
         if cur['back_at'] is not None:
             cur['peak_c'] = ct if cur['peak_c'] is None else max(cur['peak_c'], ct)
+            if abs(ct - tt) <= self.RECOVER_BAND_C:   # settled = inside the band and staying there (an overshoot above it resets)
+                if cur['settled_at'] is None:
+                    cur['settled_at'] = now
+            else:
+                cur['settled_at'] = None
             if now - cur['back_at'] >= self.OVERSHOOT_S:
                 return self._close(cur, now)
         return None
@@ -515,6 +521,7 @@ class FlushWatch:
                 'pre_c': round(cur['pre_c'], 1) if cur['pre_c'] is not None else None, 'min_c': round(cur['min_c'], 1),
                 'drop_c': round(max(0.0, cur['target_c'] - cur['min_c']), 1),
                 'recover_s': round(cur['back_at'] - cur['flush_end']),
+                'settle_s': round(cur['settled_at'] - cur['flush_end']) if cur['settled_at'] is not None else None,
                 'overshoot_c': round(max(0.0, (cur['peak_c'] or cur['target_c']) - cur['target_c']), 1),
                 'hp_avg': round(cur['hp_sum'] / cur['hp_t'], 1) if known else None,
                 'hp_saturated_s': round(cur['hp_full_s']) if known else None}

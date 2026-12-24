@@ -424,27 +424,16 @@
     .control-row .mode-bar{touch-action:manipulation}
     .shell{padding-bottom:calc(var(--gm-safe-b) + 70px)}
   }
-  /* a shot is running (dash-state.js sets data-dash="brewing"): pressure, flow and weight lead, the temperature steps back (the time is in the Graphs head and on the Stop button).
-     Only the order and the sizes change; the readouts themselves (gauges.js) and every value are the same. Not on a sideways phone (no room): there only the order changes. */
-  .live-grid[data-dash="brewing"] .instrument[data-ro="pressure"]{order:1}
-  .live-grid[data-dash="brewing"] .instrument[data-ro="flow"]{order:2}
-  .live-grid[data-dash="brewing"] .instrument[data-ro="weight"]{order:3}
-  .live-grid[data-dash="brewing"] .instrument[data-ro="temp"]{order:4}
+  /* a shot is running (dash-state.js sets data-dash="brewing"): only the sizes change (the time is in the Graphs head and on the Stop button). The order is the same in every
+     view since 1.6.12 (Temperature, Pressure, Flow, Weight; under them Heater, Pump, Puck flow, Water): index.html's order, no CSS `order` on the readouts. */
   .live-grid[data-dash="brewing"] .meters{order:5}
-  @media(min-width:1000px){
-    .live-grid[data-dash="brewing"] .instrument[data-ro="flow"],.live-grid[data-dash="brewing"] .instrument[data-ro="temp"]{border-right:0}  /* pressure | flow, weight | temperature, two by two */
-    .live-grid[data-dash="brewing"] .instrument[data-ro="pressure"],.live-grid[data-dash="brewing"] .instrument[data-ro="weight"]{border-right:1px solid var(--gm-line)}
-  }
-  @media(min-width:701px) and (max-width:999px) and (min-height:521px){   /* a tablet upright: pressure, flow, weight in a row, then the temperature across */
-    .live-grid[data-dash="brewing"] .instruments{grid-template-columns:repeat(6,minmax(0,1fr))}
+  @media(min-width:701px) and (max-width:999px) and (min-height:521px){   /* a tablet upright (1.6.12): the four readouts in one row, temperature, pressure, flow, weight, as on a phone (the temperature alone across the card left a wide empty row) */
+    .live-grid[data-dash="brewing"] .instruments{grid-template-columns:repeat(4,minmax(0,1fr))}
     .live-grid[data-dash="brewing"] .instrument{border-left:0;border-top:0}
-    .live-grid[data-dash="brewing"] .instrument[data-ro="pressure"],.live-grid[data-dash="brewing"] .instrument[data-ro="flow"],.live-grid[data-dash="brewing"] .instrument[data-ro="weight"]{grid-column:span 2}
-    .live-grid[data-dash="brewing"] .instrument[data-ro="temp"]{grid-column:1/-1;border-top:1px solid var(--gm-line)}
-    .live-grid[data-dash="brewing"] .instrument[data-ro="flow"],.live-grid[data-dash="brewing"] .instrument[data-ro="weight"]{border-left:1px solid var(--gm-line)}
+    .live-grid[data-dash="brewing"] .instrument[data-ro="pressure"],.live-grid[data-dash="brewing"] .instrument[data-ro="flow"],.live-grid[data-dash="brewing"] .instrument[data-ro="weight"]{border-left:1px solid var(--gm-line)}
   }
-  @media(max-width:700px){   /* a phone upright: pressure, flow, weight, temperature in the one row; the time is on the Stop button */
-    .live-grid[data-dash="brewing"] .instrument[data-ro="pressure"]{border-left:0}
-    .live-grid[data-dash="brewing"] .instrument[data-ro="temp"]{border-left:1px solid var(--gm-line)}
-    .live-grid[data-dash="brewing"] .instrument[data-ro="temp"]{order:4}
+  @media(max-width:700px){   /* a phone upright: temperature, pressure, flow, weight in the one row; the time is on the Stop button */
+    .live-grid[data-dash="brewing"] .instrument[data-ro="temp"]{border-left:0}
+    .live-grid[data-dash="brewing"] .instrument[data-ro="pressure"]{border-left:1px solid var(--gm-line)}
   }
   }

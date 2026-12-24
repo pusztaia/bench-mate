@@ -124,7 +124,7 @@ def record_flush(data_dir, rec, pid=None):
     """Keep one flush recovery (FlushWatch.on_flush) with the PID in effect, the newest FLUSHES_MAX."""
     if not isinstance(rec, dict) or not rec.get('started_at_utc'):
         return False
-    row = {k: rec.get(k) for k in ('started_at_utc', 'duration_s', 'target_c', 'pre_c', 'min_c', 'drop_c', 'recover_s', 'overshoot_c', 'hp_avg', 'hp_saturated_s')}
+    row = {k: rec.get(k) for k in ('started_at_utc', 'duration_s', 'target_c', 'pre_c', 'min_c', 'drop_c', 'recover_s', 'settle_s', 'overshoot_c', 'hp_avg', 'hp_saturated_s')}
     row['pid'] = _canon(pid) if pid else current_pid(data_dir)
     with _LOCK:
         rows = [r for r in load_flushes(data_dir) if r.get('started_at_utc') != row['started_at_utc']]

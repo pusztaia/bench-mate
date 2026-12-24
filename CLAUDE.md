@@ -40,6 +40,8 @@ python3 tests/test_pid_api.py         # /api/pid, /api/pid/shots, /api/pid/setti
 python3 tests/test_heatup.py          # HeatupWatch (overshoot, heater power, the 60 s rest window, curves) and ShotHeaterWatch
 python3 tests/test_pid_curves.py      # the raw heater/temperature/flow curves (data/pid-curves/) and /api/pid/curves
 python3 tests/test_pid_advice_api.py  # the PID AI opinion against a local Gemini mock
+python3 tests/test_flush_watch.py     # FlushWatch: the recovery after a flush or backflush (dip, time back, overshoot, heater) from simulated status streams, and data/flushes.json
+node tests/run-pid-flushes.mjs        # the Last 20 flushes card, the flush rules of the PID advice and the flushes in the AI summary; run-pid-heatups-card.mjs also covers comparing heat-ups
 python3 tests/test_pid_page.py        # the Diagnose PID section's static contract
 node tests/run-pid-sim.mjs            # the PID simulator's engine (boiler model, controller, scenarios, the recorded shot, the optimizer); test_pid_sim_page.py is its page contract
 node tests/run-pump-model.mjs         # the pump flow model's maths, the scale comparison, the history periods and the cards; test_pump_model.py is its route, history and watcher

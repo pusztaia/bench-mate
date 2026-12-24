@@ -22,7 +22,7 @@ get measured figures as JSON: current_pid (Kp,Ki,Kd,Kff the machine has now), he
 seconds at full power; rest = the 60 s of temperature ripple after it settled: sd, peak to peak p2p, signed mean_error, heater average) and
 the shots under the current PID (the temperature holding after the pump starts: mean_error, sd, max_drop under the target, recover_s,
 the heater figures, the water, the seconds since the previous shot). flushes (under the current PID) say how the boiler recovered after a flush or backflush
-(no shot): flush_s the flush's length, dip_c under the target, back_in_s seconds until it was within 1 °C of the target again, overshoot_c above the target
+(no shot): flush_s the flush's length, dip_c under the target, back_in_s seconds until it was first within 1 °C of the target again, settled_in_s until it was within 1 °C and stayed there (null when it overshot and had not settled), overshoot_c above the target
 afterwards, hp_saturated_s seconds at full power. Times are seconds ago. rule_advice is what a simple rule-based check
 already suggested, and observations are its measurements.
 

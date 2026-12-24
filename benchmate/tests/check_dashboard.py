@@ -43,6 +43,8 @@ with c.Rig() as rig, sync_playwright() as p:
         pg.goto(rig.url('index'))
         settle(pg)
         check(word() == 'Standby' and grid() == 'standby', f'{dev}: standby shows Standby (got {word()!r}, {grid()!r})')
+        order = lambda sel: pg.evaluate("(sel) => [...document.querySelectorAll(sel)].map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.top / 20), r.left, e.id || e.dataset.ro]; }).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2])", sel)
+        check(order('.instrument[data-ro]') == ['temp', 'pressure', 'flow', 'weight'] and order('.meters .meter') == ['heaterMeter', 'pumpMeter', 'puckMeter', 'waterMeter'], f'{dev}: the readouts are not in the one order in standby: {order(".instrument[data-ro]")} {order(".meters .meter")}')
         check('41.2' in pg.locator('#stateDetail').inner_text(), f'{dev}: the temperature is in the banner')
         sideways = h <= 520   # a phone sideways: the graphs come first, so the banner stays above them
         check(pg.locator('#tempStateWord').is_visible() and pg.locator('#stateBanner').is_visible() == sideways, f'{dev}: the state is in the gauge, a banner only where the gauges are below the graphs')
@@ -151,11 +153,12 @@ with c.Rig() as rig, sync_playwright() as p:
         check(pg.locator('.lane-pf #shotResistance').count() == 1 and pg.locator('.shot-strip #shotResistance').count() == 0, f'{dev}: the puck resistance is with the pressure and flow header, not in the Graphs head')
         check(pg.locator('#stateGrid').is_hidden(), f'{dev}: no machine facts while a shot runs and nothing is wrong')
         if dev == 'laptop':
-            check(abs(pr['y'] - fl['y']) < 2 and pr['x'] < fl['x'] and abs(we['y'] - te['y']) < 2 and we['x'] < te['x'] and we['y'] > pr['y'] + 40, f'{dev}: pressure | flow, then weight | temperature')
-        elif dev == 'ipad':
-            check(abs(pr['y'] - fl['y']) < 2 and abs(fl['y'] - we['y']) < 2 and te['y'] > pr['y'] + 40, f'{dev}: pressure, flow, weight in a row, then the temperature')
+            check(abs(te['y'] - pr['y']) < 2 and te['x'] < pr['x'] and abs(fl['y'] - we['y']) < 2 and fl['x'] < we['x'] and fl['y'] > te['y'] + 40, f'{dev}: temperature | pressure, then flow | weight')
         else:
-            check(all(abs(b['y'] - pr['y']) < 2 for b in (fl, we, te)) and pr['x'] < fl['x'] < we['x'] < te['x'], f'{dev}: pressure, flow, weight, temperature in one row')
+            check(all(abs(b['y'] - te['y']) < 2 for b in (pr, fl, we)) and te['x'] < pr['x'] < fl['x'] < we['x'], f'{dev}: temperature, pressure, flow, weight in one row (1.6.12)')
+        reading = lambda sel: pg.evaluate("(sel) => [...document.querySelectorAll(sel)].map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.top / 20), r.left, e.id || e.dataset.ro]; }).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2])", sel)
+        check(reading('.instrument[data-ro]') == ['temp', 'pressure', 'flow', 'weight'], f'{dev}: the big readouts read temperature, pressure, flow, weight while a shot runs: {reading(".instrument[data-ro]")}')
+        check(reading('.meters .meter') == ['heaterMeter', 'pumpMeter', 'puckMeter', 'waterMeter'], f'{dev}: the small meters read heater, pump, puck flow, water while a shot runs: {reading(".meters .meter")}')
         for name, bb in (('pressure', pr), ('flow', fl), ('weight', we), ('temperature', te)):
             check(bb is None or bb['x'] + bb['width'] <= w + 1, f'{dev}: the {name} readout stays inside the screen')
         if dev == 'laptop':   # during a shot the card holds six rows: still all of them

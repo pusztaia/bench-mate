@@ -50,7 +50,7 @@ export function pidContext({ pid, since, now, heatups, flushes, shots, observati
   // how the boiler recovered after the newest flushes and backflushes under the current PID (no times of day: seconds ago only)
   const flushed = (Array.isArray(flushes) ? flushes : []).filter(f => current && canonPid(f?.pid) === current)
     .sort((a, b) => (Date.parse(a.started_at_utc) || 0) - (Date.parse(b.started_at_utc) || 0)).slice(-MAX_FLUSHES)
-    .map(f => ({ ago_s: ago(f.started_at_utc, now), flush_s: num(f.duration_s), dip_c: num(f.drop_c), back_in_s: num(f.recover_s), overshoot_c: num(f.overshoot_c), hp_saturated_s: num(f.hp_saturated_s) }));
+    .map(f => ({ ago_s: ago(f.started_at_utc, now), flush_s: num(f.duration_s), dip_c: num(f.drop_c), back_in_s: num(f.recover_s), settled_in_s: num(f.settle_s), overshoot_c: num(f.overshoot_c), hp_saturated_s: num(f.hp_saturated_s) }));
   const out = { current_pid: current, pid_since_s: ago(since, now), heater_w: num(heaterW), pids: [...groups.values()], observations: (Array.isArray(observations) ? observations : []).map(String).slice(0, 12), flushes: flushed };
   if (advice && typeof advice === 'object') out.rule_advice = { status: advice.status ?? null, coefficient: advice.coefficient ?? null, direction: advice.direction ?? null, step_pct: num(advice.step_pct), value: num(advice.value), reason: String(advice.reason ?? '') };
   return out;

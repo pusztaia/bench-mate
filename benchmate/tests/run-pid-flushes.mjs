@@ -54,7 +54,7 @@ assert.equal(THRESHOLDS.minFlushes, 3);
 const now = Date.parse('2026-12-24T10:00:00Z');
 const ctx = pidContext({ pid: PID, since: '2026-12-01T00:00:00Z', now, heatups: [], flushes: [...many(15, i => flush({ started_at_utc: `2026-12-24T09:${String(i).padStart(2, '0')}:00Z` })), flush({ pid: '1,1,1,0' })], shots: [], observations: [] });
 assert.equal(ctx.flushes.length, MAX_FLUSHES);
-assert.deepEqual(Object.keys(ctx.flushes[0]).sort(), ['ago_s', 'back_in_s', 'dip_c', 'flush_s', 'hp_saturated_s', 'overshoot_c']);
+assert.deepEqual(Object.keys(ctx.flushes[0]).sort(), ['ago_s', 'back_in_s', 'dip_c', 'flush_s', 'hp_saturated_s', 'overshoot_c', 'settled_in_s']);
 assert.ok(!JSON.stringify(ctx.flushes).includes('2026-12-24'));
 assert.ok(ctx.flushes[0].ago_s > ctx.flushes[9].ago_s, 'oldest first');
 assert.deepEqual(pidContext({ pid: PID, now, heatups: [], shots: [] }).flushes, []);
