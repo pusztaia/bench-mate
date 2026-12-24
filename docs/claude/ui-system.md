@@ -48,3 +48,5 @@ V1.4.0's frontend shares one design system: `theme.css` (the only place colours 
 
 - **Polish pass (the owner asked for a UI review, 2026-12-24).** `theme.css` end block: drop-downs get an own chevron (`appearance:none`, a neutral SVG), buttons give way on press (`scale(.97)` with a spring curve, off under reduced motion), tables wider than their box show a soft edge (`.phaseTable`, `.flavourTable`, `.pid-table-wrap`); `--gm-warn-fill` (Start shot while the temperature is not stable) is now crema to ember, not yellow to pink; the round gauges' unit and target text is 13 px; the flavour radar's axis names are 19 (of the 760 wide viewBox); on the Beans cards a closed fold (`.folds>details`) is a framed chip.
 
+- **Top bar on a tablet (1.6.15).** From 761 to 1240 px the tabs have 8 px sides and no gap, and the bar's right end does not shrink: with the Telegram lamp lit (three lamps and the gear) the gear stayed on the screen only when the tabs gave room; `check_dashboard.py` lights the lamp and checks the gear on the iPad upright and sideways.
+

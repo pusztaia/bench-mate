@@ -75,6 +75,11 @@ with c.Rig() as rig, sync_playwright() as p:
         bb = pg.locator('#milkBrand + .cp-open').bounding_box()
         db_box = db.bounding_box()
         check(db_box['x'] + db_box['width'] <= pg.viewport_size['width'] and (db_box['y'] + db_box['height'] <= bb['y'] + 1 or db_box['x'] + db_box['width'] <= bb['x'] + 0.5), f'{dev}: the drink button is over the milk brand')
+        # 1.6.15: a chosen drink carries its name: the button grows with it, never over the heart beside it
+        pg.evaluate("document.querySelector('#milkRow .drink-open span').textContent = 'Flat white'")
+        db_box, fav = db.bounding_box(), pg.locator('#ntFav').bounding_box()
+        check(pg.evaluate("(e => e.scrollWidth <= e.clientWidth + 1)(document.querySelector('#milkRow .drink-open'))") and (db_box['x'] + db_box['width'] <= fav['x'] + 0.5 or fav['x'] + fav['width'] <= db_box['x'] + 0.5 or db_box['y'] + db_box['height'] <= fav['y'] + 1 or fav['y'] + fav['height'] <= db_box['y'] + 1), f'{dev}: the drink name runs over the heart')
+        pg.evaluate("document.querySelector('#milkRow .drink-open span').textContent = 'Drink'")
         db.click()
         rows = pg.locator('#cpSheet[open] .cp-row')
         check(rows.count() == 4 and 'No drink' in rows.nth(0).inner_text(), f'{dev}: the drink list has {rows.count()} rows')

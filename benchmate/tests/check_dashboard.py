@@ -46,6 +46,17 @@ with c.Rig() as rig, sync_playwright() as p:
         order = lambda sel: pg.evaluate("(sel) => [...document.querySelectorAll(sel)].map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.top / 20), r.left, e.id || e.dataset.ro]; }).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2])", sel)
         check(order('.instrument[data-ro]') == ['temp', 'pressure', 'flow', 'weight'] and order('.meters .meter') == ['heaterMeter', 'pumpMeter', 'puckMeter', 'waterMeter'], f'{dev}: the readouts are not in the one order in standby: {order(".instrument[data-ro]")} {order(".meters .meter")}')
         check('41.2' in pg.locator('#stateDetail').inner_text(), f'{dev}: the temperature is in the banner')
+        if dev != 'laptop':   # 1.6.15: with the Telegram lamp lit the top bar still ends on the screen (the gear was cut off on an iPad)
+            pg.evaluate("() => { const l = document.querySelector('.gm-lamp-telegram'); if (l) { l.hidden = false; l.dataset.state = 'on'; } }")
+            for vw, vh in ((w, h), (h, w)) if dev == 'ipad' else ((w, h),):
+                pg.set_viewport_size({'width': vw, 'height': vh})
+                pg.wait_for_timeout(400)
+                gear = pg.locator('#settingsBtn').bounding_box()
+                check(gear is None or gear['x'] + gear['width'] <= vw + 0.5, f'{dev} {vw}x{vh}: the settings gear is cut off by the screen')
+                check(pg.evaluate('document.documentElement.scrollWidth <= innerWidth + 0.5'), f'{dev} {vw}x{vh}: the top bar makes the page scroll sideways')
+            pg.set_viewport_size({'width': w, 'height': h})
+            pg.evaluate("() => { const l = document.querySelector('.gm-lamp-telegram'); if (l) l.hidden = true; }")
+            pg.wait_for_timeout(300)
         sideways = h <= 520   # a phone sideways: the graphs come first, so the banner stays above them
         check(pg.locator('#tempStateWord').is_visible() and pg.locator('#stateBanner').is_visible() == sideways, f'{dev}: the state is in the gauge, a banner only where the gauges are below the graphs')
         check(pg.locator('#liveDot').is_visible() and pg.locator('#statusLine').is_hidden(), f'{dev}: the live dot is in the gauge, no Live line')

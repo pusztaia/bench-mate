@@ -210,6 +210,14 @@ a.gm-lamp[href]{cursor:pointer;text-decoration:none}a.gm-lamp[href]:hover{border
   .gm-nav a[aria-current="page"]::after{left:10px;right:10px}
 }
 @media (min-width:761px) and (max-width:840px){.gm-nav a svg{display:none}}
+/* 1.6.15: with the Telegram lamp lit the bar has three lamps and the gear at the right: the tabs give back room so the gear stays on the screen (an iPad upright and sideways) */
+@media (min-width:761px) and (max-width:1240px){
+  .gm-bar-inner{gap:10px}
+  .gm-bar-end{gap:6px;flex:none}
+  .gm-nav{min-width:0;gap:0;flex:0 1 auto}
+  .gm-nav a{padding:0 8px;gap:6px;font-size:14px;min-width:44px;justify-content:center}
+  .gm-nav a[aria-current="page"]::after{left:8px;right:8px}
+}
 @media (max-width:379px){.gm-brand-name{display:none}}  /* the full name does not fit beside the lamps and the gear: the logo alone */
 
 /* the lamps' own tooltip (shell.js data-tip): at once on hover or keyboard focus, under the lamp */
