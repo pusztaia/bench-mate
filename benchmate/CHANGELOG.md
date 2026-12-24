@@ -2,6 +2,8 @@
 
 BenchMate, newest first: one paragraph per release, added in the release commit.
 
+Since 1.6.13 every confirmation window (switching the mode, deleting, restoring, updating the firmware, ...) has a new look: a round icon beside the title (the mode's own icon when you switch to Brew, Steam, Hot water or Standby; a bin for a delete, a warning sign for a warning), tinted amber or red when the question is a warning or a danger, a softly blurred background, a short rise-in and two equally wide buttons.
+
 Since 1.6.12 the Dashboard shows its readouts in one order in every view: Temperature, Pressure, Flow, Weight, then Heater, Pump, Puck flow, Water, and an upright iPad shows the four main ones in a single row during a shot. The *Last 20 flushes* card on Diagnose → PID now also tells when the temperature settled (*Settled*: within 1 °C of the target and staying there, empty when it overshot the band and had not settled in 2 minutes), not only when it first came back, and the PID advice uses it; a flush now counts from 3 s instead of 5 s.
 
 Since 1.6.11 the *Last 20 heat-ups* table on Diagnose → PID looks right again after the tick column was added: the time column keeps its left edge, and the cool-down mark sits beside the time button instead of over it.

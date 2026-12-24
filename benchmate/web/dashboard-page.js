@@ -346,7 +346,8 @@ wideScreen.addEventListener('change', placeModeBar);
 placeModeBar();
 
 async function switchMode(mode, label) {
-  if (!await gmConfirm({ title: `Switch to ${label}?`, warning: MODE_CONFIRM[mode], confirm: `Switch to ${label}` })) return;
+  const icon = /steam/i.test(label) ? 'mode-steam' : /water/i.test(label) ? 'mode-water' : /stand/i.test(label) ? 'mode-standby' : 'mode-brew';
+  if (!await gmConfirm({ title: `Switch to ${label}?`, icon, warning: MODE_CONFIRM[mode], confirm: `Switch to ${label}` })) return;
   const out = $('modeResult');
   state.modeBusy = true; renderModeBar(state.lastStatus);
   out.className = 'select-result mode-result'; out.textContent = `Switching to ${label}…`;

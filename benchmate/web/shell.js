@@ -53,7 +53,7 @@
 
 // gmConfirm({title, body, warning, confirm, cancel, danger}) -> Promise<boolean>: the app's own
 // confirmation dialog (every machine write and every delete asks through it). `body` paragraphs are
-// separated by a blank line; `extra` is trusted HTML (a small picture) under the body; `ready` makes the confirm button green; `warning` is shown highlighted; Esc or Cancel answer false.
+// separated by a blank line; `icon` names the badge symbol (default by tone); `extra` is trusted HTML (a small picture) under the body; `ready` makes the confirm button green; `warning` is shown highlighted; Esc or Cancel answer false.
 (function(){
   var dlg=null, done=null;
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -61,7 +61,7 @@
     dlg=document.createElement('dialog');
     dlg.className='gm-confirm';
     dlg.setAttribute('aria-labelledby','gmConfirmTitle');
-    dlg.innerHTML='<form method="dialog"><h2 class="gm-confirm-title" id="gmConfirmTitle"></h2><div class="gm-confirm-body"></div><div class="gm-confirm-extra" hidden></div>'
+    dlg.innerHTML='<form method="dialog"><div class="gm-confirm-head"><span class="gm-confirm-ico" aria-hidden="true"><svg class="gm-icon"><use href="icons/ui.svg#ask"/></svg></span><h2 class="gm-confirm-title" id="gmConfirmTitle"></h2></div><div class="gm-confirm-body"></div><div class="gm-confirm-extra" hidden></div>'
       +'<p class="gm-confirm-warn" hidden></p><div class="gm-confirm-actions">'
       +'<button class="gm-confirm-btn" value="cancel" data-cancel></button><button class="gm-confirm-btn primary" value="ok" data-ok></button></div></form>';
     document.body.appendChild(dlg);
@@ -74,6 +74,9 @@
     if(!dlg)build();
     if(done){var f=done;done=null;f(false);}
     dlg.querySelector('.gm-confirm-title').textContent=o.title||'Are you sure?';
+    // the round badge: `icon` is a symbol of icons/ui.svg; else a trash can for a danger, a warning sign for a warning, a question mark
+    dlg.querySelector('.gm-confirm-ico use').setAttribute('href','icons/ui.svg#'+(o.icon||(o.danger?'trash':o.warning?'warn':'ask')));
+    dlg.dataset.tone=o.danger?'danger':o.warning?'warn':'';
     dlg.querySelector('.gm-confirm-body').innerHTML=String(o.body||'').split(/\n{2,}/).filter(Boolean)
       .map(function(t){return '<p>'+esc(t)+'</p>';}).join('');
     var extra=dlg.querySelector('.gm-confirm-extra');

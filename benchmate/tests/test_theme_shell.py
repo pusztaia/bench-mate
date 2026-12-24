@@ -41,7 +41,7 @@ assert 'var(--gm-accent-strong)' in css.split(':where(.shell,.container) a:where
 # the Dashboard's mode question is only its title and two buttons (after 1.5.61): no address, no body; only Steam keeps a warning; an empty body takes no room
 dash = (WEB / 'dashboard-page.js').read_text(encoding='utf-8')
 switch = dash.split('async function switchMode')[1].split('const out =')[0]
-assert "title: `Switch to ${label}?`, warning: MODE_CONFIRM[mode]" in switch and 'body:' not in switch
+assert "title: `Switch to ${label}?`, icon, warning: MODE_CONFIRM[mode]" in switch and 'body:' not in switch
 assert re.search(r"const MODE_CONFIRM = \{\s*2: '", dash) and '.gm-confirm-body:empty{display:none}' in css
 # every text button is framed (after 1.5.63): no stylesheet takes the border of a ghost button away
 for f in WEB.rglob('*.css'):
