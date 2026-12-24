@@ -14,6 +14,7 @@ from playwright.sync_api import sync_playwright  # noqa: E402
 COLS = ['t_s', 'ct', 'tt', 'hp', 'pw', 'fl', 'pr']
 PID = '58.397,1.027,249.055,0.83'
 N = 25            # heat-ups kept: the card shows the newest 20
+COOL = 20        # the index of a cool-down (it carries the cool-down mark)
 NO_CURVE = 22     # the index of one of the newest 20 whose curve file is gone (pruned)
 failures = []
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else None
@@ -53,6 +54,8 @@ def seed(rig, n):
     for i in range(n):
         rows.append({'started_at_utc': started(i), 'finished_at_utc': started(i), 'mode': 'brew', 'target_c': 93.0, 'start_c': 25.0, 'peak_c': 93.8, 'overshoot_c': 0.8, 'settle_s': 40,
                      'total_s': 130, 'from_start': True, 'hp_avg': 40.0, 'hp_max': 100.0, 'hp_saturated_s': 90, 'rest': {'sd': 0.3, 'p2p': 1.2, 'mean_error': 0.1, 'hp_avg': 5.0, 'n': 60}, 'pid': PID})
+        if i == COOL:
+            rows[-1].update({'start_c': 97.0, 'overshoot_c': 0.0, 'settle_s': 0})   # a cool-down: a mark beside the time
         if i != NO_CURVE:
             (d / f'heatup-{started(i).replace("-", "").replace(":", "")}.json').write_text(json.dumps(curve(i)), encoding='utf-8')
     (data / 'heatups.json').write_text(json.dumps(rows), encoding='utf-8')
@@ -119,6 +122,14 @@ with c.Rig() as rig, sync_playwright() as p:
             pg.locator(f'#pidHeatups [data-heat="{started(NO_CURVE)}"]').click()
             check(pg.locator('#pidHeatups .pid-heat-curve').count() == 0, f'{tag}: a second press closes the curve')
             check(pg.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth') <= 1, f'{tag}: horizontal overflow')
+            # the Started column keeps its left edge and the cool-down mark does not touch the time button (1.6.10)
+            first = pg.evaluate("""() => { const b = document.querySelector('#pidHeatups tbody tr .pid-heat-btn').getBoundingClientRect(), c = document.querySelector('#pidHeatups tbody tr .pid-cmp-box').getBoundingClientRect();
+              const tag = document.querySelector('#pidHeatups .pid-when .pid-note'), t = tag && tag.getBoundingClientRect(), tb = tag && tag.previousElementSibling.getBoundingClientRect();
+              return { btnLeft: b.left, boxRight: c.right, gap: tag ? t.left - tb.right : null, tagTop: tag ? Math.abs((t.top + t.bottom) / 2 - (tb.top + tb.bottom) / 2) : null }; }""")
+            check(first['btnLeft'] - first['boxRight'] < 40, f'{tag}: the time button is far from its tick {first}')
+            check(first['gap'] is not None and first['gap'] >= 4 and first['tagTop'] < 6, f'{tag}: the cool-down mark touches the time button {first}')
+            if OUT:
+                pg.screenshot(path=str(OUT / f'pid-heatups-{dev.replace(" ", "-")}-{theme}.png'))
             # comparing (1.6.9): tick three, Compare draws them on one chart with a legend, a fifth cannot be ticked, Clear empties it
             boxes = pg.locator('#pidHeatups [data-cmp]')
             check(boxes.count() == 20 and pg.locator('#pidHeatups [data-cmp-open]').is_disabled(), f'{tag}: {boxes.count()} ticks, Compare locked before two are ticked')

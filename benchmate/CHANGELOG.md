@@ -2,6 +2,8 @@
 
 BenchMate, newest first: one paragraph per release, added in the release commit.
 
+Since 1.6.11 the *Last 20 heat-ups* table on Diagnose → PID looks right again after the tick column was added: the time column keeps its left edge, and the cool-down mark sits beside the time button instead of over it.
+
 Since 1.6.10 the heat-ups on Diagnose → PID can be compared: tick two to four rows of the *Last 20 heat-ups* card and press *Compare*, and their temperature (each with its target, dashed) and heater power are drawn on one chart, each from its own start, with a legend.
 
 Since 1.6.9 the drink of a shot in the Shot Viewer is chosen from a list instead of three round buttons: one *Drink* button opens the same kind of list as the milk brand (*No drink*, then each drink with its pictogram and the milk of two drinks at the right). BenchMate also keeps a log of how the boiler recovers after a flush or a backflush (the dip under the target, the seconds until it is back within 1 °C, the overshoot after it, the seconds at full power) in a new *Last 20 flushes* card on Diagnose → PID, and the PID advice and the *Ask AI* question use it: a strong overshoot after a flush suggests a lower Ki, a slow recovery says the heater is at its limit or suggests a higher Kp.
