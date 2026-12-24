@@ -29,8 +29,10 @@
   .rate-dot{flex:1 1 0;min-width:0;min-height:34px;padding:0;border:1px solid var(--gm-line);border-radius:var(--gm-radius-control);background:transparent;color:var(--gm-muted);font:600 13px var(--gm-font);cursor:pointer}
   .rate-fold summary b{color:var(--gm-text);font-weight:600}
   .rate-fold .rate{margin:8px 0 2px}
-  .folds{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:flex-start}   /* Taste details, Water, Details: three lines in one row; the one that is open takes the whole width */
+  .folds{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}   /* Taste details, Water, Details: three lines in one row; the one that is open takes the whole width */
   .folds>details[open]{flex:1 1 100%}
+  .folds>details:not([open]){border:1px solid var(--gm-line);border-radius:999px;padding:0 12px;background:var(--gm-sunken)}   /* 1.6.14: a closed fold is a chip, not a bare line */
+  .folds>details:not([open]):hover{border-color:var(--gm-line-strong)}
   .folds>details.water summary{width:auto}
   /* 1.5: the list layout: one row per coffee (the cards stay the default); on a phone each row is a small block */
   .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

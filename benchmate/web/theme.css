@@ -32,7 +32,7 @@
   --gm-accent-strong:#fbbf24;
   --gm-on-accent:#1c1108;
   --gm-accent-soft:rgba(245,158,11,.14);
-  --gm-warn-fill:linear-gradient(115deg,#fcd34d,#fb923c 55%,#f472b6);   /* the filled warning: Start shot while the temperature is not stable (a gradient cannot be a text or border colour) */
+  --gm-warn-fill:linear-gradient(115deg,#f9d9a0,#f0a64f 55%,#e2763a);   /* the filled warning: Start shot while the temperature is not stable (a gradient cannot be a text or border colour) */
   --gm-on-warn-fill:#14080a;
   --gm-aurora:radial-gradient(70% 55% at 10% 0%,rgba(245,158,11,.20),transparent 70%),radial-gradient(60% 50% at 100% 22%,rgba(251,146,60,.12),transparent 70%),radial-gradient(70% 50% at 55% 112%,rgba(244,114,182,.10),transparent 70%);   /* the page's soft amber glows (1.5.113); body::before */
   --gm-sheen:linear-gradient(160deg,rgba(245,158,11,.07),rgba(245,158,11,0) 55%);   /* the cards' faint gradient, over --gm-surface */
@@ -744,3 +744,15 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;min-height:1.3em}
 /* interface icons: <svg class="gm-icon"><use href="icons/ui.svg#name"/></svg>; 16 in a line of text, 20 on a button, 24 in navigation */
 .gm-icon{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .gm-icon-s{width:16px;height:16px}.gm-icon-l{width:24px;height:24px}
+
+/* ---------- 1.6.14 polish: the small things that make it feel current ---------- */
+/* a drop-down shows its chevron in the app's own style, not the system's */
+select:not([multiple]):not([size]){-webkit-appearance:none;appearance:none;padding-right:34px;background-repeat:no-repeat;background-position:right 12px center;background-size:12px 8px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%238a7a6e' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+/* a press gives way a little, then springs back */
+@media (prefers-reduced-motion:no-preference){
+  .btn,.gm-btn,.gm-confirm-btn,.mode-btn,.gm-seg button,.gm-tab{transition:transform .16s cubic-bezier(.3,1.5,.5,1),background-color .15s,border-color .15s,color .15s}
+  .btn:active:not(:disabled),.gm-btn:active,.gm-confirm-btn:active,.mode-btn:active,.gm-seg button:active,.gm-tab:active{transform:scale(.97)}
+}
+/* a table wider than its box: a soft edge says there is more at the right */
+.phaseTable,.flavourTable,.pid-table-wrap{background:linear-gradient(90deg,var(--gm-surface) 30%,transparent) left center/32px 100% no-repeat local,linear-gradient(270deg,var(--gm-surface) 30%,transparent) right center/32px 100% no-repeat local,linear-gradient(90deg,rgba(0,0,0,.14),transparent) left center/12px 100% no-repeat scroll,linear-gradient(270deg,rgba(0,0,0,.14),transparent) right center/12px 100% no-repeat scroll}

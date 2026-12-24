@@ -153,7 +153,7 @@ with c.Rig() as rig, sync_playwright() as p:
         check(pg.locator('.lane-pf #shotResistance').count() == 1 and pg.locator('.shot-strip #shotResistance').count() == 0, f'{dev}: the puck resistance is with the pressure and flow header, not in the Graphs head')
         check(pg.locator('#stateGrid').is_hidden(), f'{dev}: no machine facts while a shot runs and nothing is wrong')
         if dev == 'laptop':
-            check(abs(te['y'] - pr['y']) < 2 and te['x'] < pr['x'] and abs(fl['y'] - we['y']) < 2 and fl['x'] < we['x'] and fl['y'] > te['y'] + 40, f'{dev}: temperature | pressure, then flow | weight')
+            check(all(abs(b['y'] - pr['y']) < 2 for b in (fl, we)) and pr['x'] < fl['x'] < we['x'] and pr['y'] > te['y'] + 40 and te['width'] > 1.8 * pr['width'], f'{dev}: temperature across the card (1.6.14), pressure | flow | weight in one row under it')
         else:
             check(all(abs(b['y'] - te['y']) < 2 for b in (pr, fl, we)) and te['x'] < pr['x'] < fl['x'] < we['x'], f'{dev}: temperature, pressure, flow, weight in one row (1.6.12)')
         reading = lambda sel: pg.evaluate("(sel) => [...document.querySelectorAll(sel)].map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.top / 20), r.left, e.id || e.dataset.ro]; }).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2])", sel)
