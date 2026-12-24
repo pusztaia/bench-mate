@@ -2,6 +2,8 @@
 
 BenchMate, newest first: one paragraph per release, added in the release commit.
 
+Since 1.6.9 the drink of a shot in the Shot Viewer is chosen from a list instead of three round buttons: one *Drink* button opens the same kind of list as the milk brand (*No drink*, then each drink with its pictogram and the milk of two drinks at the right). BenchMate also keeps a log of how the boiler recovers after a flush or a backflush (the dip under the target, the seconds until it is back within 1 °C, the overshoot after it, the seconds at full power) in a new *Last 20 flushes* card on Diagnose → PID, and the PID advice and the *Ask AI* question use it: a strong overshoot after a flush suggests a lower Ki, a slow recovery says the heater is at its limit or suggests a higher Kp.
+
 Since 1.6.8 the container image is built with the newer versions of the GitHub actions it uses (login, QEMU, Buildx, build and push); nothing changes in the app.
 
 Since 1.6.7 every link to the machine (Diagnose head and Firmware card, Settings) looks exactly like the GaggiMate lamp in the top bar: the same rounded pill with the lamp dot and the logo.

@@ -5,6 +5,8 @@ Files under data/:
   pid-history.json  every PID value BenchMate has seen, oldest first: {pid, seen_at_utc, source}. A new line only when the value changed.
   shot-heater.json  the heater during each shot (ShotHeaterWatch): average, maximum, seconds at full power, the power at the coldest
                     moment, the coldest temperature; the last SHOT_HEATER_MAX kept.
+  flushes.json      how the boiler recovered after each flush or backflush (FlushWatch): the dip under the target, the seconds until it was back,
+                    the overshoot after it, the heater's work, and the PID in effect, the last FLUSHES_MAX kept.
   heatups.json      every heat-up that settled (HeatupWatch): target, start and peak temperature, overshoot, the time from the peak
                     to stable, the total time, and the PID in effect, oldest first, the last HEATUPS_MAX kept.
 
@@ -27,6 +29,7 @@ from common import keep_aside, utc_now, write_json
 HEATUPS_MAX = 500
 HISTORY_MAX = 500
 SHOT_HEATER_MAX = 200
+FLUSHES_MAX = 200
 SHOT_HEATER_MATCH_S = 90   # a heater record belongs to the shot whose time is within this of its start (two clocks)
 POLL_S = 60.0            # how often the machine's settings are read while BenchMate is connected
 HEATUP_BEFORE_S = 6 * 3600   # the heat-up shown with a shot: the last one that finished within this long before it
@@ -111,6 +114,23 @@ def save_settings(data_dir, body):
 
 def load_heatups(data_dir):
     return _read(data_dir / 'heatups.json')
+
+
+def load_flushes(data_dir):
+    return _read(data_dir / 'flushes.json')
+
+
+def record_flush(data_dir, rec, pid=None):
+    """Keep one flush recovery (FlushWatch.on_flush) with the PID in effect, the newest FLUSHES_MAX."""
+    if not isinstance(rec, dict) or not rec.get('started_at_utc'):
+        return False
+    row = {k: rec.get(k) for k in ('started_at_utc', 'duration_s', 'target_c', 'pre_c', 'min_c', 'drop_c', 'recover_s', 'overshoot_c', 'hp_avg', 'hp_saturated_s')}
+    row['pid'] = _canon(pid) if pid else current_pid(data_dir)
+    with _LOCK:
+        rows = [r for r in load_flushes(data_dir) if r.get('started_at_utc') != row['started_at_utc']]
+        rows.append(row)
+        _write(data_dir / 'flushes.json', rows[-FLUSHES_MAX:])
+    return True
 
 
 def record_pid(data_dir, pid, seen_at=None, source='settings'):
@@ -241,7 +261,7 @@ def for_shot(data_dir, when_iso):
 
 def overview(data_dir):
     """Everything collected, for an export or a later recommendation (GET /api/pid)."""
-    return {'history': load_history(data_dir), 'heatups': load_heatups(data_dir), 'shot_heater': load_shot_heater(data_dir)}
+    return {'history': load_history(data_dir), 'heatups': load_heatups(data_dir), 'shot_heater': load_shot_heater(data_dir), 'flushes': load_flushes(data_dir)}
 
 
 def read_machine_pid(host, timeout=4):

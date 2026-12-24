@@ -14,14 +14,16 @@ from common import write_json
 
 MAX_CONTEXT = 64 * 1024        # bytes: 20 heat-ups and 10 shots of figures are far below this
 MAX_OUTPUT_TOKENS = 8192       # the model's thinking counts too
-ALLOWED_TOP = ('current_pid', 'pid_since_s', 'heater_w', 'pids', 'observations', 'rule_advice')   # the page sends figures only: nothing else is accepted
+ALLOWED_TOP = ('current_pid', 'pid_since_s', 'heater_w', 'pids', 'observations', 'rule_advice', 'flushes')   # the page sends figures only: nothing else is accepted
 
 INSTRUCTION = """You advise on the PID controller of an espresso machine boiler (a GaggiMate: Kp, Ki, Kd and Kff, the feed-forward). You
 get measured figures as JSON: current_pid (Kp,Ki,Kd,Kff the machine has now), heater_w (the heater's watts, or null when not given) and, per PID value, the heat-ups (overshoot past the target in
 °C, seconds from the peak to stable, total seconds, whether it started from cold, the heater power hp in percent: average, maximum and the
 seconds at full power; rest = the 60 s of temperature ripple after it settled: sd, peak to peak p2p, signed mean_error, heater average) and
 the shots under the current PID (the temperature holding after the pump starts: mean_error, sd, max_drop under the target, recover_s,
-the heater figures, the water, the seconds since the previous shot). Times are seconds ago. rule_advice is what a simple rule-based check
+the heater figures, the water, the seconds since the previous shot). flushes (under the current PID) say how the boiler recovered after a flush or backflush
+(no shot): flush_s the flush's length, dip_c under the target, back_in_s seconds until it was within 1 °C of the target again, overshoot_c above the target
+afterwards, hp_saturated_s seconds at full power. Times are seconds ago. rule_advice is what a simple rule-based check
 already suggested, and observations are its measurements.
 
 How the controller works (use it): it updates once a second. Kp, Ki and Kd are in output units (0-1000 = the heater's on-time per second, so 10 units = 1 % duty)

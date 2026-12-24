@@ -1,4 +1,4 @@
-"""Link watchers for the Dashboard: HeatupWatch (overshoot and time to stable after a heat-up) and LiveHistory (the chart's last 5 minutes)."""
+"""Link watchers for the Dashboard: HeatupWatch (overshoot and time to stable after a heat-up), FlushWatch (the recovery after a flush) and LiveHistory (the chart's last 5 minutes)."""
 from __future__ import annotations
 
 import collections
@@ -388,6 +388,136 @@ class ShotHeaterWatch:
                 self.on_shot(record)
             except Exception as e:
                 log_failure('live-watch', e)   # a bonus: the machine is never affected
+
+
+class FlushWatch:
+    """How the boiler recovers after a flush or a backflush (tuning data): the dip under the target, the seconds until `ct` is back within
+    RECOVER_BAND_C of it, the overshoot in the OVERSHOOT_S after that, and the heater's work meanwhile. A link *watcher* on the one shared
+    status stream. A flush is a Brew process the firmware calls a utility one (`process.a == 1` and `process.u == 1`: the flush profile and the
+    backflush), so it is not a shot (ShotHeaterWatch and BrewEndSync skip it). One shorter than MIN_S is not kept. Interrupted (a shot, another
+    mode, a new target, a gap in the stream, no recovery within GIVE_UP_S, a new flush) before the temperature was back: not kept; interrupted
+    after it, the overshoot seen so far is kept. `on_flush(record)` gets {started_at_utc, duration_s, target_c, pre_c, min_c, drop_c,
+    recover_s, overshoot_c, hp_avg, hp_saturated_s}; the `hp_*` figures are None when the status carries no heater power."""
+
+    RECOVER_BAND_C = 1.0   # "back": within this of the target (the PID advice's rule)
+    OVERSHOOT_S = 120.0    # after it was back, the highest `ct` over the target is looked for this long
+    GIVE_UP_S = 300.0      # no recovery by then: the measurement is dropped
+    MIN_S = 5.0
+    TARGET_STEP_C = HeatupWatch.TARGET_STEP_C
+    HP_FULL = HeatupWatch.HP_FULL
+    GAP_S = HeatupWatch.GAP_S
+
+    def __init__(self, link=None):
+        self.link = link
+        self.lock = threading.Lock()
+        self.cur = None
+        self.gen = None
+        self.last_seen = None
+        self.idle_c = None      # the last temperature seen in Brew with no process running: what the flush starts from
+        self.skipping = False   # a flush already running when the stream (re)appeared: its start is not known
+        self.on_flush = None
+
+    def __call__(self, msg):
+        if msg.get('tp') != 'evt:status' or self.link is None:
+            return
+        with self.link.cond:
+            status, gen = dict(self.link.status), self.link.gen
+        self.observe(status, time.monotonic(), gen, utc_now())
+
+    @staticmethod
+    def _f(v):
+        try:
+            v = float(v)
+        except (TypeError, ValueError):
+            return None
+        return v if math.isfinite(v) else None
+
+    def observe(self, status, now, gen=None, wall=None):
+        done = None
+        with self.lock:
+            done = self._observe(status, now, gen, wall)
+        if done and self.on_flush:
+            try:
+                self.on_flush(done)
+            except Exception as e:
+                log_failure('live-watch', e)   # a bonus: the machine is never affected
+
+    def _observe(self, status, now, gen, wall):
+        ct, tt, hp = self._f(status.get('ct')), self._f(status.get('tt')), self._f(status.get('hp'))
+        process = status.get('process') if isinstance(status.get('process'), dict) else {}
+        brew = status.get('m') == 1
+        running = process.get('a') == 1
+        flush = brew and running and process.get('u') == 1
+        shot = running and process.get('u') != 1
+        fresh_link = gen != self.gen or self.last_seen is None or now - self.last_seen > self.GAP_S
+        self.gen, self.last_seen = gen, now
+        if fresh_link:
+            self.cur = None   # the stream stopped: what was running is not known any more
+            self.idle_c = None
+            self.skipping = flush
+        if ct is None or tt is None:
+            return None
+        cur = self.cur
+        if self.skipping:
+            self.skipping = flush
+            return None
+        if not brew or shot or (cur and abs(tt - cur['target_c']) >= self.TARGET_STEP_C):
+            self.cur = None
+            self.idle_c = None
+            return self._close(cur, now) if cur else None
+        if flush:
+            if cur is None or cur['flush_end'] is not None:   # a new flush (also one that began while the last one recovered)
+                pre = cur['pre_c'] if cur else self.idle_c
+                done = self._close(cur, now) if cur else None
+                self.cur = cur = {'started_at_utc': wall, 't0': now, 'target_c': tt, 'pre_c': pre, 'min_c': ct, 'flush_end': None,
+                                  'back_at': None, 'peak_c': None, 'hp_sum': 0.0, 'hp_t': 0.0, 'hp_full_s': 0.0, 'hp_last': None, 'now': now}
+                if done:
+                    return done
+            cur['duration_end'] = now
+        elif cur is None:
+            if not running:
+                self.idle_c = ct
+            return None
+        elif cur['flush_end'] is None:
+            cur['flush_end'] = now
+        cur['now'] = now
+        cur['min_c'] = min(cur['min_c'], ct)
+        if hp is not None:
+            if cur['hp_last'] is not None:
+                dt = max(0.0, now - cur['hp_last'])
+                cur['hp_sum'] += hp * dt
+                cur['hp_t'] += dt
+                if hp >= self.HP_FULL:
+                    cur['hp_full_s'] += dt
+            cur['hp_last'] = now
+        if cur['flush_end'] is None:
+            return None
+        if cur['back_at'] is None:
+            if ct >= tt - self.RECOVER_BAND_C:
+                cur['back_at'] = now
+            elif now - cur['flush_end'] > self.GIVE_UP_S:
+                self.cur = None
+                return None
+        if cur['back_at'] is not None:
+            cur['peak_c'] = ct if cur['peak_c'] is None else max(cur['peak_c'], ct)
+            if now - cur['back_at'] >= self.OVERSHOOT_S:
+                return self._close(cur, now)
+        return None
+
+    def _close(self, cur, now):
+        """The record of a measurement that ended (None when it was too short or the temperature never came back)."""
+        self.cur = None
+        flush_s = (cur.get('duration_end') or cur['t0']) - cur['t0']
+        if cur['back_at'] is None or flush_s < self.MIN_S:
+            return None
+        known = cur['hp_t'] > 0
+        return {'started_at_utc': cur['started_at_utc'], 'duration_s': round(flush_s, 1), 'target_c': round(cur['target_c'], 1),
+                'pre_c': round(cur['pre_c'], 1) if cur['pre_c'] is not None else None, 'min_c': round(cur['min_c'], 1),
+                'drop_c': round(max(0.0, cur['target_c'] - cur['min_c']), 1),
+                'recover_s': round(cur['back_at'] - cur['flush_end']),
+                'overshoot_c': round(max(0.0, (cur['peak_c'] or cur['target_c']) - cur['target_c']), 1),
+                'hp_avg': round(cur['hp_sum'] / cur['hp_t'], 1) if known else None,
+                'hp_saturated_s': round(cur['hp_full_s']) if known else None}
 
 
 class LiveHistory:

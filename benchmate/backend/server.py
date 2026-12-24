@@ -46,7 +46,7 @@ from generated_profiles import (
     delete_generated_profile, list_generated_profiles, rename_generated_profile, save_generated_profile,
 )
 from history_sync import BrewEndSync, list_archived_shots, load_archived_shot
-from live_watch import HeatupWatch, LiveHistory, ShotHeaterWatch
+from live_watch import FlushWatch, HeatupWatch, LiveHistory, ShotHeaterWatch
 import pid_advice
 import gm_proxy
 import link_events
@@ -665,6 +665,9 @@ def main():
     server.shot_heater.on_shot = lambda rec: (pid_log.record_shot_heater(server.data_dir, rec), pid_curves.save(server.data_dir, 'shot', rec['started_at_utc'], {
         'interval_s': rec['interval_s'], 'columns': rec['columns'], 'samples': rec['curve'], 'duration_s': rec['duration_s'],
         'pid': pid_log.current_pid(server.data_dir)}))   # the summary, and the raw curve (data/pid-curves/)
+    server.flush_watch = FlushWatch(machine_ws._LINK)   # the recovery after a flush or a backflush (tuning data)
+    machine_ws._LINK.watchers.append(server.flush_watch)
+    server.flush_watch.on_flush = lambda rec: pid_log.record_flush(server.data_dir, rec)
     server.live_history = LiveHistory(machine_ws._LINK)  # the chart's last 5 minutes, also while no page polls (Dashboard)
     machine_ws._LINK.watchers.append(server.live_history)
     machine_ws._LINK.keep_open()  # the watchers see the machine whether or not a page uses the link

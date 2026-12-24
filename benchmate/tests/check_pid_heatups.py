@@ -1,7 +1,7 @@
 """Developer script (not a test: run_all.py skips it): the "Last 20 heat-ups" card of Diagnose -> PID in a real browser, on an iPad in both orientations,
 against synthetic heat-ups and curves written into the temporary copy's own data folder (see capture_pages.py; the real machine, the Pi and data/ are never touched).
 
-    python tests/check_pid_heatups.py        # exit code 1 on a failure"""
+    python tests/check_pid_heatups.py [OUT_DIR]   # exit code 1 on a failure; a picture of the flushes card per size and theme into OUT_DIR"""
 import json
 import math
 import sys
@@ -16,6 +16,9 @@ PID = '58.397,1.027,249.055,0.83'
 N = 25            # heat-ups kept: the card shows the newest 20
 NO_CURVE = 22     # the index of one of the newest 20 whose curve file is gone (pruned)
 failures = []
+OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else None
+if OUT:
+    OUT.mkdir(parents=True, exist_ok=True)
 
 
 def check(cond, what):
@@ -53,6 +56,9 @@ def seed(rig, n):
         if i != NO_CURVE:
             (d / f'heatup-{started(i).replace("-", "").replace(":", "")}.json').write_text(json.dumps(curve(i)), encoding='utf-8')
     (data / 'heatups.json').write_text(json.dumps(rows), encoding='utf-8')
+    flushes = [{'started_at_utc': f'2026-12-24T09:{i:02d}:00Z', 'duration_s': 10.0, 'target_c': 93.0, 'pre_c': 93.0, 'min_c': 88.0, 'drop_c': 5.0, 'recover_s': 30 + i,
+                'overshoot_c': 0.4, 'hp_avg': 70.0, 'hp_saturated_s': 20, 'pid': PID} for i in range(n and 3)]   # three flushes when there are heat-ups, none otherwise
+    (data / 'flushes.json').write_text(json.dumps(flushes), encoding='utf-8')
     (data / 'pid-history.json').write_text(json.dumps([{'pid': PID, 'seen_at_utc': '2026-11-01T06:00:00Z', 'source': 'settings'}]), encoding='utf-8')
 
 
@@ -113,6 +119,18 @@ with c.Rig() as rig, sync_playwright() as p:
             pg.locator(f'#pidHeatups [data-heat="{started(NO_CURVE)}"]').click()
             check(pg.locator('#pidHeatups .pid-heat-curve').count() == 0, f'{tag}: a second press closes the curve')
             check(pg.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth') <= 1, f'{tag}: horizontal overflow')
+            # the flushes card (1.6.9): folded, three rows newest first, opens, survives a refresh, no overflow
+            fc = pg.locator('#pidFlushes')
+            check(fc.count() == 1 and fc.get_attribute('open') is None and 'Last 3 flushes' in fc.locator('summary').inner_text(), f'{tag}: the flushes card is there, folded')
+            pg.click('#pidFlushes > summary')
+            rows_ = pg.locator('#pidFlushes tbody tr')
+            check(rows_.count() == 3 and '5.0 °C' in rows_.first.inner_text() and '32 s' in rows_.first.inner_text(), f'{tag}: the flush rows {rows_.count()}')
+            pg.click('#pidReload')
+            pg.wait_for_selector('#pidFlushes')
+            check(pg.locator('#pidFlushes').get_attribute('open') is not None, f'{tag}: the flushes card stays open after a refresh')
+            if OUT:
+                pg.evaluate("document.getElementById('pidFlushes').scrollIntoView({block: 'center'})"); pg.wait_for_timeout(300); pg.screenshot(path=str(OUT / f'pid-flushes-{dev.replace(" ", "-")}-{theme}.png'))
+            check(pg.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth') <= 1, f'{tag}: horizontal overflow with the flushes card')
             check(not errors, f'{tag}: console errors {errors[:2]}')
             ctx.close()
             # nothing kept: one sentence, no table
@@ -121,6 +139,8 @@ with c.Rig() as rig, sync_playwright() as p:
             open_pid(pg)
             pg.click('#pidHeatups > summary')
             text = pg.locator('#pidHeatups').inner_text()
+            pg.click('#pidFlushes > summary')
+            check('No flush is kept yet' in pg.locator('#pidFlushes').inner_text() and pg.locator('#pidFlushes table').count() == 0, f'{tag}: no flushes: one sentence')
             check('No heat-up is kept yet' in text and pg.locator('#pidHeatups table').count() == 0, f'{tag}: empty: {text[:100]!r}')
             check(not errors, f'{tag}: console errors when empty {errors[:2]}')
             ctx.close()

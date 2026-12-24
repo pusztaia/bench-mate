@@ -58,10 +58,10 @@ function wireSearch(dlg) {
   };
 }
 
-/** A list in the same sheet: options are [{ value, label, line?, right? }]. */
+/** A list in the same sheet: options are [{ value, label, line?, right?, icon? }] (icon: ready markup, e.g. a pictogram). */
 export function pickOption(dlg, title, options, chosen, onPick) {
   dlg.innerHTML = `${head(title)}${searchBox(options.length, 'Search')}<div class="cp-list">${options.map(o => `<button type="button" class="cp-row" data-id="${esc(o.value)}" aria-pressed="${o.value === chosen}" data-find="${esc(o.label.toLowerCase())}">
-    <span><b>${esc(o.label)}</b>${o.line ? `<small>${esc(o.line)}</small>` : ''}</span><em>${esc(o.right || '')}</em>${tick(o.value === chosen)}</button>`).join('')}</div>`;
+    ${o.icon ? `<span class="cp-ico" aria-hidden="true">${o.icon}</span>` : ''}<span><b>${esc(o.label)}</b>${o.line ? `<small>${esc(o.line)}</small>` : ''}</span><em>${esc(o.right || '')}</em>${tick(o.value === chosen)}</button>`).join('')}</div>`;
   openSheet(dlg, onPick);
   wireSearch(dlg);
 }
@@ -87,7 +87,7 @@ export function shotFacts(rows, pick) {
 export const recentFirst = options => [...options].sort((a, b) => /** @type {any} */ (!!b.top) - /** @type {any} */ (!!a.top)
   || String(b.last || '').localeCompare(String(a.last || '')) || (a.top ? 0 : a.label.localeCompare(b.label)));
 
-const sheetDialog = () => document.getElementById('cpSheet')
+export const sheetDialog = () => document.getElementById('cpSheet')
   || document.body.appendChild(Object.assign(document.createElement('dialog'), { id: 'cpSheet', className: 'cp-sheet' }));
 
 /**

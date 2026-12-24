@@ -113,7 +113,7 @@ The gear in the top bar (a menu entry on a phone). Seven parts in four groups; s
 | `milk/<id>.json`, `milk-log.json`, `milk-settings.json`, `milk-logos.json` | Milk cartons, drinks, drink presets, logos. |
 | `equipment.json` | Grinders, baskets, puck screens, scales and which is in use. |
 | `cleaning.json`, `backflush-profile.json` | Backflush records and the guide's four values. |
-| `pid-history.json`, `pid-settings.json`, `heatups.json`, `shot-heater.json`, `pump-history.json`, `pid-curves/` | PID and pump data collected while the server runs. |
+| `pid-history.json`, `pid-settings.json`, `heatups.json`, `flushes.json`, `shot-heater.json`, `pump-history.json`, `pid-curves/` | PID and pump data collected while the server runs. |
 | `link-events.json` | The connection log. |
 | `machine-backups/` | The ZIPs of Diagnose → Backup (`machine-backup-*.zip`). |
 | `shot-numbering.json` | Shot numbering state. |

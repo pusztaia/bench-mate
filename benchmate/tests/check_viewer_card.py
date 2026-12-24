@@ -52,11 +52,11 @@ with c.Rig() as rig, sync_playwright() as p:
         check(m['coffee']['top'] >= m['title']['bottom'] - 1, f'{dev}: the coffee is not under the name')
         check(m['pid']['top'] > m['coffee']['bottom'] and abs(m['pid']['top'] - m['edit']['top']) < 12 and m['pid']['right'] <= m['edit']['left'], f'{dev}: the PID is not beside the edit pencil {m["pid"]}')
         check(m['stars']['top'] > m['coffee']['bottom'] and m['chart']['top'] >= m['card']['bottom'] - 1, f'{dev}: the rating row or the chart is out of place')
-        # the rating row (1.5.84): eight icons without a frame; on a phone one line, none over another
+        # the rating row (1.5.84): five icons without a frame; on a phone one line, none over another
         row = pg.evaluate(r"""() => [...document.querySelectorAll('#notesCard .nt-head button:not(.cp-open)')].filter(e => e.offsetWidth).map(e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e);
           return { id: e.id || e.dataset.drink || e.className, x: r.x, y: r.y + r.height / 2, w: r.width, h: r.height,
                    framed: parseFloat(s.borderTopWidth) > 0 && !/rgba\(.*, 0\)|transparent/.test(s.borderTopColor) && e.getAttribute('aria-pressed') !== 'true' }; })""")
-        check(len(row) == 8, f'{dev}: {len(row)} buttons in the rating row, want 8')
+        check(len(row) == 5, f'{dev}: {len(row)} buttons in the rating row, want 5')   # (the drink and the milk brand are list buttons, .cp-open)
         check(not [b['id'] for b in row if b['framed']], f'{dev}: framed buttons in the rating row {[b["id"] for b in row if b["framed"]]}')
         if size[0] < 761:
             line = sorted(row, key=lambda b: b['x'])
@@ -69,6 +69,21 @@ with c.Rig() as rig, sync_playwright() as p:
         check(m['titleSize'] <= 17, f'{dev}: the name is not smaller ({m["titleSize"]}px)')
         check(not m['noteFold'] and not m['notesLink'], f'{dev}: the rating row still folds or has a Notes link')
         check(pg.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), f'{dev}: scrolls sideways')
+        # the drink (1.6.9) is one button that opens a list: No drink, then the drinks with their pictogram and the milk of two at the right
+        db = pg.locator('#milkRow .drink-open')
+        check(db.count() == 1 and db.inner_text() == 'Drink' and db.bounding_box()['height'] >= 43.5, f'{dev}: the drink button {db.count()} {db.inner_text()!r}')
+        bb = pg.locator('#milkBrand + .cp-open').bounding_box()
+        db_box = db.bounding_box()
+        check(db_box['x'] + db_box['width'] <= pg.viewport_size['width'] and (db_box['y'] + db_box['height'] <= bb['y'] + 1 or db_box['x'] + db_box['width'] <= bb['x'] + 0.5), f'{dev}: the drink button is over the milk brand')
+        db.click()
+        rows = pg.locator('#cpSheet[open] .cp-row')
+        check(rows.count() == 4 and 'No drink' in rows.nth(0).inner_text(), f'{dev}: the drink list has {rows.count()} rows')
+        cap = pg.locator('#cpSheet[open] .cp-row[data-id="cappuccino"]')
+        check('Cappuccino' in cap.inner_text() and '240 ml' in cap.inner_text() and '2 × 120 ml' in cap.inner_text() and cap.locator('svg').count() == 1, f'{dev}: the cappuccino row {cap.inner_text()!r}')
+        if OUT:
+            OUT.mkdir(parents=True, exist_ok=True)
+            pg.screenshot(path=str(OUT / f'viewer-drink-{dev}.png'))
+        pg.locator('#cpSheet .cp-close').click()
         # the milk brand is chosen in the same sheet, with the milk left at the right
         pg.click('#milkBrand + .cp-open')
         milk = pg.locator('#cpSheet[open] .cp-row[data-id="Barista oat drink"]')

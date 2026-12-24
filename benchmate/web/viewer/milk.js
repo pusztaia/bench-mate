@@ -3,13 +3,13 @@
 // Kept here only, never written to the GaggiMate. One function posts and asks again on `needs_new_carton`.
 import { api, post } from '../util.js';
 import { esc, icon } from '../util.js';
-import { sheetSelect } from './coffee-picker.js';
+import { sheetSelect, sheetDialog, pickOption } from './coffee-picker.js';
 
 // the drinks as two-tone pictograms of icons/ui.svg (a cortado in its small glass, a cappuccino with its foam, a flat white with its latte-art heart; the
 // preset id is 'flat-white' or 'flatwhite'); other drinks get the first letter.
 const DRINKS = { cortado: 'cortado', cappuccino: 'cappuccino', 'flat-white': 'flat-white', flatwhite: 'flat-white' };
 export const drinkIcon = p => DRINKS[p.id] ? icon(DRINKS[p.id], 'gm-icon-l') : `<span aria-hidden="true">${esc(String(p.name)[0] ?? '?')}</span>`;
-const TITLE = (p, servings = 2) => `${servings} × ${p.name}: ${p.ml * servings} ml of milk. A shot is two drinks: tap one to take its milk (twice) from the inventory. Kept here only, not written to the GaggiMate.`;
+const TITLE = (p, servings = 2) => `${servings} × ${p.name}: ${p.ml * servings} ml of milk. A shot is two drinks: choose one to take its milk (twice) from the inventory. Kept here only, not written to the GaggiMate.`;
 
 /**
  * Post one drink for a shot ({ shot_id, shot_ts, drink, milk, ml }); when the milk would have to come from a sealed carton the server asks first,
@@ -48,7 +48,8 @@ export function createMilk(els, { ask, onChange, report }) {
     els.row.hidden = !entry || entry.row.local || !data;
     if (els.row.hidden) return;
     const now = current();
-    els.row.innerHTML = data.presets.map(p => `<button type="button" class="vw-icon drink" data-drink="${esc(p.id)}" aria-label="${esc(p.name)}" title="${esc(TITLE(p))}" aria-pressed="${now?.drink === p.id}">${drinkIcon(p)}</button>`).join('');
+    const chosen = data.presets.find(p => p.id === now?.drink);   // one button that opens the list (a shot is two drinks: the list says so)
+    els.row.innerHTML = `<button type="button" class="cp-open drink-open" data-noicon aria-haspopup="dialog" aria-label="Drink: ${esc(chosen?.name ?? 'none')}" title="${esc(chosen ? TITLE(chosen) : 'Choose the drink made from this shot: its milk is taken from the inventory (a shot is two drinks). Kept here only, not written to the GaggiMate.')}">${chosen ? drinkIcon(chosen) : ''}<span>${esc(chosen?.name ?? 'Drink')}</span></button>`;
     const keep = els.brand.value || now?.milk || '';
     els.brand.replaceChildren(new Option('Automatic', ''), ...data.brands.map(b => new Option(b, b)));
     els.brand.value = [...els.brand.options].some(o => o.value === keep) ? keep : '';
@@ -66,11 +67,13 @@ export function createMilk(els, { ask, onChange, report }) {
       onChange?.();
     } catch (err) { report?.(`Milk: ${err.message}`); }
   }
+  // the drink list: the same sheet as the milk brand, the milk of the two drinks at the right
   els.row.addEventListener('click', e => {
-    const b = e.target.closest('[data-drink]');
-    if (!b) return;
-    const now = current();
-    choose(now?.drink === b.dataset.drink ? null : b.dataset.drink);
+    if (!e.target.closest('.drink-open') || !state.data) return;
+    const have = current()?.drink ?? '';
+    const rows = [{ value: '', label: 'No drink', line: 'Nothing is taken from the milk' },
+      ...state.data.presets.map(p => ({ value: p.id, label: p.name, line: `2 × ${p.ml} ml of milk`, right: `${p.ml * 2} ml`, icon: drinkIcon(p) }))];
+    pickOption(sheetDialog(), 'Drink', rows, have, id => { if (id !== have) choose(id || null); });
   });
   els.brand.addEventListener('change', () => { const now = current(); if (now?.drink) choose(now.drink); });
 

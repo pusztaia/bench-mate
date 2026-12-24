@@ -6,6 +6,9 @@
 export const THRESHOLDS = {
   minHeatups: 3,        // fewer heat-ups under this PID: "not enough data yet"
   minShots: 3,          // fewer warm shots: the shot rules are skipped
+  minFlushes: 3,        // fewer flushes under this PID: the flush rules are skipped
+  flushOvershootC: 1.5, // median overshoot after a flush's recovery above this: lower Ki (the integral wound up while the heater ran flat out)
+  flushRecoverS: 60,    // median seconds back within 1 °C after a flush above this: the heater is at its limit, or Kp is too weak
   overshootC: 1.5,      // median overshoot above this: lower Kp
   settleS: 60,          // median settle (peak to stable) above this with a small overshoot: raise Kd
   rippleP2pC: 1.0,      // rest ripple (peak to peak) above this with the heater not saturated: lower Kp
@@ -44,7 +47,7 @@ const r2 = v => Math.round(v * 100) / 100;
 const NAME = { kp: 'Kp', ki: 'Ki', kd: 'Kd', kff: 'Kff' };
 
 /**
- * adviseFrom({ pid, heatups, shots }) -> { status: 'ok' | 'no_data' | 'saturated' | 'no_change', coefficient, direction, step_pct, reason, check,
+ * adviseFrom({ pid, heatups, flushes, shots }) -> { status: 'ok' | 'no_data' | 'saturated' | 'no_change', coefficient, direction, step_pct, reason, check,
  * observations, missing }.
  *   heatups: the stored rows (GET /api/pid): overshoot_c, settle_s, start_c, target_c, hp_*, rest { p2p, mean_error, hp_avg }, pid.
  *   shots: { pid, pid_changed, heater, figures } with figures from pid-figures.js (and figures.since_prev_s from sinceShots).
@@ -69,7 +72,7 @@ export const COOL_ABOVE_C = 1;
 export const isCoolDown = h => fin(h?.start_c) && fin(h?.target_c) && h.start_c > h.target_c + COOL_ABOVE_C;
 
 /** @param {any} [opts] */
-function rules({ pid, heatups, shots, heaterW } = {}) {
+function rules({ pid, heatups, flushes, shots, heaterW } = {}) {
   const T = THRESHOLDS, current = canonPid(pid);
   const kff = current ? Number(current.split(',')[3]) : 0;
   const watts = fin(heaterW) && heaterW > 0 ? heaterW : null;
@@ -114,6 +117,14 @@ function rules({ pid, heatups, shots, heaterW } = {}) {
   const recover = shotRules ? shotMed(s => s.figures.main.recover_s) : null;
   const shotError = shotRules ? shotMed(s => s.figures.main.mean_error) : null;
   if (drop !== null) observations.push(`Dip under the target ${r1(drop)} °C, back in ${recover === null ? '?' : Math.round(recover)} s (median of ${warmShots.length} shots).`);
+
+  // ---- flushes and backflushes under this PID: the boiler is cooled by cold water with no shot to blame, then climbs back (rules below, after the others)
+  const flushed = (Array.isArray(flushes) ? flushes : []).filter(same);
+  const flushRules = flushed.length >= T.minFlushes;
+  const flushMed = pick => (flushRules ? median(flushed.map(pick)) : null);
+  const fDip = flushMed(f => f.drop_c), fBack = flushMed(f => f.recover_s), fOver = flushMed(f => f.overshoot_c), fFull = flushMed(f => f.hp_saturated_s);
+  if (flushRules) observations.push(`After a flush the temperature dips ${fDip === null ? '?' : r1(fDip)} °C, is back in ${fBack === null ? '?' : Math.round(fBack)} s and overshoots ${fOver === null ? '?' : r1(fOver)} °C (median of ${flushed.length} flushes).`);
+  else if (flushed.length) observations.push(`Flush rules skipped: ${flushed.length} flush(es) under this PID (${T.minFlushes} needed).`);
 
   // ---- the rules, in the order of the spec table: the first that applies wins
   if (overshoot !== null && overshoot > T.overshootC) {
@@ -170,6 +181,22 @@ function rules({ pid, heatups, shots, heaterW } = {}) {
     return result({ coefficient: 'kff', direction: 'up', step_pct: step(Math.max(drop ?? 0, T.maxDropC), T.maxDropC), observations,
       reason: `The temperature dips ${r1(drop ?? 0)} °C when the pump starts and takes ${recover === null ? 'longer than the shot' : Math.round(recover) + ' s'} to come back (limits ${T.maxDropC} °C, ${T.recoverS} s): more feed-forward.`,
       check: `The dip in the next shots should be smaller.${full === null ? ' Heater power unknown for these shots (collected from the version that records it).' : ''}` });
+  }
+  // flushes last: a heat-up, rest or shot problem is dealt with first
+  if (fOver !== null && fOver > T.flushOvershootC) {
+    return result({ coefficient: 'ki', direction: 'down', step_pct: step(fOver, T.flushOvershootC), observations,
+      reason: `After a flush the temperature climbs back and then overshoots the target by ${r1(fOver)} °C (limit ${T.flushOvershootC} °C): the integral builds up while the heater runs flat out, so Ki is too strong.`,
+      check: 'After the next flush, the overshoot once the temperature is back should be smaller and the time to come back not much longer.' });
+  }
+  if (fBack !== null && fBack > T.flushRecoverS) {
+    if (fFull !== null && fFull >= T.saturatedS) {
+      return result({ status: 'saturated', observations,
+        reason: `After a flush the temperature takes ${Math.round(fBack)} s to come back (limit ${T.flushRecoverS} s), but the heater runs at full power for ${Math.round(fFull)} s of it: the heater is at its limit, the PID cannot help.`,
+        check: 'A shorter flush cools the boiler less; more PID gain will not make the heater stronger.' });
+    }
+    return result({ coefficient: 'kp', direction: 'up', step_pct: step(fBack, T.flushRecoverS), observations,
+      reason: `After a flush the temperature takes ${Math.round(fBack)} s to come back (limit ${T.flushRecoverS} s) and the heater is not at full power for long (${fFull === null ? '?' : Math.round(fFull)} s): the control reacts too weakly.`,
+      check: 'After the next flush, the time to come back should be shorter without a larger overshoot or more ripple at rest.' });
   }
   return result({ status: 'no_change', observations, reason: 'Nothing is out of range under the current PID: no change suggested.', check: 'Look again after a few more heat-ups and shots.' });
 }

@@ -48,7 +48,7 @@ with tempfile.TemporaryDirectory() as tmp:
     shot = pl.for_shot(d, '2026-11-05T09:30:00Z')
     assert shot['pid'] == '60,1.2,250,0' and shot['heatup']['settle_s'] == 75 and shot['values']['kp'] == 60.0, shot
     assert pl.for_shot(d, '2026-11-04T00:00:00Z')['assumed'] is True and pl.for_shot(d, '2026-11-04T00:00:00Z')['heatup'] is None
-    assert set(pl.overview(d)) == {'history', 'heatups', 'shot_heater'}
+    assert set(pl.overview(d)) == {'history', 'heatups', 'shot_heater', 'flushes'}
     # the rest ripple of a settled heat-up is added to its row (found by its start time)
     rest = {'started_at_utc': '2026-11-05T09:10:00Z', 'sd': 0.2, 'p2p': 0.9, 'mean_error': -0.1, 'hp_avg': 31.5, 'n': 118}
     assert pl.attach_rest(d, rest['started_at_utc'], rest)

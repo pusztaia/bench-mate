@@ -35,7 +35,7 @@ with tempfile.TemporaryDirectory() as tmp:
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     port = httpd.server_address[1]
     try:
-        assert get(port, '/api/pid') == {'history': [], 'heatups': [], 'shot_heater': []}
+        assert get(port, '/api/pid') == {'history': [], 'heatups': [], 'shot_heater': [], 'flushes': []}
         assert get(port, '/api/shots/shot-000257.json')['pid'] is None               # nothing collected yet: no PID on the shot
         pid_log.record_pid(data, '58.397,1.027,249.055,0.0', '2026-11-01T06:00:00Z')   # first seen after the shot was made
         early = get(port, '/api/shots/shot-000257.json')['pid']

@@ -82,7 +82,7 @@
   @media (pointer:coarse){
     .vw-tools select,.vw-form select,.vw-form input,.vw-form textarea,.legend-toggle,.chip,.vw-icon,.vw-seg button,.star,.nt-star,.nt-tools select{min-height:44px}
     .vw-icon,.star,.nt-star{min-width:44px}
-    .nt-stars .nt-star,.vw-rate .nt-fav,button.vw-icon.drink,.legend-toggle,#helpBtn,#ntEdit{min-width:44px;min-height:44px}   /* 1.5 phase 9: later single-class rules had made these 38-42 px wide */
+    .nt-stars .nt-star,.vw-rate .nt-fav,.legend-toggle,#helpBtn,#ntEdit{min-width:44px;min-height:44px}   /* 1.5 phase 9: later single-class rules had made these 38-42 px wide */
     .vw-rate .nt-head .pid-wrap .vw-icon{width:44px;min-height:44px}
   }
   /* the rating row is icons without a frame (1.5.84); the chosen drink keeps its fill */
@@ -115,14 +115,12 @@
   .nt-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-left:auto}
   .nt-tools select{min-height:38px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-control);background:var(--gm-surface);color:inherit;font:inherit;padding:4px 8px}
   .nt-drinks{display:inline-flex;gap:6px}
-  .vw-icon.drink{display:inline-flex;align-items:center;justify-content:center;min-width:34px;font-weight:700}
-  .vw-icon.drink svg{display:block}   /* small two-tone pictograms: a cortado, a cappuccino, a flat white */
-  .vw-icon.drink[aria-pressed="true"]{--ico-coffee:var(--gm-coffee-deep)}
+  .drink-open{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}   /* 1.6.9: the drink is one button that opens a list, its pictogram (a cortado, a cappuccino, a flat white) before the name */
+  .drink-open svg{display:block;flex:none}
   .nt-on-machine svg{flex:none;color:var(--gm-accent)}
   .nt-saved{order:10}
   .nt-saved-ico{display:inline-flex;align-items:center;gap:6px;min-height:1.6em;color:var(--gm-accent)}
   .nt-saved-ico svg,.nt-saved-ico img{flex:none}.nt-saved-ico img{width:24px;height:24px}
-  .vw-icon.drink[aria-pressed="true"]{background:var(--gm-accent);color:var(--gm-on-accent);border-color:var(--gm-accent)}
   .nt-body{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:8px}
   .nt-fact{display:grid;min-width:0}
   .nt-fact span{font-size:11.5px;color:var(--gm-faint)}

@@ -4,8 +4,8 @@
 // profile or phase names, ratings, notes, coffee, milk, shot ids, file names, dates, the machine's address. Pure functions, Node-tested.
 import { canonPid, isCoolDown } from './pid-advice.js';
 
-export const ALLOWED_TOP = ['current_pid', 'pid_since_s', 'heater_w', 'pids', 'observations', 'rule_advice'];
-export const MAX_HEATUPS = 20, MAX_SHOTS = 10;
+export const ALLOWED_TOP = ['current_pid', 'pid_since_s', 'heater_w', 'pids', 'observations', 'rule_advice', 'flushes'];
+export const MAX_HEATUPS = 20, MAX_SHOTS = 10, MAX_FLUSHES = 10;
 
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const num = v => (fin(v) ? v : null);
@@ -36,7 +36,7 @@ function shotFigures(s, now) {
  *   current `pid` without a PID change inside count; advice: the rule-based result. At most 20 heat-ups and 10 shots, the newest, oldest first.
  * @param {any} [opts]
  */
-export function pidContext({ pid, since, now, heatups, shots, observations, advice, heaterW } = {}) {
+export function pidContext({ pid, since, now, heatups, flushes, shots, observations, advice, heaterW } = {}) {
   const current = canonPid(pid);
   const groups = new Map();
   const group = key => { if (!groups.has(key)) groups.set(key, { pid: key, heatups: [], shots: [] }); return groups.get(key); };
@@ -47,7 +47,11 @@ export function pidContext({ pid, since, now, heatups, shots, observations, advi
   const mine = (Array.isArray(shots) ? shots : []).filter(s => current && canonPid(s?.pid) === current && !s.pid_changed)
     .sort((a, b) => (Date.parse(a.timestamp_iso_utc) || 0) - (Date.parse(b.timestamp_iso_utc) || 0)).slice(-MAX_SHOTS);
   for (const s of mine) group(current).shots.push(shotFigures(s, now));
-  const out = { current_pid: current, pid_since_s: ago(since, now), heater_w: num(heaterW), pids: [...groups.values()], observations: (Array.isArray(observations) ? observations : []).map(String).slice(0, 12) };
+  // how the boiler recovered after the newest flushes and backflushes under the current PID (no times of day: seconds ago only)
+  const flushed = (Array.isArray(flushes) ? flushes : []).filter(f => current && canonPid(f?.pid) === current)
+    .sort((a, b) => (Date.parse(a.started_at_utc) || 0) - (Date.parse(b.started_at_utc) || 0)).slice(-MAX_FLUSHES)
+    .map(f => ({ ago_s: ago(f.started_at_utc, now), flush_s: num(f.duration_s), dip_c: num(f.drop_c), back_in_s: num(f.recover_s), overshoot_c: num(f.overshoot_c), hp_saturated_s: num(f.hp_saturated_s) }));
+  const out = { current_pid: current, pid_since_s: ago(since, now), heater_w: num(heaterW), pids: [...groups.values()], observations: (Array.isArray(observations) ? observations : []).map(String).slice(0, 12), flushes: flushed };
   if (advice && typeof advice === 'object') out.rule_advice = { status: advice.status ?? null, coefficient: advice.coefficient ?? null, direction: advice.direction ?? null, step_pct: num(advice.step_pct), value: num(advice.value), reason: String(advice.reason ?? '') };
   return out;
 }

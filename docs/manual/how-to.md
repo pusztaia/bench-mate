@@ -79,7 +79,7 @@ Switching Standby / Brew / Steam / Hot water asks every time.
 1. **Inventory → Milk → New carton**: name, volume, best-before date, optional price; *How many* adds up to 24 identical cartons.
 2. Tap a drink (*Cortado* 50 ml, *Cappuccino* 85 ml by default; change them under *Edit drinks*, up to 8, or use *Other*). It takes milk from the open carton, then from the sealed carton that expires first.
 3. *Undo* takes a drink back; *Out of milk* closes a carton by hand.
-4. On a shot, the Viewer's *Milk drink* row tags it (a shot is a double, so two drinks of milk).
+4. On a shot, the Viewer's *Drink* button opens a list (*No drink*, *Cortado*, *Cappuccino*, …, each with the milk of two drinks) and tags the shot (a shot is a double, so two drinks of milk).
 
 Milk is never written to the machine. A carton can have a logo: *Choose a picture…* or *Find a picture* (with a website typed in the carton it reads that public page; otherwise the milk's name goes to Gemini).
 

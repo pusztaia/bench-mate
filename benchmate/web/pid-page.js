@@ -8,6 +8,7 @@ import { pidContext, contextKey } from './pid-context.js';
 import { summarize } from './pid-model.js';
 import { modelCardHtml } from './pid-model-card.js';
 import { heatupsCardHtml } from './pid-heatups-card.js';
+import { flushesCardHtml } from './pid-flushes-card.js';
 import { simCardHtml, mountSim } from './pid-sim-card.js';
 import { pumpCardHtml } from './pump-model-card.js';
 import { parseCoeffs } from './pump-model.js';
@@ -23,7 +24,7 @@ const day = iso => { const d = new Date(iso); return Number.isNaN(d.getTime()) ?
 const when = iso => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : d.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }); };
 
 
-const state = { overview: null, shots: [], norm: [], pump: { phase: 'idle', pump: null, error: '' }, normBy: new Map(), pumpHist: { open: false, phase: 'idle', rows: [], entries: null, loaded: 0, total: 0, error: '' }, advice: null, context: null, key: '', kept: null, asking: false, askError: '', settings: { heater_w: null }, wattsNote: '', model: { phase: 'idle', summary: null, error: '' }, heat: { open: false, selected: null, curves: new Map() } };
+const state = { overview: null, shots: [], norm: [], pump: { phase: 'idle', pump: null, error: '' }, normBy: new Map(), pumpHist: { open: false, phase: 'idle', rows: [], entries: null, loaded: 0, total: 0, error: '' }, advice: null, context: null, key: '', kept: null, asking: false, askError: '', settings: { heater_w: null }, wattsNote: '', model: { phase: 'idle', summary: null, error: '' }, heat: { open: false, selected: null, curves: new Map() }, flush: { open: false } };
 
 const pidLabel = pid => {
   const v = String(pid ?? '').split(',');
@@ -54,8 +55,8 @@ async function load() {
   try { state.pumpHist.rows = (await api('/api/pump/history')).rows || []; } catch { state.pumpHist.rows = []; }   // ... and its history (the read above notes a new value)
   const current = overview.history.length ? overview.history[overview.history.length - 1] : null;
   state.current = current;
-  state.advice = adviseFrom({ pid: current?.pid, heatups: overview.heatups, shots, heaterW: state.settings.heater_w });
-  state.context = pidContext({ pid: current?.pid, since: current?.seen_at_utc, now: Date.now(), heatups: overview.heatups, shots, observations: state.advice.observations, advice: state.advice, heaterW: state.settings.heater_w });
+  state.advice = adviseFrom({ pid: current?.pid, heatups: overview.heatups, flushes: overview.flushes, shots, heaterW: state.settings.heater_w });
+  state.context = pidContext({ pid: current?.pid, since: current?.seen_at_utc, now: Date.now(), heatups: overview.heatups, flushes: overview.flushes, shots, observations: state.advice.observations, advice: state.advice, heaterW: state.settings.heater_w });
   state.key = contextKey(state.context);
   try { state.kept = await api('/api/pid/advice'); } catch { state.kept = null; }
 }
@@ -131,6 +132,7 @@ function render() {
       ${rows ? `<div class="pid-table-wrap"><table class="pid-table"><thead><tr><th>PID</th><th>Heat-ups</th><th title="The median distance from the temperature a heat-up started at to its target: a small step settles quickly whatever the PID">Step</th><th>Overshoot</th><th>Settle</th><th title="Heat-ups that started below 50 °C">Cold starts</th><th>Cold overshoot</th><th>Cold settle</th><th>Rest ripple</th><th>Full power</th><th>Shots</th><th>Hold error</th></tr></thead><tbody>${rows}</tbody></table></div><p class="pid-note">Medians per PID value (the advice reads them the same way: a few odd heat-ups do not move them).</p>`
         : '<div class="empty">Nothing collected yet. Heat-ups, rest ripple and shot figures are kept while BenchMate is running.</div>'}
       ${heatupsBlock()}
+      ${flushesCardHtml({ flushes: state.overview.flushes, open: state.flush.open, when })}
       ${cur ? heaterRow() : ''}
       ${cur ? adviceCard() : ''}
       ${cur ? modelBlock() : ''}
@@ -143,6 +145,7 @@ function render() {
   mountSim(root, simCtx());
   bindPumpHistory();
   bindHeatups();
+  root.querySelector('#pidFlushes')?.addEventListener('toggle', e => { state.flush.open = /** @type {HTMLDetailsElement} */ (e.target).open; });
   root.querySelector('#pidAsk')?.addEventListener('click', ask);
   root.querySelector('#pidWattsSave')?.addEventListener('click', saveWatts);
 }
