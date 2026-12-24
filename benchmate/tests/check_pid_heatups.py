@@ -119,6 +119,28 @@ with c.Rig() as rig, sync_playwright() as p:
             pg.locator(f'#pidHeatups [data-heat="{started(NO_CURVE)}"]').click()
             check(pg.locator('#pidHeatups .pid-heat-curve').count() == 0, f'{tag}: a second press closes the curve')
             check(pg.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth') <= 1, f'{tag}: horizontal overflow')
+            # comparing (1.6.9): tick three, Compare draws them on one chart with a legend, a fifth cannot be ticked, Clear empties it
+            boxes = pg.locator('#pidHeatups [data-cmp]')
+            check(boxes.count() == 20 and pg.locator('#pidHeatups [data-cmp-open]').is_disabled(), f'{tag}: {boxes.count()} ticks, Compare locked before two are ticked')
+            for i in (0, 1, 3):   # (row 2 is the heat-up whose curve was pruned)
+                boxes.nth(i).check()
+            check(pg.locator('#pidHeatups [data-cmp-open]').inner_text().startswith('Compare (3)'), f'{tag}: the Compare button counts the ticks')
+            pg.locator('#pidHeatups [data-cmp-open]').click()
+            check(pg.locator('#pidCompare .pid-cmp-chart .meas').count() == 3 and pg.locator('#pidCompare .pid-cmp-chart .heater').count() == 3 and pg.locator('#pidCompare .pid-cmp-legend li').count() == 3, f'{tag}: the compare chart has three curves and a legend')
+            ch = pg.locator('#pidCompare .pid-cmp-chart').bounding_box()
+            check(ch['width'] > 250 and ch['x'] >= 0 and ch['x'] + ch['width'] <= size[0] + 1, f'{tag}: the compare chart does not fit {ch}')
+            colours = pg.evaluate("[...document.querySelectorAll('#pidCompare .pid-cmp-chart .meas')].map(p => getComputedStyle(p).stroke)")
+            check(len(set(colours)) == 3 and all(c.startswith('rgb') for c in colours), f'{tag}: three different series colours {colours}')
+            boxes.nth(2).check()   # the fourth, the one without a curve: named in the legend, not drawn
+            check('no curve kept' in pg.locator('#pidCompare .pid-cmp-legend').inner_text(), f'{tag}: the legend names the heat-up without a curve')
+            check(pg.locator('#pidHeatups [data-cmp]:not(:checked)[disabled]').count() == 16, f'{tag}: the other sixteen are locked at four')
+            check(pg.locator('#pidCompare .pid-cmp-chart .meas').count() == 3 and pg.locator('#pidCompare .pid-cmp-legend li').count() == 4, f'{tag}: three curves drawn, four in the legend')
+            if OUT:
+                pg.evaluate("document.getElementById('pidCompare').scrollIntoView({block: 'center'})"); pg.wait_for_timeout(300)
+                pg.screenshot(path=str(OUT / f'pid-compare-{dev.replace(" ", "-")}-{theme}.png'))
+            check(pg.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth') <= 1, f'{tag}: horizontal overflow with the comparison')
+            pg.locator('#pidHeatups [data-cmp-clear]').click()
+            check(pg.locator('#pidCompare').count() == 0 and pg.locator('#pidHeatups [data-cmp]:checked').count() == 0 and pg.locator('#pidHeatups [data-cmp]:disabled').count() == 0, f'{tag}: Clear empties the comparison')
             # the flushes card (1.6.9): folded, three rows newest first, opens, survives a refresh, no overflow
             fc = pg.locator('#pidFlushes')
             check(fc.count() == 1 and fc.get_attribute('open') is None and 'Last 3 flushes' in fc.locator('summary').inner_text(), f'{tag}: the flushes card is there, folded')

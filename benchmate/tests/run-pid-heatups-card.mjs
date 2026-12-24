@@ -1,7 +1,7 @@
 // The "Last 20 heat-ups" card (web/pid-heatups-card.js): the newest 20 first, one row each with the PID in effect, a row opens its curve (or says why
 // there is none), cool-downs show no overshoot, and nothing from the data reaches the page unescaped.
 import assert from 'node:assert/strict';
-import { heatupsCardHtml, curveSvg, pidShort, HEATUPS_SHOWN } from '../web/pid-heatups-card.js';
+import { heatupsCardHtml, curveSvg, compareSvg, pidShort, HEATUPS_SHOWN, COMPARE_MAX } from '../web/pid-heatups-card.js';
 
 const heat = (i, over = {}) => ({ started_at_utc: `2026-12-${String(1 + (i % 28)).padStart(2, '0')}T07:${String(i).padStart(2, '0')}:00Z`, target_c: 94, start_c: 25, overshoot_c: 0.8, settle_s: 40, total_s: 130,
   hp_saturated_s: 90, rest: { p2p: 1.4 }, pid: '58.397,1.027,249.055,0.83', ...over });
@@ -73,4 +73,39 @@ assert.equal(curveSvg({ columns: ['t_s', 'tt'], samples: [[0, 94], [1, 94]] }), 
 assert.equal(curveSvg(null), null);
 assert.equal(curveSvg({ samples: [[0, 25, 94, 100]] }), null);
 assert.ok(!/NaN/.test(curveSvg({ samples: [[0, 25, 94, 100], [0, 25, 94, 100]] })), 'a flat, zero-length curve does not divide by zero');
+
+// comparing (1.6.9): a tick per row, the bar, the chart of the ticked ones with a colour each, the legend, the limit of four
+html = heatupsCardHtml({ heatups: many, curves: new Map(), phase: 'done', when });
+assert.equal((html.match(/data-cmp="/g) || []).length, 20);
+assert.match(html, /data-cmp-open[^>]*disabled/);
+assert.ok(!html.includes('id="pidCompare"') && !html.includes('data-cmp-clear'));
+const ids = many.slice(-4).map(h => h.started_at_utc);
+const curves = new Map(many.slice(-4).map(h => [h.started_at_utc, curve(h)]));
+html = heatupsCardHtml({ heatups: many, curves, phase: 'done', when, compare: ids.slice(0, 2), comparing: true });
+assert.match(html, /id="pidCompare"/);
+assert.equal((html.match(/class="c\d meas"/g) || []).length, 2);
+assert.equal((html.match(/class="c\d target"/g) || []).length, 2);
+assert.equal((html.match(/class="c\d heater"/g) || []).length, 2);
+assert.equal((html.match(/class="pid-cmp-sw c\d"/g) || []).length, 2);
+assert.match(html, /data-cmp-clear/);
+assert.match(html, /aria-expanded="true"/);
+assert.ok(!/data-cmp="[^"]*"[^>]*disabled/.test(html), 'two ticked: nothing is locked');
+html = heatupsCardHtml({ heatups: many, curves, phase: 'done', when, compare: ids, comparing: true });
+assert.equal(COMPARE_MAX, 4);
+assert.equal((html.match(/class="c\d meas"/g) || []).length, 4);
+assert.equal((html.match(/data-cmp="[^"]*"(?![^>]*checked)[^>]*disabled/g) || []).length, 16, 'four ticked: the other sixteen are locked');
+// not comparing yet (one ticked, or the panel closed): no chart; the order of the legend is the order of the ticks
+assert.ok(!heatupsCardHtml({ heatups: many, curves, phase: 'done', when, compare: ids.slice(0, 1), comparing: true }).includes('id="pidCompare"'));
+assert.ok(!heatupsCardHtml({ heatups: many, curves, phase: 'done', when, compare: ids, comparing: false }).includes('id="pidCompare"'));
+html = heatupsCardHtml({ heatups: many, curves, phase: 'done', when, compare: [ids[1], ids[0]], comparing: true });
+assert.ok(html.indexOf('class="pid-cmp-sw c1"') < html.indexOf(`W:${ids[1].slice(5, 16)}`) && html.indexOf(`W:${ids[1].slice(5, 16)}`) < html.indexOf(`W:${ids[0].slice(5, 16)}`), 'tick order');
+// a ticked heat-up without a curve is named, the others are drawn; none drawable: the sentence
+const partial = new Map([[ids[0], curves.get(ids[0])]]);
+html = heatupsCardHtml({ heatups: many, curves: partial, phase: 'done', when, compare: ids.slice(0, 2), comparing: true });
+assert.equal((html.match(/class="c\d meas"/g) || []).length, 1);
+assert.match(html, /no curve kept/);
+html = heatupsCardHtml({ heatups: many, curves: new Map(), phase: 'done', when, compare: ids.slice(0, 2), comparing: true });
+assert.match(html, /None of the ticked heat-ups has a curve/);
+assert.equal(compareSvg([{ n: 1, rec: undefined }]), null);
+assert.ok(compareSvg([{ n: 1, rec: curve(many[0]) }, { n: 2, rec: curve(many[1], 121) }]).includes('120 s'), 'the axis is the longest one');
 console.log('PID heat-ups card test passed.');

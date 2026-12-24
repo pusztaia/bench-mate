@@ -7,7 +7,7 @@ import { adviseFrom, canonPid, coefficientName, isCoolDown } from './pid-advice.
 import { pidContext, contextKey } from './pid-context.js';
 import { summarize } from './pid-model.js';
 import { modelCardHtml } from './pid-model-card.js';
-import { heatupsCardHtml } from './pid-heatups-card.js';
+import { heatupsCardHtml, COMPARE_MAX } from './pid-heatups-card.js';
 import { flushesCardHtml } from './pid-flushes-card.js';
 import { simCardHtml, mountSim } from './pid-sim-card.js';
 import { pumpCardHtml } from './pump-model-card.js';
@@ -24,7 +24,7 @@ const day = iso => { const d = new Date(iso); return Number.isNaN(d.getTime()) ?
 const when = iso => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : d.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }); };
 
 
-const state = { overview: null, shots: [], norm: [], pump: { phase: 'idle', pump: null, error: '' }, normBy: new Map(), pumpHist: { open: false, phase: 'idle', rows: [], entries: null, loaded: 0, total: 0, error: '' }, advice: null, context: null, key: '', kept: null, asking: false, askError: '', settings: { heater_w: null }, wattsNote: '', model: { phase: 'idle', summary: null, error: '' }, heat: { open: false, selected: null, curves: new Map() }, flush: { open: false } };
+const state = { overview: null, shots: [], norm: [], pump: { phase: 'idle', pump: null, error: '' }, normBy: new Map(), pumpHist: { open: false, phase: 'idle', rows: [], entries: null, loaded: 0, total: 0, error: '' }, advice: null, context: null, key: '', kept: null, asking: false, askError: '', settings: { heater_w: null }, wattsNote: '', model: { phase: 'idle', summary: null, error: '' }, heat: { open: false, selected: null, curves: new Map(), compare: /** @type {string[]} */ ([]), comparing: false }, flush: { open: false } };
 
 const pidLabel = pid => {
   const v = String(pid ?? '').split(',');
@@ -159,7 +159,7 @@ function modelBlock() {
 
 // the last 20 heat-ups (the numbers are in the overview already; a row opens its curve, read with the model's curves when the section is opened)
 function heatupsBlock() {
-  return heatupsCardHtml({ heatups: state.overview.heatups, curves: state.heat.curves, phase: state.model.phase, error: state.model.error, open: state.heat.open, selected: state.heat.selected, when });
+  return heatupsCardHtml({ heatups: state.overview.heatups, curves: state.heat.curves, phase: state.model.phase, error: state.model.error, open: state.heat.open, selected: state.heat.selected, compare: state.heat.compare, comparing: state.heat.comparing, when });
 }
 function redrawHeatups() {
   const el = root.querySelector('#pidHeatups');
@@ -168,6 +168,14 @@ function redrawHeatups() {
 function bindHeatups() {
   const card = root.querySelector('#pidHeatups');
   card?.addEventListener('toggle', e => { state.heat.open = e.target.open; });
+  card?.querySelectorAll('[data-cmp]').forEach(box => box.addEventListener('change', () => {
+    const id = /** @type {HTMLInputElement} */ (box).dataset.cmp ?? '', on = /** @type {HTMLInputElement} */ (box).checked, now = state.heat.compare;
+    state.heat.compare = on ? [...now.filter(x => x !== id), id].slice(0, COMPARE_MAX) : now.filter(x => x !== id);
+    if (state.heat.compare.length < 2) state.heat.comparing = false;
+    redrawHeatups();
+  }));
+  card?.querySelector('[data-cmp-open]')?.addEventListener('click', () => { state.heat.comparing = !state.heat.comparing; redrawHeatups(); });
+  card?.querySelector('[data-cmp-clear]')?.addEventListener('click', () => { state.heat.compare = []; state.heat.comparing = false; redrawHeatups(); });
   card?.querySelectorAll('[data-heat]').forEach(b => b.addEventListener('click', () => { state.heat.selected = state.heat.selected === b.dataset.heat ? null : b.dataset.heat; redrawHeatups(); }));
 }
 

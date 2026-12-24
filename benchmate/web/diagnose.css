@@ -78,8 +78,29 @@
   .pid-heat-chart .target{stroke:var(--gm-line-strong);stroke-width:1.5;stroke-dasharray:5 4}
   .pid-heat-chart .heater{stroke:var(--gm-warn);stroke-width:1.5}
   .pid-heat-chart text{fill:var(--gm-muted);font-size:10px;font-family:var(--gm-font)}
+  /* comparing heat-ups (1.6.9): up to four curves on one chart, the categorical colours; a colour's target is dashed, its heater power the lower lines */
+  .pid-cmp-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:10px 0 0}
+  .pid-cmp-bar .pid-note{flex:1 1 220px;margin:0}
+  .pid-cmp-cell{width:1%;padding-right:0}
+  .pid-cmp-box{display:inline-grid;place-items:center;min-width:32px;min-height:32px;cursor:pointer}
+  .pid-cmp-box input{width:18px;height:18px;accent-color:var(--gm-accent)}
+  .pid-cmp-panel{margin-top:10px;padding:10px 12px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-item);background:var(--gm-sunken)}
+  .pid-cmp-chart{display:block;width:100%;max-width:640px;height:auto;margin:4px 0}
+  .pid-cmp-chart path{fill:none;stroke-width:2;stroke-linejoin:round}
+  .pid-cmp-chart .grid{stroke:var(--gm-line);stroke-width:1}
+  .pid-cmp-chart .target{stroke-width:1.5;stroke-dasharray:var(--gm-series-target-dash)}
+  .pid-cmp-chart .heater{stroke-width:1.5}
+  .pid-cmp-chart text{fill:var(--gm-muted);font-size:10px;font-family:var(--gm-font)}
+  .pid-cmp-chart .c1,.pid-cmp-sw.c1{stroke:var(--gm-cat-1);background:var(--gm-cat-1)}
+  .pid-cmp-chart .c2,.pid-cmp-sw.c2{stroke:var(--gm-cat-2);background:var(--gm-cat-2)}
+  .pid-cmp-chart .c3,.pid-cmp-sw.c3{stroke:var(--gm-cat-3);background:var(--gm-cat-3)}
+  .pid-cmp-chart .c4,.pid-cmp-sw.c4{stroke:var(--gm-cat-4);background:var(--gm-cat-4)}
+  .pid-cmp-legend{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+  .pid-cmp-legend li{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:14px}
+  .pid-cmp-legend span{color:var(--gm-muted)}
+  .pid-cmp-sw{display:inline-block;width:12px;height:12px;border-radius:3px;flex:none;align-self:center}
   @media (max-width:640px){.pid-heat .pid-table tbody th{position:static;box-shadow:none;max-width:none;min-width:0;white-space:nowrap}}
-  @media (pointer:coarse){.pid-heat-btn,.pid-heat>summary{min-height:44px}}
+  @media (pointer:coarse){.pid-heat-btn,.pid-heat>summary{min-height:44px}.pid-cmp-box{min-width:44px;min-height:44px}}
   .pid-model .pid-table-wrap{margin-top:10px}
   .pid-model .pid-table tbody th{background:var(--gm-sunken);box-shadow:none}   /* the first column sticks on a phone: in this card it is the card's own colour */
   @media (pointer:coarse){.pid-card .btn,.pid-heater input{min-height:44px}.pid-table th,.pid-table td{padding:12px}}
