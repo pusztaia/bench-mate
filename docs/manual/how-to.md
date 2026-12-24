@@ -22,6 +22,8 @@ Contents
 
 ## Rate a shot
 
+![The Viewer's top card: the star, heart and flask buttons, the drink button and the edit button](../screenshots/howto-rate-shot.png)
+
 1. **Shots → Viewer**, tap the shot (search by profile, coffee or `#id`; *Unrated* filters).
 2. Give 1–5 stars, choose the coffee from the library, and fill in what you know: ground coffee (dose), yield, taste balance, grind, tasting notes, the basket and puck screen used, a milk drink. A new shot starts with the coffee you used last.
 3. **Save** keeps it in BenchMate (`data/notes/<id>.json`). **Save & write to GaggiMate** asks first and also writes the note to the machine, merged into the machine's note.
@@ -39,6 +41,8 @@ Viewer → *Select* → tick up to 50 shots → *Rate selected*. Only the fields
 **Shots → Analysis**: tick *Compare* on two to four shots (a fifth is refused; once one is ticked, shots of other profiles are dimmed). You get one curve per shot on one time axis (pressure, pump flow, temperature or weight) and a table of whole-shot figures with the difference to the first. The ☆ at the end of a row pins a shot to the top of the list on every device. The address keeps the view, so a link can be shared or reloaded. Analysis never writes to the machine.
 
 ## Add a coffee and track its stock
+
+![The New bean window: the roaster page address, the JSON file and the coffee form](../screenshots/howto-add-coffee.png)
 
 1. **Inventory → Beans → New bean.**
 2. Paste the roaster's product page address and press *Read page* (or paste its text, or load a JSON file). Only empty fields are filled; check the draft. *Read with AI* is optional and needs an AI service.
@@ -67,6 +71,8 @@ All on **Profiles**, and every one asks first.
 - **Delete** removes a machine profile, but never the selected one and never the built-in flush and descale profiles.
 
 ## Start and stop a shot from the Dashboard
+
+![The confirmation window before a shot, with the Cancel and Start shot buttons](../screenshots/howto-start-shot.png)
 
 1. The machine must be on, in Brew mode, ready, with the profile you want selected, and no error-level warning (such as low water).
 2. Portafilter in, cup and scale in place. Press **Start shot**. The confirmation shows the profile's curve; the button is green while the temperature has been within ±0.5 °C of the target for 30 s.
@@ -97,9 +103,13 @@ Milk is never written to the machine. A carton can have a logo: *Choose a pictur
 
 ## Look at the PID
 
+![Diagnose, PID: the PID values, the last heat-ups and flushes, and the advice](../screenshots/howto-pid.png)
+
 Diagnose → *PID*: the values the machine has, how heat-ups and shots went under each, a rule-based suggestion, and *Ask AI* on request. Type your heater's watts and the *Kff* advice names the value (Kff = 1000 ÷ watts). The *PID simulator* is a teaching model: move Kp, Ki, Kd and Kff and watch a heat-up, a shot or one of your recorded shots. Nothing is written to the machine.
 
 ## Back up and restore
+
+![Diagnose, Backup: the Back up the GaggiMate now button](../screenshots/howto-backup.png)
 
 - **Full backup of BenchMate:** Settings → *Data*: a ZIP of everything under `data/` (never a key). Keep one before every update.
 - **The machine's own settings:** Diagnose → *Backup* saves the machine's profiles, settings and machine profiles. *Restore* lets you tick items one by one, then confirms; the Wi-Fi and the passwords are never saved or restored.
