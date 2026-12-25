@@ -59,8 +59,11 @@ with c.Rig() as rig, sync_playwright() as p:
             pg.wait_for_timeout(300)
         check(pg.locator('#tempStateWord').is_visible() and pg.locator('#stateBanner').is_hidden(), f'{dev}: the state is in the gauge, no banner')
         # 1.6.17: the last shot beside (under) the gauges, with its figures and chart; Live graphs and Last shot swap the panel; the others as tiles
+        pg.wait_for_selector('#showLast:not([hidden])', timeout=10000)
+        check(pg.locator('.history-card').is_visible() and pg.locator('#lastCard').is_hidden(), f'{dev}: the live graphs show first')
+        pg.locator('#showLast').click()
         pg.wait_for_selector('#lastChart svg', timeout=10000)
-        check(pg.locator('#lastCard').is_visible() and pg.locator('.history-card').is_hidden() and pg.locator('#lastHead .gm-fig').count() == 5, f'{dev}: the last shot shows while the machine is idle')
+        check(pg.locator('#lastCard').is_visible() and pg.locator('.history-card').is_hidden() and pg.locator('#lastHead .gm-fig').count() == 5, f'{dev}: Last shot shows the last shot')
         check('shot=' in pg.locator('#lastOpen').get_attribute('href') and pg.locator('#recentShots').is_visible() == (pg.locator('#recentShots .recent-tile').count() > 0), f'{dev}: a link to the shot; no empty row of recent shots')
         pg.locator('#showLive').click()
         check(pg.locator('.history-card').is_visible() and pg.locator('#lastCard').is_hidden() and pg.evaluate("document.activeElement.id") == 'showLast', f'{dev}: Live graphs shows the graphs')
@@ -93,7 +96,6 @@ with c.Rig() as rig, sync_playwright() as p:
             check(own.is_visible() and own.get_attribute('href') == href and pg.locator('#fwOwnUi').get_attribute('href') == href, f'{dev}: the Diagnose head and the Firmware card link to the same address with a lamp')
             pg.goto(rig.url('index'))
             settle(pg)
-            pg.locator('#showLive').click()
 
         if dev == 'laptop':   # the mode buttons top the gauge card, Start shot its foot, the top bar's lamps are icons only
             for width, height in ((w, h), (1100, h), (1180, 820), (1180, 760), (2560, 1440), (3840, 2160)):   # the last two: a 4K monitor at 150 % and at 100 %
@@ -203,6 +205,12 @@ with c.Rig() as rig, sync_playwright() as p:
         check(pg.locator('#postOpen').get_attribute('href').startswith('shot-viewer.html'), f'{dev}: a link to the Viewer')
         check(pg.locator('#postMilk').get_attribute('href') == 'milk.html#log', f'{dev}: a Log a drink link that only opens Milk')
         shot('4-post-shot')
+        pg.locator('#showLive').click()
+        pg.wait_for_timeout(300)
+        chart, card = pg.locator('#historyChart').bounding_box(), pg.locator('.history-card').bounding_box()
+        check(chart['y'] + chart['height'] <= card['y'] + card['height'] + 1, f'{dev}: with the finished shot card the graphs stay inside their card ({chart}, {card})')
+        pg.locator('#showLast').click()
+        pg.wait_for_timeout(300)
         foot, card = pg.locator('.last-foot').bounding_box(), pg.locator('#lastCard').bounding_box()
         check(foot['y'] + foot['height'] <= card['y'] + card['height'], f'{dev}: with the finished shot card the last shot keeps its buttons inside ({foot}, {card})')
         if dev == 'laptop':   # the card must not squeeze the gauge card: Start shot (sticky) covered the heat-up fact
@@ -223,13 +231,13 @@ with c.Rig() as rig, sync_playwright() as p:
         check(not [e for e in errors if 'Failed to load resource' not in e], f'{dev}: console errors: {errors[:2]}')
         ctx.close()
 
-    # a phone sideways (1.6.17): the readouts and the shot beside them are inside the screen together
+    # a phone sideways (1.6.17): the readouts and the graphs beside them are inside the screen together
     machine.state.update({'m': 1, 'ct': 93.0, 'tt': 93.0, 'process': None, 'sys': {'s': 'ready'}})
     pg = browser.new_context(viewport={'width': 956, 'height': 440}, is_mobile=True, has_touch=True).new_page()
     pg.goto(rig.url('index'))
     settle(pg)
-    boxes = [pg.locator(q).bounding_box() for q in ('.instruments', '#lastCard')]
-    check(boxes[0]['x'] + boxes[0]['width'] <= boxes[1]['x'] and all(b['y'] + b['height'] <= 441 for b in boxes) and pg.locator('#tempStateWord').is_visible(), f'sideways phone: readouts and last shot side by side in one screen {boxes}')
+    boxes = [pg.locator(q).bounding_box() for q in ('.instruments', '.history-card')]
+    check(boxes[0]['x'] + boxes[0]['width'] <= boxes[1]['x'] and all(b['y'] + b['height'] <= 441 for b in boxes) and pg.locator('#tempStateWord').is_visible(), f'sideways phone: readouts and graphs side by side in one screen {boxes}')
     browser.close()
 print('\n'.join(failures) if failures else 'the Dashboard states work on the phone, the iPad and the laptop')
 sys.exit(1 if failures else 0)

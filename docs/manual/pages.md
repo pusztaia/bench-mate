@@ -44,10 +44,10 @@ The machine, live. The page is kept up to date by a stream from the server; it w
 
 **Last shot**
 
-- While no shot runs, the panel beside the gauges shows your last shot: its score, time, yield, ratio and grind, its chart, and the change to try next. *Open shot* opens it in the Viewer. *Live graphs* shows the graphs instead, *Last shot* brings it back.
+- While no shot runs, *Last shot* on the graphs shows your last shot in their place: its score, time, yield, ratio and grind, its chart, and the change to try next. *Open shot* opens it in the Viewer. *Live graphs* brings the graphs back.
 - **Recent shots** under it: the shape of the shots before, with their time and score; a click opens one.
 
-**Graphs** (always shown while a shot runs)
+**Graphs** (what the page opens with, and always shown while a shot runs)
 
 - The last five minutes of all four values, with targets dashed and shot phases shaded. The legend turns a line on or off. The server keeps this history, so it is there when you open the page, even if you were on another page.
 - While a shot runs the chart shows only that shot, with its phase, the time left and the puck resistance.
@@ -64,7 +64,7 @@ The machine, live. The page is kept up to date by a stream from the server; it w
 
 **Profiles on GaggiMate:** the machine's profiles with the selected one marked. A click shows the pressure/flow curve by phase, the phase table and the profile checker. *Select on GaggiMate* (confirmed) makes it the active profile; it never starts a brew. *Refresh from GaggiMate* re-reads the list.
 
-**On a phone upright:** a compact first screen with the mode buttons and *Start shot* in a dock at the bottom, the gauges, and the last shot under them; while a shot runs the graphs are there instead. **Sideways** the numbers stand beside the shot or the graphs, in one screen.
+**On a phone upright:** a compact first screen with the mode buttons and *Start shot* in a dock at the bottom, the gauges, and the graphs under them (*Last shot* swaps them). **Sideways** the numbers stand beside the shot or the graphs, in one screen.
 
 ## Shots → Viewer
 

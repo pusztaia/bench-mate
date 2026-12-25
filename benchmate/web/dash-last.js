@@ -25,7 +25,7 @@ export const recentHtml = rows => rows.map(r => `<a class="recent-tile" href="sh
 
 /** els: { head, chart, next, open, recent }; onLoad(hasShot) after each load. Returns { load() }. */
 export function createLastShot(els, { onLoad }) {
-  let loaded = false, shot = null, shownKey = '', cursor = NaN, main = null, frame = 0;
+  let shot = null, shownKey = '', cursor = NaN, main = null, frame = 0;
 
   function draw() {
     const width = Math.round(els.chart.clientWidth), height = Math.round(els.chart.clientHeight);
@@ -56,9 +56,8 @@ export function createLastShot(els, { onLoad }) {
 
   async function load() {
     let rows;
-    try { rows = newestShots(await api('/api/shots')); } catch { if (!loaded) onLoad(false); return; }   // the server is away: what is shown stays
+    try { rows = newestShots(await api('/api/shots')); } catch { return; }   // the server is away: what is shown stays
     const row = rows[0];
-    loaded = !!row;
     if (!row) { onLoad(false); return; }
     const show = () => { els.head.innerHTML = lastHeadHtml(row); els.recent.innerHTML = recentHtml(rows.slice(1, RECENT + 1)); };
     show();

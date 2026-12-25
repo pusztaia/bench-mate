@@ -608,14 +608,14 @@ function renderHistoryChart() { historyChart?.render(); }
 historyChart = createTimeSeries({ host: $('historyChart'), lanes: LANES, getPoints: () => state.history, getWindow: focusWindow, onRange: text => { $('historyRange').textContent = text; } });
 
 // The panel beside the gauges: the last recorded shot, or the live graphs (one press between them; a running shot always shows the graphs: dashboard.css). No shot yet: the graphs.
-let hasLast = true, wantLive = false;   // the last shot's place is kept while it loads, so the panel does not change under the eye
+let hasLast = false, wantLast = false;   // the live graphs unless Last shot was pressed (the owner's choice)
 function placePanel() {
-  $('liveGrid').dataset.view = hasLast && !wantLive ? 'last' : 'live';
+  $('liveGrid').dataset.view = hasLast && wantLast ? 'last' : 'live';
   $('showLast').hidden = !hasLast;
 }
 const lastShot = createLastShot({ head: $('lastHead'), chart: $('lastChart'), next: $('lastNext'), open: $('lastOpen'), recent: $('recentShots') }, { onLoad: has => { hasLast = has; placePanel(); } });
-$('showLive').addEventListener('click', () => { wantLive = true; placePanel(); $('showLast').focus({ preventScroll: true }); });
-$('showLast').addEventListener('click', () => { wantLive = false; placePanel(); $('showLive').focus({ preventScroll: true }); });
+$('showLive').addEventListener('click', () => { wantLast = false; placePanel(); $('showLast').focus({ preventScroll: true }); });
+$('showLast').addEventListener('click', () => { wantLast = true; placePanel(); $('showLive').focus({ preventScroll: true }); });
 lastShot.load();
 
 // The gauges and the chart fill the window below the controls (tablets: no scrolling to see them);

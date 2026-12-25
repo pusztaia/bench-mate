@@ -41,7 +41,6 @@ with c.Rig() as rig, sync_playwright() as p:
         pg.on('console', lambda m: errors.append(m.text) if m.type == 'error' and 'Failed to load resource' not in m.text else None)
         pg.route('**/api/live/history', lambda route: route.fulfill(status=200, content_type='application/json', body=json.dumps(history())))
         pg.goto(rig.url('index'))
-        pg.locator('#showLive').click()   # idle, the last shot stands there first (1.6.17)
         pg.wait_for_selector('#plot-pf path', timeout=15000)
         pg.wait_for_timeout(1500)
         check(pg.locator('.lane-plot').count() == 3 and all(pg.locator(f'#plot-{i} path').count() >= 1 for i in ('pf', 'temp', 'w')), f'{dev}: every lane draws')
