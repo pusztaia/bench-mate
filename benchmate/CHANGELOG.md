@@ -2,6 +2,8 @@
 
 BenchMate, newest first: one paragraph per release, added in the release commit.
 
+Since 1.6.16 the PID advice notices a boiler that keeps swinging after flushes: when at least half of the kept flushes left the 1 °C band again and did not settle within two minutes (the *Settled* column shows a dash), it suggests a lower Kp, and says how many flushes did not settle.
+
 Since 1.6.15 two layout slips are fixed: on a phone the Shot Viewer's *Drink* button is as wide as the drink's name, so the name no longer runs over the heart beside it, and on an iPad (upright and sideways) the settings gear in the top bar stays on the screen when the Telegram lamp is lit.
 
 Since 1.6.14 the look is refreshed: on a laptop the Dashboard's temperature is a large ring across the readout card with pressure, flow and weight in a row under it, the readouts' unit and target text is larger, *Start shot* while the temperature settles is crema to ember instead of yellow to pink, drop-down lists have their own arrow, buttons give way a little when pressed, the flavour radar's axis names are readable, wide tables show a soft edge where they scroll, and the folds on the Beans cards are chips. The pictures in the README and the how-to are made again.

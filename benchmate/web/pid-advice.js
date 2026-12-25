@@ -8,6 +8,7 @@ export const THRESHOLDS = {
   minShots: 3,          // fewer warm shots: the shot rules are skipped
   minFlushes: 3,        // fewer flushes under this PID: the flush rules are skipped
   flushOvershootC: 1.5, // median overshoot after a flush's recovery above this: lower Ki (the integral wound up while the heater ran flat out)
+  flushUnsettled: 0.5,  // this share of the flushes (settle_s present but empty) never stayed within 1 °C of the target in the 2 minutes after: a sustained swing, lower Kp
   flushRecoverS: 60,    // median seconds back within 1 °C after a flush above this: the heater is at its limit, or Kp is too weak
   overshootC: 1.5,      // median overshoot above this: lower Kp
   settleS: 60,          // median settle (peak to stable) above this with a small overshoot: raise Kd
@@ -122,9 +123,11 @@ function rules({ pid, heatups, flushes, shots, heaterW } = {}) {
   const flushed = (Array.isArray(flushes) ? flushes : []).filter(same);
   const flushRules = flushed.length >= T.minFlushes;
   const flushMed = pick => (flushRules ? median(flushed.map(pick)) : null);
-  const fDip = flushMed(f => f.drop_c), fBack = flushMed(f => f.settle_s ?? f.recover_s), fOver = flushMed(f => f.overshoot_c), fFull = flushMed(f => f.hp_saturated_s);
+  const fDip = flushMed(f => f.drop_c), fBack = flushMed(f => (f.settle_s === undefined ? f.recover_s : f.settle_s)), fOver = flushMed(f => f.overshoot_c), fFull = flushMed(f => f.hp_saturated_s);
   if (flushRules) observations.push(`After a flush the temperature dips ${fDip === null ? '?' : r1(fDip)} °C, is back in ${fBack === null ? '?' : Math.round(fBack)} s and overshoots ${fOver === null ? '?' : r1(fOver)} °C (median of ${flushed.length} flushes).`);
   else if (flushed.length) observations.push(`Flush rules skipped: ${flushed.length} flush(es) under this PID (${T.minFlushes} needed).`);
+  const fUnsettled = flushRules ? flushed.filter(f => f.settle_s === null).length / flushed.length : 0;   // an old record has no settle_s at all (undefined): it does not count
+  if (fUnsettled > 0) observations.push(`${Math.round(fUnsettled * flushed.length)} of ${flushed.length} flushes did not stay within 1 °C of the target in the 2 minutes after the temperature was back.`);
 
   // ---- the rules, in the order of the spec table: the first that applies wins
   if (overshoot !== null && overshoot > T.overshootC) {
@@ -187,6 +190,11 @@ function rules({ pid, heatups, flushes, shots, heaterW } = {}) {
     return result({ coefficient: 'ki', direction: 'down', step_pct: step(fOver, T.flushOvershootC), observations,
       reason: `After a flush the temperature climbs back and then overshoots the target by ${r1(fOver)} °C (limit ${T.flushOvershootC} °C): the integral builds up while the heater runs flat out, so Ki is too strong.`,
       check: 'After the next flush, the overshoot once the temperature is back should be smaller and the time to come back not much longer.' });
+  }
+  if (fUnsettled >= T.flushUnsettled) {
+    return result({ coefficient: 'kp', direction: 'down', step_pct: step(fUnsettled, T.flushUnsettled), observations,
+      reason: `After a flush the temperature does not settle: in ${Math.round(fUnsettled * flushed.length)} of ${flushed.length} flushes it left the 1 °C band again and kept swinging for the 2 minutes watched. A swing that does not die out means the control is too strong for the cooled boiler: Kp is too strong.`,
+      check: 'After the next flush, the temperature should stay within 1 °C of the target (a number in the Settled column of the flushes card, not a dash).' });
   }
   if (fBack !== null && fBack > T.flushRecoverS) {
     if (fFull !== null && fFull >= T.saturatedS) {

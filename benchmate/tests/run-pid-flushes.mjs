@@ -60,3 +60,13 @@ assert.ok(ctx.flushes[0].ago_s > ctx.flushes[9].ago_s, 'oldest first');
 assert.deepEqual(pidContext({ pid: PID, now, heatups: [], shots: [] }).flushes, []);
 
 console.log('pid flushes ok');
+
+// 1.6.15+: flushes that never stayed within 1 °C afterwards (settle_s present but null) are a sustained swing: lower Kp; old records (no settle_s) do not count
+a = adviseFrom(base({ flushes: many(4, () => flush({ settle_s: null, overshoot_c: 1.0 })) }));
+assert.equal(a.coefficient, 'kp'); assert.equal(a.direction, 'down');
+assert.ok(/does not settle/.test(a.reason) && a.observations.some(o => /4 of 4 flushes did not stay within 1 °C/.test(o)), a.reason);
+a = adviseFrom(base({ flushes: [flush({ settle_s: null }), flush({ settle_s: 40 }), flush({ settle_s: 45 }), flush({ settle_s: 38 })] }));
+assert.equal(a.status, 'no_change');   // one in four: not a pattern
+a = adviseFrom(base({ flushes: many(4, () => flush({ settle_s: null, overshoot_c: 2.6 })) }));
+assert.equal(a.coefficient, 'ki');     // a strong overshoot is still the Ki rule, which comes first
+console.log('pid flushes unsettled ok');
