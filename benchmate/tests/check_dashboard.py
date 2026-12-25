@@ -203,6 +203,17 @@ with c.Rig() as rig, sync_playwright() as p:
         check(pg.locator('#postOpen').get_attribute('href').startswith('shot-viewer.html'), f'{dev}: a link to the Viewer')
         check(pg.locator('#postMilk').get_attribute('href') == 'milk.html#log', f'{dev}: a Log a drink link that only opens Milk')
         shot('4-post-shot')
+        foot, card = pg.locator('.last-foot').bounding_box(), pg.locator('#lastCard').bounding_box()
+        check(foot['y'] + foot['height'] <= card['y'] + card['height'], f'{dev}: with the finished shot card the last shot keeps its buttons inside ({foot}, {card})')
+        if dev == 'laptop':   # the card must not squeeze the gauge card: Start shot (sticky) covered the heat-up fact
+            size = pg.viewport_size
+            for w, h in ((1440, 900), (1280, 720), (1100, 700)):
+                pg.set_viewport_size({'width': w, 'height': h})
+                pg.wait_for_timeout(300)
+                m = pg.evaluate("() => ({ foot: Math.max(...[...document.querySelectorAll('#stateBody .state-item')].filter(e => e.offsetHeight).map(e => e.getBoundingClientRect().bottom)), start: document.getElementById('shotBtn').getBoundingClientRect().top, chart: document.getElementById('lastChart').scrollHeight - document.getElementById('lastChart').clientHeight })")
+                check(pg.locator('#postShot').is_visible() and m['foot'] <= m['start'] and m['chart'] <= 1, f'{dev} {w}x{h}: with the finished shot card Start shot covers no fact {m}')
+            pg.set_viewport_size(size)
+            pg.wait_for_timeout(300)
         pg.locator('#postShotClose').click()
         pg.wait_for_timeout(300)
         check(pg.locator('#postShot').is_hidden(), f'{dev}: the card can be dismissed')

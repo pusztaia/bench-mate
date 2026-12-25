@@ -339,6 +339,8 @@ const placeModeBar = () => {
   (wide ? document.querySelector('.instruments') : document.querySelector('.state-card')).append($('stateBody'));
   document.querySelector(wide ? '.instruments' : '.control-row').prepend($('modeBar'));
   document.querySelector(wide ? '.instruments' : '.control-row').append($('shotBtn'));
+  // the finished shot's card: on a wide screen over the last shot, so the gauge card keeps its height and Start shot covers none of the facts
+  document.querySelector(wide ? '.dash-main' : '#dashState')[wide ? 'prepend' : 'append']($('postShot'));
   // the result of a mode switch or a shot start: in the Graphs head on a wide screen (the head row is gone there), else in the head row
   if (wide) document.querySelector('.shot-strip').prepend($('modeResult')); else document.querySelector('.live-head').append($('modeResult'));
 };

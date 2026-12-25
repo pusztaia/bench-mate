@@ -371,6 +371,7 @@
   /* beside it: the last shot, or the live graphs (data-view, dashboard-page.js); while a shot runs always the graphs, and nothing else */
   .dash-main{display:flex;flex-direction:column;gap:16px;min-width:0;min-height:0}
   .dash-main>.card{flex:1 1 0;min-height:0}
+  .dash-main>.post-shot{flex:none}
   .live-grid:not([data-view="last"]) .last-card,.live-grid[data-dash="brewing"] .last-card,.live-grid[data-view="last"]:not([data-dash="brewing"]) .history-card,.live-grid[data-dash="brewing"] .recent,.live-grid[data-dash="brewing"] #showLast{display:none}
   .history-card .cardHead{align-items:center}
   .last-card{display:flex;flex-direction:column;gap:16px;padding:24px 28px 20px}
@@ -424,7 +425,8 @@
     .instrument[data-ro="temp"]{grid-column:1;grid-row:1/3;--ring:200px}
     .instrument[data-ro="temp"] .gauge-value{font-size:48px}
     .meters{grid-column:2/-1}
-    .last-chart{min-height:360px}
+    .dash-main>.last-card{flex:1 0 auto}   /* with the finished shot's card above, the page grows instead of the buttons sliding under the tiles */
+    .last-chart{min-height:360px;contain:size}   /* its drawing does not set its height */
     .history-chart{min-height:420px}
   }
   @media(max-width:700px){   /* a phone upright: the ring at the left, the three numbers as rows beside it, the bars under them */
