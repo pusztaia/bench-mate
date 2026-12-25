@@ -23,14 +23,14 @@ const setStatus = text => { $('status').textContent = text || ''; };
 const today = () => new Date(new Date().toDateString());
 // the stock rules (bags, what is left, taking a dose, freshness, the ratio): inventory.js, tested in tests/run-tests.mjs
 const { isoDay, round1, used, left, liveBags, activeBag, stockLeft, stockTotal, hasBags, inStock, roastDate, roastAgeDays, waitingNote,
-  freshness, correctUsage, parseRatio, fmtRatio, recipeText } = GaggiMateInventory;
+  freshness, freshText, LANE_DAYS, stockGroup, correctUsage, parseRatio, fmtRatio, recipeText } = GaggiMateInventory;
 const ICONS = {
   edit: '<svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#edit"/></svg>',
   hide: '<svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#hide"/></svg>',
   show: '<svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#read"/></svg>',
 };
-// The bag in use has the roast date that matters; a coffee without bags can carry its own.
 const ageText = days => days == null ? '' : days < 0 ? 'roast date in the future' : days === 0 ? 'roasted today' : days === 1 ? '1 day old' : `${days} days old`;
+const shortDay = d => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 const fmtDay = iso => new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', { year: 'numeric', month: 'short', day: 'numeric' });
 // Windows has no flag emoji (it would print the bare letters), so flags are shown elsewhere only.
 const FLAGS = !/Windows/.test(navigator.userAgent);
@@ -52,45 +52,27 @@ function doseCost(bean, dose) {
 }
 
 // ---------------------------------------------------------------- list
-function filtered() {
+// The groups of the list, in this order: what is being drunk, what waits, the rest. Within a group the oldest roast comes first (drink it first), the finished ones by rating.
+const GROUPS = [['open', 'Open now'], ['waiting', 'Waiting, unopened'], ['loose', 'No bags tracked'], ['finished', 'Finished, best first'], ['hidden', 'Hidden from stock']];
+const byName = (a, b) => (a.name || '').localeCompare(b.name || '');
+const byAge = (a, b) => (roastAgeDays(b) ?? -1) - (roastAgeDays(a) ?? -1) || byName(a, b);
+const byRating = (a, b) => (b.my_rating ?? -1) - (a.my_rating ?? -1) || byName(a, b);
+function grouped() {
   const q = $('search').value.trim().toLowerCase();
-  const show = $('show').value === 'country' ? picked.filter : $('show').value;
-  let rows = BEANS.filter(b => {
-    if (show === 'disabled') return b.enabled === false;
-    if (b.enabled === false) return show === 'all';
-    if (show === 'stock') return inStock(b);
-    if (show === 'empty') return !inStock(b);
-    return true;
-  });
-  if (q) rows = rows.filter(b => [b.name, b.roaster, b.region, b.farm, b.producer, b.variety, b.process, b.roast, b.notes,
+  const rows = BEANS.filter(b => !q || [b.name, b.roaster, b.region, b.farm, b.producer, b.variety, b.process, b.roast, b.notes,
     ...(b.origins || []).map(o => o.country), ...(b.tasting_notes || [])].join(' ').toLowerCase().includes(q));
-  const sort = $('sort').value;
-  const by = {
-    name: (a, b) => (a.name || '').localeCompare(b.name || ''),
-    fresh: (a, b) => (roastAgeDays(a) ?? 1e9) - (roastAgeDays(b) ?? 1e9),
-    left: (a, b) => stockLeft(b) - stockLeft(a),
-    added: (a, b) => (b.created_at || '').localeCompare(a.created_at || ''),
-    rating: (a, b) => (b.my_rating ?? -1) - (a.my_rating ?? -1) || (a.name || '').localeCompare(b.name || ''),
-  }[sort];
-  return rows.sort(by);
+  return GROUPS.map(([key, title]) => ({ key, title, rows: rows.filter(b => stockGroup(b) === key).sort(key === 'finished' ? byRating : key === 'open' || key === 'waiting' ? byAge : byName) }))
+    .filter(g => g.rows.length);
 }
 
 function renderSummary() {
   const active = BEANS.filter(b => b.enabled !== false);
   const stocked = active.filter(b => hasBags(b) && stockLeft(b) > 0);
   const total = stocked.reduce((s, b) => s + stockLeft(b), 0);
-  const bags = active.flatMap(b => b.bags || []);
   const peak = stocked.filter(b => freshness(roastAgeDays(b))?.cls === 'good').length;
-  const doses = Math.floor(total / DEFAULT_DOSE);
-  $('sumBeans').textContent = /** @type {any} */ (stocked.length);
-  $('sumBeansSub').textContent = `${active.length} in the library`;
-  $('sumGrams').textContent = grams(total);
-  $('sumGramsSub').textContent = `≈ ${doses} doses of ${DEFAULT_DOSE} g`;
-  $('sumBags').textContent = `${bags.filter(b => b.status === 'open').length} / ${bags.filter(b => b.status === 'unopened').length}`;
-  $('sumPeak').textContent = /** @type {any} */ (peak);
-  // the phone's one sentence; with nothing in stock it says so instead of showing zeros
-  $('sumLine').innerHTML = !stocked.length ? (active.some(b => !hasBags(b)) ? 'No bagged coffee in stock.' : 'No coffee in stock.')   // a coffee without bags is a catalogue entry: the In stock filter lists it
-    : `<b>${stocked.length}</b> in stock · <b>${esc(grams(total))}</b> ≈ ${doses} doses · bags <b>${bags.filter(b => b.status === 'open').length}</b> open, ${bags.filter(b => b.status === 'unopened').length} waiting${peak ? ` · <b>${peak}</b> at peak` : ''}`;
+  // with nothing in stock it says so instead of showing zeros
+  $('sumLine').innerHTML = !stocked.length ? (active.some(b => !hasBags(b)) ? 'No bagged coffee in stock.' : 'No coffee in stock.')
+    : `<b>${esc(grams(total))}</b> of coffee, about <b title="Counted with ${DEFAULT_DOSE} g">${Math.floor(total / DEFAULT_DOSE)}</b> double shots. ${peak ? `<b>${peak}</b> of ${stocked.length} at peak.` : 'None at peak.'}`;
 }
 
 // Shown values in one form: an altitude as "2100–2300 m", the process as the generator's base process with the
@@ -113,16 +95,14 @@ function lastDose(b) {
 }
 
 const ASPECTS = ['acidity', 'body', 'sweetness', 'bitterness', 'aftertaste', 'balance'];
-const openTaste = new Set();   // the coffees whose "Taste details" fold is open (the cards are rebuilt after every save)
+const openTaste = new Set();   // the coffees whose "Taste details" fold is open (the coffee is redrawn after every save)
 function ratingRow(b, part = 'rate') {
   const mine = Number.isInteger(b.my_rating) ? b.my_rating : null;
   const asp = b.my_aspects || {};
-  const filled = ASPECTS.filter(k => Number.isInteger(asp[k]));
   const dots = Array.from({ length: 10 }, (_, i) => `<button type="button" class="rate-dot" data-act="rate" data-v="${i + 1}" aria-pressed="${mine === i + 1}" aria-label="Rate ${i + 1} of 10" title="${mine === i + 1 ? 'Clear the rating' : `Rate ${i + 1} of 10`}">${i + 1}</button>`).join('');
   const opts = v => `<option value="">–</option>${Array.from({ length: 10 }, (_, i) => `<option value="${i + 1}"${v === i + 1 ? ' selected' : ''}>${i + 1}</option>`).join('')}`;
-  // 1.5 phase 6a: the ten dots fold under one line ("My rating 8 / 10"), which is all a card needs between two ratings; the card is about 60 px lower
-  if (part === 'rate') return `<details class="more rate-fold" role="group" aria-label="My rating of ${esc(b.name)}"><summary>My rating <b>${mine ? `${mine} / 10` : 'not rated'}</b></summary><div class="rate"><div class="rate-dots">${dots}</div></div></details>`;
-  return `<details class="more taste" data-id="${esc(b.id)}"${openTaste.has(b.id) ? ' open' : ''}><summary>Taste details${filled.length ? ` · ${filled.map(k => `${k} ${asp[k]}`).join(', ')}` : ''}</summary>
+  if (part === 'rate') return `<div class="rate" role="group" aria-label="My rating of ${esc(b.name)}"><span class="rate-label">My rating, 1 to 10</span><div class="rate-dots">${dots}</div></div>`;
+  return `<details class="more taste" data-id="${esc(b.id)}"${openTaste.has(b.id) ? ' open' : ''}><summary>Taste details</summary>
       <p class="taste-hint">How strong you find it (10 = very acidic, very full, very sweet, very bitter), not how good it is. Leave empty what you did not notice.</p>
       <div class="taste-grid">${ASPECTS.map(k => `<label>${k[0].toUpperCase() + k.slice(1)}<select data-aspect="${k}">${opts(Number.isInteger(asp[k]) ? asp[k] : null)}</select></label>`).join('')}</div></details>`;
 }
@@ -132,7 +112,7 @@ const flavourButton = b => {
   if (!window.gmFlavor || !(b.tasting_notes || []).length) return '';
   const { matchNotes, litIds, wheelSvg } = window.gmFlavor;
   const lit = litIds(matchNotes(b.tasting_notes).matched);
-  return `<button type="button" class="wheel-btn" data-act="wheel" aria-label="Open the flavour wheel of ${esc(b.name)}" title="Flavour wheel">${wheelSvg({ size: 46, lit, labels: 'none', interactive: false })}</button>`;
+  return `<button type="button" class="wheel-btn" data-act="wheel" aria-label="Open the flavour wheel of ${esc(b.name)}" title="Flavour wheel">${wheelSvg({ size: 112, lit, labels: 'none', interactive: false })}</button>`;
 };
 let wheelBean = null, wheelPick = '', wheelOpener = null, wheelLang = 'en';    // the dialog always opens in English; the switch is for this visit only
 const levelWord = l => (l === 2 ? 'group' : l === 1 ? 'family' : '');   // a match above a note says so: the wheel does not name the note
@@ -199,60 +179,86 @@ function waterCard(b) {
   </details>`;
 }
 
+// The freshness lane: days after roast on one scale, the peak (day 7 to 35) marked
+const lanePct = d => 100 * d / LANE_DAYS;
+const lane = d => `<div class="lane" role="img" aria-label="Day ${d} after roast; the peak is day 7 to 35"><i style="left:${lanePct(7)}%;width:${lanePct(28)}%"></i><u style="left:${Math.min(98.5, Math.max(1.5, lanePct(d)))}%"></u></div>`;
+const laneDays = b => { const d = roastAgeDays(b); return stockLeft(b) > 0 && d != null && d >= 0 ? d : null; };
+// a picture that cannot be loaded leaves the bean pictogram under it
+const picture = (b, cls) => `<span class="bean-pic ${cls}"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#bean"/></svg>${b.image ? `<img src="${esc(b.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>`;
+
+function beanRow(b) {
+  const d = laneDays(b), word = d == null ? '' : freshness(d).text.split(' · ')[0].toLowerCase();
+  const figure = stockLeft(b) > 0 ? `<b>${esc(grams(stockLeft(b)))}</b><small>${d == null ? 'no roast date' : `day ${d}, ${word === 'peak' ? 'at peak' : word}`}</small>`
+    : Number.isInteger(b.my_rating) ? `<b>${b.my_rating} / 10</b><small>my rating</small>` : '<small>not rated</small>';
+  return `<button class="bean-row" type="button" data-id="${esc(b.id)}" aria-current="${b.id === chosen}">${picture(b, 'small')}
+    <span class="br-name"><b>${esc(b.name)}</b><small>${esc(b.roaster || '')}</small></span><span class="br-fig">${figure}</span>${d == null ? '' : lane(d)}</button>`;
+}
+
+// The last shots pulled with this coffee, from the server's shot list (its saved scores and small curves)
+function lastShots(b) {
+  if (!SHOTS) return `<p class="hint">${shotsError ? `The shots could not be read: ${esc(shotsError)}` : 'Reading the shots…'}</p>`;
+  const mine = SHOTS.of(b), scored = mine.filter(r => Number.isFinite(r.tech_score));
+  if (!mine.length) return '<p class="hint">Not pulled yet. The first shot you rate with this coffee appears here.</p>';
+  const avg = scored.length ? Math.round(scored.reduce((sum, r) => sum + r.tech_score, 0) / scored.length) : null;
+  return `<p class="hint">${mine.length} in all${avg == null ? '' : `, average execution score ${avg}`}</p><div class="bean-shots">${mine.slice(0, 6).map(r => `<a class="bean-shot" href="shot-viewer.html?shot=${encodeURIComponent(r.file)}">
+      <span class="bs-top">#${esc(globalThis.gmShotNo?.(r.id) ?? r.id)}<b title="Execution score">${Number.isFinite(r.tech_score) ? Math.round(r.tech_score) : '–'}</b></span>${SHOTS.curve(r)}
+      <span>${r.dose_g ?? '–'} → ${r.final_weight_g > 0 ? (+r.final_weight_g).toFixed(1) : '–'} g</span><span>${Math.round(r.duration_s || 0)} s · grind ${esc(r.grind || '–')}</span><span>${r.timestamp_iso_utc ? esc(shortDay(r.timestamp_iso_utc)) : ''}</span></a>`).join('')}</div>`;
+}
+
+const tile = (label, value, unit = '', note = '') => `<div class="fig"><span>${label}</span><b>${value}${unit ? `<small>${unit}</small>` : ''}</b>${note ? `<em>${note}</em>` : ''}</div>`;
 function beanCard(b) {
   const origins = (b.origins || []).map(o => `<span>${flag(o.country)} ${esc(o.country)}${o.percent != null ? ` ${esc(o.percent)}%` : ''}</span>`).join('');
-  // the Details: when it was roasted, then the coffee's facts, in a two-column grid
+  const l = stockLeft(b), days = laneDays(b), live = liveBags(b), dose = +b.brew?.dose_g || DEFAULT_DOSE;
+  const last = lastDose(b);
+  const bagText = bag => `${grams(left(bag))} of ${grams(+bag.weight_g || 0)}, ${bag.status === 'open' ? `opened${bag.opened_at ? ` ${shortDay(bag.opened_at)}` : ''}` : 'unopened'}`;
   const facts = [
-    roastDate(b) && ['Roasted', `${fmtDay(roastDate(b))} · ${ageText(roastAgeDays(b))}`],
-    b.region && ['Region', b.region], b.variety && ['Variety', b.variety], (b.process || b.base_process) && ['Process', processText(b)],
-    b.roast && ['Roast', b.roast], b.altitude && ['Altitude', fmtAltitude(b.altitude)], b.farm && ['Farm', b.farm],
-    b.producer && ['Producer', b.producer],
-  ].filter(Boolean).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
+    b.region && ['Region', b.region], (b.process || b.base_process) && ['Process', processText(b)], b.variety && ['Variety', b.variety],
+    b.altitude && ['Altitude', fmtAltitude(b.altitude)], b.roast && ['Roast', b.roast], b.farm && ['Farm', b.farm], b.producer && ['Producer', b.producer],
+    hasBags(b) && ['Bags', live.length ? live.map(bagText).join('; ') : `${b.bags.length} finished`],
+    days == null && roastDate(b) && ['Roasted', fmtDay(roastDate(b))],
+    last && ['Last dose', `${last.shot != null ? `shot #${globalThis.gmShotNo?.(last.shot) ?? last.shot}` : 'by hand'}, ${shortDay(String(last.at).slice(0, 10))}`],
+  ].filter(Boolean).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
   const badges = [];
-  const fr = freshness(roastAgeDays(b));
-  if (fr && stockLeft(b) > 0) badges.push(`<span class="badge ${fr.cls}">${esc(fr.text)}</span>`);
   if (b.roast_profile) badges.push(`<span class="badge">${esc(b.roast_profile[0].toUpperCase() + b.roast_profile.slice(1))}</span>`);
   if ((b.origins || []).length > 1) badges.push('<span class="badge">Blend</span>');
   if (b.decaf) badges.push('<span class="badge">Decaf</span>');
   if (b.category === 'specialty') badges.push(`<span class="badge good">Specialty${b.score ? ` · ${esc(b.score)}` : ''}</span>`);
-  if (b.enabled === false) badges.push('<span class="badge warn">Disabled</span>');
-  let stock = '';
-  if (hasBags(b)) {
-    const l = stockLeft(b), t = stockTotal(b) || 1, pct = Math.round(100 * l / t);
-    const bag = activeBag(b);
-    const waiting = liveBags(b).length - (bag ? 1 : 0);
-    // under a fifth left it says so in words; the bar keeps its neutral colour (amber is for actions)
-    const note = pct < 20 && l > 0 ? '<span class="low-note">running low</span>' : waiting > 0 ? `+${waiting} bag${waiting > 1 ? 's' : ''} waiting${waitingNote(b)}` : '';
-    stock = `<div class="stock"><span><b>${grams(l)}</b> left${bag?.weight_g ? ` · bag ${grams(left(bag))} of ${grams(+bag.weight_g)}` : ''}</span>
-      <span>${note}</span>
-      <div class="bar" role="img" aria-label="${pct}% left"><span style="width:${pct}%"></span></div></div>`;
-  } else {
-    stock = '<div class="stock"><span>No bags tracked — add one in <b style="font-size:inherit;font-family:inherit">Edit</b>.</span></div>';
-  }
-  const dose = +b.brew?.dose_g || DEFAULT_DOSE;
-  const cost = doseCost(b, dose);
-  const last = lastDose(b);
-  const lastText = last ? `Last dose <b>${last.shot != null ? `shot #${esc((globalThis.gmShotNo?.(last.shot) ?? last.shot))}` : 'by hand'}</b> · ${esc(fmtDay(String(last.at).slice(0, 10)))}` : '';
-  const img = b.image ? `<img class="bean-img" src="${esc(b.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
-  return `<article class="bean${b.enabled === false ? ' disabled' : ''}${hasBags(b) && !stockLeft(b) ? ' empty-stock' : ''}" data-id="${esc(b.id)}">
-    <div class="bean-top"><div style="min-width:0"><div class="origin">${origins || '<span style="color:var(--gm-faint)">Origin not set</span>'}</div>
-      <h2>${esc(b.name)}</h2><div class="roaster">${esc(b.roaster || '')}</div>${beanLink(b.url)}</div>${img || (b.tasting_notes || []).length ? `<div class="bean-side">${img}${(b.tasting_notes || []).length ? flavourButton(b) : ''}</div>` : ''}</div>
-    <div class="bean-body">
-      ${stock}
-      ${badges.length ? `<div class="badges">${badges.join('')}</div>` : ''}
-      ${ratingRow(b)}
-      ${(b.tasting_notes || []).length ? `<div class="tags">${b.tasting_notes.map(n => `<span class="tag">${esc(n)}</span>`).join('')}</div>` : ''}
-      <div class="recipes">${recipeText(b.brew) ? `<div class="recipe">Recipe <b>${esc(recipeText(b.brew))}</b></div>` : ''}
-      ${cost ? `<div class="recipe" title="Price ÷ pack size × dose">Per double shot <b>≈ ${esc(cost)}</b> · ${esc(dose)} g</div>` : ''}
-      ${lastText ? `<div class="recipe" title="Shots rated in Shots → Viewer or the Telegram bot take their dose by themselves">${lastText}</div>` : ''}</div>
-      <div class="folds">${ratingRow(b, 'taste')}${waterCard(b)}${facts ? `<details class="more"><summary>Details</summary><dl>${facts}</dl></details>` : ''}<details class="more working" data-working="${esc(b.id)}"><summary>What works</summary><div class="wk-body"></div></details></div>
+  if (b.enabled === false) badges.push('<span class="badge warn">Hidden from stock</span>');
+  // under a fifth left it says so in words
+  const waiting = live.length - 1;
+  const note = l > 0 && l < 0.2 * stockTotal(b) ? '<span class="low-note">running low</span>' : waiting > 0 ? `+${waiting} bag${waiting > 1 ? 's' : ''} waiting${waitingNote(b)}` : '';
+  const [cost, ...currency] = doseCost(b, dose).split(' ');
+  const rated = Number.isInteger(b.my_rating);
+  const figs = [
+    ...(l > 0 ? [tile('Left', esc(grams(l)), '', note), tile('Enough for', Math.floor(l / dose), `shots of ${dose} g`)]
+      : [tile('Left', hasBags(b) ? '0 g' : '–', hasBags(b) ? '' : 'no bags tracked, add one in Edit'), tile('Shots pulled', `<span id="shotsPulled">${SHOTS ? SHOTS.of(b).length : '–'}</span>`)]),
+    tile('One double shot', cost ? esc(cost) : '–', cost ? esc(currency.join(' ')) : 'no price'),
+    tile('My rating', rated ? b.my_rating : '–', rated ? '/ 10' : 'not rated'),
+  ].join('');
+  const recipe = recipeText(b.brew);
+  const marks = ASPECTS.filter(k => Number.isInteger(b.my_aspects?.[k]));
+  const hidden = b.enabled === false;
+  return `<article class="bean panel" data-id="${esc(b.id)}">
+    <button class="btn bean-back" data-act="back" type="button">‹ All coffees</button>
+    <header class="bean-hero">${picture(b, 'big')}<div class="bean-title"><div class="origin">${origins || 'Origin not set'}</div>
+      <h2>${esc(b.name)}</h2><div class="roaster">${esc(b.roaster || '')}</div>${beanLink(b.url, hasBags(b) && l <= 0)}${badges.length ? `<div class="badges">${badges.join('')}</div>` : ''}</div>
+      <div class="bean-actions"><button class="btn" data-act="profile" type="button" title="Open the profile generator with this bean">Create profile</button>
+      <button class="btn icon" data-act="edit" type="button" title="Edit" aria-label="Edit ${esc(b.name)}">${ICONS.edit}</button>
+      <button class="btn icon" data-act="toggle" type="button" title="${hidden ? 'Show: back in stock' : 'Hide from stock (not deleted)'}" aria-label="${hidden ? 'Show' : 'Hide'}">${hidden ? ICONS.show : ICONS.hide}</button></div></header>
+    ${days == null ? '' : `<section class="fresh"><div class="fresh-head"><b>${esc(freshText(days))}</b><span>Roasted ${esc(fmtDay(roastDate(b)))}, day ${days}</span></div>${lane(days)}
+      <div class="scale" aria-hidden="true"><span style="left:${lanePct(7)}%">day 7</span><span style="left:${lanePct(35)}%">day 35</span><span>${LANE_DAYS}+</span></div></section>`}
+    <div class="figs">${figs}</div>
+    <div class="bean-pair">
+      <div><section><h3>Recipe</h3>${recipe ? `<div class="recipe">${recipe.split(' · ').map(part => `<b>${esc(part)}</b>`).join('')}</div>` : '<p class="hint">No recipe saved yet. Add one in Edit.</p>'}
+        ${waterCard(b)}</section>
+        ${facts ? `<section><h3>About the bean</h3><dl class="facts">${facts}</dl></section>` : ''}</div>
+      <section><h3>Taste</h3>${(b.tasting_notes || []).length ? `<div class="taste-row">${flavourButton(b)}<div class="tags">${b.tasting_notes.map(n => `<span class="tag">${esc(n)}</span>`).join('')}</div></div>` : '<p class="hint">No tasting notes.</p>'}
+        ${ratingRow(b)}
+        ${marks.length ? `<div class="marks">${marks.map(k => `<span>${k[0].toUpperCase() + k.slice(1)}</span><u><i style="width:${10 * b.my_aspects[k]}%"></i></u><b>${b.my_aspects[k]}</b>`).join('')}</div>` : ''}
+        ${ratingRow(b, 'taste')}</section>
     </div>
-    <div class="bean-actions">
-      <button class="btn" data-act="profile" type="button" title="Open the profile generator with this bean">Create profile</button>
-      <span class="spacer"></span>
-      <button class="btn ghost icon" data-act="toggle" type="button" title="${b.enabled === false ? 'Show: back in stock' : 'Hide from stock (not deleted)'}" aria-label="${b.enabled === false ? 'Show' : 'Hide'}">${b.enabled === false ? ICONS.show : ICONS.hide}</button>
-      <button class="btn icon" data-act="edit" type="button" title="Edit" aria-label="Edit">${ICONS.edit}</button>
-    </div>
+    <section><h3>Last shots</h3><div id="lastShots">${lastShots(b)}</div>
+      <details class="more working" data-working="${esc(b.id)}"><summary>What works</summary><div class="wk-body"></div></details></section>
   </article>`;
 }
 
@@ -269,90 +275,111 @@ function renderMap(force = false) {
     .then(m => m.renderWorldMap($('worldMap'), { beans, countries: META.countries, inStock, home: HOME, onPick: pickCountry }))
     .catch(e => { $('worldMap').querySelector('.wm-hint').textContent = `The map could not be drawn: ${e.message}`; });
 }
-// A country on the map or its chip: the library shows its beans (the Search box holds the country's name; when none of its coffees is in the list shown, the list
-// switches to All beans). *Show all* on the map card undoes it: the search is cleared and the list is as it was before the pick (In stock, as a rule).
-// While picked, the Show select reads the country's name, so that any choice there (In stock too) is a change: it ends the pick and applies to every country.
-let picked = null;   // {name, show, filter}: the country picked on the map, the Show setting it replaced, the one in force
-const countryOption = new Option('', 'country');
-countryOption.hidden = true;
+// A country on the map or its chip: the list shows its coffees (the Search box holds the country's name). *Show all* on the map card clears it; so does typing something else.
+let picked = '';
 function pickCountry(name) {
-  const show = $('show').value;
-  picked = picked ? { ...picked, name } : { name, show, filter: show };
-  countryOption.text = name;
-  $('show').add(countryOption);
-  $('show').value = 'country';
+  picked = name;
   $('search').value = name;
-  if (!filtered().length) picked.filter = 'all';
-  render();
+  renderList();
   $('search').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
-function endPick(show) {
-  picked = null;
-  countryOption.remove();
-  $('show').value = show;
-}
-// The button is there while the Search box still holds the picked country (typing something else ends the pick).
 function syncShowAll() {
-  if (picked && $('search').value.trim().toLowerCase() !== picked.name.toLowerCase()) endPick(picked.filter);
+  if ($('search').value.trim().toLowerCase() !== picked.toLowerCase()) picked = '';
   $('wmPick').hidden = !picked;
-  if (picked) $('wmPicked').textContent = `Showing coffees from ${picked.name}`;
+  if (picked) $('wmPicked').textContent = `Showing coffees from ${picked}`;
 }
-function showAllBeans() {
-  if (picked) endPick(picked.show);
-  $('search').value = '';
-  render();
-}
-// registered before the render listener of the filters, so that one already sees the cleared search
-$('show').addEventListener('input', () => {
-  if (!picked) return;
-  endPick($('show').value);
-  $('search').value = '';
-});
-$('wmShowAll').addEventListener('click', showAllBeans);
+$('wmShowAll').addEventListener('click', () => { $('search').value = ''; renderList(); });
 document.addEventListener('gm-location-saved', e => { HOME = e.detail?.location || null; renderMap(true); });
 
-// 1.5: Cards (the default) or List: one row per coffee with the same actions; the choice is kept in this browser
-const LAYOUT_KEY = 'gm-beans-layout';
-let layout = (() => { try { return localStorage.getItem(LAYOUT_KEY) === 'list' ? 'list' : 'cards'; } catch { return 'cards'; } })();
-const SORTABLE = [['name', 'Coffee'], ['fresh', 'Roasted'], ['left', 'Left'], ['rating', 'Rating']];
-function tableHtml(rows) {
-  const sort = $('sort').value;
-  const head = SORTABLE.map(([k, label]) => `<th scope="col" aria-sort="${sort === k ? 'ascending' : 'none'}"><button type="button" data-sort="${k}">${label}${sort === k ? ' ↓' : ''}</button></th>`);
-  const cols = [head[0], '<th scope="col">Origin</th>', head[1], head[2], head[3], '<th scope="col">Per shot</th>', '<th scope="col"><span class="sr-only">Actions</span></th>'].join('');
-  const body = rows.map(b => {
-    const fr = freshness(roastAgeDays(b)), dose = +b.brew?.dose_g || DEFAULT_DOSE, cost = doseCost(b, dose);
-    const l = stockLeft(b), t = stockTotal(b) || 1, pct = Math.round(100 * l / t);
-    const origins = (b.origins || []).map(o => `${flag(o.country)} ${esc(o.country)}`.trim()).join(', ');
-    return `<tr class="bean-row${b.enabled === false ? ' disabled' : ''}" data-id="${esc(b.id)}">
-      <td class="bt-name"><b>${esc(b.name)}</b><small>${esc(b.roaster || '')}</small></td>
-      <td class="bt-origin" data-label="Origin">${origins || '–'}</td>
-      <td data-label="Roasted">${fr && stockLeft(b) > 0 ? `<span class="badge ${fr.cls}">${esc(fr.text)}</span>` : (roastDate(b) ? esc(fmtDay(roastDate(b))) : '–')}</td>
-      <td class="bt-left" data-label="Left">${hasBags(b) ? `<b>${esc(grams(l))}</b><div class="bar" role="img" aria-label="${pct}% left"><span style="width:${pct}%"></span></div>` : '–'}</td>
-      <td data-label="Rating">${Number.isInteger(b.my_rating) ? `${b.my_rating} / 10` : '–'}</td>
-      <td class="bt-cost" data-label="Per shot">${cost ? esc(cost) : '–'}</td>
-      <td class="bt-act"><div class="bt-btns"><button class="btn" data-act="profile" type="button" title="Open the profile generator with this bean">Profile</button><button class="btn icon" data-act="edit" type="button" title="Edit" aria-label="Edit ${esc(b.name)}">${ICONS.edit}</button></div></td>
-    </tr>`;
-  }).join('');
-  return `<table class="bean-table"><thead><tr>${cols}</tr></thead><tbody>${body}</tbody></table>`;
+// ---- the list, and the chosen coffee beside it. On a phone (upright or sideways) the coffee is a screen of its own: opening it adds a history entry,
+// so Back, the iPhone's swipe and ‹ All coffees return to the list, where it was left.
+const side = matchMedia('(min-width:761px) and (min-height:501px)');   // as beans.css
+let chosen = history.state?.bean ?? null, listScroll = 0, hiddenOpen = false;
+history.scrollRestoration = 'manual';
+function setReading(on) { $('main').classList.toggle('reading', on); }   // only the phone's styles look at it
+function openBean(id) {
+  chosen = id;
+  renderDetail();
+  $('rows').querySelectorAll('.bean-row').forEach(r => r.setAttribute('aria-current', String(/** @type {HTMLElement} */ (r).dataset.id === id)));
+  if (side.matches) { history.replaceState({ bean: id }, ''); if ($('beans').getBoundingClientRect().top < 0) $('beans').scrollIntoView(); return; }
+  listScroll = window.scrollY;
+  history.pushState({ bean: id, pushed: true }, '');
+  setReading(true);
+  window.scrollTo(0, 0);
+  $('beans').querySelector('.bean-back').focus({ preventScroll: true });
 }
+function showList() {
+  setReading(false);
+  if (side.matches) return;
+  window.scrollTo(0, listScroll);
+  $('rows').querySelector('[aria-current="true"]')?.focus({ preventScroll: true });
+}
+function closeBean() {
+  if (history.state?.pushed) { history.back(); return; }   // the list is right behind: popstate shows it
+  history.replaceState(null, '');
+  showList();
+}
+window.addEventListener('popstate', () => {
+  const id = history.state?.bean;
+  if (id && BEANS.some(b => b.id === id)) { chosen = id; render(); setReading(true); window.scrollTo(0, 0); } else showList();
+});
 
-function render() {
+function renderList() {
   syncShowAll();
-  const none = BEANS.length === 0;   // an empty library: only the message and the buttons above it (no zero tiles, advice or map yet)
-  for (const id of ['sumBeans']) $(id).closest('.summary').hidden = none;
+  const groups = grouped(), searching = $('search').value.trim() !== '';
+  $('rows').innerHTML = groups.map(g => {
+    const rows = g.rows.map(beanRow).join('');
+    return g.key === 'hidden' ? `<details class="more hidden-beans"${hiddenOpen || searching ? ' open' : ''}><summary>${g.title} (${g.rows.length})</summary><div class="bean-rows">${rows}</div></details>`
+      : `<h2>${g.title}</h2><div class="bean-rows">${rows}</div>`;
+  }).join('') || '<p class="hint">No coffee matches.</p>';
+}
+function renderDetail() {
+  const bean = BEANS.find(b => b.id === chosen);
+  $('beans').innerHTML = bean ? beanCard(bean) : '';
+  if (bean) scoreShotsOf(bean);
+}
+function render() {
+  const none = BEANS.length === 0;   // an empty library: only the message and New bean (no advice or map yet)
+  $('emptyLibrary').hidden = !none;
+  $('twoPane').hidden = none;
   $('sumLine').hidden = none;
   $('advicePanel').hidden = none;
   $('worldMap').hidden = none;
   if (!$('worldMap').dataset.init) { $('worldMap').dataset.init = '1'; $('worldMap').open = matchMedia('(min-width:961px)').matches; }   // open on a wide screen, closed on a phone; the choice stays while the page is open
+  if (!BEANS.some(b => b.id === chosen)) {   // nothing chosen yet, or it was deleted: the first one that is in use
+    chosen = GROUPS.map(([key]) => BEANS.filter(b => stockGroup(b) === key).sort(key === 'finished' ? byRating : byAge)[0]).find(Boolean)?.id ?? null;
+    if ($('main').classList.contains('reading')) closeBean();
+  }
   renderSummary();
   renderMap();
-  const rows = filtered();
-  $('listHead').hidden = none;
-  $('listCount').textContent = `${rows.length} ${rows.length === 1 ? 'coffee' : 'coffees'}`;
-  document.querySelectorAll('#listHead [data-layout]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.layout === layout)));
-  $('beans').classList.toggle('as-list', layout === 'list' && rows.length > 0);
-  $('beans').innerHTML = rows.length ? (layout === 'list' ? tableHtml(rows) : rows.map(beanCard).join('')) : `<div class="empty" style="grid-column:1/-1">${BEANS.length
-    ? 'No beans match this view.' : 'The library is empty. <b>Import</b> reads a coffee from the roaster’s page or a JSON file, or add one with <b>+ New bean</b>.'}</div>`;
+  renderList();
+  renderDetail();
+}
+
+// The shot list is read once, after the library: a coffee's own shots by the Insights page's rule, the curve as in the Viewer's list
+let SHOTS = null, shotsError = '';
+async function loadShots() {
+  try {
+    const [rows, engine, table] = await Promise.all([api('/api/shots'), import('./insights-engine.js'), import('./shots/shot-table.js')]);
+    const newest = rows.filter(r => !r.deleted && !r.test).reverse();   // the server lists the oldest first
+    SHOTS = { of: bean => newest.filter(r => engine.beanForShot({ notes: { beanType: r.coffee } }, BEANS)?.id === bean.id), curve: table.signatureHtml };
+  } catch (e) { shotsError = e.message; }
+  drawShots();
+}
+function drawShots() {
+  const bean = BEANS.find(b => b.id === chosen);
+  if (!bean || !$('lastShots')) return;
+  $('lastShots').innerHTML = lastShots(bean);
+  if (SHOTS && $('shotsPulled')) $('shotsPulled').textContent = String(SHOTS.of(bean).length);
+  scoreShotsOf(bean);
+}
+// This coffee's shots without an execution score yet: worked out as on the Viewer's list and kept on this server; one run after the other (*What works* does the same)
+function scoreShotsOf(bean) {
+  const todo = SHOTS ? SHOTS.of(bean).filter(r => r.score_key && !r.scored) : [];
+  if (!todo.length) return;
+  todo.forEach(r => { r.scored = true; });   // asked for once
+  import('./bean-working-card.js').then(m => m.scoreInTurn(todo.map(r => ({ ...r, scored: false })), { onScore: (file, score) => { const r = todo.find(x => x.file === file); if (r) r.tech_score = score; } }))
+    .then(() => { if (chosen === bean.id) drawShots(); }).catch(() => {});
 }
 
 async function load() {
@@ -380,7 +407,7 @@ async function saveBean(bean) {
     throw err;
   }
   const i = BEANS.findIndex(b => b.id === stored.id);
-  if (i >= 0) BEANS[i] = stored; else BEANS.push(stored);
+  if (i >= 0) BEANS[i] = stored; else { BEANS.push(stored); chosen = stored.id; }
   render();
   document.dispatchEvent(new Event('gm-beans-changed'));
   return stored;
@@ -412,7 +439,7 @@ function patchBean(id, patchOf) {
     try { await saveBean({ ...bean, ...patchOf(bean) }); } catch (err) { setStatus(`Could not save: ${err.message}`); }
   });
 }
-// every save rebuilds the cards: a keyboard user gets the focus back on the control they were using
+// every save redraws the coffee: a keyboard user gets the focus back on the control they were using
 function keepFocus(selector) {
   if (document.activeElement && document.activeElement !== document.body) return;
   document.querySelector(selector)?.focus();
@@ -421,9 +448,10 @@ function keepFocus(selector) {
 $('beans').addEventListener('click', async e => {
   const btn = e.target.closest('button[data-act]');
   if (!btn) return;
-  const bean = BEANS.find(b => b.id === btn.closest('.bean, .bean-row').dataset.id);
+  const bean = BEANS.find(b => b.id === btn.closest('.bean').dataset.id);
   if (!bean) return;
   const act = btn.dataset.act;
+  if (act === 'back') return closeBean();
   if (act === 'edit') return openEditor(bean);
   if (act === 'wheel') return openWheel(bean, btn);
   if (act === 'rate') {
@@ -450,19 +478,11 @@ $('beans').addEventListener('click', async e => {
     setStatus(`Could not save: ${err.message}`);
   }
 });
-$('listHead').addEventListener('click', e => {
-  const b = e.target.closest('[data-layout]');
-  if (!b) return;
-  layout = b.dataset.layout === 'list' ? 'list' : 'cards';
-  try { localStorage.setItem(LAYOUT_KEY, layout); } catch { /* not kept */ }
-  render();
+$('rows').addEventListener('click', e => {
+  const row = e.target.closest('.bean-row');
+  if (row) openBean(row.dataset.id);
 });
-$('beans').addEventListener('click', e => {   // a column header sorts (the same sort as the select above)
-  const h = e.target.closest('button[data-sort]');
-  if (!h) return;
-  $('sort').value = h.dataset.sort;
-  render();
-});
+$('rows').addEventListener('toggle', e => { if (!$('search').value.trim()) hiddenOpen = e.target.open; }, true);
 $('beans').addEventListener('change', async e => {
   const sel = e.target.closest('select[data-aspect]');
   if (!sel) return;
@@ -484,12 +504,12 @@ $('toastUndo').addEventListener('click', async () => {
 });
 
 // ---------------------------------------------------------------- editor
-// The product page as a link on the card (http/https only; it opens in a new tab).
-function beanLink(url) {
+// The product page as a link (http/https only; it opens in a new tab); a finished coffee is bought again there.
+function beanLink(url, again) {
   let u;
   try { u = new URL(url); } catch { return ''; }
   if (u.protocol !== 'http:' && u.protocol !== 'https:') return '';
-  return `<a class="bean-link" href="${esc(u.href)}" target="_blank" rel="noopener noreferrer" title="${esc(u.href)}">${esc(u.hostname.replace(/^www\./, ''))} ↗</a>`;
+  return `<a class="bean-link" href="${esc(u.href)}" target="_blank" rel="noopener noreferrer" title="${esc(u.href)}">${again ? 'Buy it again' : 'Roaster’s page'} ↗</a>`;
 }
 
 const blankBean = () => ({ name: '', roaster: '', enabled: true, origins: [], tasting_notes: [], bags: [], brew: {}, category: 'normal' });
@@ -892,7 +912,7 @@ document.addEventListener('toggle', e => {
 }, true);
 
 // ---------------------------------------------------------------- start
-['search', 'show', 'sort'].forEach(id => $(id).addEventListener('input', render));
+$('search').addEventListener('input', renderList);
 document.addEventListener('gm-currency-saved', e => { CURRENCY = e.detail.currency || ''; render(); });
 (async () => {
   try { META = await api('/api/beans/meta'); } catch { /* keep the defaults */ }
@@ -905,5 +925,7 @@ document.addEventListener('gm-currency-saved', e => { CURRENCY = e.detail.curren
   $('fBase').innerHTML += META.base_processes.map(v => opt(v)).join('');
   $('fFerm').innerHTML += META.fermentations.map(v => opt(v, v === 'None' ? 'None / conventional' : v)).join('');
   $('fRoastLevel').innerHTML += META.roast_labels.map((v, i) => opt(i, v)).join('');
+  if (history.state?.bean && !side.matches) setReading(true);   // back from the generator or a shot: the same coffee
   await load();
+  loadShots();
 })();

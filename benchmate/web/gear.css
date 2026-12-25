@@ -42,7 +42,7 @@
     .gm-toprow>.gm-page-head.compact{display:contents}
     .gm-toprow .gm-page-title{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
     .gm-toprow>.gm-first{order:1;flex:1 1 0;min-width:0;margin:0}
-    .gm-toprow .gm-subnav{order:2;flex:none}
+    .gm-toprow .gm-subnav{order:0;flex:none}   /* the area switch is first on the three Inventory pages, so it does not move from one to the next */
   }
   @media (max-width:520px){dialog.form .two-f{grid-template-columns:minmax(0,1fr)}}
   /* 1.5: from 701 px the setup is ONE row at the height of the switch beside it: the names are cut with an ellipsis (the full name is the tooltip), Import JSON stays at the right of the row */
@@ -61,6 +61,5 @@
   }
   @media(min-width:701px) and (max-width:1279px){   /* an iPad: the area switch above, the setup under it across the whole width (side by side it was squeezed) */
     .gm-toprow{flex-wrap:wrap}
-    .gm-toprow .gm-subnav{order:1;margin-left:auto}
     .gm-toprow>.gm-first{order:2;flex:1 1 100%}
   }

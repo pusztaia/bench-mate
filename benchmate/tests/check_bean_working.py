@@ -61,6 +61,8 @@ with c.Rig() as rig, sync_playwright() as p:
             pg.route('**/api/shots/favorites', lambda route, request, mode=mode: answer(route, 200, {'favorites': FAVS if mode == 'full' else []}))
             tag = f'{dev} {mode}'
             pg.goto(rig.url('beans'))
+            pg.wait_for_selector('.bean-row', timeout=15000)
+            c.open_bean(pg)
             pg.wait_for_selector('details[data-working]', timeout=15000)
             fold = pg.locator('details[data-working]').first
             check(not fold.evaluate('e => e.open'), f'{tag}: the fold starts closed')

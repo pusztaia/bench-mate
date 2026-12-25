@@ -1,7 +1,134 @@
-  /* ONE compact bar on every width, every control exactly 42 px high, as high as the Beans | Milk switch: the search, the two selects,
-     Import and + New bean. The labels are only for screen readers (the placeholder and the chosen value say it). From 701 px the
-     bar and the switch share a row (the title stays for screen readers); a phone keeps the title row and shrinks the bar. */
-  .advice{padding:0;margin:0 0 12px}
+  /* The head: the area switch, what is in stock in one sentence, New bean; on a phone the sentence is the second row */
+  .gm-toprow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;min-height:0;margin:14px 0}
+  .gm-toprow>.gm-page-head.compact{display:contents}
+  .gm-toprow .gm-page-title{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}   /* the switch says it; the title stays for screen readers */
+  .gm-toprow .gm-subnav{order:0}
+  .sum-line{order:1;flex:1 1 260px;margin:0;color:var(--gm-muted);font-size:15px;line-height:1.4}
+  .sum-line b{color:var(--gm-text);font-weight:600}
+  #newBtn{order:2;min-height:44px;margin-left:auto}
+  #newBtn i{font-style:normal}
+  #status:empty{min-height:0}
+  #emptyLibrary{margin:0;line-height:1.5}
+  .two-pane{display:grid;grid-template-columns:372px minmax(0,1fr);gap:16px;align-items:start}
+  .two-pane[hidden]{display:none}
+
+  /* the list */
+  .bean-list{position:sticky;top:calc(var(--gm-bar-h) + 14px);max-height:calc(100dvh - var(--gm-bar-h) - 28px);overflow:auto;scrollbar-width:thin;padding:14px}
+  .bean-list input{box-sizing:border-box;width:100%;min-height:44px;padding:0 14px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-control);background:var(--gm-sunken);color:var(--gm-text);font-size:16px}
+  .bean-list h2,.hidden-beans>summary{margin:16px 10px 4px;font:600 13px/1.3 var(--gm-font);color:var(--gm-muted)}
+  .bean-list .hint{padding:16px 10px;margin:0}
+  .bean-rows{display:grid;grid-template-columns:minmax(0,1fr);gap:2px}
+  .bean-row{display:grid;grid-template-columns:52px minmax(0,1fr);gap:3px 12px;align-items:center;width:100%;padding:10px;border:0;border-radius:var(--gm-radius-item);background:none;color:var(--gm-text);font:inherit;text-align:left;cursor:pointer}
+  .bean-row[aria-current="true"]{background:var(--gm-accent-soft)}
+  .bean-row:focus-visible,.bean-shot:focus-visible{outline:2px solid var(--gm-accent);outline-offset:-2px}
+  .br-name b{display:block;font:600 17px/1.2 var(--gm-font-display);overflow-wrap:anywhere}
+  .br-name small{display:block;margin-top:2px;font-size:13px;color:var(--gm-muted)}
+  .br-fig{grid-column:2;font-weight:600;font-variant-numeric:tabular-nums}
+  .br-fig small{font-size:13px;font-weight:400;color:var(--gm-muted)}
+  .br-fig b{margin-right:8px;font-weight:600}
+  .bean-row .lane{grid-column:2;margin:7px 6px 3px 0}
+  .bean-pic{position:relative;display:grid;place-items:center;overflow:hidden;background:var(--gm-sunken);color:var(--gm-faint)}
+  .bean-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;background:var(--gm-sunken)}
+  .bean-pic.small{grid-row:1/3;align-self:start;width:52px;height:52px;border-radius:var(--gm-radius-control)}
+
+  /* freshness: one scale for every coffee, so two lanes can be compared at a glance */
+  .lane{position:relative;height:6px;border-radius:6px;background:color-mix(in srgb,var(--gm-text) 9%,transparent)}
+  .lane i{position:absolute;top:0;bottom:0;border-radius:6px;background:color-mix(in srgb,var(--gm-good) 42%,transparent)}
+  .lane u{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;translate:-50% -50%;background:var(--gm-text);box-shadow:0 0 0 3px var(--gm-surface)}
+  .bean-row[aria-current="true"] .lane u{box-shadow:none}
+  .fresh-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;margin-bottom:20px;color:var(--gm-muted);font-size:14px}
+  .fresh-head b{font:600 20px/1.25 var(--gm-font-display);color:var(--gm-text)}
+  .fresh .lane{height:12px}
+  .fresh .lane u{width:22px;height:22px;box-shadow:0 0 0 4px var(--gm-surface)}
+  .scale{position:relative;height:20px;margin-top:10px;font-size:13px;color:var(--gm-muted)}
+  .scale span{position:absolute;white-space:nowrap;translate:-50%}
+  .scale span:last-child{right:0;translate:none}
+
+  /* the coffee */
+  #beans{min-width:0;scroll-margin-top:calc(var(--gm-bar-h) + 14px)}
+  .bean{display:grid;grid-template-columns:minmax(0,1fr);gap:26px;padding:24px}
+  .bean h3{margin:0 0 10px;font:600 19px/1.25 var(--gm-font-display)}
+  .bean-back{display:none;min-height:44px;justify-self:start}
+  .bean-hero{display:grid;grid-template-columns:176px minmax(0,1fr) auto;gap:14px 24px;align-items:start}
+  .bean-pic.big{width:176px;height:176px;border-radius:20px}
+  .bean-pic.big .gm-icon{width:40px;height:40px}
+  .bean h2{margin:4px 0 6px;font:600 38px/1.05 var(--gm-font-display);letter-spacing:-.01em;text-wrap:balance;overflow-wrap:anywhere}
+  .origin{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:15px;color:var(--gm-muted)}
+  .roaster{color:var(--gm-muted)}
+  .bean-link{display:inline-flex;align-items:center;gap:4px;margin-top:2px;min-height:32px;font-weight:600;color:var(--gm-accent-strong)}
+  .bean .badges{margin-top:6px}
+  .bean-actions{display:flex;gap:8px}
+  .bean-actions .btn{min-height:44px}
+  .bean-actions .btn.icon{width:44px;padding:0}
+  .figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .fig{min-width:0;padding:14px 16px;border-radius:var(--gm-radius-item);background:var(--gm-sunken)}
+  .fig>span,.fig em{display:block;font-size:13px;font-style:normal;color:var(--gm-muted)}
+  .fig b{display:block;font:560 27px/1.2 var(--gm-font);font-variant-numeric:tabular-nums}
+  .fig b small{margin-left:4px;font-size:14px;font-weight:500;color:var(--gm-muted)}
+  .fig .low-note{display:inline;color:var(--gm-warn);font-weight:600}
+  .bean-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 32px}
+  .bean-pair>div{display:grid;grid-template-columns:minmax(0,1fr);gap:26px;align-content:start}
+  .recipe{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 22px;margin-bottom:8px}
+  .recipe b{font:560 24px/1.2 var(--gm-font);font-variant-numeric:tabular-nums}
+  .facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px 20px;margin:0}
+  .facts dt{font-size:13px;color:var(--gm-muted)}
+  .facts dd{margin:2px 0 0;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+  .taste-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;margin-bottom:12px}
+  .marks{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:7px 12px;align-items:center;margin:14px 0 8px;font-size:14px}
+  .marks u{height:6px;border-radius:6px;overflow:hidden;background:color-mix(in srgb,var(--gm-text) 9%,transparent)}
+  .marks u i{display:block;height:100%;border-radius:6px;background:var(--gm-neutral)}
+  .marks b{font-variant-numeric:tabular-nums}
+  .bean-shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:8px;margin:10px 0 8px}
+  .bean-shot{display:grid;gap:2px;min-width:0;padding:12px 14px;border-radius:var(--gm-radius-item);background:var(--gm-sunken);font-size:13px;color:var(--gm-muted);text-decoration:none}
+  .bs-top{display:flex;justify-content:space-between;align-items:baseline;font-weight:600;color:var(--gm-text)}
+  .bs-top b{font-size:19px;font-variant-numeric:tabular-nums}
+  .bean-shot .st-sig{height:38px;margin:4px 0}
+  @media (hover:hover){.bean-row:hover,.bean-shot:hover{background:var(--gm-surface-2)}.bean-row[aria-current="true"]:hover{background:var(--gm-accent-soft)}}
+
+  /* below: the map and the advice */
+  .below{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start;margin-top:16px}
+  @media (pointer:coarse),(max-width:960px){.bean-link{min-height:44px}}
+  @media (max-width:1279px){
+    .two-pane{grid-template-columns:320px minmax(0,1fr)}
+    .bean-hero{grid-template-columns:132px minmax(0,1fr)}
+    .bean-pic.big{width:132px;height:132px}
+    .bean h2{font-size:32px}
+    .bean-actions{grid-column:1/-1}
+  }
+  @media (max-width:1000px){
+    .two-pane{grid-template-columns:290px minmax(0,1fr);gap:12px}
+    .bean{padding:20px}
+    .bean-pair,.below{grid-template-columns:minmax(0,1fr)}
+    .figs{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .bean-hero{grid-template-columns:96px minmax(0,1fr)}
+    .bean-pic.big{width:96px;height:96px}
+    .bean h2{font-size:28px}
+  }
+  /* a phone, upright or sideways: the list, then the coffee as its own screen (beans-page.js `side` is the opposite of this query) */
+  @media (max-width:760px),(max-height:500px){
+    .two-pane{display:block}
+    .bean-list{position:static;max-height:none;overflow:visible;padding:12px 8px}
+    .bean-list input{width:calc(100% - 8px);margin:0 4px}
+    .bean-row[aria-current="true"]{background:none}
+    .bean-row[aria-current="true"] .lane u{box-shadow:0 0 0 3px var(--gm-surface)}
+    .bean-back{display:inline-flex}
+    .shell:not(.reading) #beans,.shell.reading :is(.gm-toprow,.bean-list,.below){display:none}
+    .shell.reading{padding-top:12px}
+    .bean{padding:14px 16px 20px;gap:24px}
+    .sum-line{order:3;flex-basis:100%;font-size:14px}
+    #newBtn i{display:none}
+    .fig b{font-size:24px}
+    .bean-actions [data-act="profile"]{flex:1}
+    .bean-shots{grid-auto-flow:column;grid-auto-columns:146px;grid-template-columns:none;overflow-x:auto;margin-inline:-16px;padding-inline:16px;scrollbar-width:none}
+  }
+  @media (max-height:500px) and (min-width:600px){
+    .bean-rows{grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 8px}
+    .figs{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .bean-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .bean-actions [data-act="profile"]{flex:none}
+  }
+
+  .advice{padding:0}
   .ca>summary{cursor:pointer;padding:12px 16px;font-weight:600;list-style:none;display:flex;gap:10px;align-items:center;min-height:44px}
   @media (pointer:coarse),(max-width:960px){.filter-chip{min-height:44px}}
   .ca-count{font-weight:500;font-size:13px;color:var(--gm-faint)}
@@ -27,135 +154,22 @@
   .rate-label{font-size:12px;color:var(--gm-muted);flex:0 0 100%}
   .rate-dots{display:flex;gap:2px;width:100%}
   .rate-dot{flex:1 1 0;min-width:0;min-height:34px;padding:0;border:1px solid var(--gm-line);border-radius:var(--gm-radius-control);background:transparent;color:var(--gm-muted);font:600 13px var(--gm-font);cursor:pointer}
-  .rate-fold summary b{color:var(--gm-text);font-weight:600}
-  .rate-fold .rate{margin:8px 0 2px}
-  .folds{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}   /* Taste details, Water, Details: three lines in one row; the one that is open takes the whole width */
-  .folds>details[open]{flex:1 1 100%}
-  .folds>details:not([open]){border:1px solid var(--gm-line);border-radius:999px;padding:0 12px;background:var(--gm-sunken)}   /* 1.6.14: a closed fold is a chip, not a bare line */
-  .folds>details:not([open]):hover{border-color:var(--gm-line-strong)}
-  .folds>details.water summary{width:auto}
-  /* 1.5: the list layout: one row per coffee (the cards stay the default); on a phone each row is a small block */
-  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-  .list-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0 0;color:var(--gm-muted);font-size:14px}
-  .list-head[hidden]{display:none}
-  .seg{display:inline-flex;gap:2px;padding:3px;border-radius:var(--gm-radius-control);background:var(--gm-sunken)}
-  .seg button{min-height:36px;padding:4px 14px;border:0;background:transparent;color:var(--gm-muted);font:600 14px var(--gm-font);cursor:pointer}
-  .seg button[aria-pressed="true"]{border-radius:calc(var(--gm-radius-control) - 3px);background:var(--gm-seg-thumb);color:var(--gm-seg-thumb-text);box-shadow:var(--gm-seg-shadow)}
-  @media (pointer:coarse),(max-width:960px){.seg button{min-height:44px}}
-  .beans.as-list{display:block;margin-top:8px;padding:4px 16px;background:var(--gm-surface);border:1px solid transparent;border-radius:var(--gm-radius-panel)}
-  .bean-table{width:100%;border-collapse:collapse;font-size:14px}
-  .bean-table th,.bean-table td{padding:10px 8px;border-bottom:1px solid var(--gm-line);text-align:left;vertical-align:middle}
-  .bean-table tbody tr:last-child td{border-bottom:0}
-  .bean-table thead th{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--gm-muted);white-space:nowrap}
-  .bean-table thead th button{border:0;background:transparent;padding:0;min-height:36px;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;cursor:pointer}
-  .bean-table thead th[aria-sort="ascending"] button{color:var(--gm-text)}
-  .bean-row.disabled{opacity:.55}
-  .bt-name b{display:block;font-family:var(--gm-font-display);font-size:16px;font-weight:600;overflow-wrap:anywhere}
-  .bt-name small{display:block;color:var(--gm-muted);font-size:12.5px}
-  .bt-left b{font-family:var(--gm-font-wide);font-size:16px;font-weight:560}
-  .bt-left .bar{margin-top:4px;min-width:70px}
-  .bt-act{white-space:nowrap;width:1%}
-  .bt-btns{display:flex;align-items:center;justify-content:flex-end;gap:6px}
-  .bt-btns .btn{box-sizing:border-box;height:40px;min-height:40px;margin:0;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:14px;line-height:1;white-space:nowrap}
-  .bt-btns .btn.icon{width:40px;padding:0}
-  .bt-btns .btn svg{flex:none}
-  @media (pointer:coarse),(max-width:960px){.bt-btns .btn{height:44px;min-height:44px}.bt-btns .btn.icon{width:44px}}
-  @media (max-width:1100px){.bean-table th:nth-child(2),.bean-table td.bt-origin,.bean-table th:nth-child(6),.bean-table td.bt-cost{display:none}}   /* narrower: the origin and the cost per shot are on the card */
-  @media (max-width:760px){
-    .bean-table thead{display:none}
-    .bean-table,.bean-table tbody{display:block}
-    .bean-table tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 12px;padding:12px 0;border-bottom:1px solid var(--gm-line)}
-    .bean-table tbody tr:last-child{border-bottom:0}
-    .bean-table td{display:block;padding:0;border:0}
-    .bean-table td[data-label]::before{content:attr(data-label);display:block;font-size:11.5px;color:var(--gm-muted)}
-    .bean-table td.bt-name,.bean-table td.bt-act{grid-column:1/-1}
-    .bean-table td.bt-origin,.bean-table td.bt-cost{display:none}
-    .bt-act{white-space:normal;width:auto}
-    .bt-btns{justify-content:flex-start}
-  }
-  .recipes{display:flex;flex-wrap:wrap;gap:2px 14px}
   .rate-dot:hover{border-color:var(--gm-accent);color:var(--gm-text)}
   .rate-dot[aria-pressed="true"]{background:var(--gm-accent);border-color:var(--gm-accent);color:var(--gm-on-accent)}
-  details.more.taste summary{width:auto;overflow-wrap:anywhere}  /* the filled marks are in it: they wrap, never widen the card */
   .taste-hint{margin:6px 0;font-size:12px;color:var(--gm-faint)}
   .taste-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,120px),1fr));gap:6px 10px}
   .taste-grid label{display:grid;gap:2px;font-size:12px;color:var(--gm-muted)}
   .taste-grid select{min-height:40px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-control);background:var(--gm-sunken);color:var(--gm-text);font:inherit}
-  .toolbar{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;padding:8px 10px}
-  .toolbar .filters,.toolbar .actions{display:contents}
-  .toolbar .field{margin:0;min-width:0}
-  .toolbar .field label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-  .toolbar .field input,.toolbar .field select,.toolbar .btn{box-sizing:border-box;height:42px;min-height:42px}
-  .toolbar .field input,.toolbar .field select{width:100%}
-  .toolbar .btn{flex:none}
-  .toolbar .filters .field:nth-child(1){order:1;flex:1 1 160px}
-  .toolbar .filters .field:nth-child(2){order:2;flex:0 1 180px}
-  .toolbar .filters .field:nth-child(3){order:3;flex:0 1 180px}
-  .toolbar #newBtn{order:5}
-  @media (min-width:701px){
-    .gm-toprow{display:flex;align-items:center;gap:10px;margin:14px 0 12px}
-    .gm-toprow>.gm-page-head.compact{display:contents}
-    .gm-toprow .gm-page-title{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-    .gm-toprow>.gm-first{order:1;flex:1 1 0;min-width:0;margin:0}
-    .gm-toprow .gm-subnav{order:2;flex:none}
-  }
-  @media (min-width:701px) and (max-width:1279px){   /* an iPad, upright or across: the area switch above, the search and the filters under it across the whole width (side by side the search shrank to nothing) */
-    .gm-toprow{flex-wrap:wrap}
-    .gm-toprow .gm-subnav{order:1;margin-left:auto}
-    .gm-toprow>.gm-first{order:2;flex:1 1 100%}
-  }
-  @media (max-width:999px){  /* the import button keeps only its icon; the selects are narrower */
-    .toolbar .filters .field:nth-child(1){flex:1 1 140px}
-    .toolbar .filters .field:nth-child(2){flex:0 1 130px}
-    .toolbar .filters .field:nth-child(3){flex:0 1 140px}
-  }
-  @media (max-width:700px){  /* a phone: smaller selects and buttons, the new-bean button only a plus */
-    .toolbar{gap:5px;padding:6px}
-    .toolbar .filters .field:nth-child(1){flex:2 1 80px}
-    .toolbar .filters .field:nth-child(2){flex:1 1 76px}
-    .toolbar .filters .field:nth-child(3){flex:1 1 66px}
-    .toolbar #newBtn{font-size:0;gap:0;padding:6px 10px}
-    .toolbar .field input,.toolbar .field select{font-size:13px;padding-left:8px}
-    .toolbar .field select{padding-right:16px}
-  }
-
-  .summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--gm-line);border-radius:var(--gm-radius-panel);overflow:hidden;margin-top:16px}
-  /* compact: the label above, the number with its note beside it */
-  .summary .metric{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;column-gap:10px;padding:8px 14px}
-  .summary .metric .k{grid-column:1/-1;font-size:12px}
-  .summary .metric .v{font-size:24px;line-height:1.2;margin-top:0}
-  .summary .metric .s{font-size:12px;margin-top:0}
-  .summary .metric:last-child{grid-column:auto}
-  .sum-line{display:none;margin:12px 0 0;padding:10px 14px;border:1px solid transparent;border-radius:var(--gm-radius-panel);background:var(--gm-surface);color:var(--gm-muted);font-size:14px}
-  .sum-line b{color:var(--gm-text);font-weight:600}
   .world-map>summary{cursor:pointer;list-style:none;margin-bottom:0}
   .world-map>summary::-webkit-details-marker{display:none}
   .world-map>summary::before{content:"\25B8";color:var(--gm-muted);transition:transform var(--gm-dur-fast) ease}
   .world-map[open]>summary{margin-bottom:12px}
   .world-map[open]>summary::before{transform:rotate(90deg)}
-  @media (max-width:640px){.summary{display:none}.sum-line{display:block}}   /* a phone: one sentence instead of four tiles */
 
-  .world-map{margin-top:28px;padding:18px 20px 16px;background:var(--gm-surface);border:1px solid transparent;border-radius:var(--gm-radius-panel)}
-  .beans{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px;margin-top:16px}
-  .bean{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto;background:var(--gm-surface);border:1px solid transparent;border-radius:var(--gm-radius-panel);overflow:hidden;min-width:0}
-  .bean.disabled{opacity:.55}
-  .bean.empty-stock .bean-top{filter:grayscale(.6)}
-  .bean-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;padding:18px 18px 0}
-  .bean-side{display:flex;flex-direction:column;align-items:center;gap:4px}
-  .bean-img{width:104px;height:104px;border-radius:var(--gm-radius-item);object-fit:cover;background:var(--gm-sunken);border:1px solid var(--gm-line)}
-  .origin{font-size:13px;font-weight:600;color:var(--gm-muted);display:flex;flex-wrap:wrap;gap:4px 10px;min-height:18px}
-  .bean h2{margin:4px 0 2px;font-family:var(--gm-font-display);font-weight:600;font-size:25px;line-height:1.08;overflow-wrap:anywhere}
-  .roaster{font-size:14px;color:var(--gm-muted)}
-  .bean-link{display:inline-flex;align-items:center;gap:4px;margin-top:4px;font-size:13px;font-weight:600;color:var(--gm-accent);text-decoration:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .bean-link:hover{text-decoration:underline}
-  .bean-body{padding:12px 18px 14px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-content:start}
-  .recipe{font-size:13px;color:var(--gm-muted)}
-  .recipe b{color:var(--gm-text);font-weight:600}
-  /* the coffee's facts, folded: a two-column grid */
+  .world-map{padding:18px 20px 16px}
   details.more summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--gm-muted);width:max-content}
   details.more summary:hover{color:var(--gm-text)}
-  @media (pointer:coarse),(max-width:960px){details.more>summary{min-height:44px;min-width:44px;display:flex;gap:5px;align-items:center}.bean-link{min-height:44px}}   /* 1.5 phase 9: a fold line is a thumb target */
-  details.more dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;margin:8px 0 0;font-size:13px}
+  @media (pointer:coarse),(max-width:960px){details.more>summary{min-height:44px;min-width:44px;display:flex;gap:5px;align-items:center}}   /* 1.5 phase 9: a fold line is a thumb target */
   /* What works (bean-working-card.js) */
   .wk-card h4{margin:12px 0 4px;font-size:13px}
   .wk-head{margin:8px 0 0;font-size:13px;color:var(--gm-muted)}
@@ -173,17 +187,13 @@
   .wk-bar i{display:block;height:100%;background:var(--gm-muted)}
   .wk-bucket.peak .wk-bar i{background:var(--gm-good)}
   .wk-val{text-align:right;font-variant-numeric:tabular-nums}
-  details.more dt{color:var(--gm-muted)}
   details.water summary{width:auto;overflow-wrap:anywhere}
   details.water p{margin:8px 0 0;font-size:13px;line-height:1.5;color:var(--gm-text)}
   details.water p.hint{color:var(--gm-muted)}
-  details.more dd{margin:0;color:var(--gm-text);font-weight:600;overflow-wrap:anywhere}
   .tags{display:flex;flex-wrap:wrap;gap:6px}
-  .tags-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:start}   /* the flavour wheel is the right-hand cell on every card; the tags wrap on the left at their own height */
-  .tags-row .tags{align-items:flex-start}
   .tag{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--gm-line-strong);color:var(--gm-muted)}
   .wheel-btn{display:inline-grid;place-items:center;min-width:52px;min-height:52px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer}
-  .wheel-btn svg{width:46px;height:46px}
+  .wheel-btn svg{width:112px;height:112px}
   dialog.modal.wheel-dialog{width:min(1120px,96vw)}   /* (dialog.modal is declared above with the same weight: this is more specific) */
   .wheel-crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:2px;color:var(--gm-muted)}
   .crumb{min-height:44px;padding:0 10px;border:0;border-radius:var(--gm-radius-control);background:transparent;color:var(--gm-text);font:inherit;cursor:pointer}
@@ -212,18 +222,7 @@
   .badge.warn{color:var(--gm-warn);border-color:color-mix(in srgb,var(--gm-warn) 45%,transparent)}
   .badge.crit{color:var(--gm-crit);border-color:color-mix(in srgb,var(--gm-crit) 45%,transparent)}
   .badge.info{color:var(--gm-info);border-color:color-mix(in srgb,var(--gm-info) 45%,transparent)}
-  .stock{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13px;color:var(--gm-muted)}
-  .stock b{color:var(--gm-text);font-family:var(--gm-font-wide);font-size:20px;font-weight:560}
-  .bar{height:6px;border-radius:999px;background:var(--gm-sunken);overflow:hidden;grid-column:1/-1}
-  .bar>span{display:block;height:100%;background:var(--gm-muted);border-radius:inherit}
-  .stock .low-note{color:var(--gm-warn);font-weight:600}
-  /* one row: the two actions with words, then Hide/Show and Edit as icon buttons (title + aria-label) */
-  .bean-actions{display:flex;flex-wrap:nowrap;align-items:center;gap:4px;padding:12px 12px 16px;border-top:1px solid var(--gm-line);background:var(--gm-surface-2)}
-  .bean-actions .btn{min-height:36px;padding:6px 7px;font-size:13px;gap:4px;min-width:0;flex:0 1 auto}
-  .bean-actions .btn.withIco .btn-ico{width:16px;height:16px}
-  .bean-actions .btn.icon{width:34px;padding:0;flex:0 0 auto}
-  .bean-actions .spacer{flex:1}
-  @media (pointer:coarse),(max-width:960px){.bean-actions .btn{min-height:44px}.bean-actions .btn.icon{width:44px}.rate-dot{min-height:44px}}   /* a thumb: every control in the card is 44 px high */
+  @media (pointer:coarse),(max-width:960px){.rate-dot{min-height:44px}}   /* a thumb */
 
   dialog.modal{border:1px solid var(--gm-line);border-radius:var(--gm-radius-panel);background:var(--gm-surface);color:var(--gm-text);padding:0;width:min(980px,96vw);max-height:92vh;box-shadow:var(--gm-shadow);overflow:hidden}
   /* one scrollbar: head and foot stay, only the body scrolls (whatever their height) */
@@ -312,7 +311,6 @@
   .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;display:flex;gap:12px;align-items:center;padding:10px 14px 10px 16px;border-radius:var(--gm-radius-item);background:var(--gm-surface-2);border:1px solid var(--gm-line-strong);box-shadow:var(--gm-shadow);font-size:14px;max-width:calc(100vw - 32px)}
   .toast .btn{min-height:32px;padding:4px 10px;font-size:13px}
   @media (max-width:760px){.toast{bottom:calc(16px + env(safe-area-inset-bottom))}}
-  /* a finger (iPhone, iPad): the icon-only Import and New bean buttons at least 44 px wide as well */
   @media (pointer:coarse){
     #newBtn{min-width:44px}
   }

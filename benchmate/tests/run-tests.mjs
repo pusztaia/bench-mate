@@ -201,9 +201,15 @@ for (const c of JSON.parse(readFileSync(new URL('./fixtures/inventory-cases.json
   assert.ok(!inv.correctUsage(bag, 10.04, NOW)); assert.equal(bag.usage.length, 3);
   assert.ok(inv.correctUsage(bag, '', NOW)); assert.equal(inv.used(bag), 0, 'cleared: back to nothing used');
 }
-// freshness by days since roast (the badge on the card)
+// freshness by days since roast (its stage, and the sentence over the lane)
 for (const [days, cls] of [[null, null], [-1, null], [0, 'info'], [6, 'info'], [7, 'good'], [35, 'good'], [36, 'warn'], [60, 'warn'], [61, 'warn']])
   assert.equal(inv.freshness(days)?.cls ?? null, cls, `freshness ${days}`);
+for (const [days, text] of [[null, ''], [-1, ''], [6, 'Resting, ready in 1 day'], [7, 'At peak for 28 more days'], [34, 'At peak for 1 more day'], [35, 'At peak, last day'], [36, 'Fading, 1 day past its peak'], [61, 'Past its best, 61 days after roast']])
+  assert.equal(inv.freshText(days), text, `freshText ${days}`);
+// where a coffee stands in the list
+for (const [bean, group] of [[{ enabled: false, bags: [] }, 'hidden'], [{ bags: [] }, 'loose'], [{ bags: [{ status: 'empty', weight_g: 250 }] }, 'finished'], [{ bags: [{ status: 'open', weight_g: 0 }] }, 'finished'],
+  [{ bags: [{ status: 'unopened', weight_g: 250 }] }, 'waiting'], [{ bags: [{ status: 'unopened', weight_g: 250 }, { status: 'open', weight_g: 250 }] }, 'open']])
+  assert.equal(inv.stockGroup(bean), group, `stockGroup ${group}`);
 // the ratio as written in the editor, and the recipe line on the card
 for (const [text, ratio] of [['1:2.25', 2.25], ['2.25', 2.25], ['1/2', 2], ['2,3', 2.3], [' 1 : 2 ', 2], ['0.4', null], ['21', null], ['abc', null], ['', null], [null, null]])
   assert.equal(inv.parseRatio(text), ratio, `parseRatio ${text}`);

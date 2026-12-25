@@ -55,6 +55,26 @@
     return { cls: 'warn', text: `Old · ${days} d` };  // old coffee is not a fault: amber like Fading, never red
   }
 
+  const LANE_DAYS = 70;   // the freshness lane's scale, the same for every coffee, so two lanes compare at a glance
+  // The same stages in a sentence, for the head of the lane; '' without a usable roast date.
+  function freshText(days) {
+    const plural = n => `${n} day${n === 1 ? '' : 's'}`;
+    if (days == null || days < 0) return '';
+    if (days < 7) return `Resting, ready in ${plural(7 - days)}`;
+    if (days < 35) return `At peak for ${35 - days} more day${days === 34 ? '' : 's'}`;
+    if (days === 35) return 'At peak, last day';
+    if (days <= 60) return `Fading, ${plural(days - 35)} past its peak`;
+    return `Past its best, ${days} days after roast`;
+  }
+
+  // Where a coffee stands in the list: hidden, open (a bag in use), waiting (unopened bags only), loose (no bags tracked), finished.
+  function stockGroup(bean) {
+    if (bean.enabled === false) return 'hidden';
+    if (!hasBags(bean)) return 'loose';
+    if (stockLeft(bean) <= 0) return 'finished';
+    return activeBag(bean).status === 'open' ? 'open' : 'waiting';
+  }
+
   // Take one dose: the open bag first, then the waiting bags in their order (each opened when reached); emptied bags
   // are marked empty. Returns a new bean; when the stock runs out the rest of the dose is simply not taken.
   function takeDose(bean, g, now = new Date()) {
@@ -103,7 +123,7 @@
   return {
     DAY, EMPTY_BELOW_G, round1, isoDay,
     used, left, liveBags, activeBag, stockLeft, stockTotal, hasBags, inStock,
-    roastDate, roastAgeDays, waitingNote, freshness,
+    roastDate, roastAgeDays, waitingNote, freshness, freshText, LANE_DAYS, stockGroup,
     takeDose, correctUsage,
     parseRatio, fmtRatio, recipeText,
   };

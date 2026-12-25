@@ -3,8 +3,8 @@ the app with sample coffees seeded through its own API (capture_pages.py's Rig; 
 
     python tests/check_beans_map.py        # exit code 1 on a failure
 
-Checks: a country picked on the map (a chip) puts its name in the Search box; one with no coffee in stock switches the list to All beans and shows the button; *Show all* clears the search,
-puts the list back to In stock and hides itself; a country with coffee in stock leaves the list on In stock; choosing In stock in the Show select ends the pick; typing another search hides the button; no console error."""
+Checks: a country picked on the map (a chip) puts its name in the Search box and lists only its coffees, in stock or finished; *Show all* clears the search and hides itself; typing another search
+hides the button; no console error."""
 import datetime
 import json
 import sys
@@ -31,10 +31,6 @@ BEANS = [
     {'name': 'House blend', 'roaster': 'Local', 'origins': [{'country': 'Brazil', 'percent': 100}], 'bags': [bag(day(40), 250, 'empty')]},   # the bag is empty: nothing in stock
 ]
 
-def sheet_pick(pg, sel, value):   # a drop-down of the page is chosen in the sheet: its button stands after the hidden select
-    pg.click(f'{sel} + .cp-open')
-    pg.click(f'#cpSheet[open] .cp-row[data-id="{value}"]')
-
 
 with c.Rig() as rig, sync_playwright() as p:
     for bean in BEANS:
@@ -49,32 +45,18 @@ with c.Rig() as rig, sync_playwright() as p:
         pg.on('pageerror', lambda e, errors=errors: errors.append(str(e)))
         pg.on('console', lambda m, errors=errors: errors.append(m.text) if m.type == 'error' else None)
         pg.goto(rig.url('beans'))
-        pg.wait_for_selector('article.bean', timeout=15000)
+        pg.wait_for_selector('.bean-row', timeout=15000)
         if not pg.locator('#worldMap').evaluate('e => e.open'):
             pg.locator('#worldMap > summary').click()
         pg.wait_for_selector('.wm-chip', timeout=15000)
-        cards = pg.locator('article.bean')
-        check(pg.locator('#show').input_value() == 'stock' and cards.count() == 2, f'{dev}: the list starts on In stock with two coffees ({cards.count()})')
-        check(pg.locator('#wmPick').is_hidden(), f'{dev}: no Show all button before a pick')
-        # a country with no coffee in stock: the list switches to All beans, the button shows
-        pg.locator('.wm-chip[data-country="Brazil"]').click()
-        check(pg.locator('#search').input_value() == 'Brazil' and pg.locator('#show option:checked').inner_text() == 'Brazil', f'{dev}: Brazil is searched, the Show select reads Brazil')
-        check(pg.locator('#wmPick').is_visible() and 'Brazil' in pg.locator('#wmPicked').inner_text(), f'{dev}: the button and the picked country show')
-        check(cards.count() == 1, f'{dev}: one coffee from Brazil ({cards.count()})')
-        pg.locator('#wmShowAll').click()
-        check(pg.locator('#search').input_value() == '' and pg.locator('#show').input_value() == 'stock', f'{dev}: Show all clears the search and puts the list back to In stock')
-        check(cards.count() == 2 and pg.locator('#wmPick').is_hidden(), f'{dev}: the two coffees in stock are back, the button is gone ({cards.count()})')
-        # a country with coffee in stock: the list stays on In stock
-        pg.locator('.wm-chip[data-country="Kenya"]').click()
-        check(cards.count() == 1 and pg.locator('#wmPick').is_visible(), f'{dev}: Kenya shows its one coffee ({cards.count()})')
-        pg.locator('#wmShowAll').click()
-        check(cards.count() == 2 and pg.locator('#search').input_value() == '', f'{dev}: Show all after Kenya')
-        # choosing In stock in the Show select ends the pick, whether the country had coffee in stock or not
-        for country in ('Kenya', 'Brazil'):
+        cards = pg.locator('.bean-row')
+        check(cards.count() == 3 and pg.locator('#wmPick').is_hidden(), f'{dev}: every coffee, no Show all button before a pick ({cards.count()})')
+        for country in ('Brazil', 'Kenya'):   # a finished coffee's country, then one in stock
             pg.locator(f'.wm-chip[data-country="{country}"]').click()
-            sheet_pick(pg, '#show', 'stock')
-            check(pg.locator('#search').input_value() == '' and cards.count() == 2 and pg.locator('#wmPick').is_hidden(), f'{dev}: In stock after {country} shows every coffee in stock ({cards.count()})')
-            check(pg.locator('#show option[value="country"]').count() == 0, f'{dev}: the country entry is gone after {country}')
+            check(pg.locator('#search').input_value() == country and cards.count() == 1, f'{dev}: {country} lists its one coffee ({cards.count()})')
+            check(pg.locator('#wmPick').is_visible() and country in pg.locator('#wmPicked').inner_text(), f'{dev}: the button and {country} show')
+            pg.locator('#wmShowAll').click()
+            check(pg.locator('#search').input_value() == '' and cards.count() == 3 and pg.locator('#wmPick').is_hidden(), f'{dev}: Show all after {country}')
         # typing another search ends the pick
         pg.locator('.wm-chip[data-country="Kenya"]').click()
         pg.fill('#search', 'colombia')

@@ -49,9 +49,9 @@ Viewer → *Select* → tick up to 50 shots → *Rate selected*. Only the fields
 3. Add **bags**: roast date, weight, batch, opened date, status. The first open bag is in use; a rated shot takes its dose from it and opens the next waiting bag when one runs out.
 4. Fill in the **brew recommendation** (dose, ratio or yield, temperature, time), pack size and price for the cost per double shot.
 5. Rate the coffee 1–10 and set the taste marks; with three rated coffees *Coffee advice* becomes available.
-6. **Save.** A bean can be disabled instead of deleted.
+6. **Save.** A coffee can be hidden instead of deleted.
 
-The card shows freshness (resting, peak, fading, old), the grams left and, once you have rated shots, a folded *What works* box built from your own favourites.
+The coffee shows its freshness on a lane with the peak marked, the grams left and, once you have rated shots, the last six of them and a folded *What works* box built from your own favourites.
 
 ## Make a profile for a coffee
 

@@ -11,7 +11,7 @@ read = shellbar.read_page   # the page as the browser builds it (ui/shell-bar.js
 # an empty library / no milk yet / no coffee in the library: the empty cards are not drawn
 beans = read('beans.html')
 assert "const none = BEANS.length === 0;" in beans and "$('advicePanel').hidden = none;" in beans and "$('worldMap').hidden = none;" in beans
-assert ".closest('.summary').hidden = none" in beans
+assert "$('twoPane').hidden = none;" in beans and "$('emptyLibrary').hidden = !none;" in beans
 milk = read('milk.html')
 for want in ("const fresh = !cartons.length", "$('stockPanel').hidden = fresh;", "$('usePanels').hidden = fresh;", "$('drinksPanel').hidden = fresh;",
              "$('newCartonBtn').classList.toggle('primary', !cartons.length)"):

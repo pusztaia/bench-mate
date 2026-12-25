@@ -65,13 +65,15 @@ with c.Rig() as rig, sync_playwright() as p:
         pg.on('pageerror', lambda e: errors.append(str(e)))
         pg.on('console', lambda m: errors.append(m.text) if m.type == 'error' and 'Failed to load resource' not in m.text else None)
         pg.goto(rig.url('beans'))
-        pg.wait_for_selector('article.bean')
+        pg.wait_for_selector('.bean-row')
         pg.wait_for_timeout(1200)
         # the coffee without notes: no button; the one with notes: the button
-        pg.locator('article.bean', has_text='No notes').locator('[data-act="edit"]').click()
+        c.open_bean(pg, 'No notes')
+        pg.click('[data-act="edit"]')
         check(pg.locator('#translateNotesRow').is_hidden(), f'{dev}: no button without notes')
         pg.keyboard.press('Escape')
-        pg.locator('article.bean', has_text='Hungarian').locator('[data-act="edit"]').click()
+        c.open_bean(pg, 'Hungarian')
+        pg.click('[data-act="edit"]')
         row = pg.locator('#translateNotesRow')
         check(row.is_visible(), f'{dev}: the button shows with notes and an AI set up')
         check(pg.locator('#translateNotesBtn').bounding_box()['height'] >= 43.5, f'{dev}: the button is 44 px')
@@ -91,7 +93,7 @@ with c.Rig() as rig, sync_playwright() as p:
         sent = json.loads(MOCK['seen'][-1]['contents'][0]['parts'][0]['text'])
         check(sent == {'notes': ['Szegfűszeg', 'Fekete tea', 'Sült alma']}, f'{dev}: only the notes went: {sent}')
         shot(pg, f'{dev}-translated')
-        # nothing is saved before Save: the card behind still has the Hungarian notes
+        # nothing is saved before Save: the coffee behind still has the Hungarian notes
         pg.keyboard.press('Escape')
         check('Szegfűszeg' in pg.locator('article.bean', has_text='Hungarian').inner_text(), f'{dev}: nothing was saved without Save')
         check(pg.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth') <= 1, f'{dev}: horizontal overflow')

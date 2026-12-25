@@ -141,9 +141,11 @@ The phases, the pressure/flow curve and the raw GaggiMate JSON update live. *Blu
 
 The coffee library.
 
-**The page:** search (name, roaster, origin, note), a view (*In stock*, *All*, *Out of stock*, *Disabled*), sorting (name, rating and more), *+ New bean*, and *Cards | List*. A summary row: beans in stock, coffee left (kg and doses), bags open and waiting, beans at peak. A **Coffee advice** panel (see below) and a **world map** of where your coffees come from.
+**The page:** one sentence with the coffee left, how many double shots that is and how many coffees are at their peak; *+ New bean*; the list of your coffees with a search (name, roaster, origin, note), and the chosen coffee beside it. On a phone, upright or sideways, a coffee opens as its own screen; *‹ All coffees* or Back returns to the list. Below: a **world map** of where your coffees come from and the **Coffee advice** panel (see below).
 
-**A coffee card** shows: the origin countries (with shares for a blend), the name, the roaster (a link to their page), the grams left with a stock bar and a freshness badge (*Resting*, *Peak*, *Fading*, *Old* with days since roast), your rating, tasting-note tags, the recipe, the cost of a double shot, and folded parts: *Taste details*, *Water* (the water recipe that suits the coffee, with a link to Coffee water), *Details*, *What works*. Buttons: *Create profile*, disable/enable, edit (pencil).
+**The list** has groups: *Open now*, *Waiting, unopened*, *No bags tracked*, *Finished, best first* (by your rating) and the folded *Hidden from stock*. A coffee in stock shows the grams left and a **freshness lane**: the days since roast on a scale that is the same for every coffee, with the peak (day 7 to 35) in green.
+
+**A coffee** shows: the origin countries (with shares for a blend), the name, the roaster and a link to their page (*Buy it again* once it is finished), the freshness lane with what it means (*At peak for 6 more days*), the grams left, how many shots that is, the cost of a double shot, your rating, the recipe, the facts and bags, the tasting notes and your taste marks, and the **last six shots** with their curve, dose, yield, time, grind and execution score (a click opens the shot in the Viewer). Folded parts: *Water* (the water recipe that suits the coffee, with a link to Coffee water), *Taste details* (your taste marks), *What works*. Buttons: *Create profile*, edit (pencil), hide or show.
 
 **+ New bean:** paste a roaster's web page address and press *Read page*, or paste the page's text, or load a JSON file of coffees saved by this app (new ones are added, existing ones kept). It reads structured data, attribute tables, `Label: value` text and accordion layouts, in English and Hungarian, and fills only the fields you left empty. Check the draft, then *Save*. Only public web addresses are fetched; local and private ones are refused. *Read with AI* is optional (see [integrations.md](integrations.md)).
 
@@ -159,7 +161,7 @@ The coffee library.
 
 **What works:** a folded card built from your own shots of the coffee, using the favourites (♥ in the Viewer): the lowest to highest dose, yield, ratio, time and grind, with the latest shot marked inside or outside, and, in 7-day windows since the roast date, the mean execution score and the number of favourites. It needs at least 3 favourites and a roast date, and says so in words when there is too little.
 
-**Flavour wheel:** each coffee with tasting notes has a small wheel in its card header; a tap opens the large wheel. A note the wheel does not name (mango, bergamot…) lights its nearest group.
+**Flavour wheel:** each coffee with tasting notes has a small wheel beside its notes; a tap opens the large wheel. A note the wheel does not name (mango, bergamot…) lights its nearest group.
 
 **World map:** each origin country is tinted by its number of beans and has a marker (dim when none is in stock); routes start at *Your location* from Settings. Scroll or pinch to zoom, drag to pan, double-click to reset; a click on a country shows its beans. The map data is offline.
 

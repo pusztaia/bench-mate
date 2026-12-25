@@ -36,6 +36,14 @@ DEVICES = {'mini-portrait': (375, 812, 3), 'mini-landscape': (812, 375, 3), 'pro
            'iphone-portrait': (440, 956, 3), 'iphone-landscape': (956, 440, 3), 'ipad-portrait': (820, 1180, 2), 'ipad-landscape': (1180, 820, 2)}
 DESKTOPS = {'laptop': (1440, 900, 1), 'k4-150': (2560, 1440, 1), 'k4-100': (3840, 2160, 1)}   # a laptop, a 4K monitor at 150 % and at 100 % scaling (no touch: no 44 px check)
 QUICK_PAGES = ['index', 'shot-viewer', 'beans', 'diagnose']
+def open_bean(pg, name=None):
+    """Inventory -> Beans: choose a coffee in the list (the first one without a name); on a phone the open coffee is left first."""
+    if pg.locator('.bean-back').is_visible():
+        pg.click('.bean-back')
+    (pg.locator('.bean-row', has_text=name) if name else pg.locator('.bean-row')).first.click()
+    pg.wait_for_selector('article.bean', state='visible')
+
+
 SMALL_JS = """() => {
   const area = e => e.closest('.gm-bar, .gm-nav') ? 'bar' : (document.body.dataset.page === 'index' || location.pathname.endsWith('index.html') || location.pathname === '/') ? 'dashboard' : 'page';
   return [...document.querySelectorAll('a,button,input,select')].filter(e => {

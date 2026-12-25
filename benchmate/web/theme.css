@@ -485,7 +485,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;min-height:1.3em}
 /* Shots (Viewer | Analysis | Insights): the same big switch as the Inventory's on a wide screen, so it is as tall as the 60px first block beside it */
 @media (min-width:1000px){
   .gm-page-head.compact .gm-subnav[aria-label="Shots"]{padding:4px;gap:4px}
-  .gm-toprow .gm-subnav[aria-label="Shots"]{order:0}.gm-toprow:has(.gm-subnav[aria-label="Shots"]){min-height:0}   /* 1.5.160: the page switch is first on all three Shots pages; what belongs to the page (Shot | Compare | Statistics, the filters) follows it, Sync and ⋯ close the row */
+  .gm-toprow .gm-subnav:is([aria-label="Shots"],[aria-label="Inventory"]){order:0}.gm-toprow:has(.gm-subnav[aria-label="Shots"]){min-height:0}   /* 1.5.160: the page switch is first on all three Shots pages; what belongs to the page (Shot | Compare | Statistics, the filters) follows it, Sync and ⋯ close the row */
   .gm-page-head.compact .gm-subnav[aria-label="Shots"] a{min-height:38px;padding:4px 18px;font-size:15px}   /* 1.5.159: a toolbar, not a 60 px band: 48 px with the group's frame, 54 on a finger */
 }
 @media (min-width:1000px) and (pointer:coarse){.gm-page-head.compact .gm-subnav[aria-label="Shots"] a{min-height:44px}}

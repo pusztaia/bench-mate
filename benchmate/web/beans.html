@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="flavor-wheel.css">
 
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="shots/figures.css">
 <link rel="stylesheet" href="beans.css">
 <link rel="stylesheet" href="sheet.css">
 </head>
@@ -34,32 +35,21 @@
     <nav class="gm-subnav" aria-label="Inventory" data-subnav="inventory" data-current="beans"></nav>
   </div>
 
-  <section class="panel toolbar gm-first" aria-label="Find and add beans">
-    <div class="filters">
-      <div class="field"><label for="search">Search</label><input id="search" type="search" placeholder="Name, roaster, origin, note…" autocomplete="off"></div>
-      <div class="field"><label for="show">Show</label><select id="show"><option value="stock">In stock</option><option value="all">All beans</option><option value="empty">Out of stock</option><option value="disabled">Disabled</option></select></div>
-      <div class="field"><label for="sort">Sort by</label><select id="sort"><option value="name">Name</option><option value="fresh">Roast date (newest)</option><option value="left">Most left</option><option value="added">Recently added</option><option value="rating">My rating (best first)</option></select></div>
-    </div>
-    <div class="actions">
-      <button class="btn primary" id="newBtn" type="button" aria-label="New bean" title="Add a coffee by hand">New bean</button>
-    </div>
-  </section>
+  <p class="sum-line" id="sumLine" aria-live="polite"></p>
+  <button class="btn primary" id="newBtn" type="button" aria-label="New bean" title="Add a coffee: from its roaster's page, a file or by hand"><span>New<i> bean</i></span></button>
   </div>
 
-  <p class="sum-line" id="sumLine" aria-live="polite"></p>
-  <section class="summary" aria-label="Inventory summary">
-    <div class="metric"><div class="k">Beans in stock</div><div class="v" id="sumBeans">–</div><div class="s" id="sumBeansSub"></div></div>
-    <div class="metric"><div class="k">Coffee left</div><div class="v" id="sumGrams">–</div><div class="s" id="sumGramsSub"></div></div>
-    <div class="metric"><div class="k">Bags open / waiting</div><div class="v" id="sumBags">–</div><div class="s">open now · unopened</div></div>
-    <div class="metric"><div class="k">At peak</div><div class="v" id="sumPeak">–</div><div class="s">7–35 days after roast</div></div>
-  </section>
+  <div class="status" id="status" role="status"></div>
+  <p class="panel empty" id="emptyLibrary" hidden>The library is empty. <b>New bean</b> adds a coffee: it can read the roaster’s page or a JSON file, or you fill it in by hand.</p>
+  <div class="two-pane" id="twoPane" hidden>
+    <section class="panel bean-list" aria-label="Coffees">
+      <input id="search" type="search" placeholder="Name, roaster, origin, note" aria-label="Search coffees" autocomplete="off">
+      <div id="rows"></div>
+    </section>
+    <div id="beans"></div>
+  </div>
 
-  <div class="status" id="status" role="status" style="margin-top:12px"></div>
-  <section class="panel advice" id="advicePanel" aria-label="Coffee advice"></section>
-  <div class="list-head" id="listHead" hidden><span id="listCount"></span>
-    <span class="seg" role="group" aria-label="Layout"><button type="button" data-layout="cards" aria-pressed="true">Cards</button><button type="button" data-layout="list" aria-pressed="false">List</button></span></div>
-  <section class="beans" id="beans" aria-label="Beans"></section>
-
+  <div class="below">
   <!-- 1.5 phase 6a: the map is a fold at the end of the page (open on a wide screen, closed on a phone), so the coffees come first -->
   <details class="panel world-map" id="worldMap" aria-labelledby="wmTitle">
     <summary class="wm-head"><h2 id="wmTitle">Coffee world map</h2><span class="wm-count"></span></summary>
@@ -68,6 +58,8 @@
     <div class="wm-chips"></div>
     <p class="wm-hint"></p>
   </details>
+  <section class="panel advice" id="advicePanel" aria-label="Coffee advice"></section>
+  </div>
 </main>
 
 <dialog class="modal" id="editor" aria-labelledby="editorTitle">
@@ -199,7 +191,7 @@
 </script>
 <script type="module">
   import * as water from './water-recipes.js';
-  window.gmWater = water;   // the water fold-out of a coffee (waterCard); the module scripts run in order, so it is set before the flavour module redraws the cards
+  window.gmWater = water;   // the water fold-out of a coffee (waterCard); the module scripts run in order, so it is set before the flavour module redraws the page
 </script>
 <script type="module">
   import { sheetSelects, sheetWeights } from './viewer/coffee-picker.js';   // every drop-down of the page as the choice sheet

@@ -38,7 +38,7 @@ def opened(browser, rig, size, theme):
     pg.on('console', lambda m: errors.append(m.text) if m.type == 'error' and 'Failed to load resource' not in m.text else None)
     pg.on('dialog', lambda d: (errors.append('an alert fired'), d.dismiss()))
     pg.goto(rig.url('beans'))
-    pg.wait_for_selector('article.bean')
+    pg.wait_for_selector('.bean-row')
     pg.wait_for_timeout(800)
     return ctx, pg, errors
 
@@ -56,7 +56,9 @@ with c.Rig() as rig, sync_playwright() as p:
         for dev, size in (('upright', (440, 956)), ('sideways', (956, 440)), ('ipad', (820, 1180))):
             tag = f'{dev} {theme}'
             ctx, pg, errors = opened(b, rig, size, theme)
-            check(pg.locator('.wheel-btn').count() == 2, f'{tag}: a wheel button on each coffee with notes, not on the one without ({pg.locator(".wheel-btn").count()})')
+            c.open_bean(pg, 'No notes')
+            check(pg.locator('.wheel-btn').count() == 0, f'{tag}: no wheel button on a coffee without notes')
+            c.open_bean(pg, 'Kirinyaga')
             btn = pg.locator('.wheel-btn').first
             box = btn.bounding_box()
             check(box['width'] >= 43.5 and box['height'] >= 43.5, f'{tag}: the button is 44 px')
@@ -112,7 +114,8 @@ with c.Rig() as rig, sync_playwright() as p:
             check(dlg.is_hidden(), f'{tag}: Esc closes the dialog')
             check(pg.evaluate("document.activeElement && document.activeElement.classList.contains('wheel-btn')"), f'{tag}: focus returns to the card')
             # the hostile note is text, not markup
-            pg.locator('.wheel-btn').nth(1).click()
+            c.open_bean(pg, 'Plain')
+            pg.click('.wheel-btn')
             check('<img' not in pg.locator('#wheelRest').inner_html() and pg.locator('#wheelRest img').count() == 0, f'{tag}: a hostile note stays text')
             check(pg.locator('#wheelRest').inner_text().count('None of the notes is on the wheel yet.') == 1, f'{tag}: the none-matched line')
             pg.keyboard.press('Escape')

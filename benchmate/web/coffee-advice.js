@@ -90,6 +90,7 @@ export function mount({ host, getBeans, api, aiEnabled }) {
     const sugg = suggestedRoasters(beans, st.roasters);
     host.innerHTML = `<details class="ca" ${st.open ? 'open' : ''}><summary>Coffee advice <span class="ca-count">${n} rated</span></summary>
       <div class="ca-body">
+        ${st.last ? answerHtml(st.last, isOutdated(st.last, beans)) : ''}
         <p class="ca-sends">${esc(sendsLine(st.roasters))}</p>
         <div class="ca-roasters"><h4>Roasters to choose products from</h4>
           ${st.roasters.map((r, i) => `<div class="ca-r"><input data-ri="${i}" data-f="name" value="${esc(r.name)}" aria-label="Roaster name" maxlength="60"><input data-ri="${i}" data-f="url" value="${esc(r.url)}" placeholder="https://…" aria-label="Roaster website"><button type="button" class="btn ghost" data-rdel="${i}" aria-label="Remove ${esc(r.name)}">×</button></div>`).join('')}
@@ -98,7 +99,6 @@ export function mount({ host, getBeans, api, aiEnabled }) {
         </div>
         <div class="ca-actions"><button type="button" class="btn primary ai-btn" id="caAsk" ${can ? '' : 'disabled'}>${st.busy ? 'Asking AI…' : st.last ? 'Ask again' : 'Suggest'}</button>${why ? `<span class="ca-why">${esc(why)}</span>` : ''}</div>
         ${st.error ? `<p class="ca-error" role="status">${esc(st.error)}</p>` : ''}
-        ${st.last ? answerHtml(st.last, isOutdated(st.last, beans)) : ''}
       </div></details>`;
     host.querySelector('details').addEventListener('toggle', e => { st.open = e.target.open; });
   }
@@ -141,7 +141,7 @@ export function mount({ host, getBeans, api, aiEnabled }) {
     }
   });
   async function refresh() {
-    try { const r = await api('/api/coffee-advice'); st.roasters = r.roasters; st.last = r.last; } catch { /* the panel still works */ }
+    try { const r = await api('/api/coffee-advice'); st.roasters = r.roasters; st.last = r.last; st.open ||= !!r.last && matchMedia('(min-width:961px)').matches; } catch { /* the panel still works */ }
     draw();
   }
   document.addEventListener('gm-beans-changed', drawUnlessTyping);

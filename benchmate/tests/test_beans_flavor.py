@@ -13,13 +13,12 @@ assert '<link rel="stylesheet" href="flavor-wheel.css">' in html
 # the modules: a module script puts them on window.gmFlavor and says so; the page redraws its cards then
 assert re.search(r"<script type=\"module\">\s*import \* as match from './flavor-match.js';\s*import \* as wheel from './flavor-wheel.js';\s*import \* as card from './flavor-card.js';\s*window\.gmFlavor = \{ \.\.\.match, \.\.\.wheel, \.\.\.card \};\s*document\.dispatchEvent\(new Event\('gm-flavor-ready'\)\);", html)
 assert "document.addEventListener('gm-flavor-ready', () => { if (BEANS.length) render(); });" in html   # the cards are not redrawn before the library has loaded (no false 'library is empty')
-# the card: a button beside the tags, only when the bean has notes and the module is there; the small wheel is not interactive
+# the coffee: a button beside the tags, only when the bean has notes and the module is there; the small wheel is not interactive
 assert 'data-act="wheel"' in html and 'class="wheel-btn"' in html
 assert "labels: 'none', interactive: false" in html
-# one place on every card: the wheel sits in the card's head, under the bag picture (right-hand column), the tags run on their own row below
-assert "<div class=\"bean-side\">${img}${(b.tasting_notes || []).length ? flavourButton(b) : ''}</div>" in html
-assert re.search(r'\.bean-side\{[^}]*flex-direction:column', html)
-assert re.search(r'\.bean\{[^}]*grid-template-columns:minmax\(0,1fr\)', html)   # a wide row of buttons never widens the card past its column
+# one place on every coffee: the wheel stands beside the tags under Taste
+assert '<div class="taste-row">${flavourButton(b)}<div class="tags">' in html
+assert re.search(r'\.bean\{[^}]*grid-template-columns:minmax\(0,1fr\)', html)   # a wide row of buttons never widens the coffee past its column
 assert "if (act === 'wheel') return openWheel(bean, btn);" in html
 # the dialog
 for want in ('<dialog class="modal wheel-dialog" id="wheelDialog"', 'id="wheelChart"', 'id="wheelList"', 'id="wheelRest"', 'id="wheelCrumbs"',

@@ -203,7 +203,7 @@ PAGES = {
  'knowledge': ('Knowledge -> Flavour wheel', 'The Knowledge tab: the flavour wheel, big, searchable in English and Hungarian, with a card per flavour; the switch to Coffee water.'),
  'coffee-water': ('Knowledge -> Coffee water', 'Coffee water: four recipes from distilled water and two salts, making it, fine-tuning, the machine-protection caution (it was on Info before).'),
  'flavour-wheel': ('Flavour wheel (redirect)', 'The old address: forwards to knowledge.html.'),
- 'beans': ('Inventory -> Beans', "The coffee library: + New bean reads a roaster's page (no Import dialog since 1.5.66), editor, stock, the flavour wheel in the card's header (the dialog always opens in English, with the Lexicon's wheel), water advisor, advice."),
+ 'beans': ('Inventory -> Beans', "The coffee library: + New bean reads a roaster's page (no Import dialog since 1.5.66), editor, stock, the list of coffees beside the chosen one with its freshness lane and last shots, the flavour wheel (the dialog always opens in English, with the Lexicon's wheel), water advisor, advice."),
  'shot-analysis': ('Shots -> Analysis', 'A full-width list view (Compare ticks, pins) and a shot view; Shot | Compare | Statistics, the pinned library.'),
  'shot-insights': ('Shots -> Insights', 'Trends, AI coach, coffee year, map.'),
  'shot-viewer': ('Shots -> Viewer', "A full-width list view (table / phone cards) and a shot view (1.5.56). One shot on one card: name, numbers (Grinder RPM too), the Saved mark (BenchMate / GaggiMate), the PID button and the pencil in the rating row; chart, phase table, diagnosis, Explain this shot with follow-up questions."),

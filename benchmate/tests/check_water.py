@@ -62,8 +62,9 @@ with c.Rig() as rig, sync_playwright() as p:
         pg.keyboard.press('Escape')
         pg.goto(rig.url('beans'))
         pg.wait_for_timeout(800)
+        c.open_bean(pg)
         cards = pg.locator('details.water')
-        check(cards.count() >= 1, f'{dev}: no water fold-out on a coffee card')
+        check(cards.count() >= 1, f'{dev}: no water fold-out on a coffee')
         if cards.count():
             cards.first.locator('summary').click()
             check(pg.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'{dev}: Beans scrolls sideways')
