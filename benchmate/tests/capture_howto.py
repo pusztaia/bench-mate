@@ -42,7 +42,8 @@ def main(out):
         pg = page(1100, 1250)   # Rate a shot: the Viewer with the rating row, the result and the chart
         pg.goto(rig.url('shot-viewer') + '?shot=shot-000257.json')
         pg.wait_for_timeout(3500)
-        pg.locator('#headCard').screenshot(path=str(out / 'howto-rate-shot.png'))
+        box = pg.locator('#notesCard').bounding_box()   # the rating row (1.6.17: under the chart)
+        pg.screenshot(path=str(out / 'howto-rate-shot.png'), clip={'x': box['x'] - 16, 'y': box['y'] - 12, 'width': box['width'] + 32, 'height': box['height'] + 24}, full_page=True)
         pg.close()
 
         pg = page(1000, 640)   # Start a shot: the question before the shot (else the mode question)

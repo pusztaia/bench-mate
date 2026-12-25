@@ -9,7 +9,7 @@
 
 **New here? Start with the [user guide](docs/manual/README.md)** (install, first start, how-to, reference).
 
-**Version 1.6.16.** BenchMate is a local web app for a [GaggiMate](https://github.com/jniebuhr/gaggimate)-equipped espresso machine, made for the phone, the iPad and the computer, in a light and a dark theme. The app is in `benchmate/`; its [README](benchmate/README.md) documents every feature.
+**Version 1.6.17.** BenchMate is a local web app for a [GaggiMate](https://github.com/jniebuhr/gaggimate)-equipped espresso machine, made for the phone, the iPad and the computer, in a light and a dark theme. The app is in `benchmate/`; its [README](benchmate/README.md) documents every feature.
 
 
 It brings a live dashboard, a machine health check and backflush, a shot viewer with ratings and an execution score, a profile generator that also edits the machine's own profiles, a coffee library with a world map of where your beans come from, a milk and gear inventory, a flavour wheel, and a Telegram bot for the shot questionnaire, the machine's state and notifications.
@@ -18,7 +18,7 @@ It runs next to the machine on your home network (for example on a Raspberry Pi,
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dashboard-dark.png">
-  <img alt="Dashboard: mode buttons, live readouts and the Graphs chart" src="docs/screenshots/dashboard.png">
+  <img alt="Dashboard: mode buttons, live gauges, the last shot with its chart and the recent shots" src="docs/screenshots/dashboard.png">
 </picture>
 
 ## What it does
@@ -38,7 +38,7 @@ It runs next to the machine on your home network (for example on a Raspberry Pi,
 
 | | |
 |---|---|
-| ![Shot viewer with pressure, flow, weight and temperature curves and the phase table](docs/screenshots/shots.png) | ![Diagnose: the read-only machine health check, all checks fine](docs/screenshots/diagnose.png) |
+| ![Shot viewer: the list of shots beside a shot with its pressure, flow, weight and temperature curves](docs/screenshots/shots.png) | ![Diagnose: the read-only machine health check, all checks fine](docs/screenshots/diagnose.png) |
 | ![Profile generator with the flavour radar](docs/screenshots/profiles.png) | ![Coffee library](docs/screenshots/beans.png) |
 | ![Gear: grinder, baskets and puck screens, one of each in use](docs/screenshots/gear.png) | ![Milk inventory: drinks, cartons and bottles](docs/screenshots/milk.png) |
 

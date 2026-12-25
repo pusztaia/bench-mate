@@ -22,7 +22,7 @@ Contents
 
 ## Rate a shot
 
-![The Viewer's top card: the star, heart and flask buttons, the drink button and the edit button](../screenshots/howto-rate-shot.png)
+![The Viewer's rating row under the chart: the star, heart and flask buttons, the drink button and the edit button](../screenshots/howto-rate-shot.png)
 
 1. **Shots → Viewer**, tap the shot (search by profile, coffee or `#id`; *Unrated* filters).
 2. Give 1–5 stars, choose the coffee from the library, and fill in what you know: ground coffee (dose), yield, taste balance, grind, tasting notes, the basket and puck screen used, a milk drink. A new shot starts with the coffee you used last.

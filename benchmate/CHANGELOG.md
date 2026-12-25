@@ -2,6 +2,8 @@
 
 BenchMate, newest first: one paragraph per release, added in the release commit.
 
+Since 1.6.17 the Dashboard and the Shot Viewer have a new look. *Dashboard:* the temperature is a large ring with pressure, flow and weight as smaller ones (numbers beside it on a phone) and heater, pump, puck flow and water as thin bars; while no shot runs your last shot stands beside them with its score, chart and the change to try next, the shots before it are tiles, and *Live graphs* brings the graphs, which always show while a shot runs. *Viewer:* every shot in the list has its own small curve and stands under the coffee and profile it shares with its neighbours; on an iPad, a computer and a phone sideways the list stays beside the open shot; the coffee is the heading, and the ground coffee, tools, taste and notes are under *Recipe and tools*. In the shot chart (also on Analysis) the weight has its own scale under pressure and flow, and every line ends with its value. The first opening after the update takes a few seconds longer, once: the shots are read again for the small curves. The pictures in the README and the how-to are made again.
+
 Since 1.6.16 the PID advice notices a boiler that keeps swinging after flushes: when at least half of the kept flushes left the 1 °C band again and did not settle within two minutes (the *Settled* column shows a dash), it suggests a lower Kp, and says how many flushes did not settle.
 
 Since 1.6.15 two layout slips are fixed: on a phone the Shot Viewer's *Drink* button is as wide as the drink's name, so the name no longer runs over the heart beside it, and on an iPad (upright and sideways) the settings gear in the top bar stays on the screen when the Telegram lamp is lit.

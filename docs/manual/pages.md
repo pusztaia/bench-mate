@@ -95,7 +95,7 @@ Every shot, synced from the machine (see *How shots are synced* in the app READM
 
 ## Shots → Analysis
 
-The same list as the Viewer, with a **Compare** tick at the start of each row and a **☆** at the end that pins a shot to the top (kept on the server, so a phone and a tablet agree). The view, the open shot and the compared shots are in the address, so a reload or a shared link keeps them. Analysis never writes to the machine.
+A sortable table of the same shots (cards on a phone; a click on a heading sorts), with a **Compare** tick at the start of each row and a **☆** at the end that pins a shot to the top (kept on the server, so a phone and a tablet agree). The view, the open shot and the compared shots are in the address, so a reload or a shared link keeps them. Analysis never writes to the machine.
 
 - **Shot:** the technical score and the change to try next, the Viewer's chart, and a table per phase and for the whole shot: time, pressure, pump and puck flow, temperature and how far off target, weight gained, water pumped, puck resistance. Column presets: *Overview*, *Pressure*, *Flow*, *Temperature*, *All figures*.
 - **Compare:** tick two to four shots (a fifth is refused; once one is ticked the shots of other profiles are dimmed), then choose *Compare* in the switch. One curve of each (pressure, pump flow, temperature or weight, chosen with pictogram buttons) on one time axis, and a table of the whole-shot figures with the difference to the first.

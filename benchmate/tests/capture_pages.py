@@ -177,14 +177,16 @@ def docs(out):
         urllib.request.urlopen(urllib.request.Request(rig.url('index').rsplit('/', 1)[0] + '/api/settings', method='POST',
                                data=json.dumps({'gaggimate_host': rig.machine.host}).encode(),
                                headers={'Content-Type': 'application/json'}), timeout=10).read()
+        import sample_data
+        sample_data.seed(rig.copy / 'data', rig.port)   # invented shots and coffees: the list and the recent shots are not empty
         browser = p.chromium.launch()
         for theme, file, page, h, full in (('light', 'dashboard', 'index', 900, False), ('dark', 'dashboard-dark', 'index', 900, False),
                                            ('light', 'diagnose', 'diagnose', 830, False), ('light', 'profiles', 'generator', 900, False),
-                                           ('light', 'shots', 'shot-viewer', 1650, False)):
+                                           ('light', 'shots', 'shot-viewer', 1150, False)):
             ctx = browser.new_context(viewport={'width': 1400, 'height': h})
             ctx.add_init_script(theme_script(theme))
             pg = ctx.new_page()
-            pg.goto(rig.url(page) + ('?shot=shot-000257.json' if page == 'shot-viewer' else ''))   # Shots: the shot view, not the list
+            pg.goto(rig.url(page))   # Shots: the list with the newest shot beside it
             if page == 'diagnose':   # the read-only health check against the mock (8 s of samples), so the picture shows a result
                 pg.wait_for_timeout(1500)
                 pg.click('#healthBtn')
