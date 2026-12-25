@@ -33,7 +33,7 @@
     .layout>.stack.sticky{scrollbar-width:thin;scrollbar-color:var(--gm-line-strong) transparent}
     .c-curve .cardHead{flex-wrap:wrap}
   }
-  .card{background:var(--gm-sheen),var(--surface);border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
   .cardHead{padding:16px 18px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px}
   .cardHead h2{font-size:14px;margin:0}.cardBody{padding:16px 18px}
   .stack{display:grid;gap:14px}.stack>*{min-width:0}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -118,7 +118,7 @@
   .gen-savebar-bt{display:grid;grid-template-columns:1fr 1.5fr .8fr;gap:6px}
   .gen-savebar-bt .btn{min-height:44px;padding-inline:8px}
   body.has-savebar{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
-  .card{border-radius:var(--gm-radius-panel);box-shadow:none;border-color:var(--gm-line)}
+  .card{border-radius:var(--gm-radius-panel);box-shadow:none;border-color:transparent}
   .cardHead{padding:18px 20px 0;border-bottom:0}
   .cardHead h2{font-family:var(--gm-font-display);font-size:18px;font-weight:600;display:flex;align-items:center;gap:10px}
   .step{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1px solid var(--gm-line-strong);color:var(--gm-text);font-family:var(--gm-font-display);font-size:14px;font-weight:600}
@@ -136,13 +136,13 @@
   .btn.ghost{border-color:var(--gm-line-strong);color:var(--gm-muted)}   /* framed like every button (after 1.5.63) */
   .btn.ghost:hover{color:var(--gm-text);border-color:var(--gm-accent)}
   .btn:disabled{cursor:not-allowed}
-  .checkField{border-radius:var(--gm-radius-item);background:var(--gm-sunken);border-color:var(--gm-line);padding:12px 14px}
+  .checkField{border-radius:var(--gm-radius-item);background:var(--gm-sunken);border-color:transparent;padding:12px 14px}
   .checkField b{font-size:14px;font-weight:600}
   .checkField small{font-size:13px;line-height:1.45}
   .info-i{display:inline-grid;place-items:center;width:20px;height:20px;margin-left:6px;padding:0;border:1px solid var(--gm-line);border-radius:50%;background:transparent;color:var(--gm-muted);font:italic 600 12px/1 Georgia,serif;cursor:pointer;vertical-align:1px}
   .info-i:hover,.info-i[aria-expanded="true"]{color:var(--gm-on-accent);background:var(--gm-accent);border-color:transparent}
   .checkField small[hidden]{display:none}
-  .note{position:relative;border:1px solid var(--gm-line);background:var(--gm-sunken);border-radius:var(--gm-radius-control);padding:10px 12px 10px 30px;font-size:13px;line-height:1.5;color:var(--gm-muted)}
+  .note{position:relative;border:1px solid transparent;background:var(--gm-sunken);border-radius:var(--gm-radius-control);padding:10px 12px 10px 30px;font-size:13px;line-height:1.5;color:var(--gm-muted)}
   .note::before{content:"";position:absolute;left:12px;top:15px;width:7px;height:7px;border-radius:50%;background:var(--gm-warn);box-shadow:0 0 0 3px color-mix(in srgb,var(--gm-warn) 20%,transparent)}
   .note b{color:var(--gm-text)}
   .sticky{top:calc(var(--gm-bar-h) + 16px)}
@@ -150,8 +150,8 @@
   @media(min-width:981px){.layout{margin-top:15px}}
 
   /* metrics read like the machine display */
-  .metrics{gap:1px;background:var(--gm-line);border:1px solid var(--gm-line);border-radius:var(--gm-radius-item);overflow:hidden;margin-bottom:14px}
-  .metric{background:var(--gm-sunken);border:0;border-radius:0;padding:10px 12px}
+  .metrics{gap:6px;margin-bottom:14px}
+  .metric{background:var(--gm-sunken);border:0;border-radius:12px;padding:10px 12px}
   .metric .k{font-size:13px;font-weight:500;text-transform:none;color:var(--gm-muted)}
   .metric .v{font:560 28px/1.05 var(--gm-font-wide);margin-top:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
   .metric .u{display:inline;margin-left:5px;font:500 14px/1 var(--gm-font);color:var(--gm-muted)}  /* the unit beside its value, on the same baseline */
@@ -177,7 +177,7 @@
   .detailsBody{padding:0 14px 14px}
   pre{background:var(--gm-sunken);border:0;border-radius:var(--gm-radius-control);font-size:12px}
 
-  .archCard{border-radius:var(--gm-radius-item);background:var(--gm-sunken);border-color:var(--gm-line);padding:12px 14px}
+  .archCard{border-radius:var(--gm-radius-item);background:var(--gm-sunken);border-color:transparent;padding:12px 14px}
   .archCard.recommended{border-color:var(--gm-accent);box-shadow:none}
   .gen-prov{display:flex;align-items:center;gap:8px;margin:0 0 8px;color:var(--gm-muted);font-size:var(--gm-fs-small,13px)}
   .archThumb{display:block;width:100%;max-width:240px;height:34px;overflow:visible}   /* the archetype's pressure curve (solid) and flow (thin) at a glance */

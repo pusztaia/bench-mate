@@ -20,10 +20,10 @@
   .shell{max-width:var(--gm-max);margin:0 auto;padding:0 var(--gm-pad-r) 48px var(--gm-pad-l)}
   .info-grid{display:grid;gap:16px}
   /* the jump bar (fold.js anchorBar) is the row of chips under the title on every width, as on Profiles (after 1.5.66; a rail on the left from 1100 px before) */
-  .card{background:var(--gm-surface);border:1px solid var(--gm-line);border-radius:var(--gm-radius-panel);padding:18px 20px;min-width:0}
+  .card{background:var(--gm-surface);border:1px solid transparent;border-radius:var(--gm-radius-panel);padding:18px 20px;min-width:0}
   .card h2{margin:0 0 12px;font-family:var(--gm-font-display);font-size:18px;font-weight:600}
   .card.gm-folded h2{margin-bottom:0}
-  .card h2 svg{flex:0 0 auto;color:var(--gm-muted)}   /* the pictogram of a folding part */
+  .card h2 svg{flex:0 0 auto;color:var(--gm-muted);vertical-align:-4px;margin-right:8px}   /* the pictogram of a folding part */
   .card .gm-fold-sum{white-space:normal;margin-left:0;margin-top:4px;line-height:1.45;overflow:visible}
   .card h3{margin:0;font-family:var(--gm-font-display);font-size:16px;font-weight:600}
   .lead{margin:0 0 4px;color:var(--gm-muted);line-height:1.55;max-width:80ch}
@@ -31,9 +31,8 @@
   .sys-head{display:flex;align-items:baseline;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;margin-bottom:8px}
   .sys-head h2{margin:0}
   .sys-hint{font-size:12px;color:var(--gm-faint)}
-  .facts{display:flex;flex-wrap:wrap;gap:1px;background:var(--gm-line);border:1px solid var(--gm-line);border-radius:var(--gm-radius-item)}  /* no overflow:hidden: it would clip the version tile's tooltip */
-  .fact:first-child{border-top-left-radius:inherit}.fact:last-child{border-bottom-right-radius:inherit}
-  .fact{flex:1 1 150px;background:var(--gm-sunken);padding:7px 12px;min-width:0;position:relative}  /* a short last row fills the width */
+  .facts{display:flex;flex-wrap:wrap;gap:6px}
+  .fact{flex:1 1 150px;border-radius:12px;background:var(--gm-sunken);padding:7px 12px;min-width:0;position:relative}  /* a short last row fills the width */
   .fact .k{font-size:12px;color:var(--gm-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .fact .v{font-size:15px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .fact .v.good{color:var(--gm-good)}.fact .v.warn{color:var(--gm-warn)}.fact .v.bad{color:var(--gm-crit)}
@@ -98,8 +97,8 @@
         <div class="fact"><div class="k">Shots synced</div><div class="v" id="fShots">–</div><div class="s" id="fShotsSub">–</div></div>
         <div class="fact"><div class="k">Machine profiles</div><div class="v" id="fProfiles">–</div><div class="s" title="Read from the machine, refreshed by Sync">cached here</div></div>
         <div class="fact"><div class="k">Beans</div><div class="v" id="fBeans">–</div><div class="s" id="fBeansSub">–</div></div>
-      </section>
-    </div>
+      </div>
+    </section>
 
     <section class="card writes" id="writes" aria-labelledby="writesTitle">
         <h2 id="writesTitle"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#edit"/></svg><span>What writes to the GaggiMate</span></h2>

@@ -27,12 +27,12 @@
   .st-statusline .status:empty{display:none}
   /* the head row (shots.css: the title, the Shots switch / the phone's menu): Shot | Compare | Statistics at the left, as tall as theme.css's Shots switch
      (32+10 px with a mouse, 44+10 on a finger, 48+10 from 1000 px) */
-  .an-views{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-control);background:var(--gm-sunken);margin:0 auto 0 0;order:1}
+  .an-views{display:inline-flex;gap:4px;padding:4px;border:1px solid transparent;border-radius:var(--gm-radius-control);background:var(--gm-sunken);margin:0 auto 0 0;order:1}
   .an-views button{min-height:32px;padding:4px 14px;border:0;border-radius:calc(var(--gm-radius-control) - 2px);background:transparent;color:var(--gm-muted);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
   @media (min-width:1000px){.gm-page-head .an-views{margin:0;order:1}.gm-page-head .an-views button{min-height:38px;padding:4px 18px;font-size:15px}}   /* over the coarse block's 44 px below */
   @media (min-width:1000px) and (pointer:coarse){.gm-page-head .an-views button{min-height:44px}}   /* the 38 px of the mouse block below is not for a finger */
   @media (max-width:760px){.an-views{gap:2px}.an-views button{padding:4px 9px}}   /* beside the phone's Analysis ▾ menu */
-  .an-views button[aria-pressed="true"]{background:var(--gm-surface);color:var(--gm-text);box-shadow:var(--gm-shadow-soft)}
+  .an-views button[aria-pressed="true"]{background:var(--gm-seg-thumb);color:var(--gm-seg-thumb-text);box-shadow:var(--gm-seg-shadow)}
   .an-card{padding:12px 14px;min-width:0}
   .an-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:0 0 6px}
   .an-head h2{margin:0;font-size:20px}

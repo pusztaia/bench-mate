@@ -19,14 +19,14 @@
 <style>
   /* Knowledge page (knowledge.html), Flavour wheel: colours, fonts and the app bar come from theme.css, the wheel's and the card's from flavor-wheel.css */
   .shell{max-width:var(--gm-max);margin:0 auto;padding:0 var(--gm-pad-r) 48px var(--gm-pad-l)}
-  .wp-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 14px;margin-bottom:14px;background:var(--gm-surface);border:1px solid var(--gm-line);border-radius:var(--gm-radius-panel)}
+  .wp-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 14px;margin-bottom:14px;background:var(--gm-surface);border:1px solid transparent;border-radius:var(--gm-radius-panel)}
   .wp-find{position:relative;flex:1 1 240px;min-width:0}
   .wp-find svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--gm-muted);pointer-events:none}
   .wp-find input{width:100%;min-height:44px;padding:4px 10px 4px 38px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-control);background:var(--gm-surface-2);color:inherit;font:inherit}
   .wp-find input:focus{border-color:var(--gm-accent)}
   .wp-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,420px);gap:16px;align-items:start}
   @media (max-width:1000px){.wp-layout{grid-template-columns:minmax(0,1fr)}}
-  .wp-panel{min-width:0;padding:14px 16px;background:var(--gm-surface);border:1px solid var(--gm-line);border-radius:var(--gm-radius-panel)}
+  .wp-panel{min-width:0;padding:14px 16px;background:var(--gm-surface);border:1px solid transparent;border-radius:var(--gm-radius-panel)}
   #wpCard{padding:18px 20px;background:var(--gm-surface-2)}
   @media (min-width:1001px){#wpCard{position:sticky;top:76px;max-height:calc(100vh - 96px);overflow-y:auto}}
   .wp-crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin-bottom:8px;color:var(--gm-muted)}

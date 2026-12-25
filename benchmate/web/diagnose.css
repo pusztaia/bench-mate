@@ -11,7 +11,7 @@
   .btn:hover{background:var(--gm-surface-2);border-color:var(--gm-accent)}
   .btn.primary{background:var(--gm-accent);color:var(--gm-on-accent);border-color:transparent}
   .btn.primary:hover{background:var(--gm-accent-strong)}
-  .card{background:var(--gm-sheen),var(--gm-surface);border:1px solid var(--gm-line);border-radius:var(--gm-radius-panel)}
+  .card{background:var(--gm-surface);border:1px solid transparent;border-radius:var(--gm-radius-panel)}
   .cardHead{padding:18px 20px 0;display:flex;align-items:center;justify-content:space-between;gap:10px}
   .cardHead h2{margin:0;font-family:var(--gm-font-display);font-size:18px;font-weight:600}
   .eyebrow{font-size:13px;color:var(--gm-faint)}
@@ -32,7 +32,7 @@
   @media (max-width:640px){.pid-table tbody th{white-space:normal;min-width:8.5em;max-width:9.5em;position:sticky;left:0;background:var(--gm-surface);box-shadow:1px 0 0 var(--gm-line)}.pid-table tr.now th{background:color-mix(in srgb,var(--gm-accent) 12%,var(--gm-surface))}}
   .pid-table tr.now{background:color-mix(in srgb,var(--gm-accent) 8%,transparent)}
   .pid-tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:600;background:var(--gm-accent);color:var(--gm-on-accent)}
-  .pid-advice,.pid-ai{margin-top:14px;padding:14px 16px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-item);background:var(--gm-sunken)}
+  .pid-advice,.pid-ai{margin-top:14px;padding:14px 16px;border:1px solid transparent;border-radius:var(--gm-radius-item);background:var(--gm-sunken)}
   .pid-advice>b,.pid-ai>b{font-family:var(--gm-font-display);font-size:17px}
   .pid-advice.ok{border-color:color-mix(in srgb,var(--gm-accent) 50%,var(--gm-line))}
   .pid-advice.saturated{border-color:color-mix(in srgb,var(--gm-warn) 55%,var(--gm-line))}
@@ -44,7 +44,7 @@
   .pid-ask{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:14px}
   .pid-ask .pid-note{margin:0;flex:1 1 280px}
   .pid-error{margin:10px 0 0;color:var(--gm-crit);font-size:14px}
-  .pid-model{margin-top:14px;padding:14px 16px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-item);background:var(--gm-sunken)}
+  .pid-model{margin-top:14px;padding:14px 16px;border:1px solid transparent;border-radius:var(--gm-radius-item);background:var(--gm-sunken)}
   .pid-model>b{font-family:var(--gm-font-display);font-size:17px}
   .pid-model p{margin:8px 0 0;line-height:1.5}
   .pid-model.ok{border-color:color-mix(in srgb,var(--gm-accent) 50%,var(--gm-line))}
@@ -87,7 +87,7 @@
   .pid-when .pid-note{margin:0;flex:none;font-size:12px}
   .pid-cmp-box{display:inline-grid;place-items:center;min-width:32px;min-height:32px;cursor:pointer}
   .pid-cmp-box input{width:18px;height:18px;accent-color:var(--gm-accent)}
-  .pid-cmp-panel{margin-top:10px;padding:10px 12px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-item);background:var(--gm-sunken)}
+  .pid-cmp-panel{margin-top:10px;padding:10px 12px;border:1px solid transparent;border-radius:var(--gm-radius-item);background:var(--gm-sunken)}
   .pid-cmp-chart{display:block;width:100%;max-width:640px;height:auto;margin:4px 0}
   .pid-cmp-chart path{fill:none;stroke-width:2;stroke-linejoin:round}
   .pid-cmp-chart .grid{stroke:var(--gm-line);stroke-width:1}
@@ -123,7 +123,7 @@
   .health-grid.empty{display:block;color:var(--gm-muted);padding:22px;text-align:center;border:1px dashed var(--gm-line);border-radius:var(--gm-radius-item)}
   .health-actions{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
   .health-actions .health-note{margin:0}
-  .health-item{--lamp:var(--gm-line-strong);border:1px solid var(--gm-line);border-radius:var(--gm-radius-item);padding:14px;background:var(--gm-sunken)}
+  .health-item{--lamp:var(--gm-line-strong);border:1px solid transparent;border-radius:var(--gm-radius-item);padding:14px;background:var(--gm-sunken)}
   .health-item.good{--lamp:var(--gm-good)}.health-item.info{--lamp:var(--gm-info)}
   .health-item.warning{--lamp:var(--gm-warn)}.health-item.critical{--lamp:var(--gm-crit)}
   .health-item.critical{border-color:color-mix(in srgb,var(--gm-crit) 40%,var(--gm-line))}
@@ -142,12 +142,12 @@
   .mb-check{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--gm-muted)}
   .mb-sub,.mb-none{color:var(--gm-faint);font-size:13px;line-height:1.45}
   .mb-list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
-  .mb-item{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:10px 12px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-item)}
+  .mb-item{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:10px 12px;border:1px solid transparent;background:var(--gm-sunken);border-radius:var(--gm-radius-item)}
   .mb-main{display:grid;gap:2px;min-width:0}
   .mb-warn{color:var(--gm-warn);font-size:13px}
   .mb-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
   .mb-item .mb-acts{margin-top:0}
-  .mb-numbering{margin-top:14px;padding:12px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-item)}
+  .mb-numbering{margin-top:14px;padding:12px;border:1px solid transparent;background:var(--gm-sunken);border-radius:var(--gm-radius-item)}
   .mb-numbering h3{margin:0 0 6px;font-family:var(--gm-font-display);font-size:16px}
   .mb-numbering p{margin:0 0 8px;line-height:1.5}
   .mb-restarted{border-color:var(--gm-warn)}
@@ -205,7 +205,7 @@
   .health-source{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:12px;color:var(--gm-faint);margin-top:8px}
   /* all fine: one line, every check a lamp with its name; the tiles behind "Show details" */
   .health-result{margin-top:16px}
-  .health-fold>summary{list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:12px 14px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-item);background:var(--gm-sunken);cursor:pointer}
+  .health-fold>summary{list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:12px 14px;border:1px solid transparent;border-radius:var(--gm-radius-item);background:var(--gm-sunken);cursor:pointer}
   .health-fold>summary::-webkit-details-marker{display:none}
   .health-allfine{font-family:var(--gm-font-display);font-size:17px;font-weight:600;color:var(--gm-good)}
   .health-lamps{display:flex;flex-wrap:wrap;gap:4px 14px;flex:1 1 320px;font-size:13px;color:var(--gm-muted)}
@@ -233,7 +233,7 @@
   /* when the machine was last cleaned */
   /* each item one low row: what and when at the left, its actions at the right (they wrap under it when narrow) */
   .cleaning-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px}
-  .clean-item{--lamp:var(--gm-good);display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-item);background:var(--gm-sunken);padding:12px 16px}
+  .clean-item{--lamp:var(--gm-good);display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;border:1px solid transparent;border-radius:var(--gm-radius-item);background:var(--gm-sunken);padding:12px 16px}
   .clean-sum{flex:1 1 240px;min-width:0}
   .clean-main{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 12px}
   .clean-item.due{--lamp:var(--gm-crit);border-color:color-mix(in srgb,var(--gm-crit) 40%,var(--gm-line))}
@@ -249,7 +249,7 @@
   .clean-source{font-size:13px;color:var(--gm-faint);margin:8px 0 0}
   .clean-actions{flex:1 1 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px}
   /* live instruments while a backflush runs (gauges.js, the Dashboard's dials) */
-  .bf-live{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px;margin-top:12px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-item);background:var(--gm-sunken);overflow:hidden}
+  .bf-live{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px;margin-top:12px;border:1px solid transparent;border-radius:var(--gm-radius-item);background:var(--gm-sunken);overflow:hidden}
   .bf-gauges{display:grid;grid-template-columns:1fr 1fr}
   .instrument{padding:12px 14px 4px;display:flex;flex-direction:column;align-items:center}
   .instrument+.instrument{border-left:1px solid var(--gm-line)}
@@ -271,7 +271,7 @@
   @media(max-width:900px){.bf-live{grid-template-columns:1fr}.bf-info{border-left:0;border-top:1px solid var(--gm-line)}}
   /* backflush guide: the 5 x (5 s + 10 s) profile, its chart and the steps */
   .bfg-sub{color:var(--gm-muted);font-size:14px;margin:4px 0 0}
-  .bfg-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--gm-line);border-radius:var(--gm-radius-item);background:var(--gm-sunken);overflow:hidden}
+  .bfg-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid transparent;border-radius:var(--gm-radius-item);background:var(--gm-sunken);overflow:hidden}
   .bfg-stat{padding:12px 16px;border-right:1px solid var(--gm-line)}
   .bfg-stat:last-child{border-right:0}
   .bfg-stat b{display:block;font-family:var(--gm-font-wide);font-size:30px;font-weight:560;line-height:1.1;color:var(--gm-text)}
@@ -289,8 +289,8 @@
   .bfg-steps p{margin:6px 0}
   .bfg-steps code,.bfg-side code{font-family:var(--gm-font-mono);font-size:.9em;background:var(--gm-surface-2);border:1px solid var(--gm-line);padding:0 5px;border-radius:4px}
   .bfg-hint{color:var(--gm-faint);font-size:13px}
-  .bfg-side{display:grid;gap:12px}
-  .bfg-box{border:1px solid var(--gm-line);border-radius:var(--gm-radius-item);background:var(--gm-sunken);padding:14px 16px}
+  .bfg-side{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+  .bfg-box{border:1px solid transparent;border-radius:var(--gm-radius-item);background:var(--gm-sunken);padding:14px 16px}
   .bfg-box h3{margin:0 0 6px;font-family:var(--gm-font-display);font-size:16px;font-weight:600}
   .bfg-box p{margin:0 0 12px;font-size:14px;color:var(--gm-muted);line-height:1.45}
   .bfg-box .btn{width:100%;text-decoration:none}
@@ -300,7 +300,7 @@
   .bfg-form input{width:100%;min-height:38px;border:1px solid var(--gm-line);background:var(--gm-surface);color:var(--gm-text);border-radius:var(--gm-radius-control);padding:6px 10px;font-variant-numeric:tabular-nums}
   .bfg-form input:focus{outline:none;border-color:var(--gm-accent)}
   .bfg-form input:invalid{border-color:var(--gm-crit)}
-  .bfg-form-btns{display:flex;gap:8px}
+  .bfg-form-btns{display:flex;flex-wrap:wrap;gap:8px}
   .bfg-form-btns .btn{flex:1 1 0;width:auto}
   .bfg-form-btns .btn+.btn{margin-top:0}
   .btn:disabled{opacity:.5;cursor:not-allowed}
@@ -314,7 +314,7 @@
   .bf-pick{display:flex;align-items:center;gap:8px;flex:0 1 280px;min-width:0;font-size:13px;color:var(--gm-muted)}
   .bf-pick select{flex:1;min-width:0;min-height:36px;padding:6px 10px;border:1px solid var(--gm-line-strong);border-radius:var(--gm-radius-control);background:var(--gm-surface);color:var(--gm-text);font:inherit;font-size:14px}
   .bf-none{flex:1 1 100%;font-size:13px;color:var(--gm-warn)}
-  .backflush-run{margin-top:12px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-item);padding:12px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+  .backflush-run{margin-top:12px;border:1px solid transparent;background:var(--gm-sunken);border-radius:var(--gm-radius-item);padding:12px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
   .backflush-run[hidden]{display:none}
   .backflush-run.running{border-color:var(--gm-accent)}
   .backflush-run.ok{border-color:color-mix(in srgb,var(--gm-good) 55%,transparent)}
@@ -325,7 +325,7 @@
   @media(max-width:640px){.cleaning-grid{grid-template-columns:minmax(0,1fr)}}
   .hc-left{font-variant-numeric:tabular-nums}
   /* 1.5.5: the PID simulator (four sliders, three scenarios, the heater and temperature picture) */
-  .pid-sim{margin-top:18px;padding:14px 16px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-item);background:var(--gm-sunken)}
+  .pid-sim{margin-top:18px;padding:14px 16px;border:1px solid transparent;border-radius:var(--gm-radius-item);background:var(--gm-sunken)}
   .pid-sim-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
   .pid-sim-top>b{font-family:var(--gm-font-display);font-size:17px}
   .pid-sim p{margin:8px 0 0;line-height:1.5}

@@ -17,7 +17,7 @@ for page in WEB.glob('*.html'):
     for m in re.finditer(r'<meta name="theme-color" content="(#[0-9a-f]{6})"', text):
         assert m.group(1) == '#17110d', (page.name, m.group(1))  # the pre-paint default is the dark colour; shell.js sets the right one
     assert 'viewport-fit=cover' in text, (page.name, 'viewport-fit=cover')
-assert re.search(r'--gm-radius-panel:\s*8px', css) and re.search(r'--gm-radius-item:\s*6px', css) and re.search(r'--gm-radius-control:\s*6px', css)
+assert re.search(r'--gm-radius-panel:\s*24px', css) and re.search(r'--gm-radius-item:\s*16px', css) and re.search(r'--gm-radius-control:\s*12px', css)
 active = re.search(r'\.gm-nav a\[aria-current="page"\]::after\s*\{([^}]*)\}', css).group(1)
 assert 'var(--gm-accent)' in active and 'height:2px' in active.replace(' ', ''), active
 for cls in ('.gm-surface', '.gm-rule', '.gm-readout'):

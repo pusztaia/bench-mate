@@ -35,7 +35,6 @@
   --gm-warn-fill:linear-gradient(115deg,#f9d9a0,#f0a64f 55%,#e2763a);   /* the filled warning: Start shot while the temperature is not stable (a gradient cannot be a text or border colour) */
   --gm-on-warn-fill:#14080a;
   --gm-aurora:radial-gradient(70% 55% at 10% 0%,rgba(245,158,11,.20),transparent 70%),radial-gradient(60% 50% at 100% 22%,rgba(251,146,60,.12),transparent 70%),radial-gradient(70% 50% at 55% 112%,rgba(244,114,182,.10),transparent 70%);   /* the page's soft amber glows (1.5.113); body::before */
-  --gm-sheen:linear-gradient(160deg,rgba(245,158,11,.07),rgba(245,158,11,0) 55%);   /* the cards' faint gradient, over --gm-surface */
   --gm-pressure:#86adf2;
   --gm-flow:#6fd0b0;
   --gm-temp:#ff7f66;
@@ -80,9 +79,9 @@
   --gm-font-display:'Newsreader',Georgia,'Times New Roman',serif;
   --gm-font-wide:var(--gm-font);
   --gm-font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  --gm-radius-panel:8px;
-  --gm-radius-item:6px;
-  --gm-radius-control:6px;
+  --gm-radius-panel:24px;   /* the 2027 look: panels are quiet surfaces without a frame or a gradient; what stands in a panel is a sunken box without a frame */
+  --gm-radius-item:16px;
+  --gm-radius-control:12px;
   --gm-max:1440px;
   --gm-gutter:clamp(16px,3vw,32px);
   /* the page margin: the gutter, or the device's side safe area (iPhone in landscape) when that is wider */
@@ -109,7 +108,6 @@
   --gm-on-accent:#ffffff;
   --gm-accent-soft:rgba(168,74,8,.11);
   --gm-aurora:radial-gradient(70% 55% at 10% 0%,rgba(245,158,11,.20),transparent 70%),radial-gradient(60% 50% at 100% 22%,rgba(251,146,60,.14),transparent 70%),radial-gradient(70% 50% at 55% 112%,rgba(244,114,182,.12),transparent 70%);
-  --gm-sheen:linear-gradient(180deg,rgba(255,255,255,.9),rgba(245,158,11,.06));
   --gm-pressure:#2f62c9;
   --gm-flow:#0b7a64;
   --gm-temp:#bd3e2a;
@@ -358,7 +356,7 @@ a.gm-lamp[href]{cursor:pointer;text-decoration:none}a.gm-lamp[href]:hover{border
 .gm-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-control);background:var(--gm-sunken)}
 .gm-seg button{min-height:38px;border:0;border-radius:calc(var(--gm-radius-control) - 2px);background:transparent;color:var(--gm-muted);font:inherit;font-weight:600;cursor:pointer}
 .gm-seg button:hover{color:var(--gm-text);background:var(--gm-surface-2)}
-.gm-seg button[aria-checked="true"]{background:var(--gm-accent);color:var(--gm-on-accent)}
+.gm-seg button[aria-checked="true"]{background:var(--gm-seg-thumb);color:var(--gm-seg-thumb-text);box-shadow:var(--gm-seg-shadow)}
 /* phones: the parts become a row of tabs on top, the dialog fills the screen */
 @media (max-width:640px){
   .gm-settings{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0}
@@ -504,10 +502,10 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;min-height:1.3em}
 @media (max-width:760px){.gm-page-head{margin:20px 0 16px}}
 
 /* Sub-pages of one section (Shots: Viewer / Analysis) */
-.gm-subnav{display:inline-flex;gap:4px;padding:4px;margin:0 0 18px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-control);background:var(--gm-surface)}
+.gm-subnav{display:inline-flex;gap:4px;padding:4px;margin:0 0 18px;border:1px solid transparent;border-radius:var(--gm-radius-control);background:var(--gm-sunken)}
 .gm-subnav a{display:inline-flex;align-items:center;min-height:36px;padding:6px 16px;border-radius:calc(var(--gm-radius-control) - 2px);color:var(--gm-muted);font-weight:600;font-size:14px;text-decoration:none}
 .gm-subnav a:hover{color:var(--gm-text);background:var(--gm-surface-2)}
-.gm-subnav a[aria-current="page"]{background:var(--gm-accent);color:var(--gm-on-accent)}
+.gm-subnav a[aria-current="page"]{background:var(--gm-seg-thumb);color:var(--gm-seg-thumb-text);box-shadow:var(--gm-seg-shadow)}
 .gm-subnav a:focus-visible{outline:2px solid var(--gm-accent);outline-offset:2px}
 
 /* Folding sections and the anchor bar of the long pages (fold.js): the first element of the card is its head and stays, the rest folds */
@@ -524,7 +522,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;min-height:1.3em}
 .gm-fold.gm-folded .gm-fold-sum:not(:empty){display:block}
 .gm-fold.gm-folded .gm-fold-head .vw-tools{display:none}
 @media (prefers-reduced-motion:reduce){.gm-fold-chev{transition:none}}
-.gm-anchors{position:sticky;top:calc(var(--gm-bar-h) + env(safe-area-inset-top,0px));z-index:30;display:flex;gap:6px;margin:0 0 4px;padding:8px 0;background:var(--gm-bg);border-bottom:1px solid var(--gm-line);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.gm-anchors{position:sticky;top:calc(var(--gm-bar-h) + env(safe-area-inset-top,0px));z-index:30;display:flex;width:fit-content;max-width:100%;gap:6px;margin:0 0 8px;padding:6px;border-radius:0 0 28px 28px;background:var(--gm-bg);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .gm-anchors::-webkit-scrollbar{display:none}
 .gm-anchors a{flex:none;display:inline-flex;align-items:center;min-height:36px;padding:4px 14px;border:1px solid var(--gm-line);border-radius:99px;background:var(--gm-surface);color:var(--gm-muted);font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap}
 .gm-anchors a:hover{color:var(--gm-text)}
@@ -539,7 +537,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;min-height:1.3em}
 
 /* ---------- shared building blocks (1.4) ---------- */
 :where(.shell,.container) a:where(:not([class])){color:var(--gm-accent-strong);text-underline-offset:2px}  /* text links in a page: the accent, not the browser's blue (the whole condition is inside :where(), so the rule has the specificity of a bare `a`: .gm-subnav a, .gm-nav a and any page rule win) */
-.gm-surface{background:var(--gm-sheen),var(--gm-surface);border:1px solid var(--gm-line);border-radius:var(--gm-radius-panel);padding:clamp(14px,2.4vw,24px)}
+.gm-surface{background:var(--gm-surface);border:1px solid transparent;border-radius:var(--gm-radius-panel);padding:clamp(14px,2.4vw,24px)}
 .gm-rule{border:0;border-top:1px solid var(--gm-line);margin:16px 0}
 .gm-readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px 24px;align-items:end}
 .gm-readout .gm-fig{font-family:var(--gm-font-display);font-weight:500;font-size:clamp(34px,6vw,60px);line-height:1;font-variant-numeric:tabular-nums lining-nums;letter-spacing:-.01em}

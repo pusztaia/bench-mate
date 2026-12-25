@@ -8,6 +8,7 @@
 .st-wrap{overflow-x:clip;max-width:100%}   /* clip, not auto: a scroll box would hold the sticky heading inside it, over the first row */
 .st{width:100%;border-collapse:collapse;font-size:14px;table-layout:auto}
 .st thead th{position:sticky;top:var(--gm-bar-h,56px);z-index:2;background:var(--gm-surface);text-align:left;font-weight:600;color:var(--gm-muted);border-bottom:1px solid var(--gm-line);padding:0;white-space:nowrap}
+.st-listview .st-wrap:has(>.st){border-radius:var(--gm-radius-panel);background:var(--gm-surface)}.st-listview .st thead th:first-child{border-top-left-radius:var(--gm-radius-panel)}.st-listview .st thead th:last-child{border-top-right-radius:var(--gm-radius-panel)}   /* the list is a panel like the others */
 .st-sort{all:unset;box-sizing:border-box;display:block;width:100%;padding:8px 10px;cursor:pointer}
 .st-sort:focus-visible{outline:2px solid var(--gm-accent);outline-offset:-2px}
 .st td{padding:8px 10px;border-bottom:1px solid var(--gm-line);vertical-align:top}
@@ -42,7 +43,7 @@
 .st-file{font-size:11px;color:var(--gm-faint);font-style:normal}
 .st-empty{color:var(--gm-muted);padding:16px}
 .st-cards{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.st-card{position:relative;display:grid;gap:2px;padding:10px 12px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-item);background:var(--gm-surface);cursor:pointer;min-width:0}
+.st-card{position:relative;display:grid;gap:2px;padding:10px 12px;border:1px solid transparent;border-radius:var(--gm-radius-item);background:var(--gm-surface);cursor:pointer;min-width:0}
 .st-card[aria-current="true"]{border-color:var(--gm-accent)}
 .st-c1{display:flex;gap:8px;justify-content:space-between;min-width:0}.st-c1 b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .st-c2,.st-c3{font-size:13px;color:var(--gm-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

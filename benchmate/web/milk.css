@@ -12,7 +12,8 @@
   .drink-buttons .btn small{margin-left:6px;font-size:12px;opacity:.75;font-weight:500}
   .drink-split{display:inline-flex}
   .drink-split>.btn:first-child{border-top-right-radius:0;border-bottom-right-radius:0;flex:1 1 auto}
-  .drink-split>.btn.adj{min-width:44px;padding:6px 10px;border-top-left-radius:0;border-bottom-left-radius:0;border-left:1px solid color-mix(in srgb,var(--gm-on-accent) 35%,transparent)}
+  .drink-split>.btn.adj{min-width:44px;padding:6px 10px;border-top-left-radius:0;border-bottom-left-radius:0;border-left:0}
+  .drink-buttons .btn.primary{background:var(--gm-accent-soft);color:var(--gm-accent-strong);border-color:var(--gm-line-strong)} .drink-buttons .btn.primary small{opacity:1}   /* three equal choices, not three main actions */
   .adjust{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:10px;padding:8px 10px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-control);background:var(--gm-sunken)}
   .adjust[hidden]{display:none}
   .adjust b{font-family:var(--gm-font-display)}
@@ -28,7 +29,7 @@
   .note .btn{min-height:28px;padding:2px 10px;font-size:13px;margin-left:8px}
   .stock{display:flex;flex-wrap:wrap;gap:10px}  /* the small brands first, stretched to fill their rows (no empty cell beside them); a big stock takes a row of its own below */
   .stock>.hint,.stock>.empty{flex:1 1 100%}.stock>.hint{order:2}
-  .type{flex:1 1 320px;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:6px 16px;align-items:center;padding:12px 16px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-item);background:var(--gm-sunken);color:var(--gm-text)}  /* 1.5 phase 6b: the page's own surface (no dark crate scene); the bottle is drawn at icon size */
+  .type{flex:1 1 320px;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:6px 16px;align-items:center;padding:12px 16px;border:1px solid transparent;border-radius:var(--gm-radius-item);background:var(--gm-sunken);color:var(--gm-text)}  /* 1.5 phase 6b: the page's own surface (no dark crate scene); the bottle is drawn at icon size */
   .type h3{margin:0;font-family:var(--gm-font-display);font-size:16px;font-weight:600;overflow-wrap:anywhere}
   .type .sum{font-size:13px;color:var(--gm-muted)}
   .type.many{flex-basis:100%;order:1;grid-template-columns:minmax(0,1fr) auto}  /* more than a crate: the whole row, its sum at the right */
@@ -46,11 +47,11 @@
   .crate.stack .slot:last-child{flex:none;width:var(--bw)}
   .crate.stack .pack{position:absolute;left:0;top:0;width:var(--bw);height:auto}
   .cartons{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}
-  .carton{display:grid;gap:8px;padding:14px 16px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-item);background:var(--gm-sunken);min-width:0}
+  .carton{display:grid;gap:8px;padding:14px 16px;border:1px solid transparent;border-radius:var(--gm-radius-item);background:var(--gm-sunken);min-width:0}
   .carton.empty{opacity:.55}
   img.logo{height:72px;width:auto;max-width:120px;object-fit:contain;vertical-align:middle;margin-right:8px;border-radius:4px;background:#fff;padding:2px}  /* a logo on its own white tile: it reads on both themes */
   h3:has(> img.logo){display:flex;align-items:center;gap:2px}h3 > img.logo{flex:none}   /* the picture (1.5.88: 72 px) beside the name, which wraps next to it */
-  .logo-row{display:grid;gap:8px;padding:10px 12px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-item);background:var(--gm-sunken)}
+  .logo-row{display:grid;gap:8px;padding:10px 12px;border:1px solid transparent;border-radius:var(--gm-radius-item);background:var(--gm-sunken)}
   .logo-row .now{display:flex;align-items:center;gap:10px;min-height:34px;font-size:13px;color:var(--gm-muted)}
   .logo-row .now img.logo{height:34px;max-width:96px}
   .logo-row .tools{display:flex;flex-wrap:wrap;gap:6px}
@@ -81,9 +82,9 @@
   .carton[data-state="empty"] .bar i{background:var(--gm-faint)}
   .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
   @media (max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
-  .seg{display:inline-flex;gap:0;margin:0 0 10px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-control);overflow:hidden}
+  .seg{display:inline-flex;gap:2px;margin:0 0 10px;padding:3px;border-radius:var(--gm-radius-control);background:var(--gm-sunken)}
   .seg button{min-height:36px;padding:4px 14px;border:0;background:transparent;color:var(--gm-muted);font:600 14px var(--gm-font);cursor:pointer}
-  .seg button[aria-pressed="true"]{background:var(--gm-accent);color:var(--gm-on-accent)}
+  .seg button[aria-pressed="true"]{border-radius:calc(var(--gm-radius-control) - 3px);background:var(--gm-seg-thumb);color:var(--gm-seg-thumb-text);box-shadow:var(--gm-seg-shadow)}
   @media (pointer:coarse){.seg button{min-height:44px}}
   .chart-title{margin:0 0 6px;font-size:13px;color:var(--gm-muted)}
   .chart{width:100%;height:130px;display:block;overflow:visible}
@@ -93,7 +94,7 @@
   .types{display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 0 0;font-size:14px;color:var(--gm-muted)}
   .types b{color:var(--gm-text)}
   .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .tile{padding:10px 14px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-item);background:var(--gm-sunken)}
+  .tile{padding:10px 14px;border:1px solid transparent;border-radius:var(--gm-radius-item);background:var(--gm-sunken)}
   .tile .k{font-size:12px;color:var(--gm-muted)}
   .tile .v{font-family:var(--gm-font-wide);font-size:22px;font-weight:600}
   .cur{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--gm-muted)}

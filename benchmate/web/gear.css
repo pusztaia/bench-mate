@@ -16,14 +16,14 @@
   @media (min-width:1500px){.kinds{grid-template-columns:repeat(4,minmax(0,1fr))}}
   .kinds .panel-head h2{margin:0;font-family:var(--gm-font-display);font-size:18px}
   .cards{display:grid;gap:10px}
-  .item{border:1px solid var(--gm-line);border-radius:var(--gm-radius-item);padding:12px 14px;background:var(--gm-surface)}
-  .item.use{border-color:var(--gm-accent);background:var(--gm-accent-soft)}
+  .item{border:1px solid transparent;border-radius:var(--gm-radius-item);padding:12px 14px;background:var(--gm-sunken)}
+  .item.use{border-color:var(--gm-accent);background:var(--gm-accent-soft)}.item.use .notes{color:var(--gm-muted)}
   .item h3{margin:0;font-family:var(--gm-font-display);font-size:16px;overflow-wrap:anywhere}
   .item .facts{margin:2px 0 0;color:var(--gm-muted);font-size:13px}
   .item .notes{margin:6px 0 0;color:var(--gm-faint);font-size:12.5px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
   .item .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
   .item .row .btn{min-height:34px;padding:4px 12px;font-size:13px}
-  .item .use-btn[aria-pressed="true"]{background:var(--gm-accent);color:var(--gm-on-accent);border-color:transparent}
+  .item .use-btn[aria-pressed="true"]{background:transparent;color:var(--gm-accent-strong);border-color:var(--gm-accent)}
   .empty{color:var(--gm-faint);font-size:14px;margin:0}
   .note{margin:10px 0 0;min-height:20px;font-size:14px;color:var(--gm-muted)}
   .note:empty{display:none}

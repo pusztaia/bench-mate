@@ -29,7 +29,7 @@ for name in ('beans.html', 'milk.html', 'gear.html', 'generator.html', 'info.htm
 
 milk = page('milk.html')
 type_rule = re.search(r'\.type\{([^}]*)\}', milk).group(1)   # 1.5 phase 6b: the stock tiles are on the page's own surface, no dark crate scene
-assert 'var(--gm-line)' in type_rule and 'var(--gm-sunken)' in type_rule and 'var(--gm-machine' not in type_rule, type_rule
+assert 'var(--gm-sunken)' in type_rule and 'var(--gm-machine' not in type_rule, type_rule
 assert 'var(--gm-muted)' in re.search(r'\.type \.sum\{([^}]*)\}', milk).group(1)
 assert 'var(--gm-machine' not in re.search(r'\.crate\{([^}]*)\}', milk).group(1)
 
