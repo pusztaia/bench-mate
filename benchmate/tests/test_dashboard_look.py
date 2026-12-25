@@ -28,9 +28,9 @@ assert re.search(r'\.dash-state\{[^}]*grid-template-columns:minmax\(0,1fr\)', ht
 coarse = re.search(r'@media\s*\(pointer:\s*coarse\)\s*\{(.*?)\n  \}', html, re.S).group(1).replace(' ', '')
 for sel in ('.mode-btn', '.shot-btn', '.lane-chip', '.btn.small'):
     assert re.search(re.escape(sel.replace(' ', '')) + r'[^{]*\{[^}]*min-height:4[4-9]px', coarse), sel
-# a sideways phone, Instruments view: the chart over the whole width (three lanes), inside the screen height; the gauges under it, one scroll away
+# a sideways phone (1.6.17): the readouts at the left as rows of numbers, the shot or the live graphs beside them, both as high as the screen
 side = re.search(r'@media\(orientation:landscape\) and \(max-height:520px\) and \(max-width:999px\)\{(.*?)\n  \}', html, re.S).group(1).replace(' ', '')
-assert '.history-card{order:-1;height:var(--live-h,300px)' in side and 'grid-template-columns:minmax(0,1fr)' in side
-assert '.instruments{grid-template-columns:repeat(4,minmax(0,1fr))' in side and '.history-chart{flex:1;height:auto' in side
+assert '.instruments,.dash-main>.card{height:var(--live-h,300px)' in side and 'grid-template-columns:212pxminmax(0,1fr)' in side
+assert '.instrument .ring{display:none}'.replace(' ', '') in side
 assert "window.innerHeight < 520 ? 220 : 380" in html  # the fitted height may be short enough for a 440 px screen
 print('Dashboard look test passed.')

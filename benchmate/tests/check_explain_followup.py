@@ -106,8 +106,7 @@ with c.Rig() as rig, sync_playwright() as p:
     pg.locator('#dxFuInput').fill('typed on 257')
     pg.locator('[data-dx="followup-own"]').click()
     pg.wait_for_selector('.dx-fu .dx-ai-error')
-    pg.locator('.st-back').click()   # ‹ List, then the other shot's row
-    pg.locator('.st-row[data-key*="258"]').click()
+    pg.locator('.st-shot[data-key*="258"]').click()   # the other shot, in the list beside
     pg.wait_for_function("document.querySelector('#headCard')?.textContent.includes('258')", timeout=15000)
     pg.wait_for_selector('.dx-fu', timeout=15000)
     try:  # the panel of #258 is drawn after its data loads: wait until the field is empty and no error shows (or time out: the old state followed)

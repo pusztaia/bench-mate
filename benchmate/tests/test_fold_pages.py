@@ -15,11 +15,14 @@ assert not re.search(r'\.gm-(fold|anchors)[^{]*\{[^}]*#[0-9a-fA-F]{3,6}\b', css)
 
 # Viewer (1.5): the chart comes before the details card; the phase table, the diagnosis and the PID are tabs, one at a time (no folds, no anchor bar)
 viewer = read('shot-viewer.html')
-# 1.4: the shot's card (name, coffee, PID, numbers, rating row) is one card above the chart; there is no separate Rating & notes card to fold
-assert viewer.index('id="headCard"') < viewer.index('id="notesCard"') < viewer.index('id="chartCard"') < viewer.index('id="detailCard"') < viewer.index('id="tabPhases"') < viewer.index('id="tabDiagnosis"') < viewer.index('id="tabPid"')
+# 1.6.17: the shot is one panel: the head (name and figures), the chart, the result, the rating row with the recipe, the tabs
+assert viewer.index('id="headCard"') < viewer.index('id="chartCard"') < viewer.index('id="resultCard"') < viewer.index('id="notesCard"') < viewer.index('id="detailCard"') < viewer.index('id="tabPhases"') < viewer.index('id="tabDiagnosis"') < viewer.index('id="tabPid"')
 head = viewer[viewer.index('id="headCard"'):viewer.index('id="chartCard"')]
-for inside in ('shotTitle', 'shotCoffee', 'pidIcon', 'shotFacts', 'shotSaved', 'ntBody', 'ntStars', 'milkRow', 'ntEdit'):
+for inside in ('shotTitle', 'shotMeta', 'shotFacts', 'shotSaved'):
     assert f'id="{inside}"' in head, inside
+rate = viewer[viewer.index('id="notesCard"'):viewer.index('id="detailCard"')]
+for inside in ('ntStars', 'milkRow', 'pidIcon', 'ntEdit', 'ntHint', 'ntBody', 'shotStop'):
+    assert f'id="{inside}"' in rate, inside
 assert 'shotRef' not in viewer and 'Rating &amp; notes</h2>' not in viewer
 main = read('viewer/main.js')
 assert "from './tabs.js'" in main and "createTabs({ list: $('vwTabs')" in main and 'fold.js' not in main and 'anchorBar' not in main, 'the Viewer has tabs, no folds and no anchor bar'

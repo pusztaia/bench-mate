@@ -4,7 +4,7 @@ real data/ are never touched). Analysis has no Select chip (its rows have the Co
 
     python tests/check_navigator.py [OUT_DIR]        # pictures to OUT_DIR when given; exit code 1 on a failure
 
-Checks: from 761 px one row (search, the two filters, the count and the chips) with the sort menu hidden (the table's headings sort); on a phone the stacked
+Checks: on Analysis from 761 px one row (search, the two filters, the count and the chips) with the sort menu hidden (the table's headings sort); on a phone and on the Viewer the stacked
 rows (search and sort, the two filters, the count and the chips); 44 px controls on touch; no horizontal overflow; the search, the Unrated chip and the sort
 really change the table rows or cards; Select opens the batch bar (Viewer). No console error."""
 import sys
@@ -42,7 +42,7 @@ with c.Rig() as rig, sync_playwright() as p:
             viewer = page_name == 'shot-viewer'   # the Viewer has the Select chip; Analysis has none
             search, prof, cof, count, unrated = (box(s) for s in ('#libSearch', '#libProfile + .cp-open', '#libCoffee + .cp-open', '#libCount', '#libUnrated'))
             sel = box('#selectBtn') if viewer else None
-            if w >= 761:
+            if w >= 761 and not viewer:   # (1.6.17: the Viewer's list is a column beside the shot, its tool row stacked as on a phone)
                 check(not pg.locator('#libSort').is_visible(), f'{tag}: the sort menu is hidden (the headings sort)')
                 row = [search, prof, cof, count, unrated] + ([sel] if viewer else [])
                 check(all(abs(centre(b) - centre(search)) < 6 for b in row), f'{tag}: search, filters, count and chips share one row')
@@ -51,14 +51,15 @@ with c.Rig() as rig, sync_playwright() as p:
                 sort = box('#libSort')
                 check(abs(search['y'] - sort['y']) < 3 and search['x'] < sort['x'], f'{tag}: search and sort share a row')
                 check(abs(prof['y'] - cof['y']) < 3 and prof['y'] > search['y'] + search['height'] - 1, f'{tag}: the two filters share the next row')
-                check(count['y'] > prof['y'] + prof['height'] - 1 and abs(centre(count) - centre(unrated)) < 6, f'{tag}: the count and the chips come last, on one line')
+                check(count['y'] > prof['y'] + prof['height'] - 1 and (abs(centre(count) - centre(unrated)) < 6 or dev == 'ipad' and count['y'] < unrated['y']), f'{tag}: the count and the chips come last, on one line (in the narrow column of an iPad upright the count above them)')
                 check(not viewer or (sel['x'] > unrated['x'] and abs(centre(sel) - centre(unrated)) < 6), f'{tag}: the Select chip is in the chip row')
             if touch:
-                for name, bb in (('search', search), ('profile', prof), ('coffee', cof), ('unrated', unrated)) + ((('select', sel),) if viewer else ()) + ((('sort', box('#libSort')),) if w < 761 else ()):
+                for name, bb in (('search', search), ('profile', prof), ('coffee', cof), ('unrated', unrated)) + ((('select', sel),) if viewer else ()) + ((('sort', box('#libSort')),) if w < 761 or viewer else ()):
                     check(bb['height'] >= 43.5, f'{tag}: the {name} control is at least 44 px high ({bb["height"]:.0f})')
             check(pg.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth') <= 1, f'{tag}: no horizontal overflow')
 
-            item = '#stList .st-card' if w < 761 else '#stList .st-row'
+            menu = w < 761 or viewer   # sorted with the menu, not with headings
+            item = '#stList .st-shot' if viewer else '#stList .st-card' if w < 761 else '#stList .st-row'
             keys = lambda: pg.eval_on_selector_all(item, 'els => els.map(e => e.dataset.key)')
             start = keys()
             total = len(start)
@@ -68,13 +69,13 @@ with c.Rig() as rig, sync_playwright() as p:
             check(0 < len(keys()) < total, f'{tag}: the search narrows the list ({len(keys())} of {total})')
             pg.fill('#libSearch', '')
             pg.wait_for_timeout(300)
-            if w < 761:
+            if menu:
                 pg.select_option('#libSort', 'time')
             else:
                 pg.locator('button.st-sort[data-sort="time"]').click()
             pg.wait_for_timeout(300)
             check(keys() != start and sorted(keys()) == sorted(start), f'{tag}: the sort reorders the list')
-            if w < 761:
+            if menu:
                 pg.select_option('#libSort', 'newest')
             else:
                 pg.locator('button.st-sort[data-sort="newest"]').first.click()

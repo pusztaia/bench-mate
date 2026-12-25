@@ -1,9 +1,9 @@
-"""Developer script (not a test: run_all.py skips it): the Viewer's result card (the score, its parts, the one change to try next, above the chart) in a real browser on a phone, an iPad
+"""Developer script (not a test: run_all.py skips it): the Viewer's result card (the score, its parts, the one change to try next, under the chart) in a real browser on a phone, an iPad
 and a laptop, light and dark, against a temporary copy of the app with the sample shot (capture_pages.py's Rig; the real machine, the Pi and the real data/ are never touched).
 
     python tests/check_viewer_result.py [OUT_DIR]        # pictures to OUT_DIR when given; exit code 1 on a failure
 
-Checks: the card appears with the diagnosis, is above the chart, carries the calculated and recommended tags, wraps without horizontal overflow, its Details button opens and shows the
+Checks: the card appears with the diagnosis, is under the chart (1.6.17), carries the calculated and recommended tags, wraps without horizontal overflow, its Details button opens and shows the
 Diagnosis card, there is no console error, and a second shot hides the card until its own diagnosis is ready."""
 import sys
 from pathlib import Path
@@ -35,8 +35,8 @@ with c.Rig() as rig, sync_playwright() as p:
             check('Technical' in text and 'Next' in text, f'{tag}: the card shows the score and the next change ({text[:60]!r})')
             check(card.locator('.gm-tag[data-kind="calculated"]').count() == 1, f'{tag}: the score is tagged calculated')
             check(card.locator('.gm-tag[data-kind="recommended"]').count() == 1, f'{tag}: the next change is tagged recommended')
-            above = pg.evaluate("document.getElementById('resultCard').getBoundingClientRect().bottom <= document.getElementById('chartCard').getBoundingClientRect().top + 1")
-            check(above, f'{tag}: the card is above the chart')
+            under = pg.evaluate("document.getElementById('chartCard').getBoundingClientRect().bottom <= document.getElementById('resultCard').getBoundingClientRect().top + 1")
+            check(under, f'{tag}: the result is under the chart')
             check(pg.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth') <= 1, f'{tag}: no horizontal overflow')
             small = pg.locator('#resultCard .sc-details').bounding_box()
             if touch:

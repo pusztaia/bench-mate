@@ -1,5 +1,5 @@
 // @ts-check
-// Live readouts of the Dashboard and the backflush run (Diagnose), drawn like an instrument: the reading as a big
+// Live readouts: the ring and the bar of the Dashboard's machine panel, and the backflush run's (Diagnose), drawn like an instrument: the reading as a big
 // figure, a straight scale under it (filled to the reading, the target as a mark across it). The face (track, ticks,
 // labels) is built once per readout; each reading only moves the fill, animated from the last shown value so changes
 // are visible. An <svg class="gauge-svg"> holds one (the face sets its own viewBox; its top-left corner is left free
@@ -40,71 +40,41 @@ export function targetMarkX(scale, { min, target }) {
   return Math.min(FACE.w - 1.5, Math.max(1.5, scale.xOf(t)));
 }
 
-// The round face (the Dashboard's four readouts, `opts.round`): a 270° ring open at the bottom, the reading in its middle,
-// the target as a mark across the ring. The ring is one path of pathLength 100, so the fill is only a dash length.
-let ringUid = 0;
-const RING = { w: 160, h: 150, cx: 80, cy: 80, r: 56, a0: 135, a1: 405 };
+// The ring and the bar of the Dashboard's machine panel (dashboard.css): plain elements, the numbers are page text beside the drawing, so they keep their size on every screen.
+// The ring is a 270° arc open at the bottom (pathLength 100: the fill is only a dash length), the target a mark across it.
+const RING = { c: 60, r: 52, a0: 135, sweep: 270 };
 const ringFrac = (o, v) => Math.max(0, Math.min(1, (v - o.min) / (o.max - o.min)));
-const ringPoint = (frac, r) => {
-  const a = (RING.a0 + (RING.a1 - RING.a0) * frac) * Math.PI / 180;
-  return [RING.cx + r * Math.cos(a), RING.cy + r * Math.sin(a)];
-};
 // The target's mark on the ring: none at the bottom of the scale, like targetMarkX
 export function ringTargetFrac(o) {
   const t = Number(o.target);
   return o.target == null || !Number.isFinite(t) || !(t > o.min) ? null : ringFrac(o, t);
 }
-// The mercury look of a ring's fill (a tinted liquid metal in a tube): a dark underlay, a darker body, the colour, a lighter stripe along the outer rim and a thin
-// white gleam. Each layer is a ring path of its own radius with the same dash length; `inset` pulls its two ends in so the rim layers stay inside the round caps.
-const MERCURY = [[0, 0, 9, 'color-mix(in srgb,COLOR,black 50%)', .55], [0, 0, 7.4, 'color-mix(in srgb,COLOR,black 18%)', 1], [-.8, 1, 5, 'COLOR', 1],
-  [2, 1.4, 2.4, 'color-mix(in srgb,COLOR,white 60%)', 1], [2.6, 3, 1, 'white', .8]];
-const ringArc = r => {
-  const [x0, y0] = ringPoint(0, r), [x1, y1] = ringPoint(1, r);
-  return `M${x0.toFixed(2)} ${y0.toFixed(2)}A${r} ${r} 0 1 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
-};
-const mercury = color => MERCURY.map((/** @type {any} */ [dr, inset, width, stroke, opacity]) =>
-  `<path class="g-lay" d="${ringArc(RING.r + dr)}" data-inset="${inset}" pathLength="100" fill="none" stroke="${stroke.replaceAll('COLOR', color)}" stroke-width="${width}" stroke-linecap="round" stroke-dasharray="0 100" stroke-dashoffset="${-inset}" opacity="${opacity}"/>`).join('\n      ');
-function buildRingFace(svg, opts) {
-  const { cx, cy, r, a0, a1, w, h } = RING;
-  const [x0, y0] = ringPoint(0, r), [x1, y1] = ringPoint(1, r);
-  const steps = Math.round((opts.max - opts.min) / opts.minor);
-  let ticks = '';
-  for (let i = 0; i <= steps; i++) {
-    const v = opts.min + i * opts.minor, major = Math.abs((v - opts.min) / opts.major - Math.round((v - opts.min) / opts.major)) < 1e-6;
-    const [ax, ay] = ringPoint(i / steps, r + 6), [bx, by] = ringPoint(i / steps, r + (major ? 11 : 9));
-    ticks += `<line x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke-width="${major ? 1.5 : 1}"/>`;
+const given = v => v != null && Number.isFinite(Number(v));
+/** host: an element with .ring (the drawing), .gauge-value (the number) and optionally .gauge-target. */
+export function renderRing(host, { value, target, min, max, unit, color }) {
+  const ring = host.querySelector('.ring');
+  if (!ring.firstChild) {
+    const at = a => [RING.c + RING.r * Math.cos(a * Math.PI / 180), RING.c + RING.r * Math.sin(a * Math.PI / 180)].map(n => n.toFixed(2)).join(' ');
+    const d = `M${at(RING.a0)}A${RING.r} ${RING.r} 0 1 1 ${at(RING.a0 + RING.sweep)}`;
+    ring.innerHTML = `<svg viewBox="0 0 120 120" aria-hidden="true"><path class="r-bg" d="${d}"/><path class="r-fg" d="${d}" pathLength="100" stroke="${color}" stroke-dasharray="0 200"/><path class="r-target" d="M${RING.c + RING.r - 7} ${RING.c}h14" visibility="hidden"/></svg>`;
   }
-  const arc = `M${x0.toFixed(2)} ${y0.toFixed(2)}A${r} ${r} 0 1 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
-  const id = `ring${++ringUid}`;  // a gradient and a filter per ring: ids must not repeat on the page
-  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-  svg.classList.add('round');
-  // 3D look: the ring runs in a groove (a dark channel with a light lower edge), the fill glows, the middle is a slightly domed disc.
-  // Colours are theme tokens only; --ring-edge (the light lower edge) is set per theme in dashboard.css.
-  svg.innerHTML = `
-    <defs>
-      <radialGradient id="${id}f" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="color-mix(in srgb,var(--gm-surface),var(--gm-text) 6%)"/><stop offset="1" stop-color="var(--gm-sunken)"/></radialGradient>
-      <filter id="${id}g" filterUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    </defs>
-    <circle cx="${cx}" cy="${cy}" r="46" fill="url(#${id}f)"/>
-    <path d="${arc}" fill="none" stroke="var(--ring-edge)" stroke-width="13" stroke-linecap="round" transform="translate(0 1.2)"/>
-    <path d="${arc}" fill="none" stroke="color-mix(in srgb,var(--gm-sunken),black 35%)" stroke-width="12" stroke-linecap="round"/>
-    <path d="${arc}" fill="none" stroke="var(--gm-sunken)" stroke-width="9" stroke-linecap="round" transform="translate(0 1.2)" opacity=".9"/>
-    <path class="g-arc2" d="${arc}" pathLength="100" fill="none" stroke="${opts.color}" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 100" opacity=".4" visibility="hidden"/>
-    <g class="g-fills" visibility="hidden">
-      <path class="g-arc" d="${arc}" pathLength="100" fill="none" stroke="${opts.color}" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 100" filter="url(#${id}g)" opacity=".9"/>
-      ${mercury(opts.color)}
-    </g>
-    <g stroke="var(--gm-line-strong)">${ticks}</g>
-    <line class="g-target" stroke="var(--gm-text)" stroke-width="3" stroke-linecap="round" visibility="hidden"/>
-    <text x="${cx}" y="${cy + 6}" text-anchor="middle" class="gauge-reading"><tspan class="gauge-value">–</tspan></text>
-    <text x="${cx}" y="${cy + 24}" text-anchor="middle" class="gauge-unit">${esc(opts.unit.trim())}</text>
-    <text x="${cx}" y="${h - 4}" text-anchor="middle" class="gauge-target"></text>`;
-  svg._gauge = {
-    ring: opts, unit: opts.unit, max: opts.max, compact: false, face: RING,
-    fill: svg.querySelector('.g-arc'), fills: svg.querySelector('.g-fills'), layers: [...svg.querySelectorAll('.g-lay')], fill2: svg.querySelector('.g-arc2'), target: svg.querySelector('.g-target'),
-    valueText: svg.querySelector('.gauge-value'), targetText: svg.querySelector('.gauge-target'),
-    shown: null, frame: 0,
-  };
+  const scale = { min, max, target }, frac = ringTargetFrac(scale), fill = ring.querySelector('.r-fg'), mark = ring.querySelector('.r-target');
+  fill.setAttribute('stroke-dasharray', given(value) ? `${Math.max(0.1, ringFrac(scale, Number(value)) * 100).toFixed(1)} 200` : '0 200');
+  fill.setAttribute('visibility', given(value) ? 'visible' : 'hidden');
+  mark.setAttribute('visibility', frac != null ? 'visible' : 'hidden');
+  if (frac != null) mark.setAttribute('transform', `rotate(${(RING.a0 + RING.sweep * frac).toFixed(1)} ${RING.c} ${RING.c})`);
+  host.querySelector('.gauge-value').textContent = given(value) ? Number(value).toFixed(1) : '–';
+  const text = host.querySelector('.gauge-target');
+  if (text) text.textContent = frac != null ? `Target ${Number(target).toFixed(1)} ${unit}` : '';
+}
+/** host: a .meter with .gauge-value and .meter-bar. `inner`: the part of the reading in full colour, the rest lighter (water: the cup's weight, then what the puck holds). */
+export function renderBar(host, { value, inner = undefined, max, digits = 1 }) {
+  const pct = v => `${(ringFrac({ min: 0, max }, Number(v)) * 100).toFixed(1)}%`;
+  host.classList.toggle('blank', !given(value));
+  host.querySelector('.gauge-value').textContent = given(value) ? Number(value).toFixed(digits) : '–';
+  const bar = host.querySelector('.meter-bar');
+  bar.style.setProperty('--v', given(value) ? pct(given(inner) ? inner : value) : '0%');
+  bar.style.setProperty('--all', given(value) ? pct(value) : '0%');
 }
 
 function buildGaugeFace(svg, opts, compact) {
@@ -134,16 +104,6 @@ function buildGaugeFace(svg, opts, compact) {
 }
 
 function drawGaugeValue(g, v) {
-  if (g.ring) {
-    const pct = Math.max(0.3, ringFrac(g.ring, v) * 100);  // a dot at the start while empty
-    g.fill.setAttribute('stroke-dasharray', `${pct.toFixed(2)} 100`);
-    for (const l of g.layers) {
-      const inset = Number(l.dataset.inset), len = pct - 2 * inset;
-      l.setAttribute('visibility', len > 0.4 ? 'visible' : 'hidden');
-      l.setAttribute('stroke-dasharray', `${Math.max(0.01, len).toFixed(2)} 100`);
-    }
-    return;
-  }
   // a reading at the bottom of the scale is still a dot at the start
   g.fill.setAttribute('width', Math.max(g.face.trackH, g.xOf(v)).toFixed(2));
 }
@@ -159,52 +119,35 @@ export function tempScale(s) {
 
 export function renderGauge(svg, opts) {
   const compact = isCompact();
-  const round = !!opts.round;
-  const rebuild = !svg._gauge || svg._gauge.max !== opts.max || (!round && svg._gauge.compact !== compact);  // a new scale or screen: a new face
+  const rebuild = !svg._gauge || svg._gauge.max !== opts.max || svg._gauge.compact !== compact;  // a new scale or screen: a new face
   if (svg._gauge && rebuild) cancelAnimationFrame(svg._gauge.frame);
-  if (rebuild) round ? buildRingFace(svg, opts) : buildGaugeFace(svg, opts, compact);
+  if (rebuild) buildGaugeFace(svg, opts, compact);
   const g = svg._gauge;
   const value = Number(opts.value), target = Number(opts.target);
   const hasValue = opts.value != null && Number.isFinite(value);
   const hasTarget = opts.target != null && Number.isFinite(target);
 
-  // `inner` (round face): the part of the reading drawn in full colour, the rest of it lighter (water: the cup's weight, then what the puck holds)
-  const inner = Number(opts.inner), hasInner = opts.inner != null && Number.isFinite(inner);
-  const drawn = hasInner ? inner : value;
   g.valueText.textContent = hasValue ? value.toFixed(opts.digits ?? 1) : '–';
-  if (g.ring) {
-    g.ring.min = opts.min; g.ring.target = opts.target;  // the face is kept while the scale's max stays; its min and the target follow
-    g.targetText.textContent = hasTarget && target > opts.min ? `Target ${target.toFixed(1)}${g.unit}` : '';
-    const frac = ringTargetFrac(opts);
-    if (frac != null) {
-      const [ax, ay] = ringPoint(frac, RING.r - 9), [bx, by] = ringPoint(frac, RING.r + 9);
-      for (const [k, v] of [['x1', ax], ['y1', ay], ['x2', bx], ['y2', by]]) g.target.setAttribute(k, /** @type {any} */ (v).toFixed(2));
-    }
-    g.target.setAttribute('visibility', frac != null ? 'visible' : 'hidden');
-    g.fill2.setAttribute('stroke-dasharray', `${hasInner && hasValue ? Math.max(0.3, ringFrac(g.ring, value) * 100).toFixed(2) : 0} 100`);
-    g.fill2.setAttribute('visibility', hasInner && hasValue ? 'visible' : 'hidden');
-  } else {
-    g.targetText.textContent = hasTarget ? `Target ${target.toFixed(1)}${g.unit}` : 'No target';
-    const markX = targetMarkX(g, opts);
-    if (markX != null) { g.target.setAttribute('x1', markX.toFixed(2)); g.target.setAttribute('x2', markX.toFixed(2)); }
-    g.target.setAttribute('visibility', markX != null ? 'visible' : 'hidden');
-  }
+  g.targetText.textContent = hasTarget ? `Target ${target.toFixed(1)}${g.unit}` : 'No target';
+  const markX = targetMarkX(g, opts);
+  if (markX != null) { g.target.setAttribute('x1', markX.toFixed(2)); g.target.setAttribute('x2', markX.toFixed(2)); }
+  g.target.setAttribute('visibility', markX != null ? 'visible' : 'hidden');
 
   cancelAnimationFrame(g.frame);
   if (!hasValue) {
     g.shown = null;
-    (g.fills || g.fill).setAttribute('visibility', 'hidden');
+    g.fill.setAttribute('visibility', 'hidden');
     return;
   }
-  (g.fills || g.fill).setAttribute('visibility', 'visible');
-  const from = g.shown ?? drawn;
-  g.shown = drawn;
-  if (reduceMotion || from === drawn) { drawGaugeValue(g, drawn); return; }
+  g.fill.setAttribute('visibility', 'visible');
+  const from = g.shown ?? value;
+  g.shown = value;
+  if (reduceMotion || from === value) { drawGaugeValue(g, value); return; }
   const started = performance.now(), duration = 450;
   const step = now => {
     const t = Math.min(1, (now - started) / duration);
     const eased = 1 - Math.pow(1 - t, 3);
-    drawGaugeValue(g, from + (drawn - from) * eased);
+    drawGaugeValue(g, from + (value - from) * eased);
     if (t < 1) g.frame = requestAnimationFrame(step);
   };
   g.frame = requestAnimationFrame(step);

@@ -8,4 +8,4 @@
 @media (max-width:420px){.nv-meta{gap:5px;font-size:12px}.nv-meta .chip{padding-inline:8px;font-size:12px}.nv-meta #helpBtn{min-width:40px}}   /* an iPhone 13 mini (375 px): the count and the four chips (Unrated, Tests, ?, Select) stay in one row (1.5.157) */
 @media (pointer:coarse){.nv-bar input[type=search],.nv-bar select,.nv-bar .chip{min-height:44px}}
 @media (min-width:761px){.nv-bar{grid-template-columns:minmax(180px,1.4fr) minmax(0,1fr) minmax(0,1fr) auto auto;align-items:center}.nv-tools,.nv-filters{display:contents}.nv-meta{flex-wrap:nowrap}}
-@media (min-width:761px){#libSort{display:none}}   /* the table's headings sort; the menu stays for the phone's cards */
+@media (min-width:761px){.nv-bar:not([data-select]) #libSort{display:none}}   /* Analysis: the table's headings sort; the menu stays for its phone cards and for the Viewer's list */

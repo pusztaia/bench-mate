@@ -1,5 +1,6 @@
 // @ts-check
-import { renderGauge, tempScale } from './gauges.js';
+import { renderRing, renderBar, tempScale } from './gauges.js';
+import { createLastShot } from './dash-last.js';  // the last recorded shot and the recent ones: tested in tests/run-dash-last.mjs, tests/check_dashboard.py
 import { num, shotRunning, historySample, trimHistory, mergeServerHistory, focusWindow, runSpans, niceRange, niceTicks, historyPath,
   shotFigures, waterParts, profileSeconds, activeWeight, heaterDuty } from './live-view.js';  // the live view's rules, tested in tests/run-tests.mjs
 import { LANES } from './dash-lanes.js';  // the chart's three lanes, tested in tests/run-dash-lanes.mjs
@@ -137,18 +138,17 @@ function plannedSeconds(puid) {
   if (!full) { if (row) profileDetail(row).catch(() => {}); return null; }  // fetched once, counted from the next reading
   return profileSeconds(full);
 }
-// A meter's moving look: a ring that moves water (pump, water) or a hot heater glows (the .flowing / .hot classes of the meter)
+// A meter's moving look: a bar that moves water (pump, water) or a hot heater glows (the .flowing / .hot classes of the meter)
 const setMeterMotion = (id, on, cls) => $(id).classList.toggle(cls, on);
 function renderMoreInstruments(s, proc) {
   const weight = num(activeWeight(s)), water = num(s?.wp);
-  // the small round meters (no target): pump and heater power in %, puck flow, water pumped
-  const ring = (id, o) => renderGauge($(id), { round: true, min: 0, target: null, ...o });
-  ring('pumpGauge', { value: num(s?.pw), max: 100, major: 25, minor: 5, digits: 0, unit: '%', color: 'var(--gm-pressure)' });
-  ring('heaterGauge', { value: heaterDuty(s), max: 100, major: 25, minor: 5, digits: 0, unit: '%', color: 'var(--gm-temp)' });
-  ring('puckGauge', { value: num(s?.pf), max: 8, major: 2, minor: 1, unit: 'ml/s', color: 'var(--gm-flow)' });
+  // the small bar meters (no target): pump and heater power in %, puck flow, water pumped
+  renderBar($('pumpMeter'), { value: num(s?.pw), max: 100, digits: 0 });
+  renderBar($('heaterMeter'), { value: heaterDuty(s), max: 100, digits: 0 });
+  renderBar($('puckMeter'), { value: num(s?.pf), max: 8 });
   // water: the cup's weight in full colour, the water the puck holds (pumped − weight) lighter after it
   const split = waterParts(water, weight, !!proc);
-  ring('waterGauge', { value: water, inner: split.parts[1] == null ? null : split.parts[0], max: 80, major: 20, minor: 5, unit: 'ml', color: 'var(--gm-weight)' });
+  renderBar($('waterMeter'), { value: water, inner: split.parts[1] == null ? null : split.parts[0], max: 80 });
   setMeterMotion('pumpMeter', (num(s?.pw) ?? 0) > 0, 'flowing');
   setMeterMotion('waterMeter', !!proc && (num(s?.fl) ?? 0) > 0.2, 'flowing');
   setMeterMotion('heaterMeter', (heaterDuty(s) ?? 0) > 60, 'hot');
@@ -325,7 +325,7 @@ async function lookupShot(ended) {
     if (postLookup !== ended.endedAt || !(state.track && state.track.ended)) return;
     try {
       const row = matchShotRow(await api('/api/shots'), ended);
-      if (row) { state.postRow = row; renderPostShot(); return; }
+      if (row) { state.postRow = row; renderPostShot(); lastShot.load(); return; }
     } catch { /* not there yet: try again */ }
   }
 }
@@ -605,6 +605,17 @@ let historyChart = null;
 function renderHistoryChart() { historyChart?.render(); }
 historyChart = createTimeSeries({ host: $('historyChart'), lanes: LANES, getPoints: () => state.history, getWindow: focusWindow, onRange: text => { $('historyRange').textContent = text; } });
 
+// The panel beside the gauges: the last recorded shot, or the live graphs (one press between them; a running shot always shows the graphs: dashboard.css). No shot yet: the graphs.
+let hasLast = true, wantLive = false;   // the last shot's place is kept while it loads, so the panel does not change under the eye
+function placePanel() {
+  $('liveGrid').dataset.view = hasLast && !wantLive ? 'last' : 'live';
+  $('showLast').hidden = !hasLast;
+}
+const lastShot = createLastShot({ head: $('lastHead'), chart: $('lastChart'), next: $('lastNext'), open: $('lastOpen'), recent: $('recentShots') }, { onLoad: has => { hasLast = has; placePanel(); } });
+$('showLive').addEventListener('click', () => { wantLive = true; placePanel(); $('showLast').focus({ preventScroll: true }); });
+$('showLast').addEventListener('click', () => { wantLive = false; placePanel(); $('showLive').focus({ preventScroll: true }); });
+lastShot.load();
+
 // The gauges and the chart fill the window below the controls (tablets: no scrolling to see them);
 // phones (≤ 700 px) keep a scrolling page.
 function fitLive() {
@@ -634,6 +645,13 @@ document.addEventListener('gm-host-saved', e => {
   reloadProfiles();
 });
 
+function renderRings(v, scale) {
+  renderRing($('tempGauge'), { value: v.ct, target: v.tt, min: scale.min, max: scale.max, unit: '°C', color: 'var(--gm-temp)' });
+  renderRing($('pressureGauge'), { value: v.pr, target: v.pt, min: 0, max: 12, unit: 'bar', color: 'var(--gm-pressure)' });
+  renderRing($('flowGauge'), { value: v.fl, target: v.tf, min: 0, max: 8, unit: 'ml/s', color: 'var(--gm-flow)' });
+  renderRing($('weightGauge'), { value: v.cw, target: v.wt, min: 0, max: 60, unit: 'g', color: 'var(--gm-weight)' });
+}
+
 async function showLive(result) {
   const host = state.host || 'the GaggiMate';
   try {
@@ -643,14 +661,10 @@ async function showLive(result) {
     state.lastStatus = s;
     state.heatup = result.heatup || null;
     renderModeBar(s);
-    renderGauge($('tempGauge'), { round: true, value: s.ct, target: s.tt, ...tempScale(s), unit: '°C', color: 'var(--gm-temp)' });
-    renderGauge($('pressureGauge'), { round: true, value: s.pr, target: s.pt, min: 0, max: 12, major: 2, minor: 0.5, unit: ' bar', color: 'var(--gm-pressure)' });
-    renderGauge($('flowGauge'), { round: true, value: s.fl, target: s.tf, min: 0, max: 8, major: 2, minor: 0.5, unit: ' ml/s', color: 'var(--gm-flow)' });
     // the active weight (scale, or the flow estimate without one; 1.9.0 `cw`, older firmware `bw`);
     // its target while the running phase stops on weight
     const proc = s.process && s.process.a ? s.process : null;
-    renderGauge($('weightGauge'), { round: true, value: activeWeight(s) ?? null, target: proc && proc.tt === 'volumetric' ? proc.pt : null,
-      min: 0, max: 60, major: 10, minor: 2.5, unit: ' g', color: 'var(--gm-weight)' });
+    renderRings({ ct: s.ct, tt: s.tt, pr: s.pr, pt: s.pt, fl: s.fl, tf: s.tf, cw: activeWeight(s) ?? null, wt: proc && proc.tt === 'volumetric' ? proc.pt : null }, tempScale(s));
     renderMoreInstruments(s, proc);
     pushHistory(s);
     renderHistoryChart();
@@ -710,14 +724,12 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) { state.resumeOnVisible = state.polling; stopPolling(); }
   else if (state.resumeOnVisible) {
     state.resumeOnVisible = false;
+    lastShot.load();
     loadServerHistory().then(() => { if (document.hidden) state.resumeOnVisible = true; else startPolling(); });
   }
 });
 
 // Draw the empty dials straight away so the instrument panel never looks blank while connecting.
-renderGauge($('tempGauge'), { round: true, value: null, target: null, min: 0, max: 105, major: 15, minor: 5, unit: '°C', color: 'var(--gm-temp)' });
-renderGauge($('pressureGauge'), { round: true, value: null, target: null, min: 0, max: 12, major: 2, minor: 0.5, unit: ' bar', color: 'var(--gm-pressure)' });
-renderGauge($('flowGauge'), { round: true, value: null, target: null, min: 0, max: 8, major: 2, minor: 0.5, unit: ' ml/s', color: 'var(--gm-flow)' });
-renderGauge($('weightGauge'), { round: true, value: null, target: null, min: 0, max: 60, major: 10, minor: 2.5, unit: ' g', color: 'var(--gm-weight)' });
+renderRings({}, tempScale(null));
 renderMoreInstruments(null, null);
 loadMachineHost().then(async () => { await Promise.all([reloadProfiles(), loadServerHistory()]); startPolling(); });

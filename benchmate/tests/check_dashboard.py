@@ -43,7 +43,7 @@ with c.Rig() as rig, sync_playwright() as p:
         pg.goto(rig.url('index'))
         settle(pg)
         check(word() == 'Standby' and grid() == 'standby', f'{dev}: standby shows Standby (got {word()!r}, {grid()!r})')
-        order = lambda sel: pg.evaluate("(sel) => [...document.querySelectorAll(sel)].map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.top / 20), r.left, e.id || e.dataset.ro]; }).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2])", sel)
+        order = lambda sel: pg.evaluate("(sel) => [...document.querySelectorAll(sel)].map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.top / 20), r.left, e.dataset.ro || e.id]; }).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2])", sel)
         check(order('.instrument[data-ro]') == ['temp', 'pressure', 'flow', 'weight'] and order('.meters .meter') == ['heaterMeter', 'pumpMeter', 'puckMeter', 'waterMeter'], f'{dev}: the readouts are not in the one order in standby: {order(".instrument[data-ro]")} {order(".meters .meter")}')
         check('41.2' in pg.locator('#stateDetail').inner_text(), f'{dev}: the temperature is in the banner')
         if dev != 'laptop':   # 1.6.15: with the Telegram lamp lit the top bar still ends on the screen (the gear was cut off on an iPad)
@@ -57,8 +57,13 @@ with c.Rig() as rig, sync_playwright() as p:
             pg.set_viewport_size({'width': w, 'height': h})
             pg.evaluate("() => { const l = document.querySelector('.gm-lamp-telegram'); if (l) l.hidden = true; }")
             pg.wait_for_timeout(300)
-        sideways = h <= 520   # a phone sideways: the graphs come first, so the banner stays above them
-        check(pg.locator('#tempStateWord').is_visible() and pg.locator('#stateBanner').is_visible() == sideways, f'{dev}: the state is in the gauge, a banner only where the gauges are below the graphs')
+        check(pg.locator('#tempStateWord').is_visible() and pg.locator('#stateBanner').is_hidden(), f'{dev}: the state is in the gauge, no banner')
+        # 1.6.17: the last shot beside (under) the gauges, with its figures and chart; Live graphs and Last shot swap the panel; the others as tiles
+        pg.wait_for_selector('#lastChart svg', timeout=10000)
+        check(pg.locator('#lastCard').is_visible() and pg.locator('.history-card').is_hidden() and pg.locator('#lastHead .gm-fig').count() == 5, f'{dev}: the last shot shows while the machine is idle')
+        check('shot=' in pg.locator('#lastOpen').get_attribute('href') and pg.locator('#recentShots').is_visible() == (pg.locator('#recentShots .recent-tile').count() > 0), f'{dev}: a link to the shot; no empty row of recent shots')
+        pg.locator('#showLive').click()
+        check(pg.locator('.history-card').is_visible() and pg.locator('#lastCard').is_hidden() and pg.evaluate("document.activeElement.id") == 'showLast', f'{dev}: Live graphs shows the graphs')
         check(pg.locator('#liveDot').is_visible() and pg.locator('#statusLine').is_hidden(), f'{dev}: the live dot is in the gauge, no Live line')
         check(pg.locator('#postShot').is_hidden(), f'{dev}: no last-shot card yet')
         check(pg.locator('#timeInstrument').count() == 0, f'{dev}: no time readout of its own (1.5.157: the time is in the Graphs head and on the Stop button)')
@@ -88,13 +93,14 @@ with c.Rig() as rig, sync_playwright() as p:
             check(own.is_visible() and own.get_attribute('href') == href and pg.locator('#fwOwnUi').get_attribute('href') == href, f'{dev}: the Diagnose head and the Firmware card link to the same address with a lamp')
             pg.goto(rig.url('index'))
             settle(pg)
+            pg.locator('#showLive').click()
 
         if dev == 'laptop':   # the mode buttons top the gauge card, Start shot its foot, the top bar's lamps are icons only
             for width, height in ((w, h), (1100, h), (1180, 820), (1180, 760), (2560, 1440), (3840, 2160)):   # the last two: a 4K monitor at 150 % and at 100 %
                 pg.set_viewport_size({'width': width, 'height': height})
                 pg.wait_for_timeout(600)
                 bar, gauges, btn, chart = (pg.locator(s).bounding_box() for s in ('#modeBar', '.instruments', '#shotBtn', '.history-card'))
-                check(abs(bar['x'] - gauges['x']) <= 2 and abs(bar['width'] - gauges['width']) <= 3 and abs(bar['y'] - gauges['y']) <= 2, f'{dev} {width}: the mode bar tops the gauge card (bar {bar}, gauges {gauges})')
+                check(0 <= bar['x'] - gauges['x'] <= 24 and abs(gauges['width'] - bar['width'] - 2 * (bar['x'] - gauges['x'])) <= 3 and 0 <= bar['y'] - gauges['y'] <= 24, f'{dev} {width}: the mode bar tops the gauge card (bar {bar}, gauges {gauges})')
                 if width >= 2400:   # (1.5.155) the page grows with a 4K window: the content is wider than 1440 px, nothing runs off the screen
                     page_w = pg.evaluate("[document.querySelector('main').getBoundingClientRect().width, document.documentElement.scrollWidth - document.documentElement.clientWidth]")
                     check(page_w[0] >= 2200 and page_w[1] <= 0, f'{dev} {width}: the content is {page_w[0]:.0f} px wide, overflow {page_w[1]}')
@@ -136,6 +142,8 @@ with c.Rig() as rig, sync_playwright() as p:
             check(foot['y'] + foot['height'] <= dock['y'] + 2, f'{dev}: the end of the page is not hidden behind the dock (footer bottom {foot["y"] + foot["height"]:.0f}, dock top {dock["y"]:.0f})')
             pg.evaluate('window.scrollTo(0, 0)')
         shot('2-heating')
+        pg.locator('#showLast').click()   # a shot shows the graphs whatever was chosen
+        check(pg.locator('#lastCard').is_visible(), f'{dev}: Last shot brings the panel back')
 
         # a shot runs
         machine.state.update({'m': 1, 'ct': 93.0, 'tt': 93.0, 'cw': 12.5, 'p': 'Huila lever', 'process': {'a': 1, 's': 'brew', 'l': 'Gentle Ramp', 'e': 14200, 'u': 0}})
@@ -162,12 +170,15 @@ with c.Rig() as rig, sync_playwright() as p:
         pr, fl, we, te = (box(k) for k in ('pressure', 'flow', 'weight', 'temp'))
         check('14.2' in pg.locator('#shotElapsed').inner_text() and '14.2' in pg.locator('#shotBtn').inner_text(), f'{dev}: the shot time is in the Graphs head and on the Stop button')
         check(pg.locator('.lane-pf #shotResistance').count() == 1 and pg.locator('.shot-strip #shotResistance').count() == 0, f'{dev}: the puck resistance is with the pressure and flow header, not in the Graphs head')
+        check(pg.locator('.history-card').is_visible() and pg.locator('#lastCard').is_hidden() and pg.locator('#recentShots').is_hidden(), f'{dev}: while a shot runs the live graphs show, not the last shot')
         check(pg.locator('#stateGrid').is_hidden(), f'{dev}: no machine facts while a shot runs and nothing is wrong')
         if dev == 'laptop':
             check(all(abs(b['y'] - pr['y']) < 2 for b in (fl, we)) and pr['x'] < fl['x'] < we['x'] and pr['y'] > te['y'] + 40 and te['width'] > 1.8 * pr['width'], f'{dev}: temperature across the card (1.6.14), pressure | flow | weight in one row under it')
+        elif dev == 'ipad':
+            check(all(abs(b['y'] - pr['y']) < 2 for b in (fl, we)) and te['x'] < pr['x'] < fl['x'] < we['x'], f'{dev}: the temperature ring at the left, pressure, flow, weight in one row beside it (1.6.17)')
         else:
-            check(all(abs(b['y'] - te['y']) < 2 for b in (pr, fl, we)) and te['x'] < pr['x'] < fl['x'] < we['x'], f'{dev}: temperature, pressure, flow, weight in one row (1.6.12)')
-        reading = lambda sel: pg.evaluate("(sel) => [...document.querySelectorAll(sel)].map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.top / 20), r.left, e.id || e.dataset.ro]; }).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2])", sel)
+            check(te['x'] < pr['x'] and pr['y'] < fl['y'] < we['y'] and all(abs(b['x'] - pr['x']) < 2 for b in (fl, we)), f'{dev}: the temperature ring at the left, pressure, flow, weight as rows beside it (1.6.17)')
+        reading = lambda sel: pg.evaluate("(sel) => [...document.querySelectorAll(sel)].map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.top / 20), r.left, e.dataset.ro || e.id]; }).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2])", sel)
         check(reading('.instrument[data-ro]') == ['temp', 'pressure', 'flow', 'weight'], f'{dev}: the big readouts read temperature, pressure, flow, weight while a shot runs: {reading(".instrument[data-ro]")}')
         check(reading('.meters .meter') == ['heaterMeter', 'pumpMeter', 'puckMeter', 'waterMeter'], f'{dev}: the small meters read heater, pump, puck flow, water while a shot runs: {reading(".meters .meter")}')
         for name, bb in (('pressure', pr), ('flow', fl), ('weight', we), ('temperature', te)):
@@ -201,12 +212,13 @@ with c.Rig() as rig, sync_playwright() as p:
         check(not [e for e in errors if 'Failed to load resource' not in e], f'{dev}: console errors: {errors[:2]}')
         ctx.close()
 
-    # a phone sideways: the gauges are below the graphs, so the state stays above them
+    # a phone sideways (1.6.17): the readouts and the shot beside them are inside the screen together
     machine.state.update({'m': 1, 'ct': 93.0, 'tt': 93.0, 'process': None, 'sys': {'s': 'ready'}})
     pg = browser.new_context(viewport={'width': 956, 'height': 440}, is_mobile=True, has_touch=True).new_page()
     pg.goto(rig.url('index'))
     settle(pg)
-    check(pg.locator('#stateBanner').is_visible(), 'sideways phone: the banner is above the graphs')
+    boxes = [pg.locator(q).bounding_box() for q in ('.instruments', '#lastCard')]
+    check(boxes[0]['x'] + boxes[0]['width'] <= boxes[1]['x'] and all(b['y'] + b['height'] <= 441 for b in boxes) and pg.locator('#tempStateWord').is_visible(), f'sideways phone: readouts and last shot side by side in one screen {boxes}')
     browser.close()
 print('\n'.join(failures) if failures else 'the Dashboard states work on the phone, the iPad and the laptop')
 sys.exit(1 if failures else 0)

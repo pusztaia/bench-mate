@@ -50,3 +50,4 @@ V1.4.0's frontend shares one design system: `theme.css` (the only place colours 
 
 - **Top bar on a tablet (1.6.15).** From 761 to 1240 px the tabs have 8 px sides and no gap, and the bar's right end does not shrink: with the Telegram lamp lit (three lamps and the gear) the gear stayed on the screen only when the tabs gave room; `check_dashboard.py` lights the lamp and checks the gear on the iPad upright and sideways.
 
+- **The 2027 look on two pages (after 1.6.16).** The Dashboard and the Viewer set larger radii on `#main` (`--gm-radius-panel` 24 px, 22 and 18 on phones) and their panels have no frame and no sheen; text is 12 px or larger. Colours and fonts are unchanged. `web/shots/figures.css` holds what both share: the figures (`.gm-figs`) and the shot's shape (`.st-sig`). The other pages keep the 1.6.14 look.

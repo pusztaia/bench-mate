@@ -40,6 +40,24 @@ def _save_shot_rows_cache(shots_dir, files):
         pass  # only a speed-up
 
 
+CURVE_POINTS = 32
+
+
+def _curve(samples):
+    """The shot's shape for the lists: pressure (bar) and yield (g) at up to CURVE_POINTS even steps, or None. The weight is the
+    scale's when it read anything, else the machine's estimate (as viewer/chart.js)."""
+    rows = [s for s in samples if isinstance(s, dict)] if isinstance(samples, list) else []
+    if len(rows) < 2:
+        return None
+
+    def num(v):
+        return round(max(0.0, float(v)), 1) if isinstance(v, (int, float)) and math.isfinite(v) else 0.0
+    weight = 'scale_weight_g' if any(num(s.get('scale_weight_g')) > 0 for s in rows) else 'estimated_weight_g'
+    n = min(CURVE_POINTS, len(rows))
+    picked = [rows[round(i * (len(rows) - 1) / (n - 1))] for i in range(n)]
+    return {'p': [num(s.get('pressure_bar')) for s in picked], 'w': [num(s.get(weight)) for s in picked]}
+
+
 def shot_list_rows(shots_dir, notes_dir):
     """One small row per cached shot for the shot lists (no samples); parsed files are cached by mtime/size,
     in memory and in data/shots/.shot-list-cache.json."""
@@ -53,7 +71,7 @@ def shot_list_rows(shots_dir, notes_dir):
             st = f.stat()
             key = (st.st_mtime_ns, st.st_size)
             cached = _SHOT_ROWS.get(str(f))
-            if cached and cached[0] == key:
+            if cached and cached[0] == key and 'curve' in cached[1]:   # a cache written before 1.6.17 has no curves: read once more
                 row = dict(cached[1])
             else:
                 d = json.loads(f.read_text(encoding='utf-8'))
@@ -63,7 +81,7 @@ def shot_list_rows(shots_dir, notes_dir):
                 row = {'file': f.name, 'id': s.get('id'), 'profile_id': s.get('profile_id'), 'profile_name': s.get('profile_name'),
                        'timestamp_iso_utc': s.get('timestamp_iso_utc'), 'duration_s': s.get('duration_s'),
                        'final_weight_g': s.get('final_weight_g'), 'rating': int(machine_rating or 0),
-                       'deleted': bool((d.get('index_entry') or {}).get('deleted'))}
+                       'deleted': bool((d.get('index_entry') or {}).get('deleted')), 'curve': _curve(d.get('samples'))}
                 _SHOT_ROWS[str(f)] = (key, dict(row), shot_notes.machine_fields(notes))
                 parsed_any = True
         except Exception as e:

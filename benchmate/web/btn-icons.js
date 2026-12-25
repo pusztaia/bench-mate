@@ -42,6 +42,7 @@
     [/^(send|sending)/i, 'send'],
     [/^(log|shots)$/i, 'log'],
     [/^load/i, 'refresh'],
+    [/^open shot$/i, 'log'],
     [/^(open|show|view)/i, 'select']
   ];
   var SYMBOLS = { '✕': ['close', 'Close'], '×': ['close', 'Remove'], '↑': ['up', 'Move up'], '↓': ['down', 'Move down'] };

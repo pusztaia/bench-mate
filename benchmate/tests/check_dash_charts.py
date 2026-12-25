@@ -29,6 +29,7 @@ with c.Rig() as rig, sync_playwright() as p:
             errors = []
             pg.on('pageerror', lambda e: errors.append(str(e)))
             pg.goto(rig.url('index'))
+            pg.locator('#showLive').click()   # idle, the last shot stands there first (1.6.17)
             pg.wait_for_timeout(6000)
             pg.wait_for_timeout(1800)
             lanes = pg.evaluate(LANES_JS)

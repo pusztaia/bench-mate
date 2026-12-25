@@ -1,5 +1,5 @@
 // @ts-check
-// The Shot Viewer's time charts as SVG markup: pressure, flow and weight over time with the phase bands and the stop marks, the second
+// The Shot Viewer's time charts as SVG markup: pressure and flow, and under them the weight, each in its own lane with its own scale (values at the line ends), the phase bands and the stop marks, the second
 // (temperature) chart, the readout under a pointer, and the zoom maths. Pure functions: no DOM, no network (tests/run-viewer.mjs).
 // Colours are CSS variables (--gm-*), so both themes work and nothing is hard-coded here.
 import { finite, esc, r1, niceTicks, samplePath, nearestSample, summarize } from '../charts/core.js';   // the chart kit's pure core (shared with the Analysis charts)
@@ -24,7 +24,9 @@ export const CARD_LABEL = { pressure: 'Pressure', pressure_target: 'Target press
 export const CARD_GROUPS = ['pressure', 'flow', 'weight', 'water', 'temp'];
 export const DEFAULT_HIDDEN = SERIES.filter(s => s.more).map(s => s.key);
 
-const M = { l: 40, r: 44, t: 38, b: 26 };
+const M = { l: 34, r: 46, rWide: 118, t: 40, b: 24 };   // rWide: room for the curve's name beside its value
+const WIDE = 520, LANE_GAP = 18, LANE_MAIN = 0.62;
+const END_LABEL = { pressure: 'Pressure', flow: 'Flow', weight: 'Weight', temperature: 'Temp', puck_flow: 'Puck flow', scale_flow: 'Scale flow', water: 'Water' };
 // the weight curve is the scale's when the shot has a scale reading anywhere, else the machine's estimate (one choice per shot: no jump between the two)
 const usable = shot => {
   const samples = (shot?.samples ?? []).filter(s => finite(s.time_s));
@@ -79,7 +81,8 @@ function draw(shot, opts, chart) {
   let [t0, t1] = opts.domain ?? full;
   if (!(t1 > t0)) [t0, t1] = full;
   const hidden = new Set(opts.hidden ?? DEFAULT_HIDDEN);
-  const plot = { l: M.l, r: width - M.r, t: chart === 'main' ? M.t : 10, b: height - M.b };
+  const named = width >= WIDE;
+  const plot = { l: M.l, r: width - (named ? M.rWide : M.r), t: chart !== 'main' ? 10 : opts.stops === false ? 22 : M.t, b: height - (opts.timeAxis === false ? 6 : M.b) };
   plot.w = plot.r - plot.l; plot.h = plot.b - plot.t;
   const x = t => plot.l + (t - t0) / (t1 - t0) * plot.w;
   const tOf = px => t0 + (px - plot.l) / plot.w * (t1 - t0);
@@ -94,8 +97,12 @@ function draw(shot, opts, chart) {
   const [fLo, fHi0] = rangeOf('flat'), fHi = Math.max(10, fHi0);
   const [wLo, wHi0] = rangeOf('weight'), wHi = Math.max(10, wHi0);
   const [tLo, tHi] = rangeOf('temp');
-  const scale = (lo, hi) => v => plot.b - (v - lo) / ((hi - lo) || 1) * plot.h;
-  const scales = { x, tOf, flat: scale(fLo, fHi), weight: scale(wLo, wHi), temp: scale(tLo, tHi) };
+  // the weight (and the water) has a lane of its own under pressure and flow; without a curve in one of them the other takes the whole height
+  const has = axis => shown.some(s => s.axis === axis);
+  const split = chart === 'main' && has('weight') && has('flat');
+  const lanes = { flat: [plot.t, split ? plot.t + (plot.h - LANE_GAP) * LANE_MAIN : plot.b], weight: [split ? plot.t + (plot.h - LANE_GAP) * LANE_MAIN + LANE_GAP : plot.t, plot.b], temp: [plot.t, plot.b] };
+  const scale = (lo, hi, /** @type {number[]} */ [top, bottom]) => v => bottom - (v - lo) / ((hi - lo) || 1) * (bottom - top);
+  const scales = { x, tOf, flat: scale(fLo, fHi, lanes.flat), weight: scale(wLo, wHi, lanes.weight), temp: scale(tLo, tHi, lanes.temp) };
   const parts = [], bands = [], badges = [];
 
   // phase bands, names and why each phase ended
@@ -107,39 +114,61 @@ function draw(shot, opts, chart) {
     bands.push({ index: i, name: m.phase_name || `Phase ${i + 1}`, x0, x1, t0: s0, t1: s1 });
     if (i % 2 === 1) parts.push(`<rect class="band" x="${r1(x0)}" y="${plot.t}" width="${r1(x1 - x0)}" height="${r1(plot.h)}" fill="var(--gm-sunken)" opacity=".7"/>`);
     if (chart === 'main' && opts.phaseNames !== false && x1 - x0 > 26) {
-      const room = Math.max(3, Math.floor((x1 - x0) / 6.2));
+      const room = Math.max(3, Math.floor((x1 - x0) / 6.8));
       const label = `${i + 1}. ${m.phase_name || ''}`;
-      parts.push(`<text class="phase-name" x="${r1(x0 + 3)}" y="${plot.t - 20}" font-size="10.5" font-weight="600" fill="var(--gm-text)">${esc(label.length > room ? label.slice(0, room - 1) + '…' : label)}</text>`);
+      parts.push(`<text class="phase-name" x="${r1(x0 + 3)}" y="${plot.t - (opts.stops === false ? 8 : 23)}" font-size="12" font-weight="600" fill="var(--gm-text)">${esc(label.length > room ? label.slice(0, room - 1) + '…' : label)}</text>`);
       const why = reasonText(marks[i + 1]?.transition_reason_name ?? shot.shot?.final_exit_reason_name);
       if (why && opts.stops !== false) {
         const text = `→ ${why[0].toUpperCase()}${why.slice(1)}`;
         badges.push({ index: i, x: x0, text });
-        parts.push(`<text class="stop-badge" x="${r1(x0 + 3)}" y="${plot.t - 7}" font-size="10" fill="var(--gm-muted)">${esc(text.length > room ? text.slice(0, room - 1) + '…' : text)}</text>`);
+        parts.push(`<text class="stop-badge" x="${r1(x0 + 3)}" y="${plot.t - 7}" font-size="12" fill="var(--gm-muted)">${esc(text.length > room ? text.slice(0, room - 1) + '…' : text)}</text>`);
       }
     }
   });
 
-  // grid and axes
-  for (const v of niceTicks(t0, t1, Math.max(3, Math.round(plot.w / 90)))) {
-    parts.push(`<line x1="${r1(x(v))}" y1="${plot.t}" x2="${r1(x(v))}" y2="${plot.b}" stroke="var(--gm-line)" stroke-width=".6"/>`, `<text x="${r1(x(v))}" y="${height - 8}" text-anchor="middle" font-size="10.5" fill="var(--gm-faint)">${v} s</text>`);
+  // the time axis, and per lane its grid and scale
+  if (opts.timeAxis !== false) for (const v of niceTicks(t0, t1, Math.max(3, Math.round(plot.w / 90)))) parts.push(`<text x="${r1(x(v))}" y="${height - 6}" text-anchor="middle" font-size="12" fill="var(--gm-muted)">${v} s</text>`);
+  const axes = chart === 'temp' ? [['temp', tLo, tHi]] : [['flat', fLo, fHi], ['weight', wLo, wHi]].filter(([axis]) => has(axis) || (axis === 'flat' && !has('weight')));
+  for (const [axis, lo, hi] of axes) {
+    const laneH = lanes[axis][1] - lanes[axis][0];
+    for (const v of niceTicks(lo, hi, Math.max(2, Math.min(5, Math.round(laneH / 34))))) {
+      parts.push(`<line x1="${plot.l}" y1="${r1(scales[axis](v))}" x2="${plot.r}" y2="${r1(scales[axis](v))}" stroke="var(--gm-line)" stroke-width=".8"/>`, `<text x="${plot.l - 6}" y="${r1(scales[axis](v)) + 4}" text-anchor="end" font-size="12" fill="var(--gm-muted)">${v}</text>`);
+    }
   }
-  const left = chart === 'main' ? ['flat', fLo, fHi, 'var(--gm-pressure)', ''] : ['temp', tLo, tHi, 'var(--gm-temp)', '°'];
-  for (const v of niceTicks(left[1], left[2], 5)) {
-    parts.push(`<line x1="${plot.l}" y1="${r1(scales[left[0]](v))}" x2="${plot.r}" y2="${r1(scales[left[0]](v))}" stroke="var(--gm-line)" stroke-width=".6"/>`, `<text x="${plot.l - 5}" y="${r1(scales[left[0]](v)) + 3.5}" text-anchor="end" font-size="10.5" fill="${left[3]}">${v}${left[4]}</text>`);
-  }
-  if (chart === 'main') for (const v of niceTicks(wLo, wHi, 5)) parts.push(`<text x="${plot.r + 5}" y="${r1(scales.weight(v)) + 3.5}" font-size="10.5" fill="var(--gm-weight)">${v}</text>`);
 
   // the curves
   for (const def of shown) {
     const d = pathOf(visible, def.get, x, scales[def.axis === 'temp' ? 'temp' : def.axis]);
+    if (d && def.key === 'weight') parts.push(`<path d="${d}L${r1(x(visible.findLast(p => finite(def.get(p))).time_s))},${r1(scales.weight(wLo))}L${r1(x(visible.find(p => finite(def.get(p))).time_s))},${r1(scales.weight(wLo))}Z" fill="${def.color}" opacity=".15"/>`);
     if (d) parts.push(`<path data-series="${def.key}" d="${d}" fill="none" stroke="${def.color}" stroke-width="${def.dashed ? 1.4 : 2}" stroke-linejoin="round" stroke-linecap="round"${def.dashed ? ' stroke-dasharray="5 4"' : ''}><title>${esc(def.label)} (${def.unit})</title></path>`);
+  }
+  // the value of every measured curve at its end, or under the pointer: a dot on the line and the number beside the plot, moved apart where they would touch
+  const at = finite(opts.cursorT) && opts.cursorT >= t0 && opts.cursorT <= t1 ? nearestSample(all, opts.cursorT) : null;
+  for (const axis of new Set(shown.map(s => s.axis))) {
+    const ends = [];
+    for (const def of shown) {
+      if (def.axis !== axis || def.dashed) continue;
+      const s = at ?? all.findLast(p => p.time_s <= t1 && finite(def.get(p)));
+      if (!s || !finite(def.get(s))) continue;
+      const y = scales[axis](def.get(s));
+      parts.push(`<circle cx="${r1(x(s.time_s))}" cy="${r1(y)}" r="3.5" fill="${def.color}"/>`);
+      ends.push({ def, y, value: def.get(s) });
+    }
+    ends.sort((a, b) => a.y - b.y);
+    ends.forEach((e, i) => { if (i) e.y = Math.max(e.y, ends[i - 1].y + 15); });
+    const over = ends.length ? ends[ends.length - 1].y - lanes[axis][1] : 0;
+    if (over > 0) ends.forEach((e, i) => { e.y = Math.min(e.y, lanes[axis][1] - (ends.length - 1 - i) * 15); });
+    for (const e of ends) {
+      parts.push(`<text class="end-label" x="${plot.r + 9}" y="${r1(e.y + 4)}" font-size="12" fill="var(--gm-muted)">`
+        + (named ? `<tspan font-weight="700" fill="${e.def.color}">${END_LABEL[e.def.key]}</tspan> ${e.value.toFixed(1)}` : `<tspan font-weight="700" fill="${e.def.color}">${e.value.toFixed(1)}</tspan>`) + '</text>');
+    }
   }
   if (finite(opts.cursorT) && opts.cursorT >= t0 && opts.cursorT <= t1) parts.push(`<line class="cursor" x1="${r1(x(opts.cursorT))}" y1="${plot.t}" x2="${r1(x(opts.cursorT))}" y2="${plot.b}" stroke="var(--gm-text)" stroke-width="1"/>`);
   const label = `${chart === 'main' ? 'Shot chart: pressure, flow and weight over time' : 'Temperature over time'}. ${summarize(all, shown.filter(d => !d.dashed))}`;   // the numbers in words for a screen reader
   return { svg: `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(label)}">${parts.join('')}</svg>`, scales, bands, badges, plot, domain: [t0, t1] };
 }
 
-/** The main chart: { svg, scales, bands, badges, plot, domain }; opts = { width, height, domain, hidden, cursorT, phaseNames, stops }. */
+/** The main chart: { svg, scales, bands, badges, plot, domain }; opts = { width, height, domain, hidden, cursorT, phaseNames, stops, timeAxis (false: the chart under it has the axis) }. */
 export const drawChart = (shot, opts = {}) => draw(shot, opts, 'main');
 /** The temperature chart, on the same time range as the main one. */
 export const tempChart = (shot, opts = {}) => draw(shot, opts, 'temp');

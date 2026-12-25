@@ -24,5 +24,5 @@ assert "test: $('ntTest')" in main and "tests: $('libTests')" in main
 assert 'data-tests' in page.split('id="navBar"')[1][:60], 'the Viewer asks the navigator for the Tests chip'
 assert '🧪' not in page.split('id="ntTest"')[1][:600] and '<svg' in page.split('id="ntTest"')[1][:600], 'the flask is a drawing in the line style of the heart, not an emoji'
 assert '.nt-test[aria-pressed="true"] svg{fill:none}' in page, 'pressed, only the lower part of the flask is filled (not the whole fill of the heart)'
-assert 'noteFacts(entry.row.test ? {} : notes' in notes and "entry.row.test ? ''" in notes, 'the card of a test shot hides the details of the note and the coffee'
+assert 'noteFacts(entry.row.test ? {} : notes' in notes and "onNote?.(entry.row.test ? noteForm(null) : form)" in notes, 'the card of a test shot hides the details of the note and the coffee'
 print('the Viewer has a Favourite toggle and a Test mark in the rating row, and a Tests chip')

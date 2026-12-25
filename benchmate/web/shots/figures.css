@@ -1,0 +1,14 @@
+/* A shot's figures and its shape, shared by the Dashboard (last shot, recent shots: dash-last.js) and the Viewer (its list and the open shot: shots/shot-table.js). Tokens only. */
+.gm-figs{display:flex;align-items:flex-end;gap:10px 32px}
+.gm-fig{white-space:nowrap}
+.gm-fig>span{display:block;margin-bottom:4px;font-size:12px;color:var(--gm-muted)}
+.gm-fig>b{display:block;font-family:var(--gm-font-display);font-size:28px;font-weight:500;font-variant-numeric:lining-nums tabular-nums;line-height:1;color:var(--gm-text)}
+.gm-fig i{margin-left:3px;font-family:var(--gm-font);font-size:14px;font-style:normal;font-weight:400;color:var(--gm-muted)}
+.gm-fig.score>b{font-size:52px;line-height:.86}
+.gm-fig.low>b{color:var(--gm-warn)}
+.st-sig{display:block;width:100%;height:44px;overflow:visible}
+.st-sig .sig-w{fill:var(--gm-weight);opacity:.24}
+.st-sig .sig-p{fill:none;stroke:var(--gm-pressure);stroke-width:2;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+@media (max-width:1279px){.gm-figs{gap:10px 20px}.gm-fig>b{font-size:24px}.gm-fig.score>b{font-size:42px}}
+@media (max-width:760px){.gm-figs{gap:8px;justify-content:space-between}.gm-fig>b{font-size:22px}.gm-fig.score>b{font-size:36px}}
+@media (orientation:landscape) and (max-height:520px){.gm-figs{gap:14px}.gm-fig>b,.gm-fig.score>b{font-size:20px;line-height:1}.gm-fig>span{margin-bottom:2px}}

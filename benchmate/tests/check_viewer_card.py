@@ -37,21 +37,22 @@ with c.Rig() as rig, sync_playwright() as p:
         pg.goto(rig.url('shot-viewer') + '?shot=shot-000257.json')
         pg.wait_for_selector('#headCard:not([hidden])')
         pg.wait_for_timeout(2500)
+        pg.locator('.vw-recipe > summary').click()
         card = pg.locator('#headCard')
-        text = card.inner_text()
-        for gone in ('Final weight', 'Brew delay', 'Samples', 'Balance', 'Tasting notes', 'RPM 1400', 'balanced'):
+        text = card.inner_text() + pg.locator('#notesCard').inner_text()
+        for gone in ('Final weight', 'Brew delay', 'Samples'):
             check(gone not in text, f'{dev}: {gone!r} is still on the card')
-        for want in ('Date', 'Duration', 'Yield', 'Ground coffee', 'Ratio', 'Grind', 'Stop reason'):
+        for want in ('Score', 'Time', 'Yield', 'Ratio', 'Grind', 'Recipe and tools', 'Ground coffee', 'Balance', 'Tasting notes', 'RPM 1400', 'Stop reason'):
             check(want in text, f'{dev}: {want!r} missing from the card')
-        check(pg.locator('#shotCoffee').inner_text() == 'Costa Rica Finca San Calletano', f'{dev}: the coffee under the name: {pg.locator("#shotCoffee").inner_text()!r}')
-        # order: title, coffee, then the PID at the top right, numbers, the rating row; the chart after the card
+        check(pg.locator('#shotTitle').inner_text() == 'Costa Rica Finca San Calletano' and '#257' in pg.locator('#shotMeta').inner_text(), f'{dev}: the coffee is the heading: {pg.locator("#shotTitle").inner_text()!r}')
+        # order (1.6.17): the coffee, the line under it, the figures, the chart, the rating row with the PID and the pencil
         m = pg.evaluate("""() => { const r = id => document.getElementById(id).getBoundingClientRect(), card = r('headCard');
-          return { title: r('shotTitle'), coffee: r('shotCoffee'), pid: r('pidIcon'), facts: r('shotFacts'), stars: r('ntStars'), edit: r('ntEdit'),
+          return { title: r('shotTitle'), coffee: r('shotMeta'), pid: r('pidIcon'), facts: r('shotFacts'), stars: r('ntStars'), edit: r('ntEdit'),
                    chart: r('chartCard'), card, titleSize: parseFloat(getComputedStyle(document.getElementById('shotTitle')).fontSize),
                    noteFold: !!document.querySelector('#notesCard.gm-fold'), notesLink: !!document.querySelector('.gm-anchors a[data-anchor=notes]') }; }""")
-        check(m['coffee']['top'] >= m['title']['bottom'] - 1, f'{dev}: the coffee is not under the name')
+        check(m['coffee']['top'] >= m['title']['bottom'] - 1 and m['facts']['top'] >= m['coffee']['bottom'], f'{dev}: the name, the line under it and the figures are out of order')
         check(m['pid']['top'] > m['coffee']['bottom'] and abs(m['pid']['top'] - m['edit']['top']) < 12 and m['pid']['right'] <= m['edit']['left'], f'{dev}: the PID is not beside the edit pencil {m["pid"]}')
-        check(m['stars']['top'] > m['coffee']['bottom'] and m['chart']['top'] >= m['card']['bottom'] - 1, f'{dev}: the rating row or the chart is out of place')
+        check(m['stars']['top'] > m['chart']['bottom'] and m['chart']['top'] >= m['card']['bottom'] - 1, f'{dev}: the rating row or the chart is out of place')
         # the rating row (1.5.84): five icons without a frame; on a phone one line, none over another
         row = pg.evaluate(r"""() => [...document.querySelectorAll('#notesCard .nt-head button:not(.cp-open)')].filter(e => e.offsetWidth).map(e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e);
           return { id: e.id || e.dataset.drink || e.className, x: r.x, y: r.y + r.height / 2, w: r.width, h: r.height,
@@ -66,7 +67,7 @@ with c.Rig() as rig, sync_playwright() as p:
             check(all(b['w'] >= low - 0.5 and b['h'] >= 43.5 for b in row), f'{dev}: small targets {[(b["id"], round(b["w"]), round(b["h"])) for b in row]}')
         check(m['edit']['top'] > m['coffee']['bottom'] and m['edit']['width'] >= 39.5, f'{dev}: the edit pencil is not in the rating row {m["edit"]}')
         check(pg.locator('#dlJson').count() == 0 and pg.locator('#delShot').count() == 0, f'{dev}: JSON / Delete are still on the card')
-        check(m['titleSize'] <= 17, f'{dev}: the name is not smaller ({m["titleSize"]}px)')
+        check(m['titleSize'] >= 20, f'{dev}: the name is the heading ({m["titleSize"]}px)')
         check(not m['noteFold'] and not m['notesLink'], f'{dev}: the rating row still folds or has a Notes link')
         check(pg.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), f'{dev}: scrolls sideways')
         # the drink (1.6.9) is one button that opens a list: No drink, then the drinks with their pictogram and the milk of two at the right

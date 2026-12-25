@@ -15,7 +15,7 @@ const ICONS = {
   check: icon('save', 'btn-ico'),
 };
 export const BALANCE = ['balanced', 'sour', 'bitter', 'sweet', 'thin', 'dry'];
-const CARD_FACTS = ['Yield', 'Ground coffee', 'Ratio', 'Grind', 'Grinder RPM', 'Basket', 'Puck screen'];
+const CARD_FACTS = ['Ground coffee', 'Grinder RPM', 'Basket', 'Puck screen', 'Balance', 'Tasting notes'];   // of "Recipe and tools"; yield, ratio and grind are figures of the head
 const FIELDS = ['rating', 'balanceTaste', 'doseIn', 'doseOut', 'grindSetting', 'grindRpm', 'basket', 'puckScreen', 'beanType', 'notes', 'bean_id'];
 
 /** The note's fields as the form keeps them (text for everything but the rating). */
@@ -73,8 +73,8 @@ export function needsMachineWrite(local) {
   return !local.machine_written_at || Date.parse(local.saved_at) > Date.parse(local.machine_written_at);
 }
 
-/** els: { card, stars, fav, test (the Test mark), edit, body, state, dialog }; deps: { store, milk, confirm(opts), report(msg, isError), download(), remove(), onFavoritesChange() (the list's ♥ redraws) }. */
-export function createNotes(els, { store, milk, confirm, report, download, remove, onFavoritesChange }) {
+/** els: { card, stars, fav, test (the Test mark), edit, body, state, dialog }; deps: { store, milk, confirm(opts), report(msg, isError), download(), remove(), onFavoritesChange() (the list's ♥ redraws), onNote(form) (the head's heading and figures; an empty note for a test) }. */
+export function createNotes(els, { store, milk, confirm, report, download, remove, onFavoritesChange, onNote }) {
   let entry = null;
 
   // the Favourite mark: a BenchMate-only list of shot files (GET/POST /api/shots/favorites); never part of the note, never written to the machine
@@ -130,19 +130,18 @@ export function createNotes(els, { store, milk, confirm, report, download, remov
     els.stars.innerHTML = `<button type="button" class="nt-star" data-rated="${filled}" aria-label="${filled ? `Rated ${form.rating} of 5` : 'Not rated'}"${local ? ' disabled' : ' title="Rate it in the editor"'}>${icon('rate', 'nt-star-ico')}${filled ? `<b>${form.rating}</b>` : ''}</button>`;
     els.edit.hidden = !!local;
     els.edit.title = noteFacts(notes, NaN).length ? 'Edit the details, download as JSON, delete' : 'Add details: rating, coffee, dose, taste';
-    // the card shows the numbers only (Balance and the tasting notes stay in the editor); the coffee goes under the shot's name
     // a test shot shows none of its note's details (coffee, dose, grind, basket …): only the shot's own date, time and yield; the note is not changed
     const facts = noteFacts(entry.row.test ? {} : notes, entry.norm.shot.final_weight_g).filter(([k]) => CARD_FACTS.includes(k));   // a test shot: as with no note (the measured yield)
-    const coffee = entry.row.test ? '' : form.beanType || '';
-    if (els.coffee) { els.coffee.textContent = coffee; els.coffee.hidden = !coffee; }
+    onNote?.(entry.row.test ? noteForm(null) : form);
     const hasNote = FIELDS.some(k => String(notes?.[k] ?? '') !== '' && notes?.[k] !== 0);
     // Saved: the BenchMate icon when the note is kept here only, the GaggiMate and the BenchMate icon when the machine has it too
     const saved = !local && entry.raw.local_notes?.saved_at
       ? `<span>Saved</span><b class="nt-saved-ico" role="img" aria-label="${onMachine ? 'Saved on the GaggiMate and in BenchMate' : 'Saved in BenchMate only'}" title="${onMachine ? 'Saved on the GaggiMate and in BenchMate' : 'Saved in BenchMate only (not written to the GaggiMate yet)'}">${onMachine ? MACHINE_ICON : ''}${TOOLS_ICON}</b>` : '';
     if (els.saved) { els.saved.innerHTML = saved; els.saved.hidden = !saved; }
-    els.body.innerHTML = facts.map(([k, v]) => `<div class="nt-fact"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')
-      + (entry.row.test ? '<p class="nt-hint">A test shot: left out of Insights; no coffee or rating needed.</p>'
-        : hasNote ? '' : '<p class="nt-hint">Add details to rate it and note the coffee, dose and taste.</p>');
+    els.body.innerHTML = facts.map(([k, v]) => `<div class="nt-fact"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('');
+    const hint = (entry.row.test ? 'A test shot: left out of Insights; no coffee or rating needed.'
+        : hasNote ? '' : 'Add details to rate it and note the coffee, dose and taste.');
+    els.hint.textContent = hint; els.hint.hidden = !hint;
     renderState();
     renderFavorite();
     renderTest();

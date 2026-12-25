@@ -19,6 +19,12 @@ def shot(sid, ts, rating=0, profile='Lever'):
             'samples': [{'t': i} for i in range(500)]}
 
 
+# the small curve: even steps from the first to the last sample; the scale's weight when it read anything, else the estimate; odd values are 0, too few samples no curve
+c = shot_list._curve([{'pressure_bar': i / 10, 'scale_weight_g': 0, 'estimated_weight_g': i} for i in range(100)])
+assert len(c['p']) == len(c['w']) == 32 and c['p'][0] == 0 and c['p'][-1] == 9.9 and c['w'][-1] == 99.0, c
+assert shot_list._curve([{'pressure_bar': 9, 'scale_weight_g': 1.04, 'estimated_weight_g': 5}, {'pressure_bar': None, 'scale_weight_g': 'x'}]) == {'p': [9.0, 0.0], 'w': [1.0, 0.0]}
+assert shot_list._curve([{}]) is None and shot_list._curve(None) is None
+
 with tempfile.TemporaryDirectory() as tmp:
     shots_dir, notes_dir = Path(tmp) / 'shots', Path(tmp) / 'notes'
     shots_dir.mkdir()
@@ -31,7 +37,8 @@ with tempfile.TemporaryDirectory() as tmp:
     assert [r['id'] for r in rows] == [258, 259]  # broken and non-shot files are skipped
     assert rows[0] == {'file': 'shot-000258.json', 'id': 258, 'profile_id': 'p1', 'profile_name': 'Lever',
                        'timestamp_iso_utc': '2026-10-07T07:00:00Z', 'duration_s': 30.5, 'final_weight_g': 36.1, 'rating': 3,
-                       'deleted': False, 'coffee': None, 'dose_g': None, 'grind': None, 'balance': None, 'taste': None}
+                       'deleted': False, 'coffee': None, 'dose_g': None, 'grind': None, 'balance': None, 'taste': None,
+                       'curve': {'p': [0.0] * 32, 'w': [0.0] * 32}}
     assert rows[1]['rating'] == 0 and 'samples' not in rows[1]
 
     # a rating saved in the app shows in the list; one saved for an older shot with the same id does not

@@ -35,7 +35,7 @@ export function createChartView(els) {
   function size() {
     const w = Math.max(320, Math.round(els.main.clientWidth || els.card.clientWidth || 900));
     const landscapePhone = innerHeight < 520;
-    return { width: w, height: Math.round(Math.min(landscapePhone ? 240 : 420, Math.max(220, w * (w < 600 ? 0.62 : 0.4)))) };
+    return { width: w, height: Math.round(Math.min(landscapePhone ? 260 : 460, Math.max(300, w * 0.5))) };   // two lanes (chart.js) need the height
   }
   function redraw() {
     const shot = view.shot;
@@ -44,7 +44,7 @@ export function createChartView(els) {
     const opts = { width, height, domain: view.domain ?? undefined, hidden: [...view.hidden], cursorT: Number.isFinite(view.hover) ? view.hover : view.cursor, phaseNames: view.phaseNames, stops: view.stops };
     view.chart = drawChart(shot, opts);   // its scales serve the pointer and the replay readout until the next redraw: they do not depend on the cursor
     els.main.innerHTML = view.chart.svg;
-    const tOpts = { ...opts, height: Math.round(height * 0.5) };
+    const tOpts = { ...opts, height: Math.round(height * 0.4) };
     const showTemp = SERIES.filter(s => s.chart === 'temp').some(s => !view.hidden.has(s.key));
     els.temp.hidden = !showTemp;
     els.temp.innerHTML = showTemp ? tempChart(shot, tOpts).svg : '';

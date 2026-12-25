@@ -38,11 +38,16 @@ The machine, live. The page is kept up to date by a stream from the server; it w
 
 **Gauges**
 
-- Four large round gauges: **Temperature**, **Pressure**, **Flow**, **Weight**. Each is a ring with the figure inside and the target as a mark. The temperature gauge shows the machine's state in words (*Ready*, *Settling*, *Heating*, *Offline*, *Not ready*, and so on) and goes up to 160 °C in Steam mode. The weight gauge shows the scale's weight, or the machine's estimate without a scale, and the target when the running phase stops on weight.
-- Four smaller round meters: **Pump**, **Heater**, **Puck flow**, **Water**. The pump and water rings glow while water moves; the heater ring breathes above 60 % duty.
+- **Temperature** as a large ring, **Pressure**, **Flow** and **Weight** as smaller ones (on a phone as numbers beside it). The figure is inside the ring and the target is a mark on it. The temperature gauge shows the machine's state in words (*Ready*, *Settling*, *Heating*, *Offline*, *Not ready*, and so on) and goes up to 160 °C in Steam mode. The weight gauge shows the scale's weight, or the machine's estimate without a scale, and the target when the running phase stops on weight.
+- Four small bars: **Heater**, **Pump**, **Puck flow**, **Water**. The pump and water bars pulse while water moves, the heater bar above 60 % duty.
 - In standby the heater duty reads 0.
 
-**Graphs**
+**Last shot**
+
+- While no shot runs, the panel beside the gauges shows your last shot: its score, time, yield, ratio and grind, its chart, and the change to try next. *Open shot* opens it in the Viewer. *Live graphs* shows the graphs instead, *Last shot* brings it back.
+- **Recent shots** under it: the shape of the shots before, with their time and score; a click opens one.
+
+**Graphs** (always shown while a shot runs)
 
 - The last five minutes of all four values, with targets dashed and shot phases shaded. The legend turns a line on or off. The server keeps this history, so it is there when you open the page, even if you were on another page.
 - While a shot runs the chart shows only that shot, with its phase, the time left and the puck resistance.
@@ -59,15 +64,15 @@ The machine, live. The page is kept up to date by a stream from the server; it w
 
 **Profiles on GaggiMate:** the machine's profiles with the selected one marked. A click shows the pressure/flow curve by phase, the phase table and the profile checker. *Select on GaggiMate* (confirmed) makes it the active profile; it never starts a brew. *Refresh from GaggiMate* re-reads the list.
 
-**On a phone upright:** a compact first screen with the mode buttons and *Start shot* in a dock at the bottom, the gauges in one row, and the *Graphs* card under them. While no shot runs the Graphs head is hidden; while one runs the live line is hidden to give the chart room.
+**On a phone upright:** a compact first screen with the mode buttons and *Start shot* in a dock at the bottom, the gauges, and the last shot under them; while a shot runs the graphs are there instead. **Sideways** the numbers stand beside the shot or the graphs, in one screen.
 
 ## Shots → Viewer
 
 Every shot, synced from the machine (see *How shots are synced* in the app README).
 
-**The list.** A sortable table (cards on a phone), newest first: the coffee, dose → yield, ratio, grind, taste, stars and the technical score. A click on a heading sorts. Search by profile, coffee or `#id`; filters for profile and coffee (with their counts); *Unrated*; a *Tests* filter. A row opens the shot with *‹ List* and previous / next above it (also ← → and Esc on a keyboard). New shots arrive by themselves; the circular-arrows button (*Sync with GaggiMate*) fetches on demand and shows progress (percentage, current shot, new / existing / error counts). The **⋯ menu** opens shot files or a folder from your computer (parsed in your browser, never uploaded).
+**The list.** Newest first, under the coffee and profile they share: each shot with its small curve (yield filled, pressure as a line), time, yield, date, grind, ratio, the technical score and your stars. The menu beside the search sorts by something else. Search by profile, coffee or `#id`; filters for profile and coffee (with their counts); *Unrated*; a *Tests* filter. On an iPad, a computer and a phone sideways the list stands beside the shot, and a click on a row changes the shot; on a phone upright a row opens the shot with *‹ List* and previous / next above it. On a keyboard ← → step through the shots. New shots arrive by themselves; the circular-arrows button (*Sync with GaggiMate*) fetches on demand and shows progress (percentage, current shot, new / existing / error counts). The **⋯ menu** opens shot files or a folder from your computer (parsed in your browser, never uploaded).
 
-**The shot's card:** the profile name with the coffee under it, the PID, the numbers (date, duration, yield, dose, ratio, grind, how it stopped) and the rating row:
+**The shot:** the coffee as the heading, the profile, number and date under it, then the score, time, yield, ratio and grind, the chart, and the change to try next. *Recipe and tools* unfolds the ground coffee, grinder RPM, basket, puck screen, taste, notes and how the shot stopped. The rating row:
 
 - **Stars** 1–5.
 - **♥ Favourite** (kept in BenchMate only).
@@ -80,7 +85,7 @@ Every shot, synced from the machine (see *How shots are synced* in the app READM
 
 **The dose** is taken from the coffee's open bag when a rated shot is saved, once per shot. Saving again with another dose or coffee first gives the earlier amount back.
 
-**The chart:** pressure, flow, weight and a separate temperature panel with targets; phase boundaries as bands with the phase names and how each ended (only a stop by hand or a safety stop is marked); a crosshair with a card beside the pointer; legend buttons with a pictogram for each curve; zoom (− +), fit (↔), **replay** (▶ ⏹) and fullscreen (⛶). Puck and scale flow are available as curves.
+**The chart:** pressure and flow, the weight under them on its own scale, and a separate temperature panel, with targets and the value at the end of each line; phase boundaries as bands with the phase names and how each ended (only a stop by hand or a safety stop is marked); a crosshair with a card beside the pointer; legend buttons with a pictogram for each curve; zoom (− +), fit (↔), **replay** (▶ ⏹) and fullscreen (⛶). Puck and scale flow are available as curves.
 
 **The phase table:** *Standard* and *System Info* views; *Start/End*, *Avg* or *Min/Max* columns.
 

@@ -1,8 +1,17 @@
 // @ts-check
-// The Shot Viewer's library: which shots are listed (search, filters, sort: pure functions) and the list view's table / phone cards (createLibrary, shots/shot-table.js).
-import { listHtml, sortRows, nextSort, sortNote, widthClass, tickAreaClick, keepFocus } from '../shots/shot-table.js';
+// The Shot Viewer's library: which shots are listed (search, filters, sort: pure functions) and the list (createLibrary; its rows: shotListHtml in shots/shot-table.js).
+import { shotListHtml, sortRows, nextSort, tickAreaClick, keepFocus } from '../shots/shot-table.js';
 const none = '(none)';
 const finite = v => typeof v === 'number' && Number.isFinite(v);
+
+/** The row's small curve, as the server's (shot_list.py `_curve`): pressure and yield at up to 32 even steps. */
+export function curveOf(samples) {
+  const list = Array.isArray(samples) ? samples : [], n = Math.min(32, list.length);
+  if (n < 2) return null;
+  const weight = list.some(s => s.scale_weight_g > 0) ? 'scale_weight_g' : 'estimated_weight_g', num = v => (finite(v) ? Math.max(0, Math.round(v * 10) / 10) : 0);
+  const at = Array.from({ length: n }, (_, i) => list[Math.round(i * (list.length - 1) / (n - 1))]);
+  return { p: at.map(s => num(s.pressure_bar)), w: at.map(s => num(s[weight])) };
+}
 
 /** A library row for a shot file read from the computer (no server copy). */
 export function rowFromShotFile({ name, json, key }) {
@@ -11,7 +20,7 @@ export function rowFromShotFile({ name, json, key }) {
     key: `local:${key}`, local: true, file: name, id: s.id ?? '?', profile_name: s.profile_name || 'Unknown profile',
     timestamp_iso_utc: s.timestamp_iso_utc || '', duration_s: finite(s.duration_s) ? s.duration_s : (last?.time_s ?? 0),
     final_weight_g: finite(s.final_weight_g) ? s.final_weight_g : (last?.scale_weight_g ?? null),
-    rating: Number(json.notes?.rating) || 0, coffee: json.notes?.beanType || '', tech_score: null,
+    rating: Number(json.notes?.rating) || 0, coffee: json.notes?.beanType || '', tech_score: null, curve: curveOf(json.samples),
   };
 }
 
@@ -54,7 +63,7 @@ export function fillMenu(select, all, entries) {
 }
 
 /**
- * The list view in the browser: the table (cards on a phone) of the shots that pass the search and the filters, in the sort of a heading (or of the phone's menu).
+ * The list in the browser: the shots that pass the search and the filters, in the order of the sort menu.
  * root = { search, profile, coffee, sort, unrated, tests (optional: the Tests chip), count, list (#stList), selectBtn } elements; store = the viewer store; favorites() -> the Set of favourite files.
  * Returns { render(), rows() (as listed), chosen() (the keys ticked in selection mode), selecting(), setSelecting(on), clearTicks(), tickAll(), visibleKeys(), setSort(sort, dir) }.
  * @param {any} root @param {any} store @param {any} [opts]
@@ -68,27 +77,24 @@ export function createLibrary(root, store, { onOpen, onSelectionChange, favorite
     fillMenu(root.coffee, 'All coffees', groups.coffees);
     view.profile = root.profile.value; view.coffee = root.coffee.value;
     const list = shown();
-    const cls = widthClass(window.innerWidth);
-    root.count.textContent = `${list.length} / ${rows.length} shots${sortNote(cls, view.sort, view.dir)}`;   // a sort no heading of this width shows is said here
-    root.sort.value = view.sort;   // the phone's menu follows a heading's sort
+    root.count.textContent = `${list.length} / ${rows.length} shots`;
+    root.sort.value = view.sort;
     root.unrated.textContent = `Unrated ${groups.unrated}`;
     root.unrated.setAttribute('aria-pressed', String(view.unrated));
     if (root.tests) { root.tests.textContent = `Tests ${groups.tests}`; root.tests.setAttribute('aria-pressed', String(view.tests)); }
     root.selectBtn.setAttribute('aria-pressed', String(view.selecting));
-    keepFocus(root.list, () => { root.list.innerHTML = listHtml(list, { cls, sort: view.sort, dir: view.dir, current: store.state.selected, ticks: view.selecting, ticked: view.ticked, favorites: favorites() }); });
+    keepFocus(root.list, () => { root.list.innerHTML = shotListHtml(list, { sort: view.sort, current: store.state.selected, ticks: view.selecting, ticked: view.ticked, favorites: favorites() }); });
   }
   const setSort = (sort, dir) => { view.sort = sort; view.dir = dir; render(); };
   const toggle = key => { view.ticked.has(key) ? view.ticked.delete(key) : view.ticked.add(key); };
   root.search.addEventListener('input', () => { view.query = root.search.value; render(); });
   root.profile.addEventListener('change', () => { view.profile = root.profile.value; render(); });
   root.coffee.addEventListener('change', () => { view.coffee = root.coffee.value; render(); });
-  root.sort.addEventListener('change', () => { const s = nextSort('', 'desc', root.sort.value); setSort(s.sort, s.dir); });   // the phone's menu: each sort its first way
+  root.sort.addEventListener('change', () => { const s = nextSort('', 'desc', root.sort.value); setSort(s.sort, s.dir); });   // each sort its first way
   root.unrated.addEventListener('click', () => { view.unrated = !view.unrated; render(); });
   root.tests?.addEventListener('click', () => { view.tests = !view.tests; render(); });
   root.selectBtn.addEventListener('click', () => api.setSelecting(!view.selecting));
   root.list.addEventListener('click', e => {
-    const head = e.target.closest('.st-sort');
-    if (head) { const s = nextSort(view.sort, view.dir, head.dataset.sort); setSort(s.sort, s.dir); return; }
     if (tickAreaClick(e.target)) return;   // beside the box: it ticks, the shot does not open
     const box = e.target.closest('.st-tick');
     if (box) { box.checked ? view.ticked.add(box.dataset.key) : view.ticked.delete(box.dataset.key); onSelectionChange?.([...view.ticked]); return; }
@@ -98,7 +104,6 @@ export function createLibrary(root, store, { onOpen, onSelectionChange, favorite
     else onOpen?.(row.dataset.key);
   });
   root.list.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-key][tabindex]')) { e.preventDefault(); e.target.click(); } });   // Enter or Space opens a focused row (Space would scroll)
-  for (const q of ['(min-width:1180px)', '(min-width:761px)']) matchMedia(q).addEventListener('change', render);   // the columns follow the width
   const api = {
     render, setSort, rows: shown, chosen: () => [...view.ticked], selecting: () => view.selecting,
     setSelecting(on) { view.selecting = on; if (!on) view.ticked.clear(); render(); onSelectionChange?.([...view.ticked]); },

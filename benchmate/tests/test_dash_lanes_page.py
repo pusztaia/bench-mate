@@ -1,5 +1,5 @@
 """The Dashboard chart in three lanes (index.html + dash-lanes.js): a header and a plot per lane, the old legend and single plot are gone, the header buttons are 44 px for a finger,
-a sideways phone gets the chart over the whole width with the gauges under it, and the weight target is recorded with the live samples."""
+a sideways phone gets the chart beside the readouts, and the weight target is recorded with the live samples."""
 import testmode  # noqa: F401  (first: no connection off this computer)
 import re
 from pathlib import Path
@@ -22,5 +22,5 @@ assert 'touch-action:pan-y' in html, 'a finger on a lane still scrolls the page'
 assert '.lane-chip{min-height:44px}' in html, 'a finger: the header buttons are 44 px'
 # a sideways phone: the headers stand left of their lane, no height to spare
 side = re.search(r'@media\(orientation:landscape\) and \(max-height:520px\) and \(max-width:999px\)\{(.*?)\n  \}', html, re.S).group(1)
-assert '.lane{flex-direction:row}' in side and '.lane-head{flex:none;flex-direction:column' in side
+assert '.lane{flex-direction:row;' in side and '.lane-head{flex:none;flex-direction:column' in side
 print('dash lanes page ok')

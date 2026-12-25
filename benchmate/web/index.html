@@ -16,6 +16,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="BenchMate">
 <meta name="description" content="The GaggiMate live: gauges, temperature, pressure, flow and weight over time, mode and shot buttons, machine state and profiles.">
+<link rel="stylesheet" href="shots/figures.css">
 <link rel="stylesheet" href="dashboard.css">
 </head>
 <body>
@@ -47,21 +48,27 @@
     </section>
   </div>
 
-  <div class="live-grid" id="liveGrid">
+  <div class="live-grid" id="liveGrid" data-view="last">
 
   <section class="instruments" aria-label="Live gauges">
-    <div class="instrument" data-ro="temp"><div class="instrument-label">Temperature <i class="live-dot" id="liveDot" title="Green: live data from the machine"></i></div><svg id="tempGauge" class="gauge-svg" viewBox="0 0 300 130" role="img" aria-label="Temperature"></svg><div class="temp-state" id="tempState" data-tone="crit" role="status"><span id="tempStateWord">Offline</span></div></div>
-    <div class="instrument" data-ro="pressure"><div class="instrument-label">Pressure</div><svg id="pressureGauge" class="gauge-svg" viewBox="0 0 300 130" role="img" aria-label="Pressure"></svg></div>
-    <div class="instrument" data-ro="flow"><div class="instrument-label">Flow</div><svg id="flowGauge" class="gauge-svg" viewBox="0 0 300 130" role="img" aria-label="Flow"></svg></div>
-    <div class="instrument" data-ro="weight"><div class="instrument-label">Weight</div><svg id="weightGauge" class="gauge-svg" viewBox="0 0 300 130" role="img" aria-label="Weight"></svg></div>
+    <div class="instrument" data-ro="temp" id="tempGauge"><div class="ring"></div><div class="ring-text"><b class="gauge-value">–</b><span class="gauge-target"></span><span class="temp-state" id="tempState" data-tone="crit" role="status"><span id="tempStateWord">Offline</span></span></div><div class="instrument-label">Temperature <i class="live-dot" id="liveDot" title="Green: live data from the machine"></i></div></div>
+    <div class="instrument" data-ro="pressure" id="pressureGauge"><div class="ring"></div><div class="ring-text"><b class="gauge-value">–</b></div><div class="instrument-label">Pressure <i>bar</i></div></div>
+    <div class="instrument" data-ro="flow" id="flowGauge"><div class="ring"></div><div class="ring-text"><b class="gauge-value">–</b></div><div class="instrument-label">Flow <i>ml/s</i></div></div>
+    <div class="instrument" data-ro="weight" id="weightGauge"><div class="ring"></div><div class="ring-text"><b class="gauge-value">–</b></div><div class="instrument-label">Weight <i>g</i></div></div>
     <div class="meters" role="group" aria-label="Heater, pump, puck and water">
-      <div class="meter" id="heaterMeter"><span class="meter-label">Heater</span><svg id="heaterGauge" class="gauge-svg" role="img" aria-label="Heater duty"></svg></div>
-      <div class="meter" id="pumpMeter"><span class="meter-label">Pump</span><svg id="pumpGauge" class="gauge-svg" role="img" aria-label="Pump power"></svg></div>
-      <div class="meter" id="puckMeter"><span class="meter-label">Puck flow</span><svg id="puckGauge" class="gauge-svg" role="img" aria-label="Puck flow"></svg></div>
-      <div class="meter" id="waterMeter"><span class="meter-label">Water</span><svg id="waterGauge" class="gauge-svg" role="img" aria-label="Water pumped"></svg></div>
+      <div class="meter blank" id="heaterMeter"><span class="meter-label">Heater</span><span class="meter-value"><b class="gauge-value">–</b><i>%</i></span><i class="meter-bar" aria-hidden="true"></i></div>
+      <div class="meter blank" id="pumpMeter"><span class="meter-label">Pump</span><span class="meter-value"><b class="gauge-value">–</b><i>%</i></span><i class="meter-bar" aria-hidden="true"></i></div>
+      <div class="meter blank" id="puckMeter"><span class="meter-label">Puck flow</span><span class="meter-value"><b class="gauge-value">–</b><i>ml/s</i></span><i class="meter-bar" aria-hidden="true"></i></div>
+      <div class="meter blank" id="waterMeter"><span class="meter-label">Water</span><span class="meter-value"><b class="gauge-value">–</b><i>ml</i></span><i class="meter-bar" aria-hidden="true"></i></div>
     </div>
   </section>
 
+  <div class="dash-main">
+    <section class="card last-card" id="lastCard" aria-label="Last shot">
+      <div class="last-head" id="lastHead"></div>
+      <div class="last-chart" id="lastChart"></div>
+      <div class="last-foot"><p class="last-next" id="lastNext"></p><button type="button" class="btn" id="showLive">Live graphs</button><a class="btn" id="lastOpen" href="shot-viewer.html">Open shot</a></div>
+    </section>
 
     <section class="card history-card" aria-labelledby="historyTitle">
       <div class="cardHead"><h2 id="historyTitle">Graphs</h2>
@@ -71,7 +78,7 @@
           <span class="shot-fig" hidden>Elapsed<b id="shotElapsed"></b></span>
           <span class="shot-fig" hidden title="To the profile’s planned length; a weight target can end it sooner">Max left<b id="shotLeft"></b></span>
         </div>
-        <span class="eyebrow" id="historyRange">–</span></div>
+        <span class="eyebrow" id="historyRange">–</span><button type="button" class="btn small" id="showLast" hidden>Last shot</button></div>
       <span class="shot-bar" aria-hidden="true"><i id="shotBar"></i></span>
       <div class="cardBody history-body">
         <div id="historyChart" class="history-chart lanes" role="group" aria-label="Pressure and flow, temperature and weight over time">
@@ -81,6 +88,9 @@
         </div>
       </div>
     </section>
+
+    <nav class="recent" id="recentShots" aria-label="Recent shots" hidden></nav>
+  </div>
   </div>
 
   <section class="dash-lower">
@@ -107,6 +117,7 @@
 
   <p class="footer">Live status is polled, so expect about a second of delay. The machine health check and its cleaning are on <a href="diagnose.html">Diagnose</a>, shot history on <a href="shot-viewer.html">Shots</a>.</p>
 </main>
+<script src="shot-offsets.js"></script>
 <script type="module" src="dashboard-page.js"></script>
 <script src="profile-engine.js"></script>
 <script src="shell.js"></script>

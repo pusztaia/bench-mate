@@ -1,6 +1,6 @@
 // web/shots/shot-table.js: the Shots list view (columns per width, sorting, table and cards, ticks) and the shot view's bar.
 import assert from 'node:assert/strict';
-import { widthClass, COLUMNS, SORTS, sortNote, sortRows, nextSort, listHtml, shotBarHtml, neighbours, tick } from '../web/shots/shot-table.js';
+import { widthClass, COLUMNS, SORTS, sortNote, sortRows, nextSort, listHtml, shotBarHtml, neighbours, tick, shotListHtml, shotName, shotFigures, signatureHtml } from '../web/shots/shot-table.js';
 
 const R = (o) => ({ key: o.file, file: o.file, id: o.id, profile_name: 'Lever', coffee: 'Kirinyaga', timestamp_iso_utc: o.ts, duration_s: o.d, final_weight_g: o.w,
   dose_g: o.dose ?? null, grind: o.grind ?? null, balance: o.bal ?? null, taste: o.taste ?? null, rating: o.r ?? 0, tech_score: o.s ?? null, ...o.extra });
@@ -127,4 +127,21 @@ const gcards = listHtml([], { cls: 'phone', groups: [{ caption: 'Pinned', rows: 
 assert.equal((gcards.match(/<ul/g) || []).length, 1);
 assert.ok(gcards.startsWith('<ul class="st-cards"><li class="st-group">Pinned</li><li class="st-card'));
 assert.ok(listHtml([], { cls: 'wide', groups: [{ caption: 'Pinned', rows: [] }] }).includes('No shot matches.'));
+
+// the Viewer's list (1.6.17): a heading per run of the same coffee and profile, only while sorted by date; escaped, the low score marked, a shape per row
+const same = [...rows.map(r => ({ ...r, curve: { p: [0, 9], w: [0, 36] } })), { ...rows[0], key: 'd', file: 'd', id: 4, coffee: '<i>', tech_score: 60 }];
+const byDate = shotListHtml(same, { sort: 'newest', current: 'b', favorites: new Set(['a']) });
+assert.equal((byDate.match(/class="st-head"/g) || []).length, 2);
+assert.ok(byDate.includes('3 shots') && byDate.includes('1 shot<') && byDate.includes('&lt;i&gt;') && !byDate.includes('<i>'));
+assert.ok(/data-key="b" tabindex="0" aria-current="true"/.test(byDate) && byDate.includes('30.0 s, 36.0 g') && byDate.includes('grind 8.5, 1:2.00') && byDate.includes('not rated'));
+assert.ok(byDate.includes('<b data-score class="low">60</b>') && (byDate.match(/class="sig-p"/g) || []).length === 3);
+const byScore = shotListHtml(same, { sort: 'score', ticks: true, ticked: new Set(['b']) });
+assert.ok(!byScore.includes('st-head') && byScore.includes('Kirinyaga, ') && (byScore.match(/st-tickhit/g) || []).length === 4, 'any other order: the coffee is in the row');
+assert.ok(shotListHtml([], { sort: 'newest' }).includes('No shot matches.'));
+assert.ok(!shotListHtml([{ ...rows[0], test: true }], { sort: 'newest' }).includes('Kirinyaga'), 'a test shows no coffee');
+assert.deepEqual(shotName({ profile_name: 'Huila · Lever', coffee: 'Huila' }), { title: 'Huila', sub: 'Lever' });
+assert.deepEqual(shotName({ profile_name: 'Lever', coffee: '' }), { title: 'Lever', sub: '' });
+assert.ok(!signatureHtml({}).includes('path'), 'no curve: an empty box');
+assert.deepEqual(shotFigures({ score: 79.6, duration_s: 30, yield_g: '36', dose_g: '18', grind: '' }).map(f => f.value), ['80', '30.0', '36.0', '1:2.00', '–']);
+assert.deepEqual(shotFigures({}).map(f => f.value), ['–', '–', '–', '–', '–']);
 console.log('shot-table: ok');

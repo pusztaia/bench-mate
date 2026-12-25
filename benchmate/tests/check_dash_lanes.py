@@ -41,6 +41,7 @@ with c.Rig() as rig, sync_playwright() as p:
         pg.on('console', lambda m: errors.append(m.text) if m.type == 'error' and 'Failed to load resource' not in m.text else None)
         pg.route('**/api/live/history', lambda route: route.fulfill(status=200, content_type='application/json', body=json.dumps(history())))
         pg.goto(rig.url('index'))
+        pg.locator('#showLive').click()   # idle, the last shot stands there first (1.6.17)
         pg.wait_for_selector('#plot-pf path', timeout=15000)
         pg.wait_for_timeout(1500)
         check(pg.locator('.lane-plot').count() == 3 and all(pg.locator(f'#plot-{i} path').count() >= 1 for i in ('pf', 'temp', 'w')), f'{dev}: every lane draws')
@@ -53,8 +54,8 @@ with c.Rig() as rig, sync_playwright() as p:
         if dev == 'sideways':
             vh = pg.evaluate('innerHeight')
             check(card['y'] + card['height'] <= vh + 1, f'{dev}: the chart card is inside the screen ({card}, {vh})')
-            check(chart['width'] >= 0.85 * size[0], f'{dev}: the chart takes the width ({chart["width"]})')
-            check(pg.locator('.instruments').bounding_box()['y'] >= card['y'] + card['height'] - 1, f'{dev}: the gauges are under the chart')
+            check(chart['width'] >= 0.62 * size[0], f'{dev}: the chart takes the width beside the gauges ({chart["width"]})')
+            check(pg.locator('.instruments').bounding_box()['x'] + pg.locator('.instruments').bounding_box()['width'] <= card['x'], f'{dev}: the gauges are beside the chart')
         heights = [pg.locator(f'.lane-{i}').bounding_box()['height'] for i in ('pf', 'temp', 'w')]
         mode = pg.evaluate("document.querySelector('.live-grid')?.dataset.dash || ''")
         if mode in ('brewing', 'brew', 'ready', 'heating', 'post'):   # (1.5: with no shot running the temperature lane gets the room; while a shot is on, the pressure lane is the tall one)
