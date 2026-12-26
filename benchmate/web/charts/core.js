@@ -43,12 +43,6 @@ export const samplePath = (samples, get, x, y, maxPoints = 900) => linePath(samp
 /** The sample nearest to time t (the first of two equally near ones). */
 export const nearestSample = (samples, t) => samples.reduce((best, s) => Math.abs(s.time_s - t) < Math.abs(best.time_s - t) ? s : best, samples[0]);
 
-/** The phase spans from the transition marks ({ time_s, phase_name }): [{ index, name, t0, t1 }]; the last one ends at tEnd. Marks without a finite time are ignored. */
-export function phaseSpans(marks, tEnd) {
-  const list = (marks ?? []).filter(m => finite(m.time_s)).sort((a, b) => a.time_s - b.time_s);
-  return list.map((m, i) => ({ index: i, name: m.phase_name || `Phase ${i + 1}`, t0: m.time_s, t1: list[i + 1]?.time_s ?? tEnd }));
-}
-
 /**
  * A summary of curves in plain words, for a chart's aria-label: "160 samples over 39.9 s. Pressure (measured): max 9.1 bar, last 5.2 bar. ..."
  * defs = [{ label, unit, get }]; a curve without a single finite value is left out (not reported as zero).

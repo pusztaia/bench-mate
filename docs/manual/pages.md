@@ -95,11 +95,11 @@ Every shot, synced from the machine (see *How shots are synced* in the app READM
 
 ## Shots → Analysis
 
-A sortable table of the same shots (cards on a phone; a click on a heading sorts), with a **Compare** tick at the start of each row and a **☆** at the end that pins a shot to the top (kept on the server, so a phone and a tablet agree). The view, the open shot and the compared shots are in the address, so a reload or a shared link keeps them. Analysis never writes to the machine.
+Three views, switched in the head row; the view, the group and the picked shots are in the address, so a reload or a shared link keeps them. Analysis never writes to the machine. Backflush runs, shots marked as a test and shots deleted on the machine are left out.
 
-- **Shot:** the technical score and the change to try next, the Viewer's chart, and a table per phase and for the whole shot: time, pressure, pump and puck flow, temperature and how far off target, weight gained, water pumped, puck resistance. Column presets: *Overview*, *Pressure*, *Flow*, *Temperature*, *All figures*.
-- **Compare:** tick two to four shots (a fifth is refused; once one is ticked the shots of other profiles are dimmed), then choose *Compare* in the switch. One curve of each (pressure, pump flow, temperature or weight, chosen with pictogram buttons) on one time axis, and a table of the whole-shot figures with the difference to the first.
-- **Statistics:** per profile, over 30 days, 90 days, a year or all time: how many shots, the average with its spread of time, yield, ratio, score and rating, and the trend of one figure. Backflush runs and shots deleted on the machine are left out.
+- **Compare:** the shots of one profile or one coffee (or every shot) stand in a list; the newest two are picked, a tap adds or removes one, four at most, and *Newest two*, *Best and weakest* and *Last four* pick at once. A sentence says what differed most between the first two. Pressure, pump flow, coffee in the cup and temperature are drawn over one time axis (on a phone one at a time), with the middle half of the group's shots as a grey band behind them; point at or touch a chart to read every curve at the same second. *What differed* lists the figures, the most different first, with every shot of the group as a dot; tap one to see it shot by shot. *Phase by phase* compares the phases. With a single shot picked everything is held against the usual shot of its group. A shot's name opens it in the Viewer.
+- **Shots:** the table to pick from: search, profile or coffee, period and *Unrated*; a tap on a heading sorts, a tap on a row picks the shot, the **☆** at its end pins it to the top (kept on the server, so a phone and a tablet agree; on a wider screen than a phone), and *Compare … shots* opens the comparison.
+- **Profiles:** each profile with its number of shots, its average execution score, time, yield and rating, how much they vary (±) and a dot per shot; over 30 days, 90 days, a year or all time. Tap one to compare its shots.
 - The sync button is also in the head row.
 
 ## Shots → Insights

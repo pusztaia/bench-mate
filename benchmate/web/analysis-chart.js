@@ -1,128 +1,99 @@
 // @ts-check
 // The Analysis page's drawings, as SVG markup (pure functions: no DOM, no network; tests/run-analysis-engine.mjs).
-//   chartSvg(series, opts)   one shot: pressure, flow, temperature and weight over time with the phase bands; several shots: one
-//                            figure of each overlaid on one time axis
-//   chartPoint(series, opts, x)  what is under the pointer at pixel x (the readout)
-//   trendSvg(points, opts)   one figure over time for the Statistics view
-// Colours are CSS variables (--gm-*), so both themes work and nothing is hard-coded here.
+//   frameSvg    one curve of up to four shots on one time axis, the middle half of their group as a band behind them
+//   stripSvg    one figure: a dot per shot of the group, the picked ones as letters
+//   trendSvg    one figure shot by shot, oldest at the left
+//   dotsSvg     the execution scores of a profile's shots
+//   sparkSvg    the small pressure curve of a list row
+// Colours are classes (shot-analysis.css, --gm-* tokens), so both themes work and nothing is hard-coded here.
+import { finite, esc, r1, niceTicks } from './charts/core.js';
+import { quantile, FIGURES } from './analysis-engine.js';
 
-export const SERIES = {
-  pressure: { label: 'Pressure', unit: 'bar', get: s => s.pressure_bar, color: 'var(--gm-pressure)' },
-  flow: { label: 'Pump flow', unit: 'ml/s', get: s => s.pump_flow_ml_s, color: 'var(--gm-flow)' },
-  temperature: { label: 'Temperature', unit: '°C', get: s => s.temperature_c, color: 'var(--gm-temp)' },
-  weight: { label: 'Weight', unit: 'g', get: s => Number.isFinite(s.scale_weight_g) && s.scale_weight_g > 0 ? s.scale_weight_g : (Number.isFinite(s.estimated_weight_g) ? s.estimated_weight_g : s.scale_weight_g), color: 'var(--gm-weight)' },
-};
-// the figures that can be overlaid when several shots are compared
-export const METRICS = { pressure_bar: 'pressure', pump_flow_ml_s: 'flow', temperature_c: 'temperature', weight: 'weight' };
-export const COMPARE_COLORS = ['var(--gm-pressure)', 'var(--gm-flow)', 'var(--gm-temp)', 'var(--gm-weight)'];
-const M = { l: 44, r: 46, t: 24, b: 26 };   // the plot's margins in px
-import { finite, esc, r1, niceTicks, samplePath, nearestSample } from './charts/core.js';   // the chart kit's pure core (shared with the Viewer charts)
-export { niceTicks };   // (kept for the callers and the tests that import it from here)
+export const LETTERS = ['A', 'B', 'C', 'D'];
+export const CURVES = [{ key: 'p', name: 'Pressure', short: 'Pressure', unit: 'bar' }, { key: 'f', name: 'Pump flow', short: 'Flow', unit: 'ml/s' }, { key: 'w', name: 'In the cup', short: 'Cup', unit: 'g' }, { key: 't', name: 'Temperature', short: 'Temp.', unit: '°C' }];
+export const BAND_FROM = 5;   // shots of a group before its middle half is drawn; fewer are thin lines of their own
+const L = 32, R = 14, T = 12, B = 22;   // the frame's margins
 
-
-function empty(width, height, message) {
-  return `<svg class="an-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(message)}"><text x="${width / 2}" y="${height / 2}" text-anchor="middle" fill="var(--gm-faint)" font-size="14">${esc(message)}</text></svg>`;
+const day = iso => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); };
+const mark = (i, x, y) => `<g class="an-mark an-${LETTERS[i]}"><circle cx="${r1(x)}" cy="${r1(y)}" r="9"/><text x="${r1(x)}" y="${r1(y + 4.2)}">${LETTERS[i]}</text></g>`;
+/** A half-second curve as a path; a missing reading is a gap. */
+function linePath(values, X, Y) {
+  let out = '', on = false;
+  values.forEach((v, i) => { if (!finite(v)) { on = false; return; } out += `${on ? 'L' : 'M'}${r1(X(i / 2))},${r1(Y(v))}`; on = true; });
+  return out;
+}
+/** Dots side by side when they would lie on each other: above and below the line in turn. */
+function pile(xs, y, step, room, cls = 'an-dot') {
+  const seen = new Map();
+  return xs.map(x => { const k = Math.round(x / 5), n = (seen.get(k) || 0) + 1; seen.set(k, n); return `<circle class="${cls}" cx="${r1(x)}" cy="${r1(y + (n % 2 ? -1 : 1) * Math.min(room, Math.floor(n / 2) * step))}" r="3.4"/>`; }).join('');
 }
 
-const usable = shot => (shot?.samples ?? []).filter(s => finite(s.time_s));
-const pathOf = (samples, get, x, y) => samplePath(samples, get, x, y, 700);   // every point up to 700, then every k-th and the last (drawing only)
+/** The end of the time axis: the longest picked shot, or a usual one of the group when that is longer. */
+export const timeEnd = (picks, group) => Math.max(10, ...picks.map(d => d.c.p.length / 2), (group.length >= BAND_FROM ? quantile(group.map(d => d.c.p.length / 2), 0.5) : Math.max(0, ...group.map(d => d.c.p.length / 2))) ?? 0) + 1;
+/** The second under the pixel x of a frame of this width, to the half second. */
+export const secondAt = (x, width, tMax) => Math.max(0, Math.min(tMax, Math.round((x - L) / (width - L - R) * tMax * 2) / 2));
+export const xOf = (t, width, tMax) => L + t / tMax * (width - L - R);
 
-function frame(series, opts) {
-  const width = opts.width || 900, height = opts.height || 340;
-  const all = series.map(s => usable(s.shot));
-  const tMax = Math.max(0, ...all.map(a => a.length ? a[a.length - 1].time_s : 0));
-  const px = t => M.l + (tMax > 0 ? t / tMax : 0) * (width - M.l - M.r);
-  return { width, height, all, tMax, px, plotW: width - M.l - M.r, plotH: height - M.t - M.b };
+/** picks and group: compactShot() of the picked shots and of the others (group without the picked ones is fine: it is only the background). */
+export function frameSvg(curve, picks, group, { width, height, tMax }) {
+  const k = curve.key, wide = group.length >= BAND_FROM, band = [];
+  if (wide) for (let i = 0; i <= tMax * 2; i++) { const at = group.map(d => d.c[k][i]).filter(finite); if (at.length >= group.length / 2) band.push([i / 2, quantile(at, 0.25), quantile(at, 0.75)]); }
+  const seen = [...picks, ...(wide ? [] : group)].flatMap(d => d.c[k]).filter(finite).concat(band.flatMap(b => [b[1], b[2]]));
+  if (!seen.length) return `<p class="an-none">No ${esc(curve.name.toLowerCase())} was recorded.</p>`;
+  const warm = k === 't', lo = warm ? Math.floor(Math.min(...seen)) - 0.5 : 0, hi = warm ? Math.ceil(Math.max(...seen)) + 0.5 : Math.max(...seen, 1) * 1.08;
+  const X = t => xOf(t, width, tMax), Y = v => height - B - (v - lo) / (hi - lo) * (height - T - B);
+  let out = niceTicks(lo, hi, 4).filter(v => v <= hi).map(v => `<line class="an-grid" x1="${L}" x2="${width - R}" y1="${r1(Y(v))}" y2="${r1(Y(v))}"/><text x="${L - 7}" y="${r1(Y(v) + 4)}" text-anchor="end">${v}</text>`).join('');
+  const every = tMax > 90 ? 30 : tMax > 60 ? 20 : 10;
+  for (let t = 0; t <= tMax; t += every) out += `<text x="${r1(X(t))}" y="${height - 4}" text-anchor="${t ? 'middle' : 'start'}">${t} s</text>`;
+  if (band.length) out += `<path class="an-band" d="M${band.map(b => `${r1(X(b[0]))},${r1(Y(b[2]))}`).join('L')}L${band.reverse().map(b => `${r1(X(b[0]))},${r1(Y(b[1]))}`).join('L')}Z"/>`;
+  else out += group.map(d => `<path class="an-other" d="${linePath(d.c[k], X, Y)}"/>`).join('');
+  out += picks.map((d, i) => `<path class="an-line an-${LETTERS[i]}" d="${linePath(d.c[k], X, Y)}"/>`).reverse().join('');   // A on top
+  // the letters at the ends of the lines, moved apart where the ends meet
+  const ends = picks.flatMap((d, i) => { const at = d.c[k].findLastIndex(finite); return at < 0 ? [] : [{ i, x: Math.min(X(at / 2) + 4, width - 10), y: Y(d.c[k][at]) }]; }).sort((a, b) => a.y - b.y);
+  ends.forEach((e, j) => { for (const o of ends.slice(0, j)) if (Math.abs(o.x - e.x) < 20 && Math.abs(o.y - e.y) < 20) e.y = o.y + 20; });
+  const over = Math.max(0, ...ends.map(e => e.y - (height - B - 2)));
+  out += ends.map(e => mark(e.i, e.x, e.y - over)).join('');
+  return `<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(curve.name)} of the picked shots over time">${out}<line class="an-cursor" y1="${T}" y2="${height - B}"/></svg>`;
 }
 
-function bandsAndAxis(f, series) {
-  const shot = series[0].shot, out = [];
-  const marks = (shot.phase_transitions ?? []).filter(p => finite(p.time_s));
-  marks.forEach((m, i) => {
-    const x0 = f.px(m.time_s), x1 = f.px(marks[i + 1]?.time_s ?? f.tMax);
-    if (i % 2 === 0) out.push(`<rect class="band" x="${r1(x0)}" y="${M.t}" width="${r1(Math.max(0, x1 - x0))}" height="${f.plotH}" fill="var(--gm-sunken)" opacity=".55"/>`);
-    else out.push(`<rect class="band" x="${r1(x0)}" y="${M.t}" width="${r1(Math.max(0, x1 - x0))}" height="${f.plotH}" fill="none"/>`);
-    if (x1 - x0 > 38) out.push(`<text x="${r1(x0 + 3)}" y="${M.t - 8}" font-size="10.5" fill="var(--gm-muted)">${esc(String(m.phase_name || '').slice(0, Math.max(3, Math.floor((x1 - x0) / 6))))}</text>`);
-  });
-  return out.join('');
+/** One figure on a line: values = the picked shots', all = the group's (the picked ones among them). */
+export function stripSvg(f, values, all, width, height = 36) {
+  const seen = [...values, ...all].filter(finite), y = height / 2;
+  if (!seen.length) return '<svg aria-hidden="true"></svg>';
+  const span = Math.max(...seen) - Math.min(...seen), pad = Math.max(span * 0.04, f.min / 2), lo = Math.min(...seen) - pad, hi = Math.max(...seen) + pad, X = v => 12 + (v - lo) / (hi - lo) * (width - 24);
+  let out = `<line class="an-axis" x1="4" x2="${width - 4}" y1="${y}" y2="${y}"/>`;
+  if (all.filter(finite).length >= BAND_FROM) { const a = X(quantile(all, 0.25)), b = X(quantile(all, 0.75)); out += `<rect class="an-band" x="${r1(a - 4)}" width="${r1(b - a + 8)}" y="3" height="${height - 6}" rx="8"/>`; }
+  out += pile(all.filter(finite).map(X), y, 5, 12);
+  const marks = values.map((v, i) => ({ i, x: finite(v) ? X(v) : null })).filter(m => m.x !== null).sort((a, b) => a.x - b.x);
+  marks.forEach((m, j) => { if (j && m.x - marks[j - 1].x < 19) m.x = marks[j - 1].x + 19; });
+  const over = Math.max(0, ...marks.map(m => m.x - (width - 10)));
+  return `<svg viewBox="0 0 ${width} ${height}" aria-hidden="true">${out}${marks.map(m => mark(m.i, m.x - over, y)).join('')}</svg>`;
 }
 
-function xAxis(f) {
-  const ticks = niceTicks(0, f.tMax, Math.max(3, Math.round(f.plotW / 90)));
-  return ticks.map(t => `<line x1="${r1(f.px(t))}" y1="${M.t}" x2="${r1(f.px(t))}" y2="${M.t + f.plotH}" stroke="var(--gm-line)" stroke-width=".6"/><text x="${r1(f.px(t))}" y="${f.height - 8}" text-anchor="middle" font-size="10.5" fill="var(--gm-faint)">${t}s</text>`).join('');
+/** points = [{ at (ISO time), v, pick (0 to 3, or -1) }], oldest first; fewer than two numbers: ''. */
+export function trendSvg(f, points, width, height = 170) {
+  const list = points.filter(p => finite(p.v)), v = list.map(p => p.v);
+  if (list.length < 2) return '';
+  const top = Math.max(...v), low = Math.min(...v), pad = Math.max((top - low) * 0.12, f.min / 2), X = i => 38 + i / (list.length - 1) * (width - 56), Y = n => height - 26 - (n - low + pad) / (top - low + 2 * pad) * (height - 40);
+  const a = Y(quantile(v, 0.25)), b = Y(quantile(v, 0.75)), said = [low, quantile(v, 0.5), top].filter((n, i, s) => !i || Y(s[i - 1]) - Y(n) > 14);
+  return `<svg height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(f.name)} shot by shot, oldest at the left"><rect class="an-band" x="32" width="${width - 44}" y="${r1(b - 2)}" height="${r1(a - b + 4)}" rx="6"/>`
+    + said.map(n => `<text x="26" y="${r1(Y(n) + 4)}" text-anchor="end">${n.toFixed(f.d)}</text>`).join('') + `<path class="an-join" d="M${list.map((p, i) => `${r1(X(i))},${r1(Y(p.v))}`).join('L')}"/>`
+    + list.map((p, i) => (p.pick >= 0 ? '' : `<circle class="an-dot strong" cx="${r1(X(i))}" cy="${r1(Y(p.v))}" r="4"/>`)).join('') + list.map((p, i) => (p.pick >= 0 ? mark(p.pick, X(i), Y(p.v)) : '')).join('')
+    + `<text x="38" y="${height - 4}">${esc(day(list[0].at))}</text><text x="${width - 18}" y="${height - 4}" text-anchor="end">${esc(day(list[list.length - 1].at))}</text></svg>`;
 }
 
-/**
- * series = [{ label, shot }] (a normalized shot each). One shot: the four curves, the phase bands and the stop mark; several: opts.metric
- * (pressure_bar | pump_flow_ml_s | temperature_c | weight) of each, the first shot is the reference. opts = { width, height, metric, hidden: [] }.
- */
-export function chartSvg(series, opts = {}) {
-  const width = opts.width || 900, height = opts.height || 340;
-  if (!Array.isArray(series) || !series.length || series.some(s => usable(s.shot).length < 2)) return empty(width, height, 'No data to draw');
-  const f = frame(series, opts), hidden = new Set(opts.hidden ?? []);
-  const parts = [];
-  if (series.length === 1) {
-    const samples = f.all[0];
-    parts.push(bandsAndAxis(f, series), xAxis(f));
-    const range = key => { const v = samples.map(SERIES[key].get).filter(finite); return v.length ? [Math.min(...v), Math.max(...v)] : [0, 1]; };
-    const [pLo, pHi] = [0, Math.max(10, ...['pressure', 'flow'].map(k => range(k)[1]))], [tLo, tHi] = range('temperature'), [wLo, wHi] = [0, Math.max(10, range('weight')[1])];
-    const yOf = (lo, hi) => v => M.t + f.plotH - ((v - lo) / (hi - lo || 1)) * f.plotH;
-    for (const t of niceTicks(pLo, pHi, 5)) parts.push(`<line x1="${M.l}" y1="${r1(yOf(pLo, pHi)(t))}" x2="${M.l + f.plotW}" y2="${r1(yOf(pLo, pHi)(t))}" stroke="var(--gm-line)" stroke-width=".6"/><text x="${M.l - 6}" y="${r1(yOf(pLo, pHi)(t)) + 3.5}" text-anchor="end" font-size="10.5" fill="var(--gm-faint)">${t}</text>`);
-    const tLoPad = Math.floor(tLo - 1), tHiPad = Math.ceil(tHi + 1);
-    for (const t of niceTicks(tLoPad, tHiPad, 4)) parts.push(`<text x="${M.l + f.plotW + 6}" y="${r1(yOf(tLoPad, tHiPad)(t)) + 3.5}" font-size="10.5" fill="var(--gm-temp)">${t}°</text>`);
-    const scales = { pressure: yOf(pLo, pHi), flow: yOf(pLo, pHi), temperature: yOf(tLoPad, tHiPad), weight: yOf(wLo, wHi) };
-    for (const key of ['temperature', 'weight', 'flow', 'pressure']) {
-      if (hidden.has(key)) continue;
-      const d = pathOf(samples, SERIES[key].get, f.px, scales[key]);
-      if (d) parts.push(`<path data-series="${key}" d="${d}" fill="none" stroke="${SERIES[key].color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><title>${SERIES[key].label} (${SERIES[key].unit})${key === 'weight' ? `, up to ${r1(wHi)} g on its own scale` : ''}</title></path>`);
-    }
-    const reason = series[0].shot.shot?.final_exit_reason_name;
-    if (reason && reason !== 'none') parts.push(`<line class="stop" x1="${r1(f.px(f.tMax))}" y1="${M.t}" x2="${r1(f.px(f.tMax))}" y2="${M.t + f.plotH}" stroke="var(--gm-muted)" stroke-width="1.2" stroke-dasharray="4 3"><title>Stopped: ${esc(reason.replace(/_/g, ' '))}</title></line>`);
-  } else {
-    const key = METRICS[opts.metric] || 'pressure', get = SERIES[key].get;
-    const values = f.all.flat().map(get).filter(finite);
-    if (!values.length) return empty(width, height, 'No ' + key + ' data in these shots');   // Math.min() of nothing is Infinity
-    const lo = key === 'temperature' ? Math.floor(Math.min(...values) - 1) : 0, hi = Math.max(lo + 1, Math.ceil(Math.max(...values, lo + 1)));
-    const y = v => M.t + f.plotH - ((v - lo) / (hi - lo || 1)) * f.plotH;
-    parts.push(xAxis(f));
-    for (const t of niceTicks(lo, hi, 5)) parts.push(`<line x1="${M.l}" y1="${r1(y(t))}" x2="${M.l + f.plotW}" y2="${r1(y(t))}" stroke="var(--gm-line)" stroke-width=".6"/><text x="${M.l - 6}" y="${r1(y(t)) + 3.5}" text-anchor="end" font-size="10.5" fill="var(--gm-faint)">${t}</text>`);
-    series.forEach((s, i) => {
-      const d = pathOf(f.all[i], get, f.px, y);
-      if (d) parts.push(`<path data-series="${i}" d="${d}" fill="none" stroke="${s.color || COMPARE_COLORS[i % COMPARE_COLORS.length]}" stroke-width="${i === 0 ? 2.4 : 1.8}"${i === 0 ? '' : ' stroke-dasharray="6 3"'} stroke-linejoin="round"><title>${esc(s.label)}: ${SERIES[key].label} (${SERIES[key].unit})</title></path>`);
-    });
-  }
-  const label = series.length === 1 ? `Shot curves: ${series[0].label}` : `${SERIES[METRICS[opts.metric] || 'pressure'].label} of ${series.length} shots`;
-  return `<svg class="an-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(label)}">${parts.join('')}</svg>`;
+/** Scores on a line from `low` to 100, and their average as a stroke from three shots on. */
+export function dotsSvg(scores, avg, low, width) {
+  const X = v => 6 + (v - low) / (100 - low) * (width - 12), known = scores.filter(finite);
+  return `<svg viewBox="0 0 ${width} 36" aria-hidden="true"><line class="an-axis" x1="2" x2="${width - 2}" y1="18" y2="18"/>${pile(known.map(X), 18, 4, 14, 'an-dot strong')}${known.length > 2 ? `<line class="an-avg" x1="${r1(X(avg))}" x2="${r1(X(avg))}" y1="4" y2="32"/>` : ''}</svg>`;
 }
 
-/** The values under pixel x of a chart drawn with the same series and opts: { t, values: [{ key|index, label, value, unit }] }; null for no data. */
-export function chartPoint(series, opts, x) {
-  if (!Array.isArray(series) || !series.length || series.some(s => usable(s.shot).length < 2)) return null;
-  const f = frame(series, opts);
-  const t = Math.max(0, Math.min(f.tMax, ((x - M.l) / f.plotW) * f.tMax));
-  const nearest = samples => nearestSample(samples, t);
-  if (series.length === 1) {
-    const s = nearest(f.all[0]);
-    return { t: r1(s.time_s), values: Object.entries(SERIES).filter(([k]) => !(opts.hidden ?? []).includes(k)).map(([key, d]) => ({ key, label: d.label, unit: d.unit, value: finite(d.get(s)) ? r1(d.get(s)) : null })) };
-  }
-  const key = METRICS[opts.metric] || 'pressure', d = SERIES[key];
-  return { t: r1(t), values: series.map((s, i) => { const v = d.get(nearest(f.all[i])); return { index: i, label: s.label, unit: d.unit, value: finite(v) ? r1(v) : null }; }) };
+/** The row's own small pressure curve (row.curve.p, shot_list.py), on the scale of the list (top = its highest pressure). */
+export function sparkSvg(row, top) {
+  const p = row.curve?.p ?? [];
+  return `<svg viewBox="0 0 64 34" preserveAspectRatio="none" aria-hidden="true">${p.length > 1 ? `<path class="an-spark" d="M${p.map((v, i) => `${r1(i / (p.length - 1) * 64)},${r1(32 - Math.min(v / top, 1) * 30)}`).join('L')}"/>` : ''}</svg>`;
 }
 
-/** One figure over time: points = [{ t (ms), value }] oldest first; opts = { width, height, unit }. One point is a dot, none says so. */
-export function trendSvg(points, opts = {}) {
-  const width = opts.width || 700, height = opts.height || 220;
-  const pts = (points ?? []).filter(p => finite(p.t) && finite(p.value));
-  if (!pts.length) return empty(width, height, 'No shots in this period');
-  const t0 = pts[0].t, t1 = pts[pts.length - 1].t;
-  const lo = Math.min(...pts.map(p => p.value)), hi = Math.max(...pts.map(p => p.value));
-  const pad = (hi - lo) * 0.15 || Math.max(1, Math.abs(hi) * 0.1), yLo = lo - pad, yHi = hi + pad;
-  const x = t => M.l + (t1 > t0 ? (t - t0) / (t1 - t0) : 0.5) * (width - M.l - M.r);
-  const y = v => M.t + (height - M.t - M.b) - ((v - yLo) / (yHi - yLo)) * (height - M.t - M.b);
-  const parts = niceTicks(yLo, yHi, 4).map(v => `<line x1="${M.l}" y1="${r1(y(v))}" x2="${width - M.r}" y2="${r1(y(v))}" stroke="var(--gm-line)" stroke-width=".6"/><text x="${M.l - 6}" y="${r1(y(v)) + 3.5}" text-anchor="end" font-size="10.5" fill="var(--gm-faint)">${Math.round(v * 10) / 10}</text>`);
-  const date = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-  parts.push(`<text x="${M.l}" y="${height - 8}" font-size="10.5" fill="var(--gm-faint)">${date(t0)}</text>`, `<text x="${width - M.r}" y="${height - 8}" text-anchor="end" font-size="10.5" fill="var(--gm-faint)">${date(t1)}</text>`);
-  if (pts.length > 1) parts.push(`<path d="${pts.map((p, i) => `${i ? 'L' : 'M'}${r1(x(p.t))},${r1(y(p.value))}`).join(' ')}" fill="none" stroke="var(--gm-accent)" stroke-width="2" stroke-linejoin="round"/>`);
-  for (const p of pts) parts.push(`<circle cx="${r1(x(p.t))}" cy="${r1(y(p.value))}" r="3" fill="var(--gm-accent)"><title>${date(p.t)}: ${Math.round(p.value * 10) / 10}${opts.unit ? ' ' + esc(opts.unit) : ''}</title></circle>`);
-  return `<svg class="an-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(opts.label || 'Trend')}">${parts.join('')}</svg>`;
-}
+/** A figure's value in words: [number, unit]; '–' when it is not known. */
+export const sayFigure = (f, v) => (!finite(v) ? ['–', ''] : f.key === 'ratio' ? [`1:${v.toFixed(2)}`, ''] : [f.key === 'grind' ? String(r1(v)) : v.toFixed(f.d), f.unit]);
+export const figureOf = key => FIGURES.find(f => f.key === key);

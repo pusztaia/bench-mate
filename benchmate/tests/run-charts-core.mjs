@@ -2,8 +2,7 @@
 // and the only thinning (very long series, drawing only) keeps the first and the last point and a subset of the input.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { finite, esc, r1, niceTicks, linearScale, linePath, samplePath, nearestSample, phaseSpans, summarize } from '../web/charts/core.js';
-import { niceTicks as niceTicksFromAnalysis } from '../web/analysis-chart.js';
+import { finite, esc, r1, niceTicks, linearScale, linePath, samplePath, nearestSample, summarize } from '../web/charts/core.js';
 import { normalizeShot } from '../web/shot-parser.js';
 import { drawChart, tempChart, fullDomain } from '../web/viewer/chart.js';
 
@@ -13,7 +12,6 @@ assert.equal(esc('<a href="x">&\'</a>'), '&lt;a href=&quot;x&quot;&gt;&amp;&#39;
 assert.equal(esc(null), '');
 assert.equal(r1(2.34), 2.3);
 assert.equal(r1(2.36), 2.4);
-assert.equal(niceTicksFromAnalysis, niceTicks, 'the Analysis module still offers the same function');
 
 // ---- ticks
 assert.deepEqual(niceTicks(0, 10, 5), [0, 2.5, 5, 7.5, 10]);
@@ -71,8 +69,6 @@ for (const [limit, oldFn] of [[900, oldPath(900)], [700, oldPath(700)]]) {
 // ---- nearest sample and phase spans
 const sm = [{ time_s: 0 }, { time_s: 1 }, { time_s: 2 }, { time_s: 3 }];
 assert.equal(nearestSample(sm, 1.4), sm[1]); assert.equal(nearestSample(sm, 1.5), sm[1], 'a tie takes the earlier sample'); assert.equal(nearestSample(sm, 9), sm[3]); assert.equal(nearestSample(sm, -4), sm[0]);
-assert.deepEqual(phaseSpans([{ time_s: 5, phase_name: 'B' }, { time_s: 0, phase_name: '' }, { time_s: NaN }], 12), [{ index: 0, name: 'Phase 1', t0: 0, t1: 5 }, { index: 1, name: 'B', t0: 5, t1: 12 }]);
-assert.deepEqual(phaseSpans(undefined, 3), []);
 
 // ---- the summary in words: never a zero for a missing curve
 const demo = [{ time_s: 0, p: 0.3, w: NaN }, { time_s: 10, p: 8.96, w: NaN }, { time_s: 20.04, p: 5.2, w: NaN }];

@@ -111,9 +111,7 @@ tbody tr:hover td{background:var(--gm-surface-2)}
 @media (max-width:640px){.shot-score .sc-sub{display:none}}
 .shot-score .sc-next{flex:1;min-width:0;color:var(--gm-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .shot-score .sc-next b{color:var(--gm-text);font-weight:600}
-.shot-score .sc-open{flex:none;white-space:nowrap;font-size:13px;color:var(--gm-accent);text-decoration:none}
-.shot-score .sc-open:hover{text-decoration:underline}
-@media (pointer:coarse){.shot-score{height:auto;min-height:44px}.shot-score .sc-open{display:inline-flex;align-items:center;min-height:44px}}
+@media (pointer:coarse){.shot-score{height:auto;min-height:44px}}
 .shot-score .sc-sep{color:var(--gm-faint)}
 @media (max-width:640px){.shot-score{gap:8px 10px;padding:0 10px}.shot-score .sc-label{display:none}}
 .controls{margin-top:16px}

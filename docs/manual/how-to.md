@@ -38,7 +38,7 @@ Viewer → *Select* → tick up to 50 shots → *Rate selected*. Only the fields
 
 ## Compare shots
 
-**Shots → Analysis**: tick *Compare* on two to four shots (a fifth is refused; once one is ticked, shots of other profiles are dimmed). You get one curve per shot on one time axis (pressure, pump flow, temperature or weight) and a table of whole-shot figures with the difference to the first. The ☆ at the end of a row pins a shot to the top of the list on every device. The address keeps the view, so a link can be shared or reloaded. Analysis never writes to the machine.
+**Shots → Analysis** opens on the newest two shots of the last used profile. Choose a profile or a coffee and tap up to four of its shots; the page says what differed most, draws pressure, pump flow, coffee in the cup and temperature over one time axis with the usual shots behind them, and lists the figures and the phases side by side. With one shot picked you see it against the usual. In *Shots* you can search and sort, and the ☆ at the end of a row pins a shot to the top on every device. The address keeps the view, so a link can be shared or reloaded. Analysis never writes to the machine.
 
 ## Add a coffee and track its stock
 

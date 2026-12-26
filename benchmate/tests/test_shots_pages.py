@@ -22,10 +22,9 @@ insights = coarse('shot-insights.html')
 assert '.in-rangesbutton{min-height:44px}' in insights
 css = (WEB / 'shot-diagnosis.css').read_text(encoding='utf-8').replace(' ', '')
 assert '@media(pointer:coarse){.dx-btn{min-height:44px}}' in css
-# the Analysis page's score lamp reads the app's tokens (it is no longer inside a frame with another skin)
-page_js = (WEB / 'analysis-page.js').read_text(encoding='utf-8')
+# the score lamp reads the app's tokens
 strip_js = (WEB / 'score-strip.js').read_text(encoding='utf-8')   # the lamp lives in the strip shared with the Viewer's result card
-assert all(t in strip_js for t in ('var(--gm-good)', 'var(--gm-warn)', 'var(--gm-crit)')) and '--color-' not in page_js + strip_js and 'scoreStripHtml' in page_js
+assert all(t in strip_js for t in ('var(--gm-good)', 'var(--gm-warn)', 'var(--gm-crit)')) and '--color-' not in strip_js
 # the Viewer is a thin page and modules (web/viewer/): nothing in it imports the old single-file viewer
 sv = (WEB / 'shot-viewer.html').read_text(encoding='utf-8')
 mods = {p.name: p.read_text(encoding='utf-8') for p in (WEB / 'viewer').glob('*.js')}

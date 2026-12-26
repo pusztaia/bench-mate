@@ -36,12 +36,11 @@ A *Viewer | Analysis | Insights* switch at the top of the three pages. Every sho
 - **Diagnosis** under each shot: the execution score with its breakdown, the one change to try next, findings, profile check, repeatability and trends (see *How a shot is scored* and *Shot diagnostics*), and **Explain this shot** (optional AI, see below). *JSON* downloads the shot with its rating.
 - Other `shot-<id>.json` files can be opened with the file picker, by drag-and-drop or as a folder; they are parsed in the browser and never uploaded.
 
-**Analysis** (`shot-analysis.html`) opens on a sortable table of the shots (cards on a phone), with a *Compare* tick at the start of each row and a ☆ at the end that pins a shot to the top (kept on the server, so the phone and the tablet agree). The view, the open shot and the compared shots are in the address, so a reload or a shared link keeps them.
+**Analysis** (`shot-analysis.html`): three views, switched in the head row; the view, the group and the picked shots are in the address, so a reload or a shared link keeps them. Analysis never writes to the machine. Backflush runs, shots marked as a test and shots deleted on the machine are left out.
 
-- *Shot:* the technical score and the change to try next, the Viewer's chart, and a table per phase and for the whole shot (time, pressure, pump and puck flow, temperature and how far off target, weight gained, water pumped, puck resistance) with the column presets Overview, Pressure, Flow, Temperature and All figures.
-- *Compare:* tick two to four shots (a fifth is refused; once one is ticked the shots of other profiles are dimmed): one curve of each (pressure, pump flow, temperature or weight) on one time axis, and a table of the whole-shot figures with the difference to the first.
-- *Statistics:* per profile and over 30 days, 90 days, a year or all time: how many shots and the average with its spread of time, yield, ratio, score and rating, and the trend of one figure. Backflush runs and shots deleted on the machine are left out.
-- Analysis never writes to the machine.
+- **Compare:** the shots of one profile or one coffee (or every shot) stand in a list; the newest two are picked, a tap adds or removes one, four at most, and *Newest two*, *Best and weakest* and *Last four* pick at once. A sentence says what differed most between the first two. Pressure, pump flow, coffee in the cup and temperature are drawn over one time axis (on a phone one at a time), with the middle half of the group's shots as a grey band behind them; point at or touch a chart to read every curve at the same second. *What differed* lists the figures, the most different first, with every shot of the group as a dot; tap one to see it shot by shot. *Phase by phase* compares the phases. With a single shot picked everything is held against the usual shot of its group. A shot's name opens it in the Viewer.
+- **Shots:** the table to pick from: search, profile or coffee, period and *Unrated*; a tap on a heading sorts, a tap on a row picks the shot, the **☆** at its end pins it to the top (kept on the server, so a phone and a tablet agree; on a wider screen than a phone), and *Compare … shots* opens the comparison.
+- **Profiles:** each profile with its number of shots, its average execution score, time, yield and rating, how much they vary (±) and a dot per shot; over 30 days, 90 days, a year or all time. Tap one to compare its shots.
 
 **Insights** (`shot-insights.html`): every shot over time by its execution score, a lane per coffee under it (pick one and the whole page is about that coffee), the recipe per coffee with its grind shot by shot, the coffee year, a world map of the coffees of your shots, and the **coffee spend**: what the coffee of your shots cost and how many grams it was, week by week, stacked by coffee, in money or grams (cost = dose × the coffee's price ÷ its pack size, for the shots whose coffee has a price; a table view). An optional **AI coach** (see below).
 
@@ -111,7 +110,7 @@ Seven parts in a side bar, in four groups, saved as you change them (there is no
 
 ## How a shot is scored
 
-Every shot gets a number from 0 to 100, the **execution score**: how well the machine and the puck did what the profile asked. It says nothing about taste, and the rating you give does not change it. The Viewer shows where the points went (a *Score breakdown* block) and the Analysis strip shows the two halves, for example `82 · Machine 60/70 · Puck 22/30`.
+Every shot gets a number from 0 to 100, the **execution score**: how well the machine and the puck did what the profile asked. It says nothing about taste, and the rating you give does not change it. The Viewer shows where the points went (a *Score breakdown* block) and the line under its chart shows the two halves, for example `82 · Machine 60/70 · Puck 22/30`.
 
 The score is 100 minus what the parts take off, in seven parts. Each looks at the **share of the shot spent out of its band** (or at one measured number) and deducts between 0 and its maximum: nothing up to a lower limit, the full maximum from an upper limit, a straight line in between. The total is taken over the parts that could be measured (100 × (1 − deducted / their maximum)), so a shot with no scale or no weight target is not scored higher for it.
 
@@ -135,7 +134,7 @@ The score is 100 minus what the parts take off, in seven parts. Each looks at th
 **Not scored, or not fully evaluated**
 
 - A shot under 10 s is *too short*. Backflush and calibration runs (profile label starting with `[Utility]` or `[Calibration]`, a profile marked utility by the firmware, or the built-in backflush) are *not scored*.
-- A part without enough data (no scale, no weight target, too few samples) loses nothing, is marked *not evaluable* with the reason in the breakdown, is left out of the total and lowers the confidence of the result; the Analysis strip then says `5 of 7 checks`.
+- A part without enough data (no scale, no weight target, too few samples) loses nothing, is marked *not evaluable* with the reason in the breakdown, is left out of the total and lowers the confidence of the result; that line then says `5 of 7 checks`.
 
 The tolerances were set on real shots (73 shots from one machine) and live in `EXECUTION_CALIBRATION` (`web/execution-score.js`).
 

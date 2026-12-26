@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { normalizeShot } from '../web/shot-parser.js';
-import { chartSvg, chartPoint, trendSvg, niceTicks } from '../web/analysis-chart.js';
-import { phaseMetrics, COLUMNS, PRESETS, formatCell, compareShots, aggregateStats } from '../web/analysis-engine.js';
+import { CURVES, BAND_FROM, timeEnd, secondAt, xOf, frameSvg, stripSvg, trendSvg, dotsSvg, sparkSvg, sayFigure, figureOf } from '../web/analysis-chart.js';
+import { phaseMetrics, compactShot, FIGURES, quantile, differences, headline, aggregateStats } from '../web/analysis-engine.js';
 
 const raw = JSON.parse(readFileSync(new URL('./fixtures/shot-000257.json', import.meta.url), 'utf8'));
 const shot = normalizeShot(raw);
@@ -25,96 +25,73 @@ assert.equal(flat.phases.length, 1);
 // no scale: scale_weight_g is 0 on every sample, the machine's estimate is used (the curve and 'weight gained' are not flat zero)
 const noScale = normalizeShot({ ...raw, samples: raw.samples.map(x => ({ ...x, scale_weight_g: 0 })) });
 assert.ok(phaseMetrics(noScale).total.weight_gain_g > 0, 'the estimated weight stands in when there is no scale');
-// ---- columns and presets
-for (const keys of Object.values(PRESETS)) for (const k of keys) assert.ok(COLUMNS[k], k);
-assert.deepEqual(Object.keys(PRESETS), ['overview', 'pressure', 'flow', 'temperature', 'all']);
-assert.equal(formatCell('pressure_avg', { pressure_avg: NaN }), '–');
-assert.equal(formatCell('pressure_avg', { pressure_avg: null }), '–');
-assert.equal(formatCell('duration_s', { duration_s: 39.856 }), '39.9');
-assert.equal(formatCell('name', { name: 'Tea Wetting' }), 'Tea Wetting');
+// ---- the shot made small: half-second steps, the weight never falls, the first gram
+const small = compactShot(shot), last = raw.samples.at(-1).time_s;
+for (const k of ['p', 'f', 'w', 't']) assert.equal(small.c[k].length, Math.floor(last * 2) + 1, k);
+assert.ok(small.c.w.every((v, i, w) => v === null || !i || v >= (w[i - 1] ?? 0)));
+const near = raw.samples.findLast(s => s.time_s <= 10.13);
+assert.equal(small.c.p[20], Math.round(near.pressure_bar * 10) / 10, 'the reading at 10 s');
+assert.ok(small.drop_s > 0 && raw.samples.filter(s => s.time_s < small.drop_s).every(s => s.scale_weight_g < 1));
+assert.equal(small.total.pressure_max, m.total.pressure_max);
+assert.deepEqual(compactShot({ samples: [] }), { c: { p: [], f: [], w: [], t: [] }, total: {}, phases: [], drop_s: null });
+assert.equal(compactShot(holey).c.p.length, small.c.p.length);
 
-// ---- compare
-const a = { file: 'a.json', shot, total: m.total };
-const b = { file: 'b.json', shot, total: { ...m.total, duration_s: m.total.duration_s + 2, pressure_avg: m.total.pressure_avg + 0.5 } };
-const cmp = compareShots([a, b]);
-const dur = cmp.rows.find(r => r.key === 'duration_s');
-assert.deepEqual(dur.diffs.map(d => d === null ? null : Math.round(d * 10) / 10), [null, 2]);
-// the ground coffee and the grind (from the shots' notes) come first, only when a shot has them; the grind may be text
-assert.equal(cmp.rows[0].key, 'duration_s', 'no notes: no dose / grind rows');
-const withNotes = compareShots([{ ...a, notes: { doseIn: '19', grindSetting: '21' } }, { ...b, notes: { doseIn: '18,5', grindSetting: '20.5' } }]);
-assert.deepEqual(withNotes.rows.slice(0, 2).map(r => r.key), ['dose_in', 'grind']);
-assert.deepEqual(withNotes.rows[0].values, [19, 18.5]);
-assert.deepEqual(withNotes.rows[0].diffs, [null, -0.5]);
-assert.deepEqual(withNotes.rows[1].texts, ['21', '20.5']);
-assert.deepEqual(withNotes.rows[1].diffs, [null, -0.5]);
-const textual = compareShots([{ ...a, notes: { grindSetting: 'M' } }, { ...b, notes: { grindSetting: '2.3' } }]);
-assert.deepEqual(textual.rows.map(r => r.key).slice(0, 1), ['grind'], 'only the grind is known');
-assert.deepEqual(textual.rows[0].texts, ['M', '2.3']);
-assert.deepEqual(textual.rows[0].diffs, [null, null], 'no difference with a text value');
-assert.deepEqual(compareShots([{ ...a, notes: { doseIn: '19' } }, b]).rows[0].values, [19, null], 'a shot without the figure shows a dash');
-assert.equal(cmp.reference, 0);
-assert.throws(() => compareShots([a]), /at least two/);
-assert.throws(() => compareShots([a, a]), /same shot/);
-assert.throws(() => compareShots([a, b, { ...b, file: 'c.json' }, { ...b, file: 'd.json' }, { ...b, file: 'e.json' }]), /at most four/);
+// ---- the figures and what differed
+assert.equal(quantile([4, null, 1, 3, 2], 0.5), 2.5); assert.equal(quantile([1, 2, 3, 4, 5], 0.25), 2); assert.equal(quantile([NaN, null], 0.5), null);
+const S = (o, d = small) => ({ row: { file: o.file, duration_s: 30, final_weight_g: 36, dose_g: 18, grind: '8,5', rating: 0, tech_score: 90, ...o }, data: d });
+const a = S({ file: 'a' }), b = S({ file: 'b', duration_s: 40, grind: 'M', dose_g: null }), rest = [28, 29, 31, 32].map((n, i) => S({ file: `r${i}`, duration_s: n }));
+const val = (k, s) => FIGURES.find(f => f.key === k).get(s.row, s.data);
+assert.deepEqual([val('ratio', a), val('grind', a), val('grind', b), val('ratio', b), val('rating', a), val('peak', S({}, undefined))], [2, 8.5, null, null, null, m.total.pressure_max]);
+assert.equal(FIGURES.find(f => f.key === 'peak').get(a.row, undefined), null, 'not read yet: not known');
+const diff = differences([a, b], [a, b, ...rest]);
+assert.equal(diff[0].f.key, 'time', 'the biggest difference first');
+assert.deepEqual(diff.find(o => o.f.key === 'dose').values, [18, null]);
+assert.ok(!diff.some(o => o.f.key === 'rating'), 'a figure no picked shot has is left out');
+assert.equal(differences([b], [a, b, ...rest])[0].f.key, 'time', 'one shot: against the usual');
+assert.equal(headline([a, b], [a, b, ...rest]).title, 'Shot A ran 10.0\u00a0s shorter than shot B.');
+assert.match(headline([a, b], [a, b]).note, /^About the same: in the cup, average temperature, peak pressure\.$|^About the same: /);
+assert.equal(headline([a, S({ file: 'c' })], [a]).title, 'Shot A was almost the same as shot B.');
+assert.match(headline([b], [a, b, ...rest]).title, /^Shot A ran 10\.0\u00a0s longer than the usual shot here\.$/);
+assert.equal(headline([a], [a, b]).title, 'Shot A', 'two shots are not a usual');
+assert.equal(headline([], []).title, 'Pick a shot');
+assert.match(headline([a, b, rest[0]], [a, b]).note, /charts show all of them/);
 
-// ---- statistics
+// ---- the averages per profile
 const now = Date.parse('2026-11-05T12:00:00Z');
 const rows = [
-  { file: '1', timestamp_iso_utc: '2026-11-04T08:00:00Z', profile_id: 'p1', profile_name: 'Alpha', duration_s: 30, final_weight_g: 36, rating: 4, tech_score: 80, notes: { doseIn: '18' } },
-  { file: '2', timestamp_iso_utc: '2026-11-03T08:00:00Z', profile_id: 'p1', profile_name: 'Alpha renamed', duration_s: 34, final_weight_g: 40, rating: 0, tech_score: 70, notes: {} },
-  { file: '3', timestamp_iso_utc: '2026-06-01T08:00:00Z', profile_id: 'p2', profile_name: 'Beta', duration_s: 28, final_weight_g: 30, rating: 5, tech_score: null, notes: {} },
-  { file: '4', timestamp_iso_utc: '2026-11-04T09:00:00Z', profile_id: 'p1', profile_name: 'Alpha', duration_s: 20, final_weight_g: 10, rating: 3, tech_score: 60, notes: {}, deleted: true },
+  { file: '1', timestamp_iso_utc: '2026-11-04T08:00:00Z', profile_name: 'Alpha', duration_s: 30, final_weight_g: 36, rating: 4, tech_score: 80 },
+  { file: '2', timestamp_iso_utc: '2026-11-03T08:00:00Z', profile_name: 'Alpha', duration_s: 34, final_weight_g: 40, rating: 0, tech_score: 70 },
+  { file: '3', timestamp_iso_utc: '2026-06-01T08:00:00Z', profile_name: 'Beta', duration_s: 28, final_weight_g: 30, rating: 5, tech_score: null },
+  { file: '4', timestamp_iso_utc: '2026-11-04T09:00:00Z', profile_name: 'Alpha', duration_s: 20, final_weight_g: 10, rating: 3, tech_score: 60, deleted: true },
 ];
-const all = aggregateStats(rows, { periodDays: null, now });
-assert.deepEqual(all.groups.map(g => [g.key, g.count]), [['p1', 2], ['p2', 1]]);   // grouped by id, the deleted shot is left out
-const p1 = all.groups[0];
-assert.equal(p1.duration.avg, 32); assert.equal(p1.ratio.n, 1); assert.equal(p1.ratio.avg, 2);
-assert.equal(p1.rating.n, 1);                                                       // an unrated shot (0) is not an average of zero
-assert.equal(p1.score.min, 70);
-assert.equal(p1.duration.sd, 2);
-assert.deepEqual(all.groups[1].score, { avg: null, sd: null, min: null, max: null, n: 0 });   // no score: dashes, not NaN
-const recent = aggregateStats(rows, { periodDays: 30, now });
-assert.deepEqual(recent.groups.map(g => g.key), ['p1']);
-const one = aggregateStats([rows[0]], { periodDays: null, now });
-assert.equal(one.groups[0].duration.sd, 0);                                         // a single shot: spread 0, no division by zero
-const empty = aggregateStats([], { periodDays: 30, now });
-assert.deepEqual(empty.groups, []); assert.deepEqual(empty.trend('duration'), []);
-assert.deepEqual(all.trend('duration').map(p => p.value), [28, 34, 30]);            // oldest first
-const onlyP1 = aggregateStats(rows, { periodDays: null, profileKey: 'p1', now });
-assert.deepEqual(onlyP1.groups.map(g => g.key), ['p1']);
-assert.deepEqual(onlyP1.trend('duration').map(p => p.value), [34, 30]);
-assert.deepEqual(all.trend('nonsense'), []);
+const groups = aggregateStats(rows, { now });
+assert.deepEqual(groups.map(g => [g.name, g.rows.map(r => r.file).join()]), [['Alpha', '2,1'], ['Beta', '3']]);   // the deleted shot is left out, oldest first
+assert.deepEqual([groups[0].duration.avg, groups[0].duration.sd, groups[0].rating.n, groups[0].score.min], [32, 2, 1, 70]);   // an unrated shot (0) is not an average of zero
+assert.deepEqual(groups[1].score, { avg: null, sd: null, min: null, max: null, n: 0 });   // no score: dashes, not NaN
+assert.deepEqual(aggregateStats(rows, { periodDays: 30, now }).map(g => g.name), ['Alpha']);
+assert.deepEqual(aggregateStats([], { now }), []);
 console.log('Analysis engine tests passed.');
-// ---- charts
-const noScaleSvg = chartSvg([{ label: 'x', shot: noScale }], {});
-const wPath = noScaleSvg.match(/data-series="weight" d="([^"]+)"/)[1];
-assert.ok(new Set(wPath.split(' ').map(t => t.split(',')[1])).size > 3, 'the weight curve is not flat without a scale');
 
-const single = [{ label: '#257', shot }];
-const svg = chartSvg(single, { width: 900, height: 340 });
-for (const key of ['pressure', 'flow', 'temperature', 'weight']) assert.ok(svg.includes(`data-series="${key}"`), key);
-assert.equal((svg.match(/class="band"/g) || []).length, raw.phase_transitions.length);          // one band per phase
-assert.ok(svg.includes('class="stop"'));                                                          // the stop mark (target_volumetric)
-assert.ok(!chartSvg(single, { hidden: ['flow'] }).includes('data-series="flow"'));
-assert.ok(chartSvg(single, { hidden: ['flow'] }).includes('data-series="pressure"'));
-assert.ok(!/#[0-9a-fA-F]{3,6}/.test(svg), 'colours are --gm-* variables only');
-const two = chartSvg([{ label: 'A', shot }, { label: 'B', shot }], { metric: 'pressure_bar' });
-const strokes = [...two.matchAll(/<path data-series="(\d)"[^>]*stroke="([^"]+)"/g)].map(m => m[2]);
-assert.equal(strokes.length, 2); assert.notEqual(strokes[0], strokes[1]);
-for (const bad of [[], [{ label: 'x', shot: normalizeShot({ ...raw, samples: raw.samples.slice(0, 1) }) }]]) {
-  const e = chartSvg(bad, {});
-  assert.ok(e.includes('No data') && !e.includes('<path'), e);
+// ---- the drawings: colours are classes, nothing is NaN, a missing reading is a gap
+const size = { width: 400, height: 190, tMax: timeEnd([small], []) };
+assert.ok(size.tMax >= last && timeEnd([], []) === 11);
+const five = Array.from({ length: BAND_FROM }, () => small);
+for (const c of CURVES) {
+  const svg = frameSvg(c, [small, small], five, size);
+  assert.ok(svg.includes('class="an-band"') && svg.includes('an-line an-A') && svg.includes('an-line an-B') && !svg.includes('an-other') && !/NaN|#[0-9a-fA-F]{3,6}/.test(svg), c.key);
 }
-const pt = chartPoint(single, { width: 900 }, 450);
-assert.ok(pt.t > 0 && pt.t <= raw.samples.at(-1).time_s && pt.values.length === 4, JSON.stringify(pt));
-assert.equal(chartPoint(single, { width: 900, hidden: ['weight'] }, 450).values.length, 3);
-assert.equal(chartPoint([], {}, 10), null);
-assert.deepEqual(niceTicks(0, 10, 5), [0, 2.5, 5, 7.5, 10]);
-assert.deepEqual(niceTicks(NaN, 5), []);
-const tr = trendSvg([{ t: 1, value: 30 }, { t: 2, value: 34 }, { t: 3, value: 28 }], { unit: 's' });
-assert.ok(tr.includes('<path') && (tr.match(/<circle/g) || []).length === 3);
-assert.ok(trendSvg([{ t: 1, value: 30 }]).includes('<circle') && !trendSvg([{ t: 1, value: 30 }]).includes('<path'));   // one point: a dot
-assert.ok(trendSvg([]).includes('No shots in this period'));
-assert.ok(!/NaN/.test(trendSvg([{ t: 5, value: 7 }, { t: 5, value: 7 }])));                       // same time and value twice: no NaN on screen
+assert.ok(frameSvg(CURVES[0], [small], [small], size).includes('an-other'), 'few shots: a thin line each, no band');
+const gap = { ...small, c: { ...small.c, p: [1, 2, null, 3, 4] } };
+assert.equal(frameSvg(CURVES[0], [gap], [], size).match(/an-line an-A" d="([^"]+)"/)[1].match(/M/g).length, 2, 'a gap is not joined');
+assert.ok(frameSvg(CURVES[1], [compactShot({ samples: [] })], [], size).includes('No pump flow was recorded.'));
+assert.equal(secondAt(xOf(12.5, 400, 40), 400, 40), 12.5); assert.equal(secondAt(-50, 400, 40), 0); assert.equal(secondAt(999, 400, 40), 40);
+const time = figureOf('time');
+assert.ok(!/NaN/.test(stripSvg(time, [30, null], [30, 30, 30], 300)) && (stripSvg(time, [30, null], [30], 300).match(/an-mark/g) || []).length === 1);
+assert.ok(!stripSvg(time, [null], [], 300).includes('circle'));
+const tr = trendSvg(time, [{ at: '2026-11-01T08:00:00Z', v: 30, pick: -1 }, { at: '', v: null, pick: -1 }, { at: '2026-11-03T08:00:00Z', v: 34, pick: 0 }], 500);
+assert.ok(tr.includes('an-mark an-A') && (tr.match(/an-dot/g) || []).length === 1 && !/NaN|Invalid/.test(tr));
+assert.equal(trendSvg(time, [{ at: '', v: 30, pick: 0 }], 500), '');
+assert.ok(dotsSvg([80, 90, 100, null], 90, 40, 300).includes('an-avg') && !dotsSvg([80, 90], 85, 40, 300).includes('an-avg'));
+assert.ok(sparkSvg({ curve: { p: [0, 9, 6] } }, 9).includes('<path') && !sparkSvg({}, 9).includes('<path'));
+assert.deepEqual([sayFigure(time, 30.04), sayFigure(figureOf('ratio'), 2.031), sayFigure(figureOf('grind'), 8.5), sayFigure(time, null)], [['30.0', 's'], ['1:2.03', ''], ['8.5', ''], ['–', '']]);
 console.log('Analysis chart tests passed.');
-

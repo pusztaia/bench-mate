@@ -1,11 +1,11 @@
 // @ts-check
-// The shot navigator's bar (1.5, phase 4): the search, sort, profile and coffee filters, the count and the chips above the shot list of Shots -> Viewer and Shots -> Analysis,
-// written once. The two pages keep their own list rows (they differ: the Viewer selects and deletes, Analysis compares and pins) and their own scripts; they read the bar's elements by
-// the same ids as before: libSearch, libSort, libProfile, libCoffee, libCount, libUnrated (+ selectBtn, helpBtn for the Viewer). Pure string in `navigatorHtml` (tests/run-navigator.mjs).
+// The shot navigator's bar (1.5, phase 4): the search, sort, profile and coffee filters, the count and the chips above the shot list of Shots -> Viewer, and the head actions the Shots pages share,
+// written once. The page reads the bar's elements by their ids:
+// libSearch, libSort, libProfile, libCoffee, libCount, libUnrated, selectBtn, helpBtn. Pure string in `navigatorHtml` (tests/run-navigator.mjs).
 
 import { icon } from '../util.js';
 import { SORTS } from './shot-table.js';
-export { SORTS };   // the phone's sort menu: every sort key of the table's headings (a heading sort sets it, a menu change sorts that key its first way)
+export { SORTS };   // the phone's sort menu: every sort key (a change sorts that key its first way)
 
 /** opts.select: the Viewer's "Select" chip (rate or delete several shots); opts.help: the Viewer's "?" chip (keyboard shortcuts);
  *  opts.tests: the Viewer's "Tests" chip (only the shots marked as a test, libTests). */

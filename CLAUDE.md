@@ -60,7 +60,7 @@ python3 tests/test_milk.py           # the /api/milk routes against a temporary 
 python3 tests/test_inventory_nav.py  # the Inventory tab on every page, the Beans · Milk sub-navigation
 python3 tests/test_inventory_cases.py # a rated shot's dose (shot_notes.record_usage) by the same cases as the Beans page's takeDose (tests/fixtures/inventory-cases.json)
 python3 tests/test_analysis_page.py      # Shots → Analysis page contract
-node tests/run-analysis-engine.mjs      # Analysis figures and charts (also run by run_all.py)
+node tests/run-analysis-engine.mjs      # Analysis: figures, what differed, drawings (also run by run_all.py)
 python3 tests/test_shot_pins.py         # pinned shots
 python3 tests/test_slog_golden.py       # the .slog parser against a golden record
 python3 tests/test_server_parser.py

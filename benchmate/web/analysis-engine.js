@@ -1,6 +1,6 @@
 // @ts-check
-// The Analysis page's figures (Shots -> Analysis): per-phase metrics of one shot, the column presets of the analysis table, the
-// comparison of several shots and the statistics over the synced shots. Pure functions: no DOM, no network (tests/run-analysis-engine.mjs).
+// The Analysis page's figures (Shots -> Analysis): per-phase metrics of one shot, the shot made small for a comparison, what differed between the picked shots (and in words)
+// and the averages per profile. Pure functions: no DOM, no network (tests/run-analysis-engine.mjs).
 
 const finite = v => typeof v === 'number' && Number.isFinite(v);
 const round = (v, d = 3) => Number.isFinite(v) ? Math.round(v * 10 ** d) / 10 ** d : null;
@@ -61,63 +61,86 @@ export function phaseMetrics(shot) {
   return { phases, total };
 }
 
-export const COLUMNS = {
-  name: { label: 'Phase', unit: '', text: true },
-  duration_s: { label: 'Time', unit: 's', digits: 1 },
-  pressure_avg: { label: 'Pressure avg', unit: 'bar', digits: 1 },
-  pressure_max: { label: 'Pressure peak', unit: 'bar', digits: 1 },
-  flow_avg: { label: 'Pump flow avg', unit: 'ml/s', digits: 1 },
-  puck_flow_avg: { label: 'Puck flow avg', unit: 'ml/s', digits: 1 },
-  temp_avg: { label: 'Temperature avg', unit: '°C', digits: 1 },
-  temp_dev: { label: 'Off target', unit: '°C', digits: 1 },
-  weight_gain_g: { label: 'Weight gained', unit: 'g', digits: 1 },
-  water_ml: { label: 'Water pumped', unit: 'ml', digits: 1 },
-  resistance_avg: { label: 'Puck resistance', unit: '', digits: 1 },
-};
+const WEIGHT_FROM_G = 1;   // the first gram in the cup
 
-export const PRESETS = {
-  overview: ['name', 'duration_s', 'pressure_avg', 'flow_avg', 'temp_avg', 'weight_gain_g'],
-  pressure: ['name', 'duration_s', 'pressure_avg', 'pressure_max', 'resistance_avg'],
-  flow: ['name', 'duration_s', 'flow_avg', 'puck_flow_avg', 'water_ml', 'weight_gain_g'],
-  temperature: ['name', 'duration_s', 'temp_avg', 'temp_dev'],
-  all: Object.keys(COLUMNS),
-};
-
-/** A table cell as text: a number with the column's digits, '–' for a missing or invalid value. */
-export function formatCell(key, row) {
-  const col = COLUMNS[key], v = row?.[key];
-  if (col?.text) return v == null || v === '' ? '–' : String(v);
-  return finite(v) ? v.toFixed(col?.digits ?? 1) : '–';
+/** One shot made small for the comparison: { c: { p, f, w, t } (pressure, pump flow, cup, temperature every half second from 0 s, null = no reading), total, phases (phaseMetrics), drop_s (the first gram) }.
+ *  The weight never falls: lifting the cup at the end is not coffee going back. */
+export function compactShot(shot) {
+  const samples = (shot?.samples ?? []).filter(s => finite(s.time_s)), { phases, total } = phaseMetrics(shot);
+  const steps = samples.length ? Math.floor(samples[samples.length - 1].time_s * 2) + 1 : 0;
+  const curve = (get, d) => {
+    let at = -1;
+    return Array.from({ length: steps }, (_, i) => {
+      while (samples[at + 1] && samples[at + 1].time_s <= i / 2 + 0.13) at++;
+      return at < 0 ? null : round(get(samples[at]) ?? NaN, d);
+    });
+  };
+  let most = 0;
+  const w = curve(weightOf, 1).map(v => (v === null ? null : (most = Math.max(most, v))));
+  return { c: { p: curve(s => s.pressure_bar, 1), f: curve(s => s.pump_flow_ml_s, 1), w, t: curve(s => s.temperature_c, 1) }, total: total ?? {}, phases, drop_s: samples.find(s => weightOf(s) >= WEIGHT_FROM_G)?.time_s ?? null };
 }
 
-const COMPARED = [
-  ['duration_s', 'Time', 's'], ['final_weight_g', 'Final weight', 'g'], ['pressure_avg', 'Pressure avg', 'bar'], ['pressure_max', 'Pressure peak', 'bar'],
-  ['flow_avg', 'Pump flow avg', 'ml/s'], ['puck_flow_avg', 'Puck flow avg', 'ml/s'], ['temp_avg', 'Temperature avg', '°C'], ['temp_dev', 'Off target', '°C'],
-  ['water_ml', 'Water pumped', 'ml'], ['resistance_avg', 'Puck resistance', ''],
-];
+const numberIn = v => { const n = Number.parseFloat(String(v ?? '').replace(',', '.')); return finite(n) ? n : null; };
+const positive = v => (finite(v) && v > 0 ? v : null);
 
-const noteNumber = v => { const n = Number.parseFloat(String(v ?? '').replace(',', '.')); return Number.isFinite(n) ? n : null; };
+/** What Compare shows of a shot, get(row, data): row = an /api/insights row, data = compactShot() (undefined until it is read). d = digits, min = a smaller difference is "about the same". */
+export const FIGURES = /** @type {any[]} */ ([
+  ['time', 'Time', 's', 1, 1, r => positive(r.duration_s)],
+  ['cup', 'In the cup', 'g', 1, 1, r => positive(r.final_weight_g)],
+  ['ratio', 'Ratio', '', 2, 0.08, r => (positive(r.dose_g) && positive(r.final_weight_g) ? r.final_weight_g / r.dose_g : null)],
+  ['dose', 'Ground coffee', 'g', 1, 0.3, r => positive(r.dose_g)],
+  ['grind', 'Grind setting', '', 1, 0.5, r => numberIn(r.grind)],
+  ['drop', 'First gram in the cup', 's', 1, 1, (r, d) => d?.drop_s],
+  ['peak', 'Peak pressure', 'bar', 1, 0.3, (r, d) => d?.total.pressure_max],
+  ['pressure', 'Average pressure', 'bar', 1, 0.3, (r, d) => d?.total.pressure_avg],
+  ['flow', 'Average pump flow', 'ml/s', 1, 0.15, (r, d) => d?.total.flow_avg],
+  ['temp', 'Average temperature', '°C', 1, 0.4, (r, d) => d?.total.temp_avg],
+  ['off', 'Off its target', '°C', 1, 0.3, (r, d) => d?.total.temp_dev],
+  ['water', 'Water pumped', 'ml', 0, 2, (r, d) => d?.total.water_ml],
+  ['resistance', 'Puck resistance', '', 1, 0.4, (r, d) => d?.total.resistance_avg],
+  ['score', 'Execution score', '', 0, 3, r => r.tech_score],
+  ['rating', 'Your rating', '★', 0, 1, r => positive(r.rating)],
+].map(([key, name, unit, d, min, get]) => ({ key, name, unit, d, min, get: (...a) => { const v = /** @type {any} */ (get)(...a); return finite(v) ? v : null; } })));
 
-/** Whole-shot figures side by side: items = [{ file, shot, total, notes? }] (2 to 4, the first is the reference; notes = the shot's rating note, for the dose and the grind).
- *  The ground coffee and the grind come first when at least one shot has them; the grind may be text (shown as written), its difference only between numbers.
- *  Throws a plain message otherwise. */
-export function compareShots(items) {
-  if (!Array.isArray(items) || items.length < 2) throw new Error('Pick at least two shots to compare.');
-  if (items.length > 4) throw new Error('Pick at most four shots to compare.');
-  if (new Set(items.map(i => i.file)).size !== items.length) throw new Error('The same shot cannot be compared with itself.');
-  const valueOf = (item, key) => key === 'final_weight_g' ? item.shot?.shot?.final_weight_g : item.total?.[key];
-  const rows = COMPARED.map(([key, label, unit]) => {
-    const values = items.map(item => { const v = valueOf(item, key); return finite(v) ? v : null; });
-    const diffs = values.map((v, i) => i === 0 || v === null || values[0] === null ? null : round(v - values[0]));
-    return { key, label, unit, values, diffs };
-  });
-  const noted = [['dose_in', 'Ground coffee', 'g', n => noteNumber(n?.doseIn), n => null], ['grind', 'Grind', '', n => noteNumber(n?.grindSetting), n => String(n?.grindSetting ?? '').trim() || null]]
-    .map((/** @type {any} */ [key, label, unit, num, text]) => {
-      const values = items.map(item => num(item.notes)), texts = items.map(item => text(item.notes));
-      const diffs = values.map((v, i) => i === 0 || v === null || values[0] === null ? null : round(v - values[0]));
-      return { key, label, unit, values, diffs, texts: key === 'grind' ? texts : null };
-    }).filter(r => r.values.some(v => v !== null) || (r.texts && r.texts.some(t => t !== null)));
-  return { reference: 0, rows: /** @type {any} */ ([...noted, ...rows]) };
+/** The p-th part (0 to 1) of the numbers among the values, between two of them in proportion; null without a number. */
+export function quantile(values, p) {
+  const v = values.filter(finite).sort((a, b) => a - b), at = (v.length - 1) * p, i = Math.floor(at);
+  return v.length ? v[i] + (v[Math.min(i + 1, v.length - 1)] - v[i]) * (at - i) : null;
+}
+
+/** The figures of the picked shots, the most different first (a difference counts against the spread of the middle half of the group): [{ f, values, all (the group's), usual (its median), size }].
+ *  One picked shot is held against the usual. picks and group are [{ row, data }]; a figure that no picked shot has is left out. */
+export function differences(picks, group) {
+  return FIGURES.map(f => {
+    const of = s => f.get(s.row, s.data), values = picks.map(of), known = values.filter(finite), all = group.map(of), usual = quantile(all, 0.5);
+    const spread = Math.max((quantile(all, 0.75) ?? 0) - (quantile(all, 0.25) ?? 0), f.min);
+    const gap = picks.length > 1 ? Math.max(...known) - Math.min(...known) : Math.abs(known[0] - (usual ?? known[0]));
+    return { f, values, all, usual, size: known.length ? gap / spread : -1 };
+  }).filter(o => o.size >= 0).sort((a, b) => b.size - a.size);
+}
+
+const SAID = { time: ['ran', 's', 'longer', 'shorter'], cup: ['gave', 'g', 'more in the cup', 'less in the cup'], drop: ['dripped', 's', 'later', 'earlier'], peak: ['peaked', 'bar', 'higher', 'lower'],
+  flow: ['had', 'ml/s', 'more pump flow', 'less pump flow'], temp: ['ran', '°C', 'warmer', 'cooler'], water: ['took', 'ml', 'more water', 'less water'] };
+const ALIKE = ['time', 'cup', 'grind', 'temp', 'peak'];
+export const ENOUGH = 3;   // shots of a group before anything is called usual
+
+/** The comparison in a sentence or two, { title, note }: the two biggest differences of the first shot from the second, or from the usual of the group when it stands alone. */
+export function headline(picks, group) {
+  if (!picks.length) return { title: 'Pick a shot', note: 'Choose one to see it against the others of its profile or coffee, or up to four side by side.' };
+  const alone = picks.length === 1;
+  if (alone && group.length < ENOUGH) return { title: 'Shot A', note: 'There are not enough other shots here to say what is usual.' };
+  const rest = alone ? group.filter(s => s.row.file !== picks[0].row.file) : [];
+  const found = FIGURES.map(f => {
+    const a = f.get(picks[0].row, picks[0].data), b = alone ? quantile(rest.map(s => f.get(s.row, s.data)), 0.5) : f.get(picks[1].row, picks[1].data), all = group.map(s => f.get(s.row, s.data));
+    return { f, by: finite(a) && finite(b) ? a - b : null, spread: Math.max((quantile(all, 0.75) ?? 0) - (quantile(all, 0.25) ?? 0), f.min) };
+  }).filter(o => o.by !== null);
+  const far = found.filter(o => SAID[o.f.key] && Math.abs(o.by) >= o.f.min).sort((x, y) => Math.abs(y.by) / y.spread - Math.abs(x.by) / x.spread).slice(0, 2);
+  const words = far.map(({ f, by }) => { const [verb, unit, more, less] = SAID[f.key]; return `${verb} ${Math.abs(by).toFixed(f.d)}\u00a0${unit} ${by > 0 ? more : less}`; });
+  const same = found.filter(o => ALIKE.includes(o.f.key) && Math.abs(o.by) < o.f.min).map(o => o.f.name.toLowerCase()), other = alone ? 'the usual shot here' : 'shot B';
+  return {
+    title: words.length ? `Shot A ${words.join(' and ')} than ${other}.` : `Shot A was almost the same as ${other}.`,
+    note: [same.length ? `About the same: ${same.join(', ')}.` : '', picks.length > 2 ? 'The sentence is about A and B; the charts show all of them.' : ''].filter(Boolean).join(' '),
+  };
 }
 
 function stat(values) {
@@ -128,34 +151,19 @@ function stat(values) {
   return { avg: round(avg), sd: round(sd), min: Math.min(...v), max: Math.max(...v), n: v.length };
 }
 
-const FIGURES = {
-  duration: r => r.duration_s,
-  yield: r => finite(r.final_weight_g) && r.final_weight_g > 0 ? r.final_weight_g : null,
-  ratio: r => { const dose = Number.parseFloat(String(r.notes?.doseIn ?? '').replace(',', '.')); return dose > 0 && r.final_weight_g > 0 ? r.final_weight_g / dose : null; },
-  score: r => finite(r.tech_score) ? r.tech_score : null,
-  rating: r => r.rating > 0 ? r.rating : null,   // 0 = not rated
-};
-
 /**
- * Statistics over /api/insights rows: { groups, trend(figure) }. groups: one per profile (by profile id, else by name), most shots first,
- * each { key, name, count, duration, yield, ratio, score, rating } with Stat = { avg, sd, min, max, n }. periodDays null = all time;
- * profileKey limits both groups and the trend to one profile; shots deleted on the machine are left out.
+ * Shots -> Analysis -> Profiles, over /api/insights rows: one group per profile name, most shots first, each { name, rows (oldest first), duration, yield, score, rating } with
+ * Stat = { avg, sd, min, max, n }. periodDays null = all time; shots deleted on the machine are left out.
  */
-export function aggregateStats(rows, { periodDays = null, profileKey = null, now = Date.now() } = {}) {
-  const from = periodDays ? now - periodDays * 86400000 : -Infinity;
-  const keyOf = r => String(r.profile_id || '') || String(r.profile_name || 'Unknown');
-  const kept = (rows ?? []).filter(r => !r.deleted && (periodDays ? Date.parse(r.timestamp_iso_utc) >= from : true) && (!profileKey || keyOf(r) === profileKey))
-    .map(r => ({ r, t: Date.parse(r.timestamp_iso_utc) })).sort((a, b) => (a.t || 0) - (b.t || 0));   // an unreadable date (NaN) sorts first, never scrambles the order
-  const byKey = new Map();
-  for (const { r } of kept) { const k = keyOf(r); (byKey.get(k) ?? byKey.set(k, []).get(k)).push(r); }
-  const groups = [...byKey].map(([key, list]) => ({
-    key, name: list[list.length - 1].profile_name || key, count: list.length,
-    ...Object.fromEntries(Object.entries(FIGURES).map(([name, get]) => [name, stat(list.map(get))])),
-  })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
-  const trend = figure => {
-    const get = FIGURES[figure];
-    if (!get) return [];
-    return kept.map(({ r, t }) => ({ t, value: get(r) })).filter(p => finite(p.value) && Number.isFinite(p.t));
-  };
-  return { groups: /** @type {any} */ (groups), trend };
+export function aggregateStats(rows, { periodDays = null, now = Date.now() } = {}) {
+  const byName = new Map();
+  for (const r of rows ?? []) {
+    if (r.deleted || (periodDays && !(Date.parse(r.timestamp_iso_utc) >= now - periodDays * 86400000))) continue;
+    const name = r.profile_name || 'Unknown profile';
+    (byName.get(name) ?? byName.set(name, []).get(name)).push(r);
+  }
+  return [...byName].map(([name, list]) => ({
+    name, rows: list.sort((a, b) => String(a.timestamp_iso_utc || '').localeCompare(String(b.timestamp_iso_utc || ''))),
+    duration: stat(list.map(r => positive(r.duration_s))), yield: stat(list.map(r => positive(r.final_weight_g))), score: stat(list.map(r => r.tech_score)), rating: stat(list.map(r => positive(r.rating))),
+  })).sort((a, b) => b.rows.length - a.rows.length || a.name.localeCompare(b.name));
 }
