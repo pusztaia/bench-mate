@@ -178,6 +178,29 @@ def verify(out, quick=False, pages=None, sizes=None, shots=True):
     return failures
 
 
+def sample_profiles(pg):
+    """Invented profiles for the picture of Profiles, and the sample shots given to them (the mock machine's list has no phases)."""
+    names = ['Kirinyaga PB B68', 'Huila lever 9 bar', 'Blooming house blend']   # sample_data.PROFILES
+    step = lambda name, s, bar, flow, targets=(), ease=0, target='pressure': {'name': name, 'phase': 'brew', 'valve': 1, 'duration': s, 'temperature': 93, 'targets': list(targets),
+                                                                             'transition': {'type': 'ease-in-out' if ease else 'instant', 'duration': ease, 'adaptive': True}, 'pump': {'target': target, 'pressure': bar, 'flow': flow}}
+    stop = [{'type': 'volumetric', 'operator': 'gte', 'value': 40}]
+    plans = [[step('Soak', 8, 3, 4, ease=2), step('Ramp', 5, 9, 3, ease=4), step('Decline', 25, 6.5, 2.5, stop, ease=20)],
+             [step('Soak', 10, 2, 4), step('Lever', 30, 9, 0, stop, ease=4)],
+             [step('Fill', 6, 4, 5, target='flow'), step('Bloom', 12, 1.5, 0), step('Hold', 24, 8, 2.4, stop, ease=5)]]
+    row = lambda i, where, label, phases, **kw: {'where': where, 'id': f'sample-{i}', 'label': label, 'description': 'Invented sample profile', 'temperature': 93, 'dose': 18, 'phases': phases,
+                                                 'file': None, 'selected': False, 'utility': False, 'versions': 0, **kw}
+    rows = [row(i, 'machine', n, plans[i], selected=i == 0) for i, n in enumerate(names)]
+    rows += [row(9, 'machine', '[Utility] Backflush', [], utility=True), row('new.json', 'saved', 'Gesha Village · Turbo', plans[2][:1] + plans[0][1:], file='new.json', key='k', modified_utc='2026-01-01T08:00:00Z')]
+
+    def shots(route):
+        d = route.fetch().json()
+        for r in d['shots']:
+            r['profile_id'] = f"sample-{names.index(r['profile_name'])}" if r['profile_name'] in names else None
+        route.fulfill(json=d)
+    pg.route('**/api/insights', shots)
+    pg.route('**/api/profiles/library', lambda r: r.fulfill(json={'profiles': rows, 'keys': {}}))
+
+
 def docs(out):
     from playwright.sync_api import sync_playwright
     with Rig() as rig, sync_playwright() as p:
@@ -202,6 +225,8 @@ def docs(out):
                         r.update(scored=True, tech_score=scores[r['id'] % len(scores)])
                     route.fulfill(json=d)
                 pg.route('**/api/insights', scored)
+            if page == 'generator':
+                sample_profiles(pg)
             pg.goto(rig.url(page))   # Shots: the list with the newest shot beside it
             if page == 'diagnose':   # the read-only health check against the mock (8 s of samples), so the picture shows a result
                 pg.wait_for_timeout(1500)
