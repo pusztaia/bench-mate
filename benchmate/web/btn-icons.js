@@ -12,7 +12,7 @@
     [/^(write to gaggimate|save (&|&amp;) write)/i, 'machineWrite'],
     [/^(select|selecting)/i, 'select'],
     [/^(delete|deleting|clear)/i, 'trash'],
-    [/^(remove|out of milk|discard)/i, 'remove'],
+    [/^(remove|out of milk|discard|throw)/i, 'remove'],
     [/^(save a copy|cup = bean|copy)/i, 'copy'],
     [/^(save|saving|apply|use |keep|accept|set amount)/i, 'save'],
     [/^(cancel|close|dismiss|no, not now|not now)/i, 'close'],

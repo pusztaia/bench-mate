@@ -133,6 +133,18 @@ def _pick_order(carton):
             carton.get('created_at') or '')
 
 
+def _expired(carton, day):
+    return bool(carton.get('expires_on')) and carton['expires_on'] < day.isoformat() and carton['status'] != 'empty'
+
+
+def _take_order(cartons, log, day):
+    """The cartons a drink takes from: the open ones, then the sealed ones: the brand in use first (the open carton's, else the last drink's), by expiry, the expired ones last."""
+    live = sorted((c for c in cartons if c['status'] != 'empty'), key=_pick_order)
+    last = next((r['carton_id'] for r in reversed(log) if r.get('carton_id')), None)
+    brand = live[0]['name'] if live and live[0]['status'] == 'open' else next((c['name'] for c in cartons if c['id'] == last), None)
+    return sorted(live, key=lambda c: (c['status'] == 'sealed', c['status'] == 'sealed' and _expired(c, day), c['status'] == 'sealed' and c['name'] != brand))   # stable: the expiry order stays
+
+
 COUNT_MAX = 24
 
 
@@ -362,7 +374,8 @@ class NewCartonNeeded(Exception):
 
 
 def consume(data_dir, drink, ml=None, now=None, shot=None, servings=1, milk=None, total_ml=None, open_new=True, replace=None, prefer=None):
-    """Log one drink: a preset id (with `ml`, this one time, the drink takes that amount instead of the preset's and keeps its name), or 'other' with ml. Taken from the open carton, then the sealed one that expires first;
+    """Log one drink: a preset id (with `ml`, this one time, the drink takes that amount instead of the preset's and keeps its name), or 'other' with ml. Taken from the open carton, then a sealed one of the same brand,
+    then the one that expires first (_take_order); an expired carton is opened only when it is chosen (`prefer`);
     a drink larger than what is left takes the rest and the remainder from the next carton (two rows, one drink).
     With no milk at all the row has carton_id None, so the count of drinks stays right. `shot` ({id, ts}) ties the drink to a shot
     (Shot viewer); `servings` is how many of the drink it is (a shot: 2), each taking the preset's ml. `milk` (a carton name) takes the milk only from cartons of that name; what they cannot give is 'no milk'
@@ -403,7 +416,7 @@ def consume(data_dir, drink, ml=None, now=None, shot=None, servings=1, milk=None
                 if c['id'] in gone and c['status'] == 'empty' and c.get('emptied_by') == 'used' and left_ml({**c, 'status': 'open'}, log) >= EMPTY_BELOW_ML:
                     c.update(status='open', emptied_at='', emptied_by='')
                     dirty[c['id']] = c
-        order = sorted((c for c in cartons if c['status'] != 'empty' and (not milk or c['name'] == milk)), key=_pick_order)
+        order = _take_order([c for c in cartons if not milk or c['name'] == milk], log, now.date())
         if prefer:   # the sealed carton the person chose is opened before the others
             order.sort(key=lambda c: c['id'] != prefer and c['status'] == 'sealed')
         drink_id, rows, remaining = _new_id('drink'), [], float(amount)
@@ -419,9 +432,9 @@ def consume(data_dir, drink, ml=None, now=None, shot=None, servings=1, milk=None
             if carton['status'] == 'sealed':
                 if open_new is None:
                     raise NewCartonNeeded({'name': carton['name'], 'remaining_ml': round(remaining, 1),
-                                           'cartons': [{'id': c['id'], 'name': c['name'], 'volume_ml': c['volume_ml'], 'expires_on': c.get('expires_on') or ''}
+                                           'cartons': [{'id': c['id'], 'name': c['name'], 'volume_ml': c['volume_ml'], 'expires_on': c.get('expires_on') or '', 'expired': _expired(c, now.date())}
                                                        for c in order if c['status'] == 'sealed']})
-                if not open_new:
+                if not open_new or (carton['id'] != prefer and _expired(carton, now.date())):
                     continue
                 carton.update(status='open', opened_at=now.date().isoformat())
             take = min(remaining, have)
@@ -575,7 +588,7 @@ def summarise(log, cartons, today, tz=None):
 
 def overview(data_dir, today=None, tz=None):
     """GET /api/milk: the cartons (open first, then sealed by expiry, then the empty ones, newest first), the presets,
-    the newest log rows and the summary."""
+    the newest log rows, the carton opened next and the summary."""
     today = today or (datetime.now(tz) if tz else datetime.now().astimezone()).date()
     log = load_log(data_dir)
     cartons, broken = _list_cartons(data_dir)
@@ -584,7 +597,7 @@ def overview(data_dir, today=None, tz=None):
             (c for c in cartons if c['status'] == 'empty'), key=lambda c: c.get('emptied_at') or '', reverse=True):
         left = left_ml(c, log)
         shown.append({**c, 'left_ml': round(left), 'used_ml': round(used_ml(log, c['id'])),
-                      'expired': bool(c.get('expires_on')) and c['expires_on'] < today.isoformat() and c['status'] != 'empty'})
+                      'expired': _expired(c, today)})
     types = {}
     for c in shown:
         slot = types.setdefault(c['name'], {'name': c['name'], 'full': 0, 'started': 0, 'empty': 0, 'left_ml': 0, 'volume_ml': 0, 'cartons': []})
@@ -595,5 +608,6 @@ def overview(data_dir, today=None, tz=None):
             slot['full' if c['status'] == 'sealed' else 'started'] += 1
             slot['left_ml'] += c['left_ml']
             slot['volume_ml'] += c['volume_ml']
-    return {'cartons': shown, 'types': sorted(types.values(), key=lambda x: x['name'].lower()), 'broken': broken, 'presets': load_presets(data_dir), 'logos': load_logos(data_dir), 'log': list(reversed(log))[:LOG_SHOWN],
+    following = next((c for c in _take_order(cartons, log, today) if c['status'] == 'sealed' and not _expired(c, today)), None)   # the carton the next drink opens when the open one runs out
+    return {'cartons': shown, 'next': following and {k: following.get(k) for k in ('id', 'name', 'expires_on')}, 'types': sorted(types.values(), key=lambda x: x['name'].lower()), 'broken': broken, 'presets': load_presets(data_dir), 'logos': load_logos(data_dir), 'log': list(reversed(log))[:LOG_SHOWN],
             'summary': summarise(log, cartons, today, tz)}

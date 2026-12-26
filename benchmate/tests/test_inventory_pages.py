@@ -28,10 +28,7 @@ for name in ('beans.html', 'milk.html', 'gear.html', 'generator.html', 'info.htm
     assert not re.findall(r'#[0-9a-fA-F]{6}\b', text), (name, sorted(set(re.findall(r'#[0-9a-fA-F]{6}\b', text))))
 
 milk = page('milk.html')
-type_rule = re.search(r'\.type\{([^}]*)\}', milk).group(1)   # 1.5 phase 6b: the stock tiles are on the page's own surface, no dark crate scene
-assert 'var(--gm-sunken)' in type_rule and 'var(--gm-machine' not in type_rule, type_rule
-assert 'var(--gm-muted)' in re.search(r'\.type \.sum\{([^}]*)\}', milk).group(1)
-assert 'var(--gm-machine' not in re.search(r'\.crate\{([^}]*)\}', milk).group(1)
+assert 'var(--gm-machine' not in milk and 'var(--gm-milk)' in milk   # the cartons are on the page's own surface, no dark scene; the milk's colour is a token
 
 gen = coarse('generator.html')
 assert '.miniRange{min-height:44px}' in gen and '.info-i::after{content:"";position:absolute;inset:-12px}' in gen, gen
@@ -40,5 +37,5 @@ beans = coarse('beans.html')
 assert '#newBtn{min-width:44px}' in beans and 'importBtn' not in beans, beans   # the Import button is gone: New bean reads a page (after 1.5.65)
 # an open milk carton: its amount can be typed by hand (Set amount -> /api/milk/cartons/left), never on a sealed or grouped carton
 milk_page = shellbar.read_source('milk.html')
-assert "data-act=\"left\"" in milk_page and "'/api/milk/cartons/left'" in milk_page and "c.status === 'open' && c.ids.length === 1" in milk_page
+assert "if (c.status === 'open') return `${actBtn('left', 'Set amount'" in milk_page and milk_page.count("actBtn('left'") == 1 and "'/api/milk/cartons/left'" in milk_page
 print('Inventory pages test passed.')

@@ -36,7 +36,7 @@ with tempfile.TemporaryDirectory() as tmp:
         assert status == 200 and body['cartons'] == [] and [p['id'] for p in body['presets']] == ['cortado', 'cappuccino'], body
         assert call(port, '/api/milk/cartons', {'name': '', 'volume_ml': 1000})[0] == 400
         assert call(port, '/api/milk/cartons', {'name': 'x', 'volume_ml': 5})[0] == 400
-        status, carton = call(port, '/api/milk/cartons', {'name': 'Mizo 2.8 %', 'volume_ml': 1000, 'price': 450, 'currency': 'HUF', 'expires_on': '2026-11-20'})
+        status, carton = call(port, '/api/milk/cartons', {'name': 'Mizo 2.8 %', 'volume_ml': 1000, 'price': 450, 'currency': 'HUF', 'expires_on': '2099-11-20'})
         assert status == 200 and carton['status'] == 'sealed', carton
         status, drink = call(port, '/api/milk/consume', {'drink': 'cappuccino'})
         assert status == 200 and drink['rows'][0]['ml'] == 85 and drink['rows'][0]['carton_id'] == carton['id'], drink

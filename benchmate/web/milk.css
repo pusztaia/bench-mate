@@ -1,117 +1,179 @@
   .shell{max-width:var(--gm-max);margin:0 auto;padding:0 var(--gm-pad-r) 48px var(--gm-pad-l)}
-  .shell>section,.shell>.two{margin-top:16px}
-  .panel-head{margin-bottom:12px}
-  /* the first panel is as low as the Beans toolbar (8px + 42px controls + 8px), so the Inventory switch beside it lines up on all three pages */
-  .gm-first.panel{padding:8px 10px}
-  .log-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
-  .log-label{font-family:var(--gm-font-display);font-weight:600;font-size:18px;margin-right:4px}
-  /* a tablet sideways: three drinks and Other must fit the one 60px row beside the switch, so the label stays for screen readers only */
-  @media (min-width:1000px) and (max-width:1299px){.log-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.other input{width:70px}}
-  .drink-buttons{display:flex;flex-wrap:wrap;gap:6px}
-  .drink-buttons .btn{min-height:42px;padding:4px 12px;font-size:15px}
-  .drink-buttons .btn small{margin-left:6px;font-size:12px;opacity:.75;font-weight:500}
-  .drink-split{display:inline-flex}
-  .drink-split>.btn:first-child{border-top-right-radius:0;border-bottom-right-radius:0;flex:1 1 auto}
-  .drink-split>.btn.adj{min-width:44px;padding:6px 10px;border-top-left-radius:0;border-bottom-left-radius:0;border-left:0}
-  .drink-buttons .btn.primary{background:var(--gm-accent-soft);color:var(--gm-accent-strong);border-color:var(--gm-line-strong)} .drink-buttons .btn.primary small{opacity:1}   /* three equal choices, not three main actions */
-  .adjust{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:10px;padding:8px 10px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-control);background:var(--gm-sunken)}
-  .adjust[hidden]{display:none}
-  .adjust b{font-family:var(--gm-font-display)}
-  .adjust input{width:84px;height:42px;border:1px solid var(--gm-line);background:var(--gm-surface);border-radius:var(--gm-radius-control);padding:6px 10px;color:var(--gm-text);font:inherit}
-  .adjust .btn{min-height:42px}
-  .other{display:flex;align-items:center;gap:6px;height:42px}
-  .other .btn,.other input{box-sizing:border-box;height:42px;min-height:42px}
-  .other input{width:84px;border:1px solid var(--gm-line);background:var(--gm-sunken);border-radius:var(--gm-radius-control);padding:6px 10px;color:var(--gm-text);font:inherit}
-  .other .btn{min-height:46px}
-  .note{margin:10px 0 0;min-height:20px;font-size:14px;color:var(--gm-muted)}
+  /* The head: the area switch, how long the milk lasts in one sentence, New carton; on a phone the sentence is the second row (as on Beans) */
+  .gm-toprow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;min-height:0;margin:14px 0}
+  .gm-toprow>.gm-page-head.compact{display:contents}
+  .gm-toprow .gm-page-title{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .gm-toprow .gm-subnav{order:0}
+  .sum-line{order:1;flex:1 1 200px;margin:0;color:var(--gm-muted);font-size:15px;line-height:1.4}
+  .sum-line b{color:var(--gm-text);font-weight:600}
+  #newCartonBtn{order:2;min-height:44px;margin-left:auto}
+  #newCartonBtn i{font-style:normal}
+  .milk-grid,.milk-col{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+  .milk-grid{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}
+  .milk-grid .panel{min-width:0;padding:24px}
+  .milk-grid h2{font:600 21px/1.25 var(--gm-font-display)}
+  .milk-grid .panel-head{min-height:44px;gap:8px 16px;margin-bottom:12px}
+  .hint{margin:0;font-size:14px;line-height:1.45;color:var(--gm-muted)}
+  .milk-grid .btn{min-height:44px}
+  .btn.icon{width:44px;min-width:44px;padding:0}
+
+  /* the open carton: the level is what is left */
+  .open-carton{display:grid;grid-template-columns:168px minmax(0,1fr);gap:8px 30px;align-items:center}
+  .open-carton:empty,.open-carton:empty+.log-drink>h2{margin:0}
+  .carton-pic{display:block;width:168px;height:auto;grid-row:1/3}
+  .carton-pic .skin{fill:var(--gm-sunken);stroke:var(--gm-line-strong);stroke-width:1.5}
+  .carton-pic .fold{stroke:var(--gm-line-strong);stroke-width:1.5}
+  .carton-pic .cap{fill:var(--gm-accent)}
+  .carton-pic .milk{fill:var(--gm-milk);transition:transform .7s cubic-bezier(.3,.8,.3,1)}
+  .carton-pic .tick{stroke:var(--gm-text);stroke-opacity:.38;stroke-width:1.5}
+  .carton-pic text{font:600 12px var(--gm-font);fill:var(--gm-text);fill-opacity:.75}
+  @media (prefers-reduced-motion:reduce){.carton-pic .milk{transition:none}}
+  .open-text{align-self:end}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand h3{margin:0;font:600 26px/1.1 var(--gm-font-display);overflow-wrap:anywhere}
+  img.logo{box-sizing:border-box;flex:none;width:56px;height:56px;padding:4px;border-radius:var(--gm-radius-control);object-fit:contain;background:#fff}   /* a logo on its own white tile: it reads on both themes */
+  .left{margin:16px 0 0;font:560 46px/1 var(--gm-font);font-variant-numeric:tabular-nums}
+  .left small{font-size:17px;font-weight:500;color:var(--gm-muted)}
+  .open-text .say{margin:8px 0 0;line-height:1.5}
+  .open-text .say .expired{color:var(--gm-crit);font-weight:600}
+  .acts{display:flex;flex-wrap:wrap;gap:8px}
+  .open-carton>.acts{align-self:start;margin-top:6px}
+  .open-carton>.acts .btn:not(.icon){padding:0 12px}
+
+  /* the drinks: one tap logs one */
+  .log-drink{margin-top:24px}
+  .log-drink h2{margin-bottom:12px}
+  .drink-buttons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:8px}
+  .drink-split{position:relative;display:grid;grid-template-columns:minmax(0,1fr)}
+  .drink-tile{display:grid;justify-items:start;align-content:start;gap:2px;min-height:104px;padding:14px 16px;border:1px solid transparent;border-radius:var(--gm-radius-item);background:var(--gm-accent-soft);color:var(--gm-text);font:inherit;text-align:left;cursor:pointer}
+  .drink-tile .gm-icon{width:28px;height:28px;margin-bottom:4px;color:var(--gm-accent-strong)}
+  .drink-tile b{max-width:100%;font-weight:600;overflow-wrap:anywhere}
+  .drink-tile small{font-size:14px;color:var(--gm-muted)}
+  .drink-tile:hover{border-color:var(--gm-accent)}
+  .adj{position:absolute;top:4px;right:4px;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:var(--gm-radius-control);background:none;color:var(--gm-muted);cursor:pointer}
+  .adj .gm-icon{width:18px;height:18px}
+  :is(.drink-tile,.adj,.type>summary,.used>summary):focus-visible{outline:2px solid var(--gm-accent);outline-offset:-2px}
+  .other{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+  .other input{box-sizing:border-box;width:96px;min-height:44px;padding:0 12px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-control);background:var(--gm-sunken);color:var(--gm-text);font-size:16px}
+  .note{flex:1 1 200px;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px 12px;margin:0;font-size:15px;color:var(--gm-text)}
   .note:empty{display:none}
   .note.ok{color:var(--gm-good)}.note.warn{color:var(--gm-warn)}.note.error{color:var(--gm-crit)}
-  .note .btn{min-height:28px;padding:2px 10px;font-size:13px;margin-left:8px}
-  .stock{display:flex;flex-wrap:wrap;gap:10px}  /* the small brands first, stretched to fill their rows (no empty cell beside them); a big stock takes a row of its own below */
-  .stock>.hint,.stock>.empty{flex:1 1 100%}.stock>.hint{order:2}
-  .type{flex:1 1 320px;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:6px 16px;align-items:center;padding:12px 16px;border:1px solid transparent;border-radius:var(--gm-radius-item);background:var(--gm-sunken);color:var(--gm-text)}  /* 1.5 phase 6b: the page's own surface (no dark crate scene); the bottle is drawn at icon size */
-  .type h3{margin:0;font-family:var(--gm-font-display);font-size:16px;font-weight:600;overflow-wrap:anywhere}
-  .type .sum{font-size:13px;color:var(--gm-muted)}
-  .type.many{flex-basis:100%;order:1;grid-template-columns:minmax(0,1fr) auto}  /* more than a crate: the whole row, its sum at the right */
-  .type.many .sum{text-align:right}
-  .type .sum b{color:var(--gm-text)}
-  .packs{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 12px}
-  .crate{display:grid;grid-template-columns:repeat(8,28px);gap:4px;width:auto}  /* eight slots, even when the crate is not full */
-  .pack{display:block;width:100%;height:auto;aspect-ratio:2/3}
-  .pack.empty{opacity:.4}
-  @media (max-width:560px){.type.many{grid-template-columns:minmax(0,1fr)}.type.many .sum{text-align:left}}
-  /* a stock of more than eight: the bottles stand one behind the other in a single row (the next one to use in front); the slots
-     take half a bottle each and squeeze together when there is not room */
-  .crate.stack{display:flex;width:100%;--bw:28px}
-  .crate.stack .slot{position:relative;flex:0 1 calc(var(--bw) / 2);min-width:5px;height:calc(var(--bw) * 1.5)}
-  .crate.stack .slot:last-child{flex:none;width:var(--bw)}
-  .crate.stack .pack{position:absolute;left:0;top:0;width:var(--bw);height:auto}
-  .cartons{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}
-  .carton{display:grid;gap:8px;padding:14px 16px;border:1px solid transparent;border-radius:var(--gm-radius-item);background:var(--gm-sunken);min-width:0}
-  .carton.empty{opacity:.55}
-  img.logo{height:72px;width:auto;max-width:120px;object-fit:contain;vertical-align:middle;margin-right:8px;border-radius:4px;background:#fff;padding:2px}  /* a logo on its own white tile: it reads on both themes */
-  h3:has(> img.logo){display:flex;align-items:center;gap:2px}h3 > img.logo{flex:none}   /* the picture (1.5.88: 72 px) beside the name, which wraps next to it */
+  #nextNote{margin-top:12px}
+  #nextNote:empty{display:none}
+
+  /* the shelf: one row per milk, a small carton per carton; the expired ones first */
+  .types{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;margin:0 -10px}
+  .type>summary{display:grid;grid-template-columns:56px minmax(0,1fr) auto 14px;gap:2px 14px;align-items:center;padding:12px 10px;border-radius:var(--gm-radius-item);cursor:pointer;list-style:none}
+  .type>summary::-webkit-details-marker{display:none}
+  @media (hover:hover){.type>summary:hover{background:var(--gm-sunken)}}
+  .type[open]>summary{background:var(--gm-sunken)}
+  .type>summary>:is(.pic,img.logo){grid-row:1/4;align-self:start}
+  .type .pic{display:grid;place-items:center;width:56px;height:56px;border-radius:var(--gm-radius-control);background:var(--gm-sunken);color:var(--gm-faint)}
+  .type h3{margin:0;font:600 17px/1.2 var(--gm-font-display);overflow-wrap:anywhere}
+  .type .n{font:560 22px/1.1 var(--gm-font);font-variant-numeric:tabular-nums;text-align:right}
+  .type .n small{font-size:14px;font-weight:500;color:var(--gm-muted)}
+  .type .when{grid-column:2/-1;font-size:14px;color:var(--gm-muted)}
+  .chev{width:8px;height:8px;border:solid var(--gm-muted);border-width:0 2px 2px 0;rotate:45deg;translate:0 -2px}
+  [open]>summary>.chev{rotate:225deg;translate:0 2px}
+  .marks{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:6px 4px;margin-top:8px}
+  .marks i{--full:100%;position:relative;width:15px;height:23px;border-radius:3px 3px 4px 4px;background:linear-gradient(to top,var(--gm-milk) var(--full),transparent var(--full));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gm-text) 34%,transparent)}
+  .marks i::before{content:"";position:absolute;left:4px;right:4px;top:-3px;height:3px;border-radius:2px 2px 0 0;background:var(--gm-accent)}
+  .type>.acts{margin:10px 10px 14px}
+  .type.expired{margin-bottom:8px;border-radius:var(--gm-radius-item);background:var(--gm-crit-soft)}
+  .type.expired>summary{background:none}
+  .type.expired .when b{color:var(--gm-crit)}
+  .type.expired .marks i{background:none;box-shadow:inset 0 0 0 1.5px var(--gm-crit)}
+  .type.expired .marks i::before{background:var(--gm-crit)}
+  .used>summary{display:flex;align-items:center;min-height:44px;font-size:15px;font-weight:600;cursor:pointer;list-style:none}
+  .used>summary::-webkit-details-marker{display:none}
+  .used>summary::before{content:"";width:7px;height:7px;margin:0 12px 0 3px;border:solid var(--gm-muted);border-width:0 2px 2px 0;rotate:-45deg}
+  .used[open]>summary::before{rotate:45deg}
+  .used-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:6px 0;font-size:14px}
+  .used-row b{font-weight:600;overflow-wrap:anywhere}
+  .used-row span{display:block;color:var(--gm-muted)}
+  .used-row .acts{flex-wrap:nowrap}
+
+  /* milk and cost */
+  .seg{display:inline-flex;gap:2px;padding:3px;border-radius:var(--gm-radius-control);background:var(--gm-sunken)}
+  .seg button{min-height:44px;padding:4px 14px;border:0;background:transparent;color:var(--gm-muted);font:600 14px var(--gm-font);cursor:pointer}
+  .seg button[aria-pressed="true"]{border-radius:calc(var(--gm-radius-control) - 3px);background:var(--gm-seg-thumb);color:var(--gm-seg-thumb-text);box-shadow:var(--gm-seg-shadow)}
+  .bars{position:relative;display:flex;align-items:flex-end;gap:6px;height:150px;margin-top:22px}
+  .bar{display:flex;flex:1;flex-direction:column;justify-content:flex-end;min-width:0;height:100%}
+  .bar i{display:block;border-radius:6px 6px 2px 2px;background:color-mix(in srgb,var(--gm-text) 30%,var(--gm-surface))}
+  .bar.now i{background:var(--gm-text)}
+  .bar em{margin-bottom:4px;font-size:12px;font-style:normal;font-variant-numeric:tabular-nums;text-align:center;color:var(--gm-muted)}
+  .mean{position:absolute;left:0;right:0;border-top:1.5px dashed var(--gm-accent)}
+  .names{display:flex;gap:6px;margin-top:6px}
+  .names span{flex:1;min-width:0;font-size:12px;text-align:center;white-space:nowrap;color:var(--gm-muted)}
+  .names b{color:var(--gm-text)}
+  .figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:20px 0 12px}
+  .fig{min-width:0;padding:12px 14px;border-radius:var(--gm-radius-item);background:var(--gm-sunken)}
+  .fig span{display:block;font-size:13px;color:var(--gm-muted)}
+  .fig b{font:560 22px/1.25 var(--gm-font);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .fig small{font-size:13px;font-weight:500;color:var(--gm-muted)}
+  .cur{margin:16px 0 -12px;font-size:13px;font-weight:600;color:var(--gm-muted)}
+
+  /* the drinks, day by day */
+  .day{display:flex;justify-content:space-between;gap:12px;margin:16px 0 2px;font-size:14px;font-weight:600;color:var(--gm-muted)}
+  .day:first-child{margin-top:0}
+  .day span{font-weight:500}
+  .drink{display:grid;grid-template-columns:28px minmax(0,1fr) 44px;gap:12px;align-items:center;padding:7px 0}
+  .drink>.gm-icon{width:24px;height:24px;color:var(--gm-accent-strong)}
+  .drink .what b{margin-right:8px;font-weight:600}
+  .drink .when{margin-top:2px;font-size:14px;color:var(--gm-muted);overflow-wrap:anywhere}
+  .drink .what span{display:inline-block;font-size:14px;color:var(--gm-muted)}
+  .drink a{color:inherit}
+
+  @media (max-width:1080px){
+    .open-carton{grid-template-columns:128px minmax(0,1fr);gap:8px 22px}
+    .carton-pic{width:128px}
+    .left{font-size:38px}
+    .figs{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .bar em{display:none}
+  }
+  @media (max-width:900px){
+    .milk-grid .panel{padding:18px}
+    .open-carton{grid-template-columns:96px minmax(0,1fr);gap:8px 16px}
+    .carton-pic{width:96px;grid-row:auto}
+    .open-carton>.acts{grid-column:1/-1}
+    .open-carton>.acts{gap:6px}
+    .open-carton>.acts .btn:not(.icon){flex:1 1 auto;padding:0 8px}
+    .brand h3{font-size:21px}
+    .brand img.logo{width:44px;height:44px}
+    .left{margin-top:12px;font-size:36px}
+    .left small{font-size:15px}
+    .drink-buttons{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
+    .drink-tile{min-height:100px;padding:12px 8px}
+    .drink-tile b{font-size:14px}
+    .adj{top:2px;right:0}
+  }
+  @media (max-width:760px){
+    .sum-line{order:3;flex-basis:100%;font-size:14px}
+    #newCartonBtn i{display:none}
+    .milk-grid{grid-template-columns:minmax(0,1fr)}
+    .milk-col{display:contents}
+    #shelfPanel{order:1}#drinksPanel{order:2}#usePanel{order:3}
+    .bars,.names{gap:3px}
+    .names span:nth-child(even){visibility:hidden}
+  }
+
+  /* the dialogs */
   .logo-row{display:grid;gap:8px;padding:10px 12px;border:1px solid transparent;border-radius:var(--gm-radius-item);background:var(--gm-sunken)}
-  .logo-row .now{display:flex;align-items:center;gap:10px;min-height:34px;font-size:13px;color:var(--gm-muted)}
-  .logo-row .now img.logo{height:34px;max-width:96px}
+  .logo-row .now{display:flex;align-items:center;gap:10px;min-height:44px;font-size:13px;color:var(--gm-muted)}
+  .logo-row .now img.logo{width:44px;height:44px}
   .logo-row .tools{display:flex;flex-wrap:wrap;gap:6px}
   .logo-row .tools .btn{min-height:32px;padding:3px 12px;font-size:13px}
   .logo-cands{display:flex;flex-wrap:wrap;gap:8px}
   .logo-cands button{border:1px solid var(--gm-line);border-radius:var(--gm-radius-control);background:#fff;padding:6px;cursor:pointer;height:64px;min-width:64px}
   .logo-cands button:hover,.logo-cands button:focus-visible{border-color:var(--gm-accent);outline:2px solid var(--gm-accent)}
   .logo-cands img{height:100%;width:auto;max-width:120px;object-fit:contain;display:block}
-  details.used>summary{cursor:pointer;color:var(--gm-muted);font-size:14px;padding:4px 0;margin-bottom:8px}
-  @media (pointer:coarse),(max-width:960px){details.used>summary{min-height:44px;display:flex;align-items:center}}   /* 1.5 phase 9: a fold line is a thumb target */
-  .carton h3{margin:0;font-family:var(--gm-font-display);font-size:16px;font-weight:600;overflow-wrap:anywhere}
-  .carton .meta{font-size:13px;color:var(--gm-muted);display:flex;flex-wrap:wrap;gap:2px 12px}
-  .carton .meta .expired{color:var(--gm-warn);font-weight:600}
-  .bar{height:8px;border-radius:99px;background:var(--gm-surface-2);overflow:hidden}
-  .bar i{display:block;height:100%;background:var(--gm-info);border-radius:99px}
-  .carton .left{font-size:14px}
-  .carton .left b{font-family:var(--gm-font-wide);font-size:20px;font-weight:600}
-  .carton .acts{display:flex;flex-wrap:wrap;gap:6px}
-  .carton .acts .btn{min-height:34px;padding:4px 12px;font-size:13px}
-  .state{display:inline-block;white-space:nowrap;font-size:12px;font-weight:600;padding:1px 9px;border:1px solid var(--gm-line);border-radius:99px;color:var(--gm-muted)}
-  .state.open{color:var(--gm-good);border-color:currentColor}
-  .state.expired{color:var(--gm-warn);border-color:currentColor}
-  .states{display:inline-flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}
-  .state::before{content:"";display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:currentColor;opacity:.55;vertical-align:1px}   /* a lamp: the word says it, the colour only helps */
-  .carton[data-state="open"] .bar i{background:var(--gm-good)}
-  .carton[data-state="expired"]{border-color:var(--gm-warn)}
-  .carton[data-state="empty"] h3{text-decoration:line-through;text-decoration-thickness:1px}
-  .carton[data-state="empty"] .bar i{background:var(--gm-faint)}
-  .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-  @media (max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
-  .seg{display:inline-flex;gap:2px;margin:0 0 10px;padding:3px;border-radius:var(--gm-radius-control);background:var(--gm-sunken)}
-  .seg button{min-height:36px;padding:4px 14px;border:0;background:transparent;color:var(--gm-muted);font:600 14px var(--gm-font);cursor:pointer}
-  .seg button[aria-pressed="true"]{border-radius:calc(var(--gm-radius-control) - 3px);background:var(--gm-seg-thumb);color:var(--gm-seg-thumb-text);box-shadow:var(--gm-seg-shadow)}
-  @media (pointer:coarse){.seg button{min-height:44px}}
-  .chart-title{margin:0 0 6px;font-size:13px;color:var(--gm-muted)}
-  .chart{width:100%;height:130px;display:block;overflow:visible}
-  .chart text{fill:var(--gm-faint);font-size:12px;font-family:var(--gm-font)}
-  @media (max-width:600px){.chart text{font-size:19px}}
-  .chart rect{fill:var(--gm-info)}
-  .types{display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 0 0;font-size:14px;color:var(--gm-muted)}
-  .types b{color:var(--gm-text)}
-  .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .tile{padding:10px 14px;border:1px solid transparent;border-radius:var(--gm-radius-item);background:var(--gm-sunken)}
-  .tile .k{font-size:12px;color:var(--gm-muted)}
-  .tile .v{font-family:var(--gm-font-wide);font-size:22px;font-weight:600}
-  .cur{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--gm-muted)}
-  .hint{font-size:13px;color:var(--gm-faint);line-height:1.45}
-  .drinks{display:grid;gap:0}
-  .drink{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:8px 0;border-top:1px solid var(--gm-line)}
-  .drink:first-child{border-top:0}
-  .drink .what{font-weight:600}
-  .drink .when{font-size:13px;color:var(--gm-muted)}
-  .drink .shotline{overflow-wrap:anywhere}
-  .drink .btn{min-height:32px;padding:3px 10px;font-size:13px}
   dialog.form{width:min(480px,calc(100vw - 32px));padding:0;border:1px solid var(--gm-line);border-radius:var(--gm-radius-panel);background:var(--gm-surface);color:var(--gm-text);box-shadow:var(--gm-shadow)}
   dialog.form::backdrop{background:rgba(0,0,0,.5)}
   dialog.form form{display:grid;gap:12px;padding:20px 22px 18px}
   dialog.form h2{margin:0;font-family:var(--gm-font-display);font-size:19px}
+  dialog.form .hint{font-size:13px}
+  dialog.form .note{justify-content:flex-start;font-size:14px}
   dialog.form .two-f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  dialog.form .acts{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+  dialog.form .acts{justify-content:flex-end}
   .preset-row{display:grid;grid-template-columns:minmax(0,1fr) 90px auto;gap:8px;align-items:center}
   .preset-row input{min-height:40px;border:1px solid var(--gm-line);background:var(--gm-sunken);border-radius:var(--gm-radius-control);padding:6px 10px;color:var(--gm-text);font:inherit;min-width:0}
-  @media (max-width:760px){.drink-buttons .drink-split{flex:1 1 auto}.drink-buttons .btn{flex:1 1 auto}.drink-buttons .btn.adj{flex:0 0 auto}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}

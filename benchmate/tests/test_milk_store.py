@@ -44,8 +44,8 @@ with tempfile.TemporaryDirectory() as tmp:
     assert ms.load_log(data) == []
 
     # the sealed carton that expires first is opened first
-    late = carton(data, 'Late', 1000, expires='2026-11-30')
-    soon = carton(data, 'Soon', 1000, expires='2026-11-02')
+    late = carton(data, 'Late', 1000, expires='2099-11-30')
+    soon = carton(data, 'Soon', 1000, expires='2099-11-02')
     none = carton(data, 'No date', 1000)
     r = ms.consume(data, 'cappuccino')
     assert r['rows'][0]['carton_id'] == soon['id'] and left(data, soon['id']) == 915, r
@@ -304,6 +304,31 @@ with tempfile.TemporaryDirectory() as tmp:
         raise AssertionError('used carton')
     except ValueError:
         pass
+
+with tempfile.TemporaryDirectory() as tmp:   # an expired carton is never opened by itself, and the milk in use goes on with its own brand
+    data = Path(tmp)
+    day = datetime(2026, 12, 11, 8, 0, tzinfo=UTC)
+    old = carton(data, 'Coconut', 1000, expires='2026-11-11')
+    soon = carton(data, 'Almond', 1000, expires='2027-06-27')
+    mine = [carton(data, 'Oat', 100, expires='2027-07-06') for _ in range(2)]
+    ms.open_carton(data, mine[0]['id'])
+    assert ms.overview(data, today=day.date(), tz=UTC)['next']['id'] == mine[1]['id']
+    got = ms.consume(data, 'other', 150, now=day)['rows']
+    assert [r['carton_id'] for r in got] == [mine[0]['id'], mine[1]['id']], got
+    got = ms.consume(data, 'other', 100, now=day)['rows']      # no Oat left: the one that expires first, not the expired one
+    assert [r['carton_id'] for r in got] == [mine[1]['id'], soon['id']], got
+    ms.empty_carton(data, soon['id'])
+    seen = ms.overview(data, today=day.date(), tz=UTC)
+    assert seen['next'] is None and next(c for c in seen['cartons'] if c['id'] == old['id'])['expired'], seen
+    got = ms.consume(data, 'other', 50, now=day)['rows']       # only expired milk in the house: no milk, and the carton stays sealed
+    assert [r['carton_id'] for r in got] == [None] and ms.load_carton(data, old['id'])['status'] == 'sealed', got
+    try:   # a shot asks; the expired one is offered and says so, and is opened when it is chosen
+        ms.consume(data, 'other', 50, now=day, open_new=None)
+        raise AssertionError('should ask')
+    except ms.NewCartonNeeded as ask:
+        assert [(c['id'], c['expired']) for c in ask.info['cartons']] == [(old['id'], True)], ask.info
+    got = ms.consume(data, 'other', 50, now=day, prefer=old['id'])['rows']
+    assert [r['carton_id'] for r in got] == [old['id']], got
 
 import threading  # noqa: E402  (two phones tap at the same moment: nothing is lost)
 

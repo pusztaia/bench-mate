@@ -40,7 +40,7 @@ It runs next to the machine on your home network (for example on a Raspberry Pi,
 |---|---|
 | ![Shot viewer: the list of shots beside a shot with its pressure, flow, weight and temperature curves](docs/screenshots/shots.png) | ![Diagnose: the read-only machine health check, all checks fine](docs/screenshots/diagnose.png) |
 | ![Profile generator with the flavour radar](docs/screenshots/profiles.png) | ![Coffee library](docs/screenshots/beans.png) |
-| ![Gear: grinder, baskets and puck screens, one of each in use](docs/screenshots/gear.png) | ![Milk inventory: drinks, cartons and bottles](docs/screenshots/milk.png) |
+| ![Gear: grinder, baskets and puck screens, one of each in use](docs/screenshots/gear.png) | ![Milk inventory: the open carton, the shelf and the drinks](docs/screenshots/milk.png) |
 
 ![Coffee world map: origins tinted by number of beans, your country marked](docs/screenshots/worldmap.png)
 

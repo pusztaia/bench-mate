@@ -1,7 +1,7 @@
 // @ts-check
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let state = { cartons: [], types: [], presets: [], log: [], summary: null, broken: [], logos: {} };
+let state = { cartons: [], types: [], presets: [], log: [], summary: null, broken: [], logos: {}, next: null };
 const logoOf = name => (state.logos || {})[String(name || '').trim().toLowerCase()] || '';
 const logoImg = name => { const s = logoOf(name); return s ? `<img class="logo" src="${esc(s)}" alt="">` : ''; };
 let defaultCurrency = '';
@@ -28,150 +28,146 @@ async function load() {
   if (state.log.some(r => r.shot_id && !shotRows.has(String(r.shot_id)))) { await loadShots(); renderDrinks(); }   // the shots' data arrives a moment later; the list is already there
 }
 
+const icon = (name, cls = '') => `<svg class="gm-icon${cls}" aria-hidden="true"><use href="icons/ui.svg#${name}"/></svg>`;
+const drinkIcon = p => icon(/flat/i.test(p.name) ? 'flat-white' : /cortad|macch/i.test(p.name) ? 'cortado' : 'cappuccino');
+const DAY_MS = 864e5;
+const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const litres = ml => `${(ml / 1000).toLocaleString('en-GB', { maximumFractionDigits: 1 })} l`;
+const longDay = iso => new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const daysBetween = (a, b) => Math.round((new Date(b.slice(0, 10) + 'T00:00:00').getTime() - new Date(a.slice(0, 10) + 'T00:00:00').getTime()) / DAY_MS);
+const many = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
 function render() {
-  $('drinkButtons').innerHTML = state.presets.map(p => `<span class="drink-split"><button class="btn primary" type="button" data-drink="${esc(p.id)}">${esc(p.name)}<small>${p.ml} ml</small></button><button class="btn primary adj" type="button" data-adjust="${esc(p.id)}" title="Another amount, just this once" aria-label="${esc(p.name)}: another amount, just this once"><svg class="gm-icon gm-icon-s" aria-hidden="true"><use href="icons/ui.svg#edit"/></svg></button></span>`).join('');
-  const cartons = state.cartons;
-  const live = cartons.filter(c => c.status !== 'empty'), used = cartons.filter(c => c.status === 'empty');
-  $('cartons').innerHTML = cartons.length ? groupCartons(live).map(cartonHtml).join('') + (used.length
-    ? `<details class="used" style="grid-column:1/-1"><summary>Used up (${used.length})</summary><div class="cartons">${used.map(c => cartonHtml({ ...c, ids: [c.id] })).join('')}</div></details>` : '')
-    : '<div class="empty" style="grid-column:1/-1">No cartons yet. Add the milk you have with <b>+ New carton</b>, then log each drink with one tap.</div>';
-  if (state.broken.length) $('cartons').insertAdjacentHTML('beforeend', `<p class="hint" style="grid-column:1/-1">Not readable, skipped: ${state.broken.map(esc).join(', ')}</p>`);
-  renderStock(); renderConsumption(); renderCost(); renderDrinks();
-  const fresh = !cartons.length && !(state.summary && state.summary.drink_count);   // nothing yet: one card says what to do, not four that say "nothing"
-  $('stockPanel').hidden = fresh;
-  $('usePanels').hidden = fresh;
+  const cartons = state.cartons, fresh = !cartons.length && !(state.summary && state.summary.drink_count);   // nothing yet: one card says what to do, not four that say "nothing"
+  $('drinkButtons').innerHTML = state.presets.map(p => `<span class="drink-split"><button class="drink-tile" type="button" data-drink="${esc(p.id)}">${drinkIcon(p)}<b>${esc(p.name)}</b><small>${p.ml} ml</small></button><button class="adj" type="button" data-adjust="${esc(p.id)}" title="Another amount, just this once" aria-label="${esc(p.name)}: another amount, just this once">${icon('edit')}</button></span>`).join('');
+  renderSum(); renderOpen(); renderShelf(); renderUse(); renderDrinks();
+  $('shelfPanel').hidden = fresh;
+  $('usePanel').hidden = fresh;
   $('drinksPanel').hidden = fresh;
-  $('newCartonBtn').classList.toggle('primary', !cartons.length);   // the drinks above are the page's main action once there is milk
+  $('newCartonBtn').classList.toggle('primary', !cartons.length);   // the drinks are the page's main action once there is milk
 }
 
-// a bottle in the Machine view's brass: a cap while it is sealed, a window onto the milk, filled to what is left
-let bottleN = 0;
-function pack(c) {
-  const id = `bw${++bottleN}`;
-  const empty = c.status === 'empty', sealed = c.status === 'sealed';
-  const frac = empty ? 0 : Math.max(0, Math.min(1, c.left_ml / c.volume_ml));
-  const kind = empty ? 'empty' : sealed ? 'full' : 'started';
-  const wx = 15, wy = 27, ww = 26, wh = 44, y = Math.round((wy + wh * (1 - frac)) * 10) / 10;
-  const tip = `${kind}${empty ? '' : ': ' + c.left_ml + ' of ' + c.volume_ml + ' ml'}${c.expired ? ' (expired)' : ''}`;
-  const surface = frac > 0 && frac < 1 ? `<path d="M${wx} ${y} q6.5 -2 13 0 t13 0 V${wy + wh} H${wx}Z" fill="url(#milkg)"/>` : frac >= 1 ? `<rect x="${wx}" y="${wy}" width="${ww}" height="${wh}" fill="url(#milkg)"/>` : '';
-  return `<svg class="pack ${kind}" viewBox="0 0 56 84" role="img" aria-label="${esc(tip)}"><title>${esc(tip)}</title>
-    <clipPath id="${id}"><rect x="${wx}" y="${wy}" width="${ww}" height="${wh}" rx="5"/></clipPath>
-    <rect x="21" y="9" width="14" height="10" rx="2" fill="url(#brass)"/>
-    ${sealed ? '<rect x="19" y="2" width="18" height="9" rx="3" fill="url(#brass)" stroke="#3a2a1d" stroke-width=".7"/>' : '<ellipse cx="28" cy="9.5" rx="6" ry="1.8" fill="#16100b"/>'}
-    <rect x="6" y="17" width="44" height="64" rx="8" fill="url(#brass)" stroke="#3a2a1d" stroke-width=".8"/>
-    <rect x="${wx - 1}" y="${wy - 1}" width="${ww + 2}" height="${wh + 2}" rx="6" fill="#16100b" stroke="${c.expired ? '#f2b84b' : '#e8cc7c'}" stroke-width="1.6"/>
-    <g clip-path="url(#${id})">${surface}</g>
-    ${[[11, 22], [45, 22], [11, 76], [45, 76]].map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="1.7" fill="url(#rivet)"/>`).join('')}
-  </svg>`;
+// ml a day over the last 14 days, or since the first drink when that is later; 0 = no drink in that time
+function pace() {
+  const s = state.summary, first = s ? s.days.findIndex(d => d.ml > 0) : -1;
+  if (first < 0) return 0;
+  const older = s.weeks.some(w => w.ml > 0 && w.week < s.days[0].day);
+  return s.days.reduce((a, d) => a + d.ml, 0) / (older ? 14 : 14 - first);
 }
-function renderStock() {
-  const types = state.types || [];
-  $('stockNote').textContent = '';
-  if (!types.length) { $('stock').innerHTML = '<div class="empty">No milk in the house yet. Add cartons with <b>+ New carton</b>.</div>'; return; }
-  $('stock').innerHTML = types.map(t => {
-    const live = t.cartons.filter(c => c.status !== 'empty');
-    const sum = `<b>${t.full}</b> full · <b>${t.started}</b> started${t.empty ? ` · ${t.empty} empty` : ''} · ${t.left_ml} ml left`;
-    return `<article class="type${(live.length ? live : t.cartons).length > 8 ? ' many' : ''}"><h3>${logoImg(t.name)}${esc(t.name)}</h3><div class="sum">${sum}</div><div class="packs">${crates((live.length ? live : t.cartons).map(pack))}</div></article>`;
-  }).join('') + '<p class="hint">A bottle with a cap is sealed (full); an open one is filled to what is left; a faint empty one is used up.</p>';
+function renderSum() {
+  const good = state.cartons.filter(c => c.status !== 'empty' && !c.expired), ml = good.reduce((a, c) => a + c.left_ml, 0), a = pace(), days = a ? Math.floor(ml / a) : 0;
+  $('sumLine').innerHTML = !good.length ? (state.cartons.length ? 'No milk left to use.' : '')
+    : `<b>${litres(ml)}</b> of milk${a ? `, about <b>${days}</b> ${days === 1 ? 'day' : 'days'} at your pace of ${Math.round(a)} ml a day.` : ` in ${many(good.length, 'carton')}.`}`;
 }
 
-// the bottles stand in crates of 8, like a shelf: a full crate is a row of eight; more than eight stand one behind the other in one row
-function crates(bottles) {
-  if (bottles.length > 8) return `<div class="crate stack">${bottles.map((b, i) => `<span class="slot" style="z-index:${bottles.length - i}">${b}</span>`).join('')}</div>`;
-  const out = [];
-  for (let i = 0; i < bottles.length; i += 8) out.push(`<div class="crate">${bottles.slice(i, i + 8).join('')}</div>`);
-  return out.join('');
+// -- the open carton ------------------------------------------------------------------------------------------------
+const PIC_TOP = 74, PIC_H = 176;   // the carton's window in cartonPic, in its own units
+const milkDown = c => PIC_H * (1 - Math.max(0, Math.min(1, c.left_ml / c.volume_ml)));
+function cartonPic(c) {
+  const half = Math.round(c.volume_ml / 2);
+  const ticks = [.75, .5, .25].map(f => { const y = PIC_TOP + PIC_H * (1 - f); return `<path class="tick" d="M20 ${y}h${f === .5 ? 18 : 11}"/>${f === .5 ? `<text x="43" y="${y + 4}">${half}</text>` : ''}`; }).join('');
+  return `<svg class="carton-pic" viewBox="0 0 168 262" role="img" aria-label="Milk left"><rect class="cap" x="66" y="2" width="36" height="16" rx="5"/><path class="skin" d="M38 18h92l24 40v184a14 14 0 0 1-14 14H28a14 14 0 0 1-14-14V58z"/>
+    <clipPath id="cartonIn"><path d="M20 64h128v176a10 10 0 0 1-10 10H30a10 10 0 0 1-10-10z"/></clipPath><g clip-path="url(#cartonIn)"><rect class="milk" x="20" y="${PIC_TOP}" width="128" height="${PIC_H + 4}"/></g>${ticks}<path class="fold" d="M14 58h140"/></svg>`;
+}
+const openOne = () => state.cartons.find(c => c.status === 'open');
+function renderOpen() {
+  const c = openOne(), box = $('openCarton'), next = state.next;
+  $('nextNote').textContent = next ? `${c ? 'When it runs out' : 'With the next drink'}, ${c && next.name === c.name ? 'the next ' : ''}${next.name} is opened${next.expires_on ? ` (best before ${longDay(next.expires_on)})` : ''}.`
+    : c ? 'No other carton that is still good.' : state.cartons.some(x => x.status !== 'empty') ? 'Only expired milk is left: a drink is logged without a carton until you open one or add milk.'
+      : state.cartons.length ? 'No milk left: a drink is logged without a carton.' : 'No cartons yet. Add the milk you have with New carton, then log each drink with one tap.';
+  if (!c) { box.innerHTML = ''; box.dataset.id = ''; return; }
+  const usual = [...(state.summary?.drinks || [])].map(d => state.presets.find(p => p.name === d.name)).find(Boolean) || state.presets[0];
+  const n = usual ? Math.floor(c.left_ml / usual.ml) : 0;
+  // how long the finished cartons lasted, so "opened 3 days ago" says something; three are the least to tell
+  const spans = state.cartons.filter(x => x.status === 'empty' && x.opened_at && x.emptied_at).slice(0, 12).map(x => Math.max(1, daysBetween(x.opened_at, x.emptied_at))), lo = Math.min(...spans), hi = Math.max(...spans);
+  const ago = c.opened_at ? Math.max(0, daysBetween(c.opened_at, dayKey(new Date()))) : null;
+  const text = `<div class="brand">${logoImg(c.name)}<h3>${esc(c.name)}</h3></div><p class="left">${c.left_ml} <small>of ${c.volume_ml} ml</small></p><p class="say">${c.expired ? `<span class="expired">Expired ${dayLabel(c.expires_on)}.</span> ` : ''}${usual ? (n ? `Enough for <b>${n}</b> × ${esc(usual.name)}. ` : `Not enough for one ${esc(usual.name)}. `) : ''}${ago == null ? '' : `Opened ${ago ? `${dayLabel(c.opened_at)}, ${many(ago, 'day')} ago` : 'today'}${spans.length >= 3 ? `; your cartons last ${lo === hi ? many(lo, 'day') : `${lo} to ${hi} days`}` : ''}.`}</p>`;
+  if (box.dataset.id !== c.id) { box.dataset.id = c.id; box.innerHTML = `${cartonPic(c)}<div class="open-text"></div><div class="acts"></div>`; }   // the same carton keeps its picture, so the level moves
+  box.querySelector('.open-text').innerHTML = text;
+  box.querySelector('.acts').innerHTML = actsHtml(c, 1);
+  /** @type {SVGElement} */ (box.querySelector('.milk')).style.transform = `translateY(${milkDown(c)}px)`;
 }
 
-// identical sealed cartons (same name, size, price, best-before) share one card; open ones stay single (each has its own rest)
+// -- the shelf ------------------------------------------------------------------------------------------------------
+// identical sealed cartons (same name, size, price, best-before) share one row; open ones stay single (each has its own rest)
 function groupCartons(list) {
   const out = [], seen = new Map();
   for (const c of list) {
     if (c.status !== 'sealed') { out.push({ ...c, ids: [c.id] }); continue; }
     const key = [c.name, c.volume_ml, c.price, c.currency, c.expires_on].join('|');
-    if (seen.has(key)) { const g = seen.get(key); g.ids.push(c.id); g.left_ml += c.left_ml; } else { const g = { ...c, ids: [c.id] }; seen.set(key, g); out.push(g); }
+    if (seen.has(key)) seen.get(key).ids.push(c.id); else { const g = { ...c, ids: [c.id] }; seen.set(key, g); out.push(g); }
   }
   return out;
 }
-
-function cartonHtml(c) {
-  const pct = c.volume_ml ? Math.max(0, Math.min(100, c.left_ml / c.volume_ml * 100)) : 0;
-  // 1.5 phase 6b: four states that differ in form and in word: Sealed (a full bar, neutral), Open (what is left, a green lamp), Empty (greyed, the name struck through), Expired (a warning lamp, the date)
-  const state = c.status === 'empty' ? 'empty' : c.expired ? 'expired' : c.status === 'open' ? 'open' : 'sealed';
-  const status = c.status === 'empty' ? '<span class="state">Empty</span>' : c.status === 'open' ? '<span class="state open">Open</span>' : `<span class="state">Sealed${c.ids.length > 1 ? ` × ${c.ids.length}` : ''}</span>`;
-  const expiredTag = c.expired && c.status !== 'empty' ? '<span class="state expired">Expired</span>' : '';
-  const expiry = c.expires_on ? `<span class="${c.expired ? 'expired' : ''}">${c.expired ? 'Expired ' : 'Best before '}${dayLabel(c.expires_on)}</span>` : '';
-  const price = c.price != null ? `<span>${money(c.price, c.currency || defaultCurrency)} / carton</span>` : '';
-  return `<article class="carton ${c.status === 'empty' ? 'empty' : ''}" data-state="${state}" data-id="${esc(c.id)}" data-ids="${esc(c.ids.join(','))}">
-    <div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><h3>${logoImg(c.name)}${esc(c.name)}</h3><span class="states">${expiredTag}${status}</span></div>
-    <div class="left">${c.ids.length > 1 ? `<b>${c.ids.length}</b> × ${c.volume_ml} ml` : `<b>${c.left_ml}</b> of ${c.volume_ml} ml`}</div>
-    <div class="bar" role="meter" aria-label="Milk left" aria-valuemin="0" aria-valuemax="${c.volume_ml}" aria-valuenow="${c.left_ml}"><i style="width:${pct}%"></i></div>
-    <div class="meta">${expiry}${price}</div>
-    <div class="acts">${c.status === 'sealed' ? '<button class="btn" type="button" data-act="open">Open</button>' : ''}${c.status === 'open' && c.ids.length === 1 ? '<button class="btn" type="button" data-act="left">Set amount</button>' : ''}${c.status === 'open' && !c.used_ml && !c.adjust_ml ? '<button class="btn" type="button" data-act="seal">Seal again</button>' : ''}${c.status !== 'empty' ? '<button class="btn" type="button" data-act="empty">Out of milk</button>' : ''}<button class="btn" type="button" data-act="edit">Edit</button><button class="btn" type="button" data-act="delete">Delete${c.ids.length > 1 ? ' one' : ''}</button>${c.ids.length > 1 ? '<button class="btn" type="button" data-act="delete-all">Delete all</button>' : ''}</div>
-  </article>`;
+const actBtn = (act, label, plain = '') => `<button class="btn" type="button" data-act="${act}"${plain}>${label}</button>`;
+const iconBtn = (act, name, label) => `<button class="btn icon" type="button" data-act="${act}" aria-label="${label}" title="${label}">${icon(name)}</button>`;
+function actsHtml(c, n) {
+  const one = n > 1 ? ' one' : '';
+  if (c.status === 'open') return `${actBtn('left', 'Set amount', ' data-noicon')}${!c.used_ml && !c.adjust_ml ? actBtn('seal', 'Seal again') : ''}${actBtn('empty', 'Out of milk', ' data-noicon')}${iconBtn('edit', 'edit', 'Edit carton')}${iconBtn('delete', 'trash', 'Delete carton')}`;
+  return `${c.expired ? actBtn('discard', n > 1 ? 'Throw them out' : 'Throw it out') : ''}${actBtn('open', `Open${one}`)}${c.expired ? '' : actBtn('empty', 'Out of milk')}${actBtn('edit', 'Edit')}${actBtn('delete', `Delete${one}`)}${n > 1 ? actBtn('delete-all', 'Delete all') : ''}`;
+}
+function rowHtml(c, wasOpen) {
+  const n = c.ids.length, key = [c.name, c.volume_ml, c.price, c.currency, c.expires_on, c.status].join('|');
+  const when = [c.expired ? `<b>Expired ${dayLabel(c.expires_on)}</b>` : c.expires_on ? `Best before ${longDay(c.expires_on)}` : '', c.price != null ? `${money(c.price, c.currency || defaultCurrency)}${n > 1 ? ' each' : ''}` : '', c.status === 'open' ? 'also open' : ''].filter(Boolean).join(', ');
+  const full = Math.round(c.left_ml / c.volume_ml * 100);
+  return `<details class="type${c.expired ? ' expired' : ''}" data-key="${esc(key)}" data-id="${esc(c.id)}" data-ids="${esc(c.ids.join(','))}"${wasOpen.has(key) ? ' open' : ''}><summary>${logoImg(c.name) || `<span class="pic">${icon('milk')}</span>`}<h3>${esc(c.name)}</h3><span class="n">${c.status === 'open' ? `${c.left_ml} <small>ml</small>` : `${n} <small>× ${litres(c.volume_ml)}</small>`}</span><span class="chev" aria-hidden="true"></span><span class="when">${when || 'Sealed'}</span><span class="marks" aria-hidden="true">${`<i${c.status === 'open' ? ` style="--full:${full}%"` : ''}></i>`.repeat(Math.min(n, 48))}</span></summary><div class="acts">${actsHtml(c, n)}</div></details>`;
+}
+function renderShelf() {
+  const main = openOne(), used = state.cartons.filter(c => c.status === 'empty'), live = state.cartons.filter(c => c.status !== 'empty' && c !== main);
+  const wasOpen = new Set([...$('cartons').querySelectorAll('.type[open]')].map(d => d.dataset.key)), usedOpen = !!$('cartons').querySelector('.used[open]');
+  const rows = groupCartons(live).sort((a, b) => Number(b.expired) - Number(a.expired));   // the server's order: open first, then by best-before
+  const good = live.filter(c => c.status === 'sealed' && !c.expired), worth = new Map();
+  for (const c of good) if (c.price != null) { const cur = c.currency || defaultCurrency; worth.set(cur, (worth.get(cur) || 0) + c.price); }
+  $('shelfSum').textContent = good.length ? `${good.length} sealed${worth.size ? `, worth ${[...worth].map(([cur, v]) => money(v, cur)).join(' + ')}` : ''}` : '';
+  $('cartons').innerHTML = (rows.length ? `<div class="types">${rows.map(c => rowHtml(c, wasOpen)).join('')}</div>` : '<p class="hint">Nothing sealed on the shelf. <b>New carton</b> adds milk.</p>')
+    + (used.length ? `<details class="used"${usedOpen ? ' open' : ''}><summary>Used up (${used.length})</summary>${used.map(c => `<div class="used-row" data-id="${esc(c.id)}"><div><b>${esc(c.name)}</b><span>${c.opened_at ? `${dayLabel(c.opened_at)} to ` : ''}${c.emptied_at ? dayLabel(c.emptied_at.slice(0, 10)) : ''}, ${c.used_ml} ml${c.price == null ? ', no price' : ''}</span></div><div class="acts">${iconBtn('edit', 'edit', 'Edit carton')}${iconBtn('delete', 'trash', 'Delete carton')}</div></div>`).join('')}</details>` : '')
+    + (state.broken.length ? `<p class="hint">Not readable, skipped: ${state.broken.map(esc).join(', ')}</p>` : '');
 }
 
-function bars(items, key, label, w = 560, h = 130) {
-  const max = Math.max(1, ...items.map(i => i.ml));
-  const bw = w / items.length;
-  const parts = items.map((it, i) => {
-    const bh = Math.round(it.ml / max * (h - 22));
-    return `<g><title>${esc(label(it))}: ${it.ml} ml</title><rect x="${(i * bw + bw * 0.15).toFixed(1)}" y="${h - 14 - bh}" width="${(bw * 0.7).toFixed(1)}" height="${Math.max(bh, it.ml ? 1 : 0)}" rx="2"/></g>`;
-  }).join('');
-  return `<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(key)}: ${items.map(i => i.ml).join(', ')} ml">${parts}<text x="0" y="${h}">${esc(label(items[0]))}</text><text x="${w}" y="${h}" text-anchor="end">${esc(label(items[items.length - 1]))}</text><text x="0" y="9">max ${max} ml</text></svg>`;
-}
-
-// 1.5 phase 6b: one chart with a day / week switch (the choice is kept in this browser); with fewer than two bars there is nothing to compare, so a line says so instead of a tall empty chart
+// -- milk and cost --------------------------------------------------------------------------------------------------
+// one chart with a day / week switch (the choice is kept in this browser); with fewer than two bars there is nothing to compare, so a line says so
 let consRange = (() => { try { return localStorage.getItem('gm-milk-range') === 'weeks' ? 'weeks' : 'days'; } catch { return 'days'; } })();
-function renderConsumption() {
-  const s = state.summary;
-  if (!s || !s.drink_count) { $('consumption').innerHTML = '<div class="empty">Nothing logged yet.</div>'; return; }
-  const types = s.drinks.map(d => `<span><b>${d.count}</b> ${esc(d.name)}</span>`).join('');
-  const weeks = consRange === 'weeks', items = weeks ? s.weeks : s.days, filled = items.filter(i => i.ml > 0).length;
-  const chart = filled < 2 ? `<p class="hint">${filled ? `One ${weeks ? 'week' : 'day'} so far: ${Math.round(items.find(i => i.ml > 0).ml)} ml.` : 'Nothing in this period.'} The chart appears with the second.</p>`
-    : bars(items, weeks ? 'Milk a week' : 'Milk a day', weeks ? d => 'week of ' + dayLabel(d.week) : d => dayLabel(d.day));
-  $('consumption').innerHTML = `<div class="seg" role="group" aria-label="Period"><button type="button" data-range="days" aria-pressed="${!weeks}">14 days</button><button type="button" data-range="weeks" aria-pressed="${weeks}">12 weeks</button></div>
-    <p class="chart-title">${weeks ? 'Milk a week, last 12 weeks' : 'Milk a day, last 14 days'}</p>${chart}
-    <div class="types">${types}<span>${s.drink_count} ${s.drink_count === 1 ? 'drink' : 'drinks'} in all</span></div>`;
+function renderUse() {
+  const s = state.summary, weeks = consRange === 'weeks';
+  $('rangeSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.range === 'weeks') === weeks)));
+  if (!s || !s.drink_count) { $('consumption').innerHTML = '<p class="hint">Nothing logged yet.</p>'; $('cost').innerHTML = ''; return; }
+  const all = weeks ? s.weeks.map(w => ({ day: w.week, ml: w.ml })) : s.days, items = weeks ? all.slice(Math.max(0, all.findIndex(i => i.ml > 0))) : all;   // the weeks before the first drink are left out
+  const filled = items.filter(i => i.ml > 0), max = Math.max(1, ...items.map(i => i.ml)), mean = pace(), name = i => `${weeks ? 'week of ' : ''}${dayLabel(i.day)}`;
+  $('consumption').innerHTML = filled.length < 2 ? `<p class="hint">${filled.length ? `One ${weeks ? 'week' : 'day'} so far: ${filled[0].ml} ml.` : 'Nothing in this period.'} The chart appears with the second.</p>`
+    : `<p class="hint">${weeks ? 'Milk a week, in ml. The last bar is this week, not over yet.' : `Milk a day, in ml. The dashed line is your average, ${Math.round(mean)} ml.`}</p>
+    <div class="bars" role="img" aria-label="${weeks ? 'Milk a week' : 'Milk a day'}: ${items.map(i => `${name(i)} ${i.ml} ml`).join(', ')}">${items.map((i, k) => `<div class="bar${k === items.length - 1 ? ' now' : ''}" title="${name(i)}: ${i.ml} ml"><em>${i.ml || ''}</em><i style="height:${(i.ml / max * 84).toFixed(1)}%"></i></div>`).join('')}${weeks ? '' : `<span class="mean" style="bottom:${(mean / max * 84).toFixed(1)}%"></span>`}</div>
+    <div class="names" aria-hidden="true">${items.map((i, k) => { const t = weeks ? dayLabel(i.day) : String(Number(i.day.slice(8))); return `<span>${k === items.length - 1 ? `<b>${t}</b>` : t}</span>`; }).join('')}</div>`;
+  const fig = (k, v, cur) => `<div class="fig"><span>${k}</span><b>${money(Math.abs(v) >= 100 ? Math.round(v) : v, '')} <small>${esc(cur)}</small></b></div>`;
+  const cost = s.cost.map(c => { const cur = c.currency || defaultCurrency; return `${s.cost.length > 1 ? `<p class="cur">${esc(cur || 'No currency')}</p>` : ''}<div class="figs">${fig('This week', c.week, cur)}${fig('This month', c.month, cur)}${fig('Per drink', c.per_drink, cur)}${fig('In all', c.total, cur)}</div>`; }).join('');
+  $('cost').innerHTML = (cost || '<p class="hint">No carton has a price yet. Add one with <b>Edit</b>.</p>') + `<p class="hint">${s.drinks.map(d => `${d.count} × ${esc(d.name)}`).join(', ')}: ${many(s.drink_count, 'drink')} in all.${s.unpriced_drinks ? ` ${s.unpriced_drinks} of them took milk from no carton, or from one without a price: that milk is not in the cost.` : ''}</p>`;
 }
-document.addEventListener('click', e => {
-  const b = e.target.closest('#consumption [data-range]');
+$('rangeSeg').addEventListener('click', e => {
+  const b = /** @type {HTMLElement} */ (e.target).closest('button');
   if (!b) return;
   consRange = b.dataset.range === 'weeks' ? 'weeks' : 'days';
   try { localStorage.setItem('gm-milk-range', consRange); } catch { /* not kept */ }
-  renderConsumption();
-  $('consumption').querySelector(`[data-range="${consRange}"]`)?.focus();
+  renderUse();
 });
 
-function renderCost() {
-  const s = state.summary;
-  if (!s || !s.drink_count) { $('cost').innerHTML = '<div class="empty">Nothing logged yet.</div>'; return; }
-  const priced = s.cost.map(c => `<div>${s.cost.length > 1 ? `<p class="cur">${esc(c.currency || 'No currency')}</p>` : ''}<div class="tiles">
-      <div class="tile"><div class="k">This week</div><div class="v">${money(c.week, c.currency || defaultCurrency)}</div></div>
-      <div class="tile"><div class="k">This month</div><div class="v">${money(c.month, c.currency || defaultCurrency)}</div></div>
-      <div class="tile"><div class="k">Per drink</div><div class="v">${money(c.per_drink, c.currency || defaultCurrency)}</div></div>
-      <div class="tile"><div class="k">In all</div><div class="v">${money(c.total, c.currency || defaultCurrency)}</div></div></div></div>`).join('');
-  const note = s.unpriced_drinks ? `<p class="hint">${s.unpriced_drinks} ${s.unpriced_drinks === 1 ? 'drink was' : 'drinks were'} made from a carton without a price: not counted in the cost. Add the price to a carton with <b>Edit</b>.</p>` : '';
-  $('cost').innerHTML = (priced || '<div class="empty">No carton has a price yet. Add one with <b>Edit</b>.</div>') + note;
-}
-
+// -- the drinks, day by day: five days in view, the older ones (up to 60 drinks) under one fold --------------------
 function renderDrinks() {
-  const byId = new Map(state.cartons.map(c => [c.id, c]));
-  const groups = [];
-  for (const r of state.log) { const g = groups.find(x => x.id === r.drink_id); if (g) g.rows.push(r); else groups.push({ id: r.drink_id, name: r.name, at: r.at, rows: [r] }); }
+  const byId = new Map(state.cartons.map(c => [c.id, c])), groups = new Map();
+  for (const r of state.log) { const g = groups.get(r.drink_id); if (g) g.rows.push(r); else groups.set(r.drink_id, { id: r.drink_id, name: r.name, at: new Date(r.at), rows: [r] }); }
+  const total = g => g.rows.reduce((a, r) => a + r.ml, 0);
   const drinkHtml = g => {
-    const ml = g.rows.reduce((a, r) => a + r.ml, 0);
-    const sid = g.rows[0].shot_id, shot = sid ? shotRows.get(String(sid)) : null, n = shot?.notes || {};
+    const sid = g.rows[0].shot_id, shot = sid ? shotRows.get(String(sid)) : null, n = shot?.notes || {}, no = globalThis.gmShotNo?.(sid) ?? sid;
     // the shot's data from its rating: the coffee, the stars, the recipe (dose -> yield) and the grind; the number alone when the shot is not known here
-    const recipe = n.doseIn && n.doseOut ? `${n.doseIn} g → ${n.doseOut} g` : n.doseOut ? `${n.doseOut} g` : n.doseIn ? `${n.doseIn} g` : '';
-    const shotLine = !sid ? '' : `<div class="when shotline">Shot #${esc((globalThis.gmShotNo?.(sid) ?? sid))}${[n.beanType, shot?.rating ? `★ ${shot.rating}` : '', recipe, n.grindSetting ? `grind ${n.grindSetting}` : ''].filter(Boolean).map(x => ` · ${esc(x)}`).join('')}</div>`;
-    const from = g.rows.map(r => (byId.get(r.carton_id) || {}).name || (r.carton_id ? 'deleted carton' : 'no carton')).join(' + ');
-    const when = new Date(g.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-    return `<div class="drink"><div><div class="what">${(g.rows[0].servings || 1) > 1 ? `${g.rows[0].servings} × ` : ''}${esc(g.name)} · ${Math.round(ml)} ml</div><div class="when">${when} · ${esc(from)}</div>${shotLine}</div><button class="btn" type="button" data-undo="${esc(g.id)}">Undo</button></div>`;
+    const recipe = n.doseIn && n.doseOut ? `${n.doseIn}\u00a0g → ${n.doseOut}\u00a0g` : n.doseOut ? `${n.doseOut} g` : n.doseIn ? `${n.doseIn} g` : '';
+    const facts = [g.at.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }), n.beanType, shot?.rating ? `★\u00a0${shot.rating}` : '', recipe, n.grindSetting ? `grind\u00a0${n.grindSetting}` : ''].filter(Boolean).map(esc).join(', ');
+    const from = g.rows.map(r => (byId.get(r.carton_id) || {}).name || (r.carton_id ? 'deleted carton' : 'no carton')).join(' + '), servings = g.rows[0].servings || 1;
+    return `<div class="drink">${drinkIcon(g)}<div><div class="what"><b>${servings > 1 ? `${servings} × ` : ''}${esc(g.name)}, ${Math.round(total(g))} ml</b><span>${esc(from)}</span></div><div class="when${sid ? ' shotline' : ''}">${facts}${sid ? `, ${shot?.file ? `<a href="shot-viewer.html?shot=${encodeURIComponent(shot.file)}">shot\u00a0#${esc(no)}</a>` : `shot #${esc(no)}`}` : ''}</div></div><button class="btn icon" type="button" data-undo="${esc(g.id)}" aria-label="Undo ${esc(g.name)}" title="Undo">${icon('undo')}</button></div>`;
   };
-  // 1.5 phase 6b: the latest ten drinks are in view, the older ones (up to 60) wait under one fold, so the page is not a mile of rows
-  const shown = groups.slice(0, 60), first = shown.slice(0, 10), more = shown.slice(10);
-  $('drinks').innerHTML = groups.length ? first.map(drinkHtml).join('') + (more.length ? `<details class="used drinks-more"><summary>Older drinks (${more.length})</summary>${more.map(drinkHtml).join('')}</details>` : '') : '<div class="empty">No drinks logged yet.</div>';
+  const days = new Map();
+  for (const g of [...groups.values()].slice(0, 60)) { const k = dayKey(g.at); if (days.has(k)) days.get(k).push(g); else days.set(k, [g]); }
+  const today = dayKey(new Date());
+  const dayHtml = ([k, list]) => `<div class="day">${k === today ? 'Today' : new Date(k + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' })}<span>${Math.round(list.reduce((a, g) => a + total(g), 0))} ml</span></div>${list.map(drinkHtml).join('')}`;
+  const all = [...days], more = all.slice(5), wasOpen = !!$('drinks').querySelector('.drinks-more[open]');
+  $('drinks').innerHTML = all.length ? all.slice(0, 5).map(dayHtml).join('') + (more.length ? `<details class="used drinks-more"${wasOpen ? ' open' : ''}><summary>Earlier drinks (${more.reduce((a, d) => a + d[1].length, 0)})</summary>${more.map(dayHtml).join('')}</details>` : '') : '<p class="hint">No drinks logged yet.</p>';
 }
 
 // -- logging ------------------------------------------------------------------------------------------------------
@@ -200,23 +196,22 @@ document.addEventListener('click', e => {
   else if (t.dataset.adjust) openAdjust(t.dataset.adjust);
   else if (t.dataset.undo) undo(t.dataset.undo);
 });
-// a drink with another amount, this one time (the drink's own amount is set in Edit drinks)
+// a drink with another amount, this one time (the drink's own amount is set in Edit drinks): its pencil fills the amount field and names the button
 let adjustFor = null;
 function openAdjust(id) {
   const p = state.presets.find(x => x.id === id);
   if (!p) return;
-  adjustFor = p; $('adjName').textContent = p.name; $('adjMl').value = p.ml; $('adjust').hidden = false; $('adjMl').focus(); $('adjMl').select();
+  adjustFor = p; $('otherMl').value = p.ml; $('otherBtn').textContent = `Log ${p.name}`; $('adjCancel').hidden = false; $('otherMl').focus(); $('otherMl').select();
 }
-function closeAdjust() { adjustFor = null; $('adjust').hidden = true; }
-function logAdjusted() {
-  const ml = Number($('adjMl').value);
-  if (!adjustFor || !(ml >= 1 && ml <= 1000)) { say('Type the milk in ml (1-1000).', 'warn'); return; }
-  logDrink(adjustFor.id, ml); closeAdjust();
+function closeAdjust() { adjustFor = null; $('otherMl').value = ''; $('otherBtn').textContent = 'Log other'; $('adjCancel').hidden = true; }
+function logOther() {
+  const ml = Number($('otherMl').value);
+  if (!(ml >= 1 && ml <= 1000)) { say('Type the milk in ml (1-1000).', 'warn'); return; }
+  logDrink(adjustFor ? adjustFor.id : 'other', ml); closeAdjust();
 }
-$('adjLog').addEventListener('click', logAdjusted);
+$('otherBtn').addEventListener('click', logOther);
 $('adjCancel').addEventListener('click', closeAdjust);
-$('adjMl').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); logAdjusted(); } else if (e.key === 'Escape') closeAdjust(); });
-$('otherBtn').addEventListener('click', () => { const ml = Number($('otherMl').value); if (!ml) { say('Type the milk in ml first.', 'warn'); return; } logDrink('other', ml); $('otherMl').value = ''; });
+$('otherMl').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); logOther(); } else if (e.key === 'Escape') closeAdjust(); });
 
 // -- cartons ----------------------------------------------------------------------------------------------------------
 let editingId = '';
@@ -291,9 +286,9 @@ $('cartonForm').addEventListener('submit', async e => {
     $('cartonDialog').close(); await load();
   } catch (err) { $('cartonError').textContent = err.message + (editingIds.length > 1 ? ' Some of the cartons may be saved already.' : ''); await load().catch(() => {}); }
 });
-$('cartons').addEventListener('click', async e => {
+$('main').addEventListener('click', async e => {   // the open carton, a row of the shelf, a used-up carton
   const b = e.target.closest('button[data-act]'); if (!b) return;
-  const card = b.closest('.carton'); const c = state.cartons.find(x => x.id === card.dataset.id); if (!c) return;
+  const card = b.closest('[data-id]'); const c = state.cartons.find(x => x.id === card.dataset.id); if (!c) return;
   try {
     const ids = (card.dataset.ids || c.id).split(',');
     if (b.dataset.act === 'edit') return openCarton(c, ids);
@@ -312,6 +307,10 @@ $('cartons').addEventListener('click', async e => {
     if (b.dataset.act === 'empty') {
       if (!await gmConfirm({ title: 'Out of milk?', body: `Mark "${c.name}" as empty. The ${c.left_ml} ml left is not counted as used.`, confirm: 'Out of milk' })) return;
       await api('/api/milk/cartons/empty', { id: c.id });
+    }
+    if (b.dataset.act === 'discard') {
+      if (!await gmConfirm({ title: ids.length > 1 ? `Throw out ${ids.length} cartons?` : 'Throw it out?', body: `The expired "${c.name}" ${ids.length > 1 ? 'cartons are' : 'carton is'} marked as empty. The milk is not counted as used.`, confirm: ids.length > 1 ? 'Throw them out' : 'Throw it out' })) return;
+      for (const id of ids) await api('/api/milk/cartons/empty', { id });
     }
     if (b.dataset.act === 'delete-all') {
       if (!await gmConfirm({ title: `Delete ${ids.length} cartons?`, body: `All ${ids.length} "${c.name}" cartons are removed. This cannot be undone.`, confirm: 'Delete all', danger: true })) return;

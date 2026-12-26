@@ -19,11 +19,6 @@
 <link rel="stylesheet" href="milk.css">
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-  <linearGradient id="brass" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#6f4f17"/><stop offset=".06" stop-color="#c79a3c"/><stop offset=".2" stop-color="#f4e19a"/><stop offset=".32" stop-color="#d4aa48"/><stop offset=".5" stop-color="#97711f"/><stop offset=".62" stop-color="#e2be66"/><stop offset=".78" stop-color="#f6e5a6"/><stop offset=".9" stop-color="#b88a30"/><stop offset="1" stop-color="#62440f"/></linearGradient>
-  <linearGradient id="milkg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#d9cfb8"/><stop offset=".35" stop-color="#fbf5e6"/><stop offset="1" stop-color="#d4c9ae"/></linearGradient>
-  <radialGradient id="rivet" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#f6d4a0"/><stop offset="1" stop-color="#7a4a22"/></radialGradient>
-</defs></svg>
 <header class="gm-bar" data-area="inventory"></header>
 <script src="ui/shell-bar.js"></script>
 <script src="shot-offsets.js"></script>
@@ -34,41 +29,42 @@
     <h1 class="gm-page-title">Milk</h1>
     <nav class="gm-subnav" aria-label="Inventory" data-subnav="inventory" data-current="milk"></nav>
   </div>
+  <p class="sum-line" id="sumLine"></p>
+  <button class="btn" id="newCartonBtn" type="button" aria-label="New carton"><span>New<i> carton</i></span></button>
+  </div>
 
-  <section class="panel gm-first" aria-label="Log a drink">
-    <div class="log-row">
-      <span class="log-label">Log a drink</span>
+  <div class="milk-grid">
+  <div class="milk-col">
+  <section class="panel" aria-label="Open carton and drinks">
+    <div class="open-carton" id="openCarton"></div>
+    <div class="log-drink">
+      <h2>Log a drink</h2>
       <div class="drink-buttons" id="drinkButtons"></div>
-      <div class="other"><input id="otherMl" type="number" min="1" max="1000" step="1" inputmode="numeric" placeholder="ml" aria-label="Milk in ml"><button class="btn" id="otherBtn" type="button">Other</button></div>
+      <div class="other"><input id="otherMl" type="number" min="1" max="1000" step="1" inputmode="numeric" placeholder="ml" aria-label="Milk in ml"><button class="btn" id="otherBtn" type="button">Log other</button><button class="btn" id="adjCancel" type="button" hidden>Cancel</button>
+        <p class="note" id="logNote" role="status"></p></div>
+      <p class="hint" id="nextNote"></p>
     </div>
-    <div class="adjust" id="adjust" hidden>
-      <span>Just this once: <b id="adjName"></b></span>
-      <input id="adjMl" type="number" min="1" max="1000" step="1" inputmode="numeric" aria-label="Milk in ml"> <span>ml</span>
-      <button class="btn primary" id="adjLog" type="button">Log</button><button class="btn" id="adjCancel" type="button">Cancel</button>
-    </div>
-    <p class="note" id="logNote" role="status"></p>
+  </section>
+
+  <section class="panel" id="usePanel" aria-label="Milk and cost">
+    <div class="panel-head"><h2>Milk and cost</h2><div class="seg" id="rangeSeg" role="group" aria-label="Period"><button type="button" data-range="days" aria-pressed="true">14 days</button><button type="button" data-range="weeks" aria-pressed="false">12 weeks</button></div></div>
+    <div id="consumption"></div>
+    <div id="cost"></div>
   </section>
   </div>
 
-  <section class="panel" id="stockPanel" aria-label="Stock">
-    <div class="panel-head"><h2>Stock</h2><span class="hint" id="stockNote"></span></div>
-    <div class="stock" id="stock"></div>
+  <div class="milk-col">
+  <section class="panel" id="shelfPanel" aria-label="On the shelf">
+    <div class="panel-head"><h2>On the shelf</h2><span class="hint" id="shelfSum"></span></div>
+    <div id="cartons"></div>
   </section>
-
-  <section class="panel" aria-label="Cartons">
-    <div class="panel-head"><h2>Cartons</h2><button class="btn primary" id="newCartonBtn" type="button">+ New carton</button></div>
-    <div class="cartons" id="cartons"></div>
-  </section>
-
-  <div class="two" id="usePanels">
-    <section class="panel" aria-label="Consumption"><div class="panel-head"><h2>Consumption</h2></div><div id="consumption"></div></section>
-    <section class="panel" aria-label="Cost"><div class="panel-head"><h2>Cost</h2></div><div id="cost"></div></section>
-  </div>
 
   <section class="panel" id="drinksPanel" aria-label="Drinks">
     <div class="panel-head"><h2>Drinks</h2><button class="btn" id="presetsBtn" type="button">Edit drinks</button></div>
-    <div class="drinks" id="drinks"></div>
+    <div id="drinks"></div>
   </section>
+  </div>
+  </div>
 
   <dialog class="form" id="cartonDialog">
     <form method="dialog" id="cartonForm">

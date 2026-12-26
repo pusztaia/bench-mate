@@ -52,7 +52,7 @@ const report = (msg, isError = false) => sync.setStatus(msg, isError);
 const milk = createMilk({ row: $('milkRow'), brand: $('milkBrand') }, {
   ask: async info => {
     const list = info.cartons || [];
-    const label = c => `${c.name}, ${c.volume_ml} ml${c.expires_on ? `, best before ${c.expires_on}` : ''}`;
+    const label = c => `${c.name}, ${c.volume_ml} ml${c.expires_on ? `, ${c.expired ? 'expired' : 'best before'} ${c.expires_on}` : ''}`;
     const ok = await confirm({ title: 'Open a new carton?', body: `The open milk is used up and ${info.remaining_ml} ml of this drink is still missing. Open which sealed carton for it, or go without?`, confirm: 'Open this carton', cancel: 'No, not now',
       extra: list.length ? `<select id="newCartonPick" aria-label="Sealed carton to open">${list.map((c, i) => `<option value="${esc(c.id)}"${i ? '' : ' selected'}>${esc(label(c))}</option>`).join('')}</select>` : '' });
     return ok ? (document.getElementById('newCartonPick')?.value || true) : false;

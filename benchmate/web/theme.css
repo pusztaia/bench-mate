@@ -50,6 +50,7 @@
   --gm-flavor-ink-1:#ffffff;--gm-flavor-ink-2:#ffffff;--gm-flavor-ink-3:#14110f;--gm-flavor-ink-4:#ffffff;--gm-flavor-ink-5:#14110f;--gm-flavor-ink-6:#ffffff;--gm-flavor-ink-7:#ffffff;--gm-flavor-ink-8:#14110f;--gm-flavor-ink-9:#14110f;   /* the label on each: white or near-black, the one with the better contrast */
   --gm-coffee-deep:#3d2412;   /* the drink pictograms (Viewer: cortado, cappuccino, flat white): the coffee, its crema, the milk foam, and the coffee on a selected button */
   --gm-crit:#ff7a66;
+  --gm-milk:#d9bf8c;   /* the milk in the drawn cartons (Inventory -> Milk): oat, the same in every theme's own light */
   --gm-info:#86adf2;
   /* categories that are not data series (the coffees of Insights' spend chart): a fixed order, never cycled;
      validated for colour-blind separation on --gm-surface (dataviz validate_palette.js); more than 7: --gm-cat-other */
@@ -123,6 +124,7 @@
   --gm-foam:#f3e6d3;
   --gm-coffee-deep:#3d2412;
   --gm-crit:#c23b22;
+  --gm-milk:#ead3a6;
   --gm-info:#2f62c9;
   --gm-cat-1:#2a78d6;--gm-cat-2:#eb6834;--gm-cat-3:#1baf7a;--gm-cat-4:#eda100;--gm-cat-5:#e87ba4;--gm-cat-6:#008300;--gm-cat-7:#6250d6;
   --gm-sim-p:#1f5fbf;--gm-sim-i:#b8410f;--gm-sim-d:#0f7a55;--gm-sim-ff:#8a5a00;--gm-sim-pin1:#b02a63;--gm-sim-pin2:#2c7a1a;--gm-sim-pin3:#5b3fb0;

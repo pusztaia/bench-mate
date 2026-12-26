@@ -171,11 +171,12 @@ Each coffee is one file under `data/beans/`. Nothing is sent anywhere unless you
 
 For the milk of cappuccinos and cortados.
 
-- **Cartons:** name, volume, best-before date, optional price. *How many* makes up to 24 identical cartons at once. A carton shows as a bottle: capped and full while sealed, open and filled to what is left once started, faint when empty.
-- **One tap per drink:** *Cortado* (50 ml) and *Cappuccino* (85 ml) by default; *Edit drinks* changes them (up to 8) and *Other* takes any amount. A drink takes milk from the open carton, then from the sealed carton that expires first; a drink larger than what is left takes the rest and the remainder from the next carton.
+- **Cartons:** name, volume, best-before date, optional price. *How many* makes up to 24 identical cartons at once. The top line says how much milk there is and how many days it lasts at your pace; the open carton is drawn with its level.
+- **One tap per drink:** *Cortado* (50 ml) and *Cappuccino* (85 ml) by default; the pencil on a drink logs another amount just this once, *Log other* takes any amount, and *Edit drinks* changes the drinks (up to 8). A drink takes its milk from the open carton, then from a sealed one of the same milk, then from the one that expires first; an expired carton is never opened by itself. A drink larger than what is left takes the rest and the remainder from the next carton.
 - **Undo** takes a drink back. **Out of milk** closes a carton by hand. **Seal again** closes a carton opened by mistake (only while unused).
-- **Cartons list:** identical sealed cartons are grouped ("Sealed × 3": *Open*, *Edit*, *Delete one*, *Delete all*); used-up ones are folded away.
-- **Use and cost:** milk a day (14 days), milk a week (12 weeks), drinks by kind, and cost this week, this month, per drink and in all. A carton without a price is counted as *no price*, never as free; two currencies are shown apart.
+- **On the shelf:** one row per milk with a small carton for each one. Tap a row for its buttons (*Open one*, *Out of milk*, *Edit*, *Delete one*, *Delete all*). An expired milk is first, in red, with *Throw it out* (marks it empty; its milk is not counted as used). *Used up* holds the finished cartons.
+- **Drinks:** day by day, with the shot each was made from; the last five days in view.
+- **Milk and cost:** milk a day (14 days, with your average) or a week (12 weeks), drinks by kind, and cost this week, this month, per drink and in all. A carton without a price is counted as *no price*, never as free; two currencies are shown apart.
 - **A drink on a shot:** the Viewer's *Milk drink* row tags the shot (a shot is a double, so it takes the milk of two drinks); changing or tapping it again gives the milk back. A *Milk* choice takes the milk from one milk name only. Nothing is written to the machine.
 - **Logos:** *Choose a picture…*, or *Find a picture* (see [integrations.md](integrations.md)).
 - Data: `data/milk/`, `milk-log.json`, `milk-settings.json`, `milk-logos.json`.
