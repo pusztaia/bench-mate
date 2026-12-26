@@ -1,10 +1,14 @@
 // @ts-check
-// The two helpers every page module needs (1.5.19): `esc` for text put into HTML, `api` for a request to this server. Each module had its own copy
+// The helpers every page module needs (1.5.19): `esc` for text put into HTML, `api` for a request to this server. Each module had its own copy
 // (27 of `esc`, 8 of `api`); one copy means a fix is made once. Pages that run as classic scripts (the inline scripts of beans, gear, milk and generator,
 // shell.js) cannot import it and keep their own.
 
 /** The text with & < > " ' made safe for an HTML text or an attribute value. null / undefined give ''. */
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/** How to read a sample's weight in this shot: the scale's when it read anything, else the machine's estimate. One choice per shot, as in the Viewer's
+ *  chart: with a scale, the zero before the first drop is a real zero and the estimate must not fill it in. */
+export const weightIn = samples => (samples.some(s => s.scale_weight_g > 0) ? s => s.scale_weight_g : s => s.estimated_weight_g);
 
 /** A request to this server. JSON answers are parsed, anything else is returned as text. A failure throws an Error whose message is the server's
  *  `error` text (else the HTTP status line), with `status` (the HTTP status) and `kind` (the server's `error_kind`, 'unreachable' when the machine is away). */

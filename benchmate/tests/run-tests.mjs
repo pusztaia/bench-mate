@@ -415,6 +415,11 @@ assert.equal(tempScale({}).min, 0);
   assert.notEqual(contextKey(withRpm), contextKey(explainContext({ ...real, notes: { ...real.notes, grindSetting: '21', grindRpm: '1200' } }, d)), 'another RPM: another key');
   assert.deepEqual(thinCurve([{ time_s: 0, pressure_bar: 1 }, { time_s: 0.4 }, { time_s: 1.1, pressure_bar: 2 }]).map(x => x.t), [0, 1.1]);
   assert.deepEqual(phaseFigures({ samples: [] }), []);
+  // the weight is the scale's in the whole shot when it read anything (its zero before the first drop too), else the machine's estimate
+  assert.equal(thinCurve(real.samples).find(x => x.t >= 6).w, 0, 'nothing in the cup at 6 s');
+  assert.deepEqual(phaseFigures(real).map(x => x.weight_g).slice(0, 2), [0, 2.3], 'the first phases gave what the scale read');
+  const noScale = real.samples.map(s => ({ ...s, scale_weight_g: 0 }));
+  assert.ok(thinCurve(noScale).find(x => x.t >= 6).w > 10 && phaseFigures({ ...real, samples: noScale })[1].weight_g > 5, 'without a scale the estimate');
 
   // AI coach (coach-context.js): which shots, and the summary that goes to Gemini
   const bean = { id: 'huila-abc123', name: 'Huila', bags: [

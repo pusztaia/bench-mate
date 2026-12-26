@@ -2,6 +2,8 @@
 // The Analysis page's figures (Shots -> Analysis): per-phase metrics of one shot, the shot made small for a comparison, what differed between the picked shots (and in words)
 // and the averages per profile. Pure functions: no DOM, no network (tests/run-analysis-engine.mjs).
 
+import { weightIn } from './util.js';
+
 const finite = v => typeof v === 'number' && Number.isFinite(v);
 const round = (v, d = 3) => Number.isFinite(v) ? Math.round(v * 10 ** d) / 10 ** d : null;
 
@@ -22,8 +24,6 @@ function weightedAvg(samples, get) {
   return plain.length ? plain.reduce((a, b) => a + b, 0) / plain.length : null;
 }
 const maxOf = (samples, get) => { const v = samples.map(get).filter(finite); return v.length ? Math.max(...v) : null; };
-// the scale's weight when it read anything in the shot, else the machine's estimate: one choice per shot, as in the Viewer's chart
-const weightIn = samples => (samples.some(s => finite(s.scale_weight_g) && s.scale_weight_g > 0) ? s => s.scale_weight_g : s => s.estimated_weight_g);
 const gain = (samples, get) => { const v = samples.map(get).filter(finite); return v.length ? v[v.length - 1] - v[0] : null; };
 
 function rowFor(name, number, start, end, samples, weightOf) {

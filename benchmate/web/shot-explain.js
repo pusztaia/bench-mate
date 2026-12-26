@@ -5,19 +5,16 @@
 // curve (one point a second), the app's diagnosis, the rating and notes, the coffee, the profile's phases and the gear in use now.
 // No address, no names of people, no raw samples.
 
-import { esc } from './util.js';
+import { esc, weightIn } from './util.js';
 
 const r1 = v => (Number.isFinite(Number(v)) ? Math.round(Number(v) * 10) / 10 : null);
 const text = (v, max = 400) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 const MAX_CURVE = 240;   // points (4 minutes at one a second)
 const MAX_FINDINGS = 12;
 
-// The weight: the scale's, else the app's estimate.
-const weightOf = s => (Number.isFinite(s.scale_weight_g) && s.scale_weight_g > 0 ? s.scale_weight_g : s.estimated_weight_g);
-
 // One point a second (the sample nearest each whole second), rounded to a tenth.
 export function thinCurve(samples, step = 1) {
-  const out = [];
+  const out = [], weightOf = weightIn(samples || []);
   let next = 0;
   for (const s of samples || []) {
     if (!Number.isFinite(s.time_s) || s.time_s < next) continue;
@@ -31,7 +28,7 @@ export function thinCurve(samples, step = 1) {
 // The phases as the samples show them, in order: start, length, pressure start/end/max, mean flow, weight gained,
 // mean temperature, and how the phase ended (the next transition's reason, the shot's own exit for the last).
 export function phaseFigures(shot) {
-  const groups = [];
+  const groups = [], weightOf = weightIn(shot.samples || []);
   for (const s of shot.samples || []) {
     const key = `${s.phase_number ?? '?'}|${s.phase_name || ''}`;
     if (!groups.length || groups.at(-1).key !== key) groups.push({ key, name: s.phase_name || `Phase ${s.phase_number ?? '?'}`, rows: [] });
