@@ -19,7 +19,7 @@ for sel in ('.legend-toggle', '.chip', '.vw-icon', '.vw-seg button', '.star'):
     assert sel.replace(' ', '') in viewer, sel  # the block's spaces are stripped, so are the selectors'
 assert 'min-height:44px' in viewer
 insights = coarse('shot-insights.html')
-assert '.in-rangesbutton{min-height:44px}' in insights and '.in-legendbutton{flex:none;min-height:44px}' in insights
+assert '.in-rangesbutton{min-height:44px}' in insights
 css = (WEB / 'shot-diagnosis.css').read_text(encoding='utf-8').replace(' ', '')
 assert '@media(pointer:coarse){.dx-btn{min-height:44px}}' in css
 # the Analysis page's score lamp reads the app's tokens (it is no longer inside a frame with another skin)

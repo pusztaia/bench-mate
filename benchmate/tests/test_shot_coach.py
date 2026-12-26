@@ -115,6 +115,12 @@ with tempfile.TemporaryDirectory() as tmp:
         assert 'review this coffee' in MOCK['seen'][-1]['body']['systemInstruction']['parts'][0]['text'].lower()
         assert call(port, f"/api/coach/{bean['id']}?mode=review")[0] == 200
 
+        # the list of kept answers: one line each, the newest first, an unreadable file left out
+        (httpd.coach_dir / 'broken-review.json').write_text('{', encoding='utf-8')
+        kept = call(port, '/api/coach')[1]['answers']
+        assert [k['mode'] for k in kept] and {k['mode'] for k in kept} == {'dial_in', 'review'} and all(k['bean_id'] == bean['id'] and k['headline'] == 'Getting closer.' for k in kept), kept
+        assert [k['created_at'] for k in kept] == sorted((k['created_at'] for k in kept), reverse=True) and set(kept[0]) == {'bean_id', 'mode', 'created_at', 'headline'}
+
         # Gemini fails: 502 in words, the kept answer stays
         MOCK['status'] = 400
         status, body = call(port, '/api/coach', ask)

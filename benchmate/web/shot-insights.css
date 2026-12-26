@@ -1,150 +1,173 @@
-  /* Shots -> Insights: colours from theme.css only; the scores are --gm-good (stars) and --gm-info (technical) */
-  .in-filter{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
-  .in-filter select{flex:0 1 260px;min-width:0;min-height:40px;padding:8px 10px;border:1px solid var(--gm-line-strong);border-radius:var(--gm-radius-control);background:var(--gm-surface);color:var(--gm-text);font:inherit}
-  .in-filter input{flex:1 1 240px;min-width:0;min-height:40px;padding:8px 12px;border:1px solid var(--gm-line-strong);border-radius:var(--gm-radius-control);background:var(--gm-surface);color:var(--gm-text);font:inherit}
-  /* the time range: one segmented control, like the Dashboard's mode bar (the pressed one raised) */
-  .in-ranges{display:inline-flex;gap:4px;padding:4px;border:1px solid transparent;border-radius:var(--gm-radius-control);background:var(--gm-sunken)}
-  .in-ranges button{min-height:34px;padding:4px 14px;border:1px solid transparent;border-radius:calc(var(--gm-radius-control) - 2px);background:transparent;color:var(--gm-muted);font:inherit;font-weight:600;cursor:pointer}
+  /* Shots -> Insights: colours from theme.css only. A coffee has one colour on the whole page (--c, --gm-cat-1…7, set by insights-page.js) */
+  .gm-toprow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;min-height:0;margin:14px 0}
+  .gm-toprow>.gm-page-head.compact{display:contents}
+  .gm-toprow .gm-page-title{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .gm-toprow .gm-subnav{order:0}
+  .in-find{order:1;box-sizing:border-box;flex:1 1 200px;min-width:0;min-height:44px;padding:0 14px;border:1px solid var(--gm-line-strong);border-radius:var(--gm-radius-control);background:var(--gm-surface);color:var(--gm-text);font:inherit;font-size:16px}
+  .gm-toprow .in-ranges{order:2}
+  .in-ranges{display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:var(--gm-sunken)}
+  .in-ranges[hidden]{display:none}
+  .in-ranges button{min-height:44px;padding:0 14px;border:0;border-radius:10px;background:transparent;color:var(--gm-muted);font:inherit;font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer}
   .in-ranges button:hover{color:var(--gm-text);background:var(--gm-surface-2)}
   .in-ranges button[aria-pressed="true"]{background:var(--gm-seg-thumb);color:var(--gm-seg-thumb-text);box-shadow:var(--gm-seg-shadow)}
-  .in-hero{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 28px;margin-bottom:14px}
-  .in-word{margin:0;font-family:var(--gm-font-display);font-size:30px;font-weight:600}
-  .in-detail{margin:4px 0 0;color:var(--gm-muted)}
-  .in-scores{display:flex;gap:28px}
-  .in-score{text-align:right}
-  .in-score b{display:block;font-family:var(--gm-font-wide);font-size:40px;font-weight:600;line-height:1}
-  .in-score span{font-size:13px;color:var(--gm-muted)}
-  .in-score.stars b{color:var(--gm-good)}
-  .in-score.tech b{color:var(--gm-info)}
-  .in-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:14px}
-  @media(min-width:900px){
-    .in-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"trend map" "spend spend" "recipe recipe";align-items:stretch}
-    .in-trend{grid-area:trend}.in-recipe{grid-area:recipe}.in-grid .world-map{grid-area:map}.in-spend{grid-area:spend}
-  }
-  .in-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px 14px;margin-bottom:10px}
-  .in-head .eyebrow{color:var(--gm-muted);font-size:14px}
-  .in-legend{display:flex;flex-wrap:wrap;gap:4px 6px;font-size:13px;color:var(--gm-muted);margin-bottom:6px}
-  .in-legend i{display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle;background:currentColor}
-  .in-legend i.dashed{height:0;border-top:2px dashed currentColor;background:none;border-radius:0}
-  .in-legend i.thick{height:5px;border-radius:3px}
-  .in-legend button{display:inline-flex;align-items:center;padding:3px 8px;border:1px solid transparent;border-radius:999px;background:transparent;font:inherit;cursor:pointer}
-  .in-legend button:hover{border-color:var(--gm-line)}
-  /* a line that is off: readable grey text, its swatch faded (not the whole button at 40 %) */
-  .in-legend button[aria-pressed="false"]{color:var(--gm-faint)!important}
-  .in-legend button[aria-pressed="false"] i{opacity:.35}
-  .in-chart{display:block;width:100%;height:230px}
-  /* beside the map the trend card is as tall as the map card: the chart takes the height (drawn at it) */
-  .in-trend{display:flex;flex-direction:column}
-  .in-trend .in-chart{flex:1 1 auto;min-height:230px}
-  .in-chart text{fill:var(--gm-faint);font-size:11px;font-family:var(--gm-font)}
-  .in-empty{color:var(--gm-faint);font-size:14px;padding:18px 0}
-  /* one coffee: its values in a row of cells; all coffees: one such row per coffee, its name above */
-  .rc{padding:12px 0;border-top:1px solid var(--gm-line)}
-  .rc:first-child{border-top:0;padding-top:0}
-  .rc-name{font-weight:600;margin-bottom:8px}
-  .rc-name small{margin-left:8px;font-weight:500;font-size:13px;color:var(--gm-muted)}
-  .rc-name.none{color:var(--gm-muted)}
-  .rc-vals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 14px;margin:0}
+  #main .panel{min-width:0;padding:24px}
+  #main .panel h2{margin:0;font:600 21px/1.25 var(--gm-font-display)}
+  #main .btn{min-height:44px}
+  #main .panel a{color:var(--gm-accent-strong)}
+  #main svg text{font:500 12px var(--gm-font);fill:var(--gm-muted);font-variant-numeric:tabular-nums}
+  .in-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;min-height:44px;margin-bottom:12px}
+  .in-note{margin:0;font-size:14px;line-height:1.45;color:var(--gm-muted)}
+  .in-note:empty{display:none}
+  .in-note b{color:var(--gm-text)}
+  .in-note em{font-style:normal;color:var(--gm-warn)}
+  .in-empty{margin:0;padding:18px 0;font-size:14px;color:var(--gm-muted)}
+  #main :is(.co-kept,.in-lane,.in-find,.in-ranges button,summary):focus-visible{outline:2px solid var(--gm-accent);outline-offset:2px}
+
+  /* the shots over time: the chart and the lanes share one time axis, so their middle columns line up */
+  .in-story{--lab:268px;--fig:214px}
+  .in-row{display:grid;grid-template-columns:var(--lab) minmax(0,1fr) var(--fig);gap:0 20px;align-items:center}
+  .in-say{align-self:start}
+  #main .in-say h2{font-size:34px;line-height:1.1;overflow-wrap:anywhere}
+  .in-say p{margin:8px 0 0;font-size:15px;line-height:1.5;color:var(--gm-muted)}
+  .in-avg{display:grid;gap:14px;align-self:start;padding-top:4px}
+  .in-avg b{display:block;font:560 40px/1 var(--gm-font);font-variant-numeric:tabular-nums}
+  .in-avg i{margin-left:4px;font-size:20px;font-style:normal;color:var(--gm-accent)}
+  .in-avg div>span{font-size:14px;color:var(--gm-muted)}
+  .in-plot svg,.in-strip svg{display:block;width:100%;overflow:visible}
+  .in-plot svg{cursor:pointer}
+  .in-cols{min-height:44px;margin-top:4px;font-size:13px;line-height:1.4;color:var(--gm-muted)}
+  .in-cols b{color:var(--gm-text)}
+  .in-cols a{font-weight:600;white-space:nowrap}
+  .in-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:right;font-variant-numeric:tabular-nums}
+  .in-lane{position:relative;width:100%;min-height:46px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;transition:opacity .2s}
+  button.in-lane{cursor:pointer}
+  .in-lane::before{content:"";position:absolute;inset:0 -12px;border-radius:14px}
+  .in-lane>*{position:relative}
+  .in-lane[aria-pressed="true"]::before{background:var(--gm-sunken)}
+  @media (hover:hover){button.in-lane:hover::before{background:var(--gm-sunken)}}
+  .in-story.picked .in-lane:not([aria-pressed="true"]){opacity:.5}
+  .in-name{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;line-height:1.25}
+  .in-name i{flex:none;width:12px;height:12px;border-radius:4px;background:var(--c)}
+  .in-name small{display:block;font-size:13px;font-weight:500;color:var(--gm-muted)}
+  .in-lane .in-nums{font-size:15px;font-weight:600}
+  #lanes>.btn{margin-top:10px}
+  .in-status{margin:10px 0 0;font-size:14px;color:var(--gm-muted)}
+  .in-status:empty{display:none}
+
+  .in-grid{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);gap:16px;margin:16px 0;align-items:start}
+  .in-col{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+
+  /* the recipes: one row per coffee; one coffee picked: its values with their spread, and the grind shot by shot */
+  .rc{display:grid;grid-template-columns:minmax(0,1fr) repeat(5,minmax(0,68px));gap:2px 10px;align-items:baseline;padding:11px 0;font-size:15px;font-variant-numeric:tabular-nums}
+  .rc+.rc{border-top:1px solid var(--gm-line)}
+  .rc.head{padding:0 0 6px;font-size:13px;color:var(--gm-muted)}
+  .rc>span:not(:first-child){text-align:right;overflow-wrap:anywhere}
+  .rc small{display:block;font-size:13px;color:var(--gm-muted)}
+  .rc-vals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0 0 22px}
   .rc-vals dt{font-size:13px;color:var(--gm-muted)}
-  .rc-vals dd{margin:2px 0 0;font-family:var(--gm-font-wide);font-weight:600;overflow-wrap:anywhere}
-  @media(max-width:600px){.rc-vals{grid-template-columns:repeat(3,minmax(0,1fr))}}
-  .in-note{margin:10px 0 0;font-size:13px;color:var(--gm-faint)}
-  /* Coffee spend: the figures, the legend (a coffee's swatch, its name in text colour), the weekly stacked bars */
-  .sp-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px}
-  /* every tile the same three rows: label, figure, one line under it */
-  .sp-stat{border-radius:12px;background:var(--gm-sunken);padding:10px 14px 12px;min-width:0;display:flex;flex-direction:column;gap:2px}
-  .sp-stat span{font-size:13px;color:var(--gm-muted)}
-  .sp-stat b{font-family:var(--gm-font-wide);font-size:22px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
-  .sp-stat small{font-size:12px;font-weight:500;color:var(--gm-muted);line-height:1.4}  /* under the figure: never cut */
-  .sp-stat small em{font-style:normal;font-weight:600;color:var(--gm-text)}
-  .sp-stat small em.part{color:var(--gm-warn)}
-  @media(max-width:600px){.sp-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.sp-stat b{font-size:18px}}
-  .sp-legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--gm-text);margin-bottom:6px}
-  .sp-legend span{display:inline-flex;align-items:center;gap:6px}
-  .sp-legend i{width:12px;height:12px;border-radius:3px}
-  .sp-chart{display:block;width:100%;height:200px}
-  /* the spend and the grams side by side (stacked on narrow screens), each a small title over its plot */
-  .sp-charts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 24px}
-  .sp-charts figure{margin:0;min-width:0}
-  .sp-charts figcaption{font-size:13px;font-weight:600;color:var(--gm-muted);margin:2px 0 2px}
-  @media(max-width:760px){.sp-charts{grid-template-columns:minmax(0,1fr)}}
-  .sp-chart text{fill:var(--gm-faint);font-size:11px;font-family:var(--gm-font)}
-  .sp-chart text.sp-total{fill:var(--gm-muted);font-weight:600}
-  .sp-chart .sp-hit{fill:transparent;cursor:default}
-  .sp-chart .sp-hit:hover,.sp-chart .sp-hit.on{fill:color-mix(in srgb,var(--gm-text) 6%,transparent)}
-  .sp-table{margin-top:10px}
-  .sp-table summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--gm-muted);width:max-content}
-  @media (pointer:coarse),(max-width:960px){.sp-table summary{min-height:44px;display:flex;align-items:center}}   /* 1.5 phase 9: a fold line is a thumb target */
-  .sp-table .sp-scroll{overflow-x:auto;margin-top:8px}
-  .sp-table table{width:100%;border-collapse:collapse;font-size:13px}
-  .sp-table th,.sp-table td{padding:6px 10px;border-bottom:1px solid var(--gm-line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-  .sp-table th:first-child,.sp-table td:first-child{text-align:left}
-  .sp-table th{color:var(--gm-muted);font-weight:500}
-  .in-tip.sp-tip{white-space:pre-line}
-  /* how much of the shots the figures cover, right above them */
-  .sp-more{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:flex-start}
-  .sp-more .sp-table{flex:1 1 auto;min-width:0}
-  .sp-how p{margin:8px 0 0;font-size:13px;color:var(--gm-muted);line-height:1.5;max-width:90ch}
-  .sp-chart text.sp-empty{fill:var(--gm-faint)}
-  /* links in text: the app's accent, as on the other pages (not the browser's blue) */
-  main a{color:var(--gm-accent)}
-  /* a tapped point or day (touch screens show no title tooltip) */
-  .in-tip{position:fixed;z-index:50;max-width:min(320px,90vw);padding:6px 10px;border-radius:var(--gm-radius-item);background:var(--gm-surface-2);border:1px solid var(--gm-line-strong);box-shadow:var(--gm-shadow);font-size:13px;color:var(--gm-text);pointer-events:none}
-  .in-tip[hidden]{display:none}
-  /* the calendar at its own width (--cal-w, set by renderYear) and the four figures beside it while they fit; a
-     calendar as wide as the card (a long history) puts them in a row under it */
-  .in-year-body{display:flex;flex-wrap:wrap;align-items:flex-start;gap:18px 40px}
-  .in-year-cal{flex:0 1 var(--cal-w,100%);min-width:0}
-  .in-heat-wrap{overflow-x:auto}
-  .in-heat{display:block;width:100%;min-width:560px;height:auto}
-  .in-heat text{fill:var(--gm-faint);font-size:12px;font-family:var(--gm-font)}
-  /* how many shots: a neutral scale (green means "good" in this app); a 5-star shot is a green dot */
-  .in-heat .cell{fill:color-mix(in srgb,var(--gm-text) calc(var(--lv) * 100%),var(--gm-surface-2))}
-  .in-heat .cell.none{fill:var(--gm-surface-2)}
-  .in-heat .cell.today{stroke:var(--gm-accent);stroke-width:2}
-  .in-heat .perfect{fill:var(--gm-good)}
-  .in-heat-more{margin:6px 0 0;font-size:12px;color:var(--gm-faint)}
-  .in-heat-more[hidden]{display:none}
-  .in-heat-legend{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:12px;color:var(--gm-faint);margin-top:8px}
-  .in-heat-legend i{display:inline-block;width:11px;height:11px;border-radius:2px}
-  .in-stats{flex:1 1 340px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px 20px;align-content:start}
-  .in-year-body.short .in-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 32px;padding-top:24px}  /* beside a short calendar: two by two */
-  .in-stat b{font-family:var(--gm-font-wide);font-size:24px;font-weight:600}
-  .in-stat b small{font-family:var(--gm-font);font-size:14px;font-weight:500;color:var(--gm-muted);margin-left:4px}
-  .in-stat span{display:block;font-size:13px;color:var(--gm-muted);margin-top:2px}
-  .in-status{font-size:13px;color:var(--gm-faint);margin:12px 0 0;min-height:1.2em}
-  @media(max-width:600px){.in-filter select{flex-basis:100%}.in-word{font-size:24px}.in-score b{font-size:32px}.in-scores{gap:18px}}
-  /* AI coach: one coffee's shots to Google Gemini, only on request (coach-context.js, POST /api/coach) */
-  .in-coach{margin-bottom:14px}
-  .in-coach .in-head{align-items:center}
-  .co-sent{margin:0;color:var(--gm-muted);font-size:14px}
-  .in-coach.idle{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}   /* no coffee picked: one line (the title and the hint), the buttons wait */
-  .in-coach.idle .in-head{margin:0}
-  .in-coach.idle .in-ranges{display:none}
-  .co-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:12px}
-  .co-actions:has(#coachAsk[hidden]):has(#coachMeta:empty){display:none}
-  .co-meta{color:var(--gm-muted);font-size:13px}
-  .co-stale{margin:0;color:var(--gm-warn);font-size:14px}
-  .co-error{margin:10px 0 0;color:var(--gm-crit)}
-  .co-answer{display:grid;gap:12px;margin-top:14px}
+  .rc-vals dd{margin:0;font:560 25px/1.25 var(--gm-font);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .rc-vals small{display:block;font-size:13px;font-weight:500;color:var(--gm-muted)}
+  .in-sub{margin:0 0 6px;font-size:15px;font-weight:600}
+  .in-figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+  .in-figs span{display:block;font-size:13px;line-height:1.35;color:var(--gm-muted)}
+  .in-figs b{font:560 25px/1.25 var(--gm-font);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .in-figs small{font-size:14px;font-weight:500;color:var(--gm-muted)}
+
+  .in-spend svg,.in-recipe svg{display:block;width:100%}
+  .in-recipe .in-note{margin-top:8px}
+  .in-hit{fill:transparent;cursor:pointer}
+  .in-hit.on{fill:color-mix(in srgb,var(--gm-text) 6%,transparent)}
+  @media (hover:hover){.in-hit:hover{fill:color-mix(in srgb,var(--gm-text) 6%,transparent)}}
+  .in-read{min-height:42px;margin-top:8px}
+  #spendNote{margin-top:6px}
+  .in-fold summary{display:flex;align-items:center;min-height:44px;font-size:15px;font-weight:600;cursor:pointer;list-style:none}
+  .in-fold summary::-webkit-details-marker{display:none}
+  .in-fold summary::before{content:"";width:7px;height:7px;margin:0 12px 0 3px;border:solid var(--gm-muted);border-width:0 2px 2px 0;rotate:-45deg}
+  .in-fold[open]>summary::before{rotate:45deg}
+  .sp-scroll{overflow-x:auto}
+  .sp-scroll table{width:100%;border-collapse:collapse;font-size:13px}
+  .sp-scroll :is(th,td){padding:6px 10px;border-bottom:1px solid var(--gm-line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .sp-scroll :is(th,td):first-child{text-align:left}
+  .sp-scroll th{font-weight:500;color:var(--gm-muted)}
+
+  /* AI coach: one coffee's shots, only on request (coach-context.js, POST /api/coach) */
+  #coachTitle{display:inline-flex;align-items:center;gap:10px}
+  #coachTitle .gm-icon{color:var(--gm-accent)}
+  .co-kept{display:block;width:100%;margin-top:8px;padding:12px 14px;border:1px solid var(--gm-line);border-radius:16px;background:none;color:inherit;font:inherit;font-size:15px;line-height:1.4;text-align:left;cursor:pointer}
+  @media (hover:hover){.co-kept:hover{border-color:var(--gm-accent)}}
+  .co-kept .in-name{margin-bottom:2px}
+  .co-kept small{font-size:14px;color:var(--gm-muted)}
+  .co-answer{margin-bottom:14px;line-height:1.5}
   .co-answer p{margin:0}
-  .co-headline{font-family:var(--gm-font-display);font-size:20px;font-weight:600}
-  .co-eyebrow{color:var(--gm-muted);font-size:13px;margin-bottom:4px}
-  .co-try{margin:0;padding-left:20px}
-  .co-recipe{border-collapse:collapse;width:auto}
-  .co-recipe th,.co-recipe td{padding:6px 18px 6px 0;text-align:left;border-bottom:1px solid var(--gm-line)}
-  .co-recipe th{font-weight:600;font-size:13px;color:var(--gm-muted)}
-  .co-recipe td{font-family:var(--gm-font-wide);font-size:17px}
-  .co-recipe td.changed{color:var(--gm-accent)}
-  .co-based{margin-top:6px;color:var(--gm-muted);font-size:13px}
-  @media(max-width:640px){
-    .co-recipe thead{display:none}
-    .co-recipe tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px}
-    .co-recipe td::before{content:attr(data-label);display:block;font-family:var(--gm-font);font-size:12px;color:var(--gm-muted)}
+  .co-headline{font:600 22px/1.3 var(--gm-font-display);text-wrap:pretty}
+  .co-recipe{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0;padding:12px 14px;border-radius:16px;background:var(--gm-sunken);font-variant-numeric:tabular-nums}
+  .co-recipe dt{font-size:13px;color:var(--gm-muted)}
+  .co-recipe dd{margin:0;font-size:18px;font-weight:600;overflow-wrap:anywhere}
+  .co-recipe .changed dd{color:var(--gm-accent-strong)}
+  .co-answer .in-sub{margin:14px 0 6px}
+  .co-try{margin:12px 0 0;padding-left:20px;font-size:15px}
+  .co-try li+li{margin-top:4px}
+  .co-answer .in-fold p+p{margin-top:8px}
+  #main .co-stale{margin-top:12px;font-size:14px;color:var(--gm-warn)}
+  .co-error{margin:10px 0 0;color:var(--gm-crit)}
+  .co-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px 14px;margin-top:10px}
+  .co-actions:has(#coachAsk[hidden]):has(#coachMeta:empty){display:none}
+
+  .in-heat{overflow-x:auto}
+  .in-heat svg{display:block}
+  .in-year .in-figs{margin:18px 0 0}
+
+  .in-map-body{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:center}
+  .in-map .wm-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
+  .in-map .wm-chip{display:flex;align-items:center;justify-content:space-between;min-height:44px;text-align:left}
+  #mapCoverage{margin-top:10px}
+
+  @media (max-width:1240px){
+    .in-story{--lab:224px;--fig:200px}
+    #main .in-say h2{font-size:28px}
+    .rc{grid-template-columns:minmax(0,1fr) repeat(5,minmax(0,58px))}
+    .rc-vals dd,.in-figs b{font-size:21px}
+    .in-figs{grid-template-columns:repeat(2,minmax(0,1fr))}
   }
-  /* a finger (iPhone, iPad): the range and coach buttons 44 px high; the chart legend one row, sideways to scroll */
+  /* an upright iPad and every phone: one column, and each lane's strip under its name, as wide as the chart above */
+  @media (max-width:1000px){
+    #main .panel{padding:18px}
+    .in-row.in-top{grid-template-columns:minmax(0,1fr) auto;gap:14px 20px}
+    .in-top .in-plot{grid-column:1/-1;order:3}
+    .in-avg{grid-auto-flow:column;gap:26px;text-align:right}
+    .in-avg b{font-size:34px}
+    .in-row.in-cols{grid-template-columns:minmax(0,1fr) auto;margin-top:12px}
+    #shotSay{grid-column:1/-1;order:-1;min-height:38px;margin-bottom:8px}
+    .in-nums{grid-template-columns:38px 50px 62px}
+    .in-row.in-lane{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 0}
+    .in-lane .in-strip{grid-column:1/-1;order:3}
+    .in-lane .in-nums{font-size:14px}
+    .in-grid{grid-template-columns:minmax(0,1fr)}
+    .in-col{display:contents}
+    .in-coach{order:1}
+    .in-col>:is(.in-spend,.in-year){order:2}
+    .rc{grid-template-columns:minmax(0,1fr) repeat(5,minmax(0,72px))}
+    .in-figs{grid-template-columns:repeat(4,minmax(0,1fr))}
+  }
+  @media (min-width:641px) and (max-width:1000px){.in-nums{grid-template-columns:50px 64px 76px}}
+  @media (max-width:640px){
+    .in-find{order:3;flex-basis:100%}
+    #ranges{width:100%}
+    #ranges button{flex:1;padding:0}
+    .in-row.in-top{grid-template-columns:minmax(0,1fr)}
+    .in-avg{justify-content:start;text-align:left}
+    .in-top .in-plot{order:0}
+    .rc{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px 6px}
+    .rc>span:first-child{grid-column:1/-1;font-weight:600}
+    .rc>span:first-child small{display:inline;margin-left:8px;font-weight:500}
+    .rc>span:not(:first-child){text-align:left}
+    .rc.head>span:first-child{display:none}
+    .rc-vals{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .in-figs{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .in-map-body{grid-template-columns:minmax(0,1fr);gap:14px}
+  }
+  @media (prefers-reduced-motion:reduce){.in-lane{transition:none}}
+  /* a finger (iPhone, iPad): the switches 44 px high */
   @media (pointer:coarse){
     .in-ranges button{min-height:44px}
-    .in-legend{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-width:0}
-    .in-legend button{flex:none;min-height:44px}
   }

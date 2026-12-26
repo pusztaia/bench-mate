@@ -55,6 +55,32 @@ export function beansWithShots(rows, beans) {
     .sort((a, b) => String(a.bean.name).localeCompare(String(b.bean.name)) || String(a.bean.roaster || '').localeCompare(String(b.bean.roaster || '')));
 }
 
+// One shot's coffee as a key: the library bean's id, else the name in its note; '' without a coffee.
+export const coffeeKey = (row, beans) => beanForShot(row, beans)?.id || (fold(row?.notes?.beanType) && `name:${fold(row.notes.beanType)}`) || '';
+
+// The coffees of the shots, the most recently brewed first and the shots without a coffee last:
+// [{key, name, roaster (only when two coffees share the name), rows (oldest first), stars (1-5), tech}].
+export function coffeeLanes(rows, beans) {
+  const groups = new Map();
+  for (const r of [...rows].sort((a, b) => shotTime(a) - shotTime(b))) {
+    const key = coffeeKey(r, beans);
+    if (!groups.has(key)) groups.set(key, { key, name: coffeeName(r, beans).trim(), roaster: beanForShot(r, beans)?.roaster || '', rows: [] });
+    groups.get(key).rows.push(r);
+  }
+  const list = [...groups.values()], last = g => shotTime(g.rows[g.rows.length - 1]);
+  return list.map(g => ({ ...g, roaster: list.some(x => x !== g && fold(x.name) === fold(g.name)) ? g.roaster : '',
+    stars: mean(g.rows.filter(r => r.rating >= 1).map(r => Number(r.rating))), tech: mean(g.rows.map(r => r.tech_score).filter(Number.isFinite)) }))
+    .sort((a, b) => Number(!a.key) - Number(!b.key) || last(b) - last(a));
+}
+
+// The colour slot (1..slots) of each coffee, by name: the coffees in the order of their first shot take the slots in turn, so a
+// coffee keeps its colour whatever the filter; only the `slots` coffees started last have one (older ones: 0, the neutral colour).
+export function coffeeSlots(rows, beans, slots = 7) {
+  const names = [];
+  for (const r of [...rows].sort((a, b) => shotTime(a) - shotTime(b))) { const n = coffeeName(r, beans).trim(); if (n && !names.includes(n)) names.push(n); }
+  return new Map(names.map((n, i) => [n, i >= names.length - slots ? i % slots + 1 : 0]));
+}
+
 // How many shots have a coffee of the library (beanForShot): the map and the coffee picker only see those.
 export const linkedCount = (rows, beans) => rows.filter(r => beanForShot(r, beans)).length;
 
@@ -67,16 +93,16 @@ export function headline(rows, { days = Infinity, now = Date.now() } = {}) {
   const week = rows.filter(r => shotTime(r) >= weekFrom).map(r => starScore(r.rating)).filter(v => v != null);
   const starMean = mean(stars), techMean = mean(techs), weekMean = mean(week);
   const span = Number.isFinite(days) ? `in the last ${days} days` : 'in all';
-  const count = `${rows.length} shot${rows.length === 1 ? '' : 's'} ${span}`;
+  const count = `${rows.length} shot${rows.length === 1 ? '' : 's'} ${span}`, five = v => (v / 20).toFixed(1);
   let word, detail;
-  if (!rows.length) { word = 'No shots yet.'; detail = `No shots ${span}`; }
-  else if (starMean == null) { word = 'Not rated yet.'; detail = `${count} · rate them in the Viewer to see how they taste`; }
-  else if (weekMean == null) { word = 'Quiet week.'; detail = `${count} · none rated last week`; }
+  if (!rows.length) { word = 'No shots yet.'; detail = `No shots ${span}.`; }
+  else if (starMean == null) { word = 'Not rated yet.'; detail = `${count}. Rate them in the Viewer to see how they taste.`; }
+  else if (weekMean == null) { word = 'Quiet week.'; detail = `${count}. None rated in the last week.`; }
   else {
     const diff = weekMean - starMean;
     // a week that is still excellent (≥ 85, four stars and up) is not "dipping" for a few points below a high average
     word = diff >= 3 ? 'Improving.' : diff <= -3 ? (weekMean >= HIGH_SCORE ? 'Holding high.' : 'Dipping.') : 'Steady.';
-    detail = `${count} · last week Ø ${Math.round(weekMean)} vs. Ø ${Math.round(starMean)} on average`;
+    detail = `${count}. Your last week averaged ${five(weekMean)} stars, against ${five(starMean)} overall.`;
   }
   return { count: rows.length, rated: stars.length, scored: techs.length, starMean, techMean, weekMean, word, detail };
 }
@@ -117,6 +143,20 @@ export function recipe(rows) {
 }
 const fmt = v => (Number.isInteger(v) ? String(v) : v.toFixed(1));
 
+// The grind setting used most (as typed), null without one; on a tie the newer one of rows given oldest first.
+export function usualGrind(rows) {
+  const counts = new Map();
+  for (const r of rows) { const g = String(r.notes?.grindSetting ?? '').trim().replace(',', '.'); if (g) counts.set(g, (counts.get(g) || 0) + 1); }
+  return [...counts].reverse().sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+}
+// The lowest and highest time, dose and yield of the shots: {time, dose, yield}, each [lo, hi] or null.
+export function recipeSpread(rows) {
+  const span = get => { const v = rows.map(get).filter(x => x != null && x > 0); return v.length ? [Math.min(...v), Math.max(...v)] : null; };
+  return { time: span(r => num(r.duration_s)), dose: span(r => num(r.notes?.doseIn)), yield: span(r => num(r.notes?.doseOut) ?? num(r.final_weight_g)) };
+}
+// The shots whose grind setting is a number, oldest first: [{row, grind}] (the chart of one coffee).
+export const grindSteps = rows => rows.filter(r => /^\d+([.,]\d+)?$/.test(String(r.notes?.grindSetting ?? '').trim())).map(row => ({ row, grind: num(String(row.notes.grindSetting).trim()) }));
+
 // One recipe per coffee (a grind range over two coffees is no recipe): [{name, count, ...recipe}], the most
 // brewed first; shots without a coffee together under name '' at the end.
 export function recipesByCoffee(rows, beans = []) {
@@ -127,7 +167,7 @@ export function recipesByCoffee(rows, beans = []) {
     groups.get(key).rows.push(r);
   }
   return [...groups.values()]
-    .map(g => ({ name: g.name, count: g.rows.length, ...recipe(g.rows) }))
+    .map(g => ({ name: g.name, count: g.rows.length, ...recipe(g.rows), usualGrind: usualGrind(g.rows) }))
     .sort((a, b) => /** @type {any} */ ((!a.name)) - /** @type {any} */ ((!b.name)) || b.count - a.count || a.name.localeCompare(b.name));
 }
 
@@ -248,6 +288,19 @@ export function perDay(rows) {
     days.set(k, d);
   }
   return days;
+}
+
+// What was brewed each local day: Map(dayKey -> [[coffee name, shots], ...], the most brewed first; '' = no coffee noted).
+export function dayCoffees(rows, beans) {
+  const days = new Map();
+  for (const r of rows) {
+    const t = shotTime(r);
+    if (t == null) continue;
+    const k = dayKey(t), name = coffeeName(r, beans).trim(), m = days.get(k) || new Map();
+    m.set(name, (m.get(name) || 0) + 1);
+    days.set(k, m);
+  }
+  return new Map([...days].map(([k, m]) => [k, [...m].sort((a, b) => b[1] - a[1])]));
 }
 
 // The coffee year: `weeks` columns (Monday first) ending with this week; each cell {key, t, count, perfect, future};

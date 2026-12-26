@@ -25,86 +25,78 @@
 <script src="shot-offsets.js"></script>
 <main class="shell" id="main">
   <div class="gm-toprow">
-  <div class="gm-page-head compact">
-    <h1 class="gm-page-title">Insights</h1>
-    <nav class="gm-subnav" aria-label="Shots" data-subnav="shots" data-current="insights"></nav>
-  </div>
-
-  <div class="in-filter gm-first">
-    <select id="beanPick" aria-label="Coffee from the library"><option value="">All coffees</option></select>
-    <input id="query" type="search" placeholder="Filter by coffee, origin or profile" aria-label="Filter by coffee, origin or profile" autocomplete="off">
+    <div class="gm-page-head compact">
+      <h1 class="gm-page-title">Insights</h1>
+      <nav class="gm-subnav" aria-label="Shots" data-subnav="shots" data-current="insights"></nav>
+    </div>
+    <input class="in-find" id="query" type="search" placeholder="Coffee, origin or profile" aria-label="Filter by coffee, origin or profile" autocomplete="off">
     <div class="in-ranges" id="ranges" role="group" aria-label="Time range"></div>
   </div>
-  </div>
 
-  <section class="panel in-hero" aria-live="polite">
-    <div><h2 class="in-word" id="heroWord">Loading…</h2><p class="in-detail" id="heroDetail"></p></div>
-    <div class="in-scores">
-      <div class="in-score stars" title="Your rating: 1–5 stars as 20–100"><b id="starAvg">–</b><span>Ø stars (×20)</span></div>
-      <div class="in-score tech" title="This app's diagnosis of each shot (as in the Viewer): pressure, flow, temperature, scale"><b id="techAvg">–</b><span>Ø technical</span></div>
-    </div>
-  </section>
-
-  <section class="panel in-coach idle" id="coach" aria-labelledby="coachTitle">
-    <div class="in-head">
-      <h2 id="coachTitle" aria-label="AI coach" title="AI coach"><svg class="gm-icon gm-icon-l" aria-hidden="true"><use href="icons/ui.svg#ai"/></svg></h2>
-      <div class="in-ranges" id="coachModes" role="group" aria-label="What to ask">
-        <button type="button" data-mode="dial_in" aria-pressed="true">Dial in this bag</button>
-        <button type="button" data-mode="review" aria-pressed="false">Review this coffee</button>
+  <!-- every shot on one time axis: the chart above, a lane per coffee under it (a lane picks the coffee for the whole page) -->
+  <section class="panel in-story" id="story" aria-label="Your shots over time">
+    <div class="in-row in-top">
+      <div class="in-say" aria-live="polite"><h2 id="heroWord">Loading…</h2><p id="heroDetail"></p></div>
+      <div class="in-plot" id="trendChart"></div>
+      <div class="in-avg">
+        <div title="Your rating, 1 to 5 stars"><b><span id="starAvg">–</span><i aria-hidden="true">★</i></b><span>average rating</span></div>
+        <div title="This app's diagnosis of each shot, 0 to 100 (as in the Viewer): pressure, flow, temperature, scale"><b id="techAvg">–</b><span>average execution</span></div>
       </div>
     </div>
-    <p class="co-sent" id="coachSent">Pick a coffee above to ask the coach.</p>
-    <div class="co-actions"><button type="button" class="btn ai-btn" id="coachAsk" hidden>Ask AI</button><span class="co-meta" id="coachMeta" aria-live="polite"></span></div>
-    <p class="co-error" id="coachError" role="status" hidden></p>
-    <div class="co-answer" id="coachAnswer" aria-live="polite" hidden></div>
+    <div class="in-row in-cols"><span>Coffee</span><span id="shotSay" aria-live="polite"></span><span class="in-nums" aria-hidden="true"><span>Shots</span><span>Rating</span><span>Execution</span></span></div>
+    <div id="lanes" role="group" aria-label="Pick a coffee"></div>
+    <p class="in-status" id="scoreStatus" aria-live="polite"></p>
   </section>
 
   <div class="in-grid">
-    <section class="panel in-trend" aria-labelledby="trendTitle">
-      <div class="in-head"><h2 id="trendTitle">Score trend</h2><span class="eyebrow" id="trendRange"></span></div>
-      <div class="in-legend" id="trendLegend" role="group" aria-label="Show or hide a line"></div>
-      <svg id="trendChart" class="in-chart" role="img" aria-label="Score per shot"></svg>
-    </section>
-    <section class="panel in-recipe" aria-labelledby="recipeTitle">
-      <div class="in-head"><h2 id="recipeTitle">Your recipe on average</h2><span class="eyebrow" id="recipeRange"></span></div>
-      <div id="recipe"></div>
-    </section>
-    <section class="panel world-map" id="worldMap" aria-labelledby="wmTitle">
-      <div class="wm-head"><h2 id="wmTitle">Coffee world map</h2><span class="wm-count"></span></div>
-      <div class="wm-wrap"><div class="wm-stage"></div><div class="wm-tip" hidden></div></div>
-      <div class="wm-chips"></div>
-      <p class="wm-hint"></p>
-      <p class="in-note" id="mapCoverage"></p>
-    </section>
-    <section class="panel in-spend" aria-labelledby="spendTitle">
-      <div class="in-head"><h2 id="spendTitle">Coffee spend</h2><span class="eyebrow" id="spendRange"></span></div>
-      <div class="sp-stats" id="spendStats"></div>
-      <div class="sp-legend" id="spendLegend" aria-label="Coffees"></div>
-      <div class="sp-charts">
-        <figure><figcaption>Spent a week</figcaption><svg id="spendChart" class="sp-chart" role="img" aria-label="Coffee spend per week"></svg></figure>
-        <figure><figcaption>Coffee a week</figcaption><svg id="gramsChart" class="sp-chart" role="img" aria-label="Coffee in grams per week"></svg></figure>
-      </div>
-      <p class="in-note" id="spendNote"></p>
-      <div class="sp-more">
-        <details class="sp-table"><summary>Show as a table</summary><div class="sp-scroll" id="spendTable"></div></details>
-        <details class="sp-table sp-how"><summary>How it is counted</summary><p>A shot costs its dose (the one in its note, else the coffee's recipe dose, else 18 g) × the coffee's price ÷ its pack size (else the weight of its first bag). Only shots whose coffee is in the library with a price have a cost; <i>Coffee a week</i> shows the others too, in grey. <i>Per week</i> averages the weeks from the first one with a priced shot.</p></details>
-      </div>
-    </section>
+    <div class="in-col">
+      <section class="panel in-recipe" aria-labelledby="recipeTitle">
+        <div class="in-head"><h2 id="recipeTitle">Your recipes</h2><button class="btn" id="allCoffees" type="button" hidden>All coffees</button></div>
+        <div id="recipe"></div>
+      </section>
+      <section class="panel in-spend" aria-labelledby="spendTitle">
+        <div class="in-head"><h2 id="spendTitle">Coffee spend</h2>
+          <div class="in-ranges" id="spendUnits" role="group" aria-label="Unit"><button type="button" data-unit="cost" aria-pressed="true">Money</button><button type="button" data-unit="grams" aria-pressed="false">Grams</button></div></div>
+        <div class="in-figs" id="spendStats"></div>
+        <div id="spendChart"></div>
+        <p class="in-note in-read" id="weekSay" aria-live="polite"></p>
+        <p class="in-note" id="spendNote"></p>
+        <details class="in-fold"><summary>Show as a table</summary><div class="sp-scroll" id="spendTable" tabindex="0" role="region" aria-label="Coffee spend per week"></div></details>
+        <details class="in-fold"><summary>How it is counted</summary><p class="in-note">A shot costs its dose (the one in its note, else the coffee's recipe dose, else 18 g) × the price of a gram: the bag it came from, else the coffee's price ÷ its pack size. Shots without a priced coffee are only in <i>Grams</i>, in grey. <i>A week</i> averages the weeks from the first one with a priced shot.</p></details>
+      </section>
+    </div>
+    <div class="in-col">
+      <section class="panel in-coach" id="coach" aria-labelledby="coachTitle">
+        <div class="in-head">
+          <h2 id="coachTitle"><svg class="gm-icon gm-icon-l" aria-hidden="true"><use href="icons/ui.svg#ai"/></svg>AI coach</h2>
+          <div class="in-ranges" id="coachModes" role="group" aria-label="What to ask">
+            <button type="button" data-mode="dial_in" aria-pressed="true" title="Dial in the bag in use: the recipe for the next shot">This bag</button>
+            <button type="button" data-mode="review" aria-pressed="false" title="Review this coffee: the best recipe so far">This coffee</button>
+          </div>
+        </div>
+        <div class="co-answer" id="coachAnswer" aria-live="polite" hidden></div>
+        <p class="in-note" id="coachSent"></p>
+        <div id="coachKept"></div>
+        <p class="co-error" id="coachError" role="status" hidden></p>
+        <div class="co-actions"><span class="in-note" id="coachMeta" aria-live="polite"></span><button type="button" class="btn ai-btn" id="coachAsk" hidden>Ask AI</button></div>
+      </section>
+      <section class="panel in-year" aria-labelledby="yearTitle">
+        <div class="in-head"><h2 id="yearTitle">Coffee year</h2><span class="in-note" id="yearRange"></span></div>
+        <div class="in-heat" id="heat"></div>
+        <p class="in-note" id="heatMore" hidden>← scroll for earlier weeks</p>
+        <p class="in-note in-read" id="daySay" aria-live="polite"></p>
+        <div class="in-figs" id="stats"></div>
+      </section>
+    </div>
   </div>
 
-  <section class="panel in-year" aria-labelledby="yearTitle">
-    <div class="in-head"><h2 id="yearTitle">Coffee year</h2><span class="eyebrow" id="yearRange">the last 12 months</span></div>
-    <div class="in-year-body">
-      <div class="in-year-cal">
-        <div class="in-heat-wrap"><svg id="heat" class="in-heat" role="img" aria-label="Shots per day over the last year"></svg></div>
-        <p class="in-heat-more" id="heatMore" hidden>← scroll for earlier weeks</p>
-        <div class="in-heat-legend" id="heatLegend"></div>
-      </div>
-      <div class="in-stats" id="stats"></div>
+  <section class="panel world-map in-map" id="worldMap" aria-labelledby="wmTitle">
+    <div class="wm-head"><h2 id="wmTitle">Where they come from</h2><span class="wm-count"></span></div>
+    <div class="in-map-body">
+      <div class="wm-wrap"><div class="wm-stage"></div><div class="wm-tip" hidden></div></div>
+      <div><div class="wm-chips"></div><p class="wm-hint"></p><p class="in-note" id="mapCoverage"></p></div>
     </div>
   </section>
-  <p class="in-status" id="scoreStatus" aria-live="polite"></p>
-  <div class="in-tip" id="tapTip" hidden></div>
 </main>
 
 <script type="module" src="insights-page.js"></script>

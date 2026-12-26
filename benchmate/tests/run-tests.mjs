@@ -593,7 +593,7 @@ assert.equal(tempScale({}).min, 0);
   const h = ins.headline(rows, { days: 30, now });
   assert.equal(h.count, 6); assert.equal(h.rated, 5); assert.equal(h.starMean, 84); assert.equal(h.techMean, 80);
   assert.equal(Math.round(h.weekMean), 90); assert.equal(h.word, 'Improving.');
-  assert.match(h.detail, /^6 shots in the last 30 days · last week Ø 90 vs\. Ø 84 on average$/);
+  assert.match(h.detail, /^6 shots in the last 30 days\. Your last week averaged 4\.5 stars, against 4\.2 overall\.$/);
   // a few points below a high average: still excellent (≥ 85) is "Holding high.", below it "Dipping."
   const high = [row(11, 1, 5), row(12, 2, 5), row(13, 3, 5), row(14, 4, 5), row(15, 14, 5), row(16, 15, 4)];
   assert.equal(ins.headline(high, { days: 30, now }).word, 'Holding high.');
@@ -620,6 +620,25 @@ assert.equal(tempScale({}).min, 0);
   assert.deepEqual(per.map(x => [x.name, x.count]), [['Huila', 2], ['Yirga', 1], ['', 3]]);
   assert.equal(per[0].grind, '12'); assert.equal(per[1].grind, '14');
   assert.deepEqual(ins.recipesByCoffee([], beans), []);
+  assert.deepEqual(per.map(x => x.usualGrind), ['12', '14', null]);
+  const g = (v, extra = {}) => ({ duration_s: 30, notes: { grindSetting: v, ...extra } });
+  assert.equal(ins.usualGrind([g('12'), g('12,5'), g('12.5'), g('13')]), '12.5', 'the most used, a comma like a point');
+  assert.equal(ins.usualGrind([g('12'), g('13')]), '13', 'a tie: the newer one');
+  assert.deepEqual(ins.recipeSpread([g('1', { doseIn: '18,5', doseOut: 40 }), { ...g('1', { doseIn: 19 }), final_weight_g: 36, duration_s: 25 }]), { time: [25, 30], dose: [18.5, 19], yield: [36, 40] });
+  assert.deepEqual(ins.recipeSpread([]), { time: null, dose: null, yield: null });
+  assert.deepEqual(ins.grindSteps([g('12'), g('fine'), g('12,5'), g('')]).map(x => x.grind), [12, 12.5], 'words are no point in the chart');
+  // the lanes: a coffee each, the most recently brewed first, the shots without one last; a typed name that is not in the library is a coffee too
+  const typed = row(7, 9, 2, { tech_score: 60, notes: { beanType: 'Market blend' } });
+  const lanes = ins.coffeeLanes([...rows, typed], beans);
+  assert.deepEqual(lanes.map(l => [l.key, l.name, l.rows.map(r => r.id)]), [['b1', 'Huila', [1, 3]], ['b2', 'Yirga', [2]], ['name:market blend', 'Market blend', [7]], ['', '', [4, 5, 6]]]);
+  assert.deepEqual([lanes[0].stars, lanes[0].tech, lanes[1].roaster], [4, 90, '']);
+  const twins = [{ id: 't1', name: 'Kenya', roaster: 'A' }, { id: 't2', name: 'Kenya', roaster: 'B' }];
+  assert.deepEqual(ins.coffeeLanes([row(1, 1, 4, { notes: { bean_id: 't1' } }), row(2, 2, 4, { notes: { bean_id: 't2' } })], twins).map(l => l.roaster), ['B', 'A'], 'two coffees of one name: told apart by the roaster');
+  // the colours: by the order of the first shots, so the filter never repaints one; past the slots the oldest coffees lose theirs
+  const nine = Array.from({ length: 9 }, (_, i) => row(50 + i, 1 + i, 4, { notes: { beanType: `c${i}` } }));
+  assert.deepEqual([...ins.coffeeSlots(nine.slice(0, 7), [])].map(x => x[1]), [1, 2, 3, 4, 5, 6, 7]);
+  assert.deepEqual([...ins.coffeeSlots([...nine].reverse(), [])].map(x => x[1]), [0, 0, 3, 4, 5, 6, 7, 1, 2], 'a new coffee takes the slot of the one that lost it');
+  assert.deepEqual(ins.dayCoffees([rows[4], { ...rows[4], notes: { bean_id: 'b1' } }, { ...rows[4], notes: { bean_id: 'b1' } }], beans).get('2026-10-15'), [['Huila', 2], ['', 1]]);
   // what the coffee cost: dose (note, else recipe, else 18 g) × price ÷ pack (else the first bag), week by week
   const priced = [
     { id: 'p1', name: 'Huila', price: 9000, pack_weight_g: 500, currency: 'HUF', brew: { dose_g: 20 } },

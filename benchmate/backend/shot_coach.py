@@ -146,6 +146,20 @@ def load(dir_, bean_id, mode):
         return None
 
 
+def kept(dir_):
+    """Every answer kept, newest first, as one line each: {bean_id, mode, created_at, headline}."""
+    out = []
+    for path in Path(dir_).glob('*.json'):
+        bean_id, _, mode = path.stem.rpartition('-')
+        try:
+            rec = json.loads(path.read_text(encoding='utf-8'))
+            if bean_id and mode in MODES:
+                out.append({'bean_id': bean_id, 'mode': mode, 'created_at': str(rec.get('created_at') or ''), 'headline': str(rec['answer'].get('headline') or '')})
+        except (OSError, ValueError, KeyError, AttributeError, TypeError):
+            continue   # an unreadable file is only left out of the list
+    return sorted(out, key=lambda r: r['created_at'], reverse=True)
+
+
 def coach(dir_, beans_dir, bean_id, mode, context, context_key=''):
     """Ask Gemini about one coffee's shots (the page's summary) and keep the checked answer."""
     _mode(mode)

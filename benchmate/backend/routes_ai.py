@@ -48,6 +48,10 @@ class AiRoutes:
         """The roaster list and the last kept advice (data/coffee-advice/)."""
         return {'roasters': coffee_advice.load_roasters(self.server.advice_dir), 'last': coffee_advice.load_last(self.server.advice_dir)}
 
+    def get_coach_kept(self, _rest):
+        """The coach's answers kept so far, one line each (the Insights page before a coffee is picked)."""
+        return {'answers': shot_coach.kept(self.server.coach_dir)}
+
     def get_coach(self, rest):
         """The AI coach's answer kept for a coffee (data/coaching/<bean_id>-<mode>.json); ?mode=dial_in|review."""
         mode = (parse_qs(urlparse(self.path).query).get('mode') or [''])[0]

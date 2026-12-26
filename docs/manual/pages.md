@@ -106,15 +106,15 @@ A sortable table of the same shots (cards on a phone; a click on a heading sorts
 
 How your shots go over time.
 
-- **Filters:** 7, 30, 90 days or all; one coffee from your library; or filter by coffee, origin or profile.
-- **Summary:** the average of your stars and of the technical score, and last week against it (*Improving*, *Steady*, *Holding high*, *Dipping*).
-- **Score trend:** the technical score and its 7-day average, your stars and their average, per shot; choose the lines.
-- **Your recipe on average:** brew time, grind, dose, yield and ratio, one row per coffee.
-- **Coffee world map** of the coffees of your shots (it says how many shots have a coffee from the library).
-- **Coffee year** from your first shot: shots per day, streaks, the busiest day, the 5-star shots.
-- **Coffee spend:** what the coffee of your shots cost and how many grams it was, week by week, stacked by coffee, with a table view. Cost = dose × the price of a gram (the bag's own price over its weight when it has one, else the coffee's price ÷ pack size; a rated shot by the bags it was taken from, an unrated one by the bag open on its day), for the shots whose coffee has a price. Total, a week, a shot. How many shots that covers stands above the figures; grams of the others are shown grey.
+- **Range and filter:** 7, 30, 90 days or all; coffee, origin or profile in the search box.
+- **Your shots over time:** every shot is a dot by its execution score, in its coffee's colour, with the 7-day average as a line. The weakest shots are named; press a dot to see its shot and open it in the Viewer. Beside the chart: the average of your stars and of the execution score, and your last week against the rest (*Improving*, *Steady*, *Holding high*, *Dipping*).
+- **A lane per coffee** under the chart, on the same time axis: when you brewed it, how many shots, its rating and execution. Pick a lane and the whole page is about that coffee; pick it again, or *All coffees*, to go back. A coffee has the same colour everywhere on the page.
+- **Your recipes:** time, grind (the setting used most), dose, yield and ratio on average, one row per coffee. For a picked coffee also their range and its grind shot by shot (a filled dot is a five-star shot).
+- **Coffee spend:** what the coffee of your shots cost (*Money*) or how many grams it was (*Grams*), week by week, stacked by coffee; press a week for its details, against your weekly average. Cost = dose × the price of a gram (the bag's own price over its weight when it has one, else the coffee's price ÷ pack size; a rated shot by the bags it was taken from, an unrated one by the bag open on its day). Shots without a priced coffee are counted under the chart and shown grey in *Grams*. The numbers are also in a table.
+- **Coffee year** from your first shot: a square a day, bigger with more shots, in the colour of the coffee you brewed most; press a day for its coffees. Streaks, the busiest day, the 5-star shots.
+- **Where they come from:** a world map of the coffees of your shots (it says how many have a coffee from the library); press a country to filter by it.
 - **AI coach** (optional): see [integrations.md](integrations.md).
-- The technical score is worked out once per shot in your browser and kept here.
+- The execution score is worked out once per shot in your browser and kept here.
 
 ## Profiles
 

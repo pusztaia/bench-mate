@@ -499,6 +499,7 @@ _GET = (
     ('/api/explain/status', 'get_explain_status'),
     ('/api/ai', 'get_ai'),
     ('/api/shots/explain/', 'get_shot_explanation'),
+    ('/api/coach', 'get_coach_kept'),
     ('/api/coach/', 'get_coach'),
     ('/api/profile-suggest/prompt', 'get_profile_suggest_prompt'),   # before the prefix: it is not a coffee id
     ('/api/profile-suggest/', 'get_profile_suggestion'),

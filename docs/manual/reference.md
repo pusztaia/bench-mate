@@ -163,7 +163,7 @@ The app's pages use it; it is not a public, stable interface, and it has no logi
 
 **AI**
 
-- `GET /api/explain/status`, `/api/shots/explain/<id>`, `/api/coach/<bean>`, `/api/profile-suggest/<bean>`, `/api/profile-suggest/prompt`, `/api/pid/advice`
+- `GET /api/explain/status`, `/api/shots/explain/<id>`, `/api/coach` (the kept answers, one line each), `/api/coach/<bean>`, `/api/profile-suggest/<bean>`, `/api/profile-suggest/prompt`, `/api/pid/advice`
 - `POST /api/shots/explain`, `/api/shots/explain/followup`, `/api/coach`, `/api/profile-suggest`, `/api/pid/advice`
 
 **PID**
