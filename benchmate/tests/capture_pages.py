@@ -252,6 +252,7 @@ def docs(out):
         pg.evaluate("document.getElementById('settingsBtn').click()")
         pg.wait_for_timeout(500)
         pg.click('#gmSetTab-ai')
+        pg.click('[data-p="omniroute"] [data-ai-on]')   # the copy has no OmniRoute: off, not "Skipped"
         pg.wait_for_timeout(500)
         pg.locator('dialog.gm-settings').screenshot(path=str(out / 'settings.png'))
         ctx.close()
