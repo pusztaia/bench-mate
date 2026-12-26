@@ -9,8 +9,7 @@
 
 **New here? Start with the [user guide](docs/manual/README.md)** (install, first start, how-to, reference).
 
-**Version 1.6.19.** BenchMate is a local web app for a [GaggiMate](https://github.com/jniebuhr/gaggimate)-equipped espresso machine, made for the phone, the iPad and the computer, in a light and a dark theme. The app is in `benchmate/`; its [README](benchmate/README.md) documents every feature.
-
+**Version 1.6.20.** BenchMate is a local web app for a [GaggiMate](https://github.com/jniebuhr/gaggimate)-equipped espresso machine, made for the phone, the iPad and the computer, in a light and a dark theme. The app is in `benchmate/`; its [README](benchmate/README.md) documents every feature.
 
 It brings a live dashboard, a machine health check and backflush, a shot viewer with ratings and an execution score, a profile generator that also edits the machine's own profiles, a coffee library with a world map of where your beans come from, a milk and gear inventory, a flavour wheel, and a Telegram bot for the shot questionnaire, the machine's state and notifications.
 
@@ -75,7 +74,7 @@ flowchart LR
 Everything is read-only, except these actions, each behind a confirmation:
 
 - select a profile, switch the mode, *Start shot* / *Stop* (Dashboard);
-- *Run backflush*, and the backflush guide's *Write to GaggiMate* (Diagnose);
+- *Run backflush*, and the backflush cycle's *Write to GaggiMate* (Diagnose → Cleaning);
 - send, edit or delete a profile (Profiles);
 - *Restore* of a machine backup, item by item (Diagnose → Update and backup);
 - the firmware update (after a backup) and the update channel (Diagnose → Update and backup);
@@ -132,7 +131,7 @@ Built for GaggiMate firmware **1.10.0** (the shot sync starts on its *shot saved
 | `docs/claude/` | Detailed notes for working on the code, area by area. |
 | `docs/screenshots/` | The images above. |
 | `CLAUDE.md` | Notes for working on the code with Claude Code. |
-| `.github/workflows/` | The test workflow. |
+| `.github/workflows/` | The tests, and the container image built on a release tag. |
 
 ## References
 

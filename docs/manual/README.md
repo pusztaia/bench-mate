@@ -67,7 +67,7 @@ Node.js is optional: the image has it, and only the Telegram bot's score lines n
 
 1. Open `http://<computer>:8765`. The top bar's **GaggiMate lamp** is red until the machine is found.
 2. **Settings** (the gear, top right; on a phone in the menu) → *GaggiMate*: type the machine's address (`gaggimate.local` or its IP). The change is saved at once, and the lamp turns green when the machine answers.
-3. Optional, same place: *Coffee* (default currency for prices), *Location* (a country and a city, where the routes on the world map start), *Appearance* (light, dark or follow the system), *AI* and *Telegram* (they need keys on the server, see [integrations.md](integrations.md)).
+3. Optional, same place: *Coffee* (default currency for prices), *Location* (a country and a city, marked on the world map), *Appearance* (light, dark or follow the system), *AI* and *Telegram* (they need keys on the server, see [integrations.md](integrations.md)).
 4. Open **Shots**. The first sync downloads the whole history from the machine, gently, one shot at a time, with a progress bar; later syncs fetch only what is new. A brew that ends while BenchMate runs is picked up by itself.
 5. Take a first full backup: Settings → *Data*. Do it before you ever restore or update anything.
 
@@ -88,7 +88,7 @@ Node.js is optional: the image has it, and only the Telegram bot's score lines n
 | **Profiles** | Build a profile for a coffee in four steps, edit saved and machine profiles phase by phase, send one to the machine. |
 | **Inventory** | *Beans:* the coffee library with bags, stock, rating, cost and a flavour wheel per coffee. *Milk:* cartons and drinks. *Gear:* grinders, baskets, puck screens, scales. |
 | **Knowledge** | *Flavour wheel:* the coffee flavour wheel, searchable, English and Hungarian. *Coffee water:* four recipes from distilled water and two salts. |
-| **Diagnose** | Machine health check, cleaning (backflush), PID, pump flow, connection log, backup and restore of the machine's own settings, firmware. |
+| **Diagnose** | *Health:* the machine check, what is worth doing, the connection log. *Cleaning:* backflush. *PID:* heat-ups, advice, simulator, pump flow. *Update and backup:* the machine's own settings saved and put back, the firmware. |
 | **Info** | What each page does, live facts from the server. |
 | **Settings** | The machine's address, the machine's own interface through BenchMate, currency, AI services, Telegram, theme, location, full backup. |
 

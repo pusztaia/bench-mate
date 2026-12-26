@@ -77,7 +77,7 @@ Every shot, synced from the machine (see *How shots are synced* in the app READM
 - **Stars** 1–5.
 - **♥ Favourite** (kept in BenchMate only).
 - **Flask: test shot** (a blind basket or trial: left out of Insights, no coffee or rating asked; kept in BenchMate only).
-- **Drinks:** the *Milk drink* choice (see Milk).
+- **Drink:** a list (*No drink*, then each drink; see Milk).
 - **Edit** (the pencil): the coffee from the library, ground coffee (dose), yield, taste balance, grind, tasting notes, the basket and puck screen used. A new shot starts with the coffee used last.
 - **Save** keeps the rating in BenchMate. **Save & write to GaggiMate** (confirmed) also writes the note to the machine, merged into the machine's own note. If the machine's note changed after you saved, the panel says so and offers *Use GaggiMate's* or *Keep mine*.
 - **JSON** downloads the shot with its rating. **Delete** removes it from BenchMate; only with *Also delete on the GaggiMate* ticked and a second question answered is it deleted on the machine too. A shot deleted on the machine stays here with a *deleted* tag.
@@ -163,7 +163,7 @@ The coffee library.
 
 **Flavour wheel:** each coffee with tasting notes has a small wheel beside its notes; a tap opens the large wheel. A note the wheel does not name (mango, bergamot…) lights its nearest group.
 
-**World map:** each origin country is tinted by its number of beans and has a marker (dim when none is in stock); routes start at *Your location* from Settings. Scroll or pinch to zoom, drag to pan, double-click to reset; a click on a country shows its beans. The map data is offline.
+**World map:** each origin country is tinted by its number of beans and has a marker (dim when none is in stock); your own country is marked from *Your location* in Settings. Scroll or pinch to zoom, drag to pan, double-click to reset; a click on a country shows its beans. The map data is offline.
 
 Each coffee is one file under `data/beans/`. Nothing is sent anywhere unless you press an AI or *Read page* button.
 
@@ -177,7 +177,7 @@ For the milk of cappuccinos and cortados.
 - **On the shelf:** one row per milk with a small carton for each one. Tap a row for its buttons (*Open one*, *Out of milk*, *Edit*, *Delete one*, *Delete all*). An expired milk is first, in red, with *Throw it out* (marks it empty; its milk is not counted as used). *Used up* holds the finished cartons.
 - **Drinks:** day by day, with the shot each was made from; the last five days in view.
 - **Milk and cost:** milk a day (14 days, with your average) or a week (12 weeks), drinks by kind, and cost this week, this month, per drink and in all. A carton without a price is counted as *no price*, never as free; two currencies are shown apart.
-- **A drink on a shot:** the Viewer's *Milk drink* row tags the shot (a shot is a double, so it takes the milk of two drinks); changing or tapping it again gives the milk back. A *Milk* choice takes the milk from one milk name only. Nothing is written to the machine.
+- **A drink on a shot:** the Viewer's *Drink* button tags the shot (a shot is a double, so it takes the milk of two drinks); changing it or choosing *No drink* gives the milk back. A *Milk* choice takes the milk from one milk name only. Nothing is written to the machine.
 - **Logos:** *Choose a picture…*, or *Find a picture* (see [integrations.md](integrations.md)).
 - Data: `data/milk/`, `milk-log.json`, `milk-settings.json`, `milk-logos.json`.
 
@@ -242,7 +242,7 @@ The gear (on a phone, in the menu). Seven parts in four groups, saved as you cha
 | Services | **AI** | Order, on/off, models, OmniRoute's address and wait, *Test*, how many shots go with a profile suggestion. Shows whether a key file was found; never a key. |
 | Services | **Telegram** | The bot on or off, each notification, quiet hours, *Send test message*, *Reconnect*. |
 | This device | **Appearance** | Light, dark or the system's (kept in this browser). |
-| This device | **Location** | A country and a city; the routes on the world map start there. |
+| This device | **Location** | A country and a city, marked on the world map. |
 | This server | **Data** | *Download full backup*: a ZIP of everything under `data/`, never a key. Restoring is by hand (see [install.md](install.md)). |
 
 The last part you opened is remembered in this browser. On a phone the window fills the screen.

@@ -12,7 +12,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Commands
 
-Run from `benchmate/` (the archived 1.3 had the same layout):
+Run from `benchmate/`:
 
 ```bash
 # start the local server (serves the dashboard + JSON API, bridges to the real GaggiMate)
@@ -34,7 +34,6 @@ python scripts/test_build_benchmate.py   # the image build script (scripts/: loc
 node tests/run-tests.mjs              # front-end engines: diagnosis on the real fixture shot and odd input, stock, readouts, live view
 node tests/run-profile-engine.mjs     # profile-gen/tests/profile-engine.test.js (Vitest-style) with Node alone: 'vitest' -> tests/vitest-shim.mjs
 python3 tests/test_net_guard.py       # test mode: no connection off this computer (net_guard.py), a local mock still answers
-python3 tests/test_heatup.py          # HeatupWatch: overshoot and time to stable at a new target
 python3 tests/test_pid_log.py         # PID tuning data: PID history, kept heat-ups, the PID of a shot, the settings watcher
 python3 tests/test_pid_api.py         # /api/pid, /api/pid/shots, /api/pid/settings and the `pid` field of a shot
 python3 tests/test_heatup.py          # HeatupWatch (overshoot, heater power, the 60 s rest window, curves) and ShotHeaterWatch
@@ -134,9 +133,9 @@ The UI is used on an **iPhone 13 mini** (375x812 portrait, 812x375 landscape), a
 
 **Before a change, ask the code graph:** `python ~/.claude/skills/code-graph/ask.py "<what you change>"` (words, a file, a function, a route, a `req:` message or an env variable; from the repository or the app folder) lists the files the change touches with the reason for each, plus the tests, the `docs/claude/*.md` and the rules; read those, then what you find is needed, instead of searching the tree. It answers from `benchmate/.code-graph/graph.json`, which `project-map/build_map.py` writes (rebuilt by `ask.py` with `--graph-only` when a source file is newer, so a question never rewrites the committed page: refresh `project-map.html` by hand; gitignored; `.code-graph/config.json` points at the builder, and a changed build command must be trusted again with `ask.py --trust`). A new file needs its description in `build_map.py` first.
 
-**Keep them current:** read the detail file of the area before changing it, and with every change (a feature, a fix, a new setting, a removed module) update that file in the same commit, and this file when a rule, a command or an environment variable changes. **After every 10th release** (1.5.70, 1.5.80, …) review all of them, this file, the workspace's `CLAUDE.md` and the project map (`python project-map/build_map.py`) against the releases since the last review, by content, and fix what is wrong or missing (last full review: 1.5.160).
+**Keep them current:** read the detail file of the area before changing it, and with every change (a feature, a fix, a new setting, a removed module) update that file in the same commit, and this file when a rule, a command or an environment variable changes. **At every 10th release** (1.6.20, 1.6.30, …) review all of them, this file, the workspace's `CLAUDE.md` and the project map (`python project-map/build_map.py`) against the releases since the last review, by content, and fix what is wrong or missing (last full review: 1.6.20).
 
-Each file ends with a section "1.5 (BenchMate)" that says what changed in `benchmate/` (the main version); the text above it is 1.3/1.4. `ui-system.md` is 1.5 only.
+Each file ends with a section "1.5 (BenchMate)" that says what changed since; the text above it is 1.3/1.4, and where two entries disagree the later one holds. `docs/ux-redesign/` in them means `benchmate/docs/ux-redesign/`; most `docs/superpowers/` specs they name are design notes kept on the developer's computer, not in this repository. `ui-system.md` is 1.5 only.
 
 - `docs/claude/layout.md` — repository history, pages, deployment, firmware notes
 - `docs/claude/backend.md` — server.py and its modules, JSON API, GaggiMate protocol client, MachineLink, profile & shot matching, machine writes

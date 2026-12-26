@@ -1,6 +1,6 @@
 # Reference
 
-Lists, not explanations. The explanations are in [README.md](README.md) and [how-to.md](how-to.md). Everything here was read from the code of 1.6.0.
+Lists, not explanations. The explanations are in [README.md](README.md) and [how-to.md](how-to.md). Checked against the code at 1.6.20.
 
 Contents
 
@@ -93,7 +93,7 @@ The gear in the top bar (a menu entry on a phone). Seven parts in four groups; s
 | Services | **AI** | The order of asking (Gemini, Groq, OmniRoute by default), each service on or off, the models, OmniRoute's address, model and wait (10–600 s), *Test* per service, how many shots go with a profile suggestion. Shows whether a key file was found; never a key. |
 | Services | **Telegram** | Bot on or off (off by default), each notification on or off (questionnaire, ready, offline, warnings such as low water or scale battery, backflush due, new firmware; the weekly digest, which is off by default and goes out on Sunday at 20:00 unless changed), quiet hours (default 22:00–07:00), *Send test message*. |
 | This device | **Appearance** | Light (Porcelain), dark (Espresso) or the system's. Kept in this browser. |
-| This device | **Location** | A country and a city; the routes on the world map start there. |
+| This device | **Location** | A country and a city, marked on the world map. |
 | This server | **Data** | The full backup (a ZIP of everything under `data/`, never a key). |
 
 ## The data folder
@@ -103,8 +103,8 @@ The gear in the top bar (a menu entry on a phone). Seven parts in four groups; s
 | Path | Holds |
 |---|---|
 | `settings.json` | Machine address, home location, currency, the AI order, models and OmniRoute address (`ai`), the proxy switch (`gaggimate_proxy`). The Telegram choices (`telegram`: on, which notifications, quiet hours, the digest's day). |
-| `shot-archive/` | The raw `.slog` files exactly as the machine made them, `index.bin`, `manifest.json` (SHA-256 and size of each), the original notes. |
-| `shots/` | The parsed shots made from the archive; a rebuildable cache. `removed.json` lists shots that must not be fetched again. |
+| `shot-archive/` | The raw `.slog` files exactly as the machine made them, `index.bin`, `manifest.json` (SHA-256 and size of each), the original notes. `removed.json` lists shots that must not be fetched again. |
+| `shots/` | The parsed shots made from the archive; a rebuildable cache. |
 | `notes/<id>.json` | Your rating and notes per shot. |
 | `shot-favorites.json`, `shot-pins.json`, `shot-tests.json` | Favourites, pinned shots, test marks. |
 | `explanations/`, `coaching/`, `profile-suggestions/`, `coffee-advice/` | Kept AI answers, until asked again. |
@@ -112,7 +112,7 @@ The gear in the top bar (a menu entry on a phone). Seven parts in four groups; s
 | `beans/<id>.json` | The coffee library, one file per coffee. |
 | `milk/<id>.json`, `milk-log.json`, `milk-settings.json`, `milk-logos.json` | Milk cartons, drinks, drink presets, logos. |
 | `equipment.json` | Grinders, baskets, puck screens, scales and which is in use. |
-| `cleaning.json`, `backflush-profile.json` | Backflush records and the guide's four values. |
+| `cleaning.json`, `backflush-profile.json` | Backflush records and the cycle's four values. |
 | `pid-history.json`, `pid-settings.json`, `heatups.json`, `flushes.json`, `shot-heater.json`, `pump-history.json`, `pid-curves/` | PID and pump data collected while the server runs. |
 | `link-events.json` | The connection log. |
 | `machine-backups/` | The ZIPs of Diagnose → Update and backup (`machine-backup-*.zip`). |

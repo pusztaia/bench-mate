@@ -44,7 +44,7 @@ Viewer → *Select* → tick up to 50 shots → *Rate selected*. Only the fields
 
 ![The New bean window: the roaster page address, the JSON file and the coffee form](../screenshots/howto-add-coffee.png)
 
-1. **Inventory → Beans → New bean.**
+1. **Inventory → Beans → *+ New bean*.**
 2. Paste the roaster's product page address and press *Read page* (or paste its text, or load a JSON file). Only empty fields are filled; check the draft. *Read with AI* is optional and needs an AI service.
 3. Add **bags**: roast date, weight, batch, opened date, status. The first open bag is in use; a rated shot takes its dose from it and opens the next waiting bag when one runs out.
 4. Fill in the **brew recommendation** (dose, ratio or yield, temperature, time), pack size and price for the cost per double shot.
@@ -99,7 +99,7 @@ On Diagnose → *Health* press *Check machine health* (about 8 s of live samples
 
 - **Cleaning** shows when the machine was last backflushed and descaled and whether it is due. On firmware with a cleaning schedule the machine reports it; otherwise BenchMate uses the last backflush run, a synced backflush shot, or *Mark as done*, and "due" is unknown.
 - **Run backflush** (blind basket in; asks first) starts the machine's own program, or the backflush profile you pick. The card shows the phase and seconds, with *Stop*.
-- **Backflush guide** shows the steps and writes four values (pressurize, depressurize, cycles, temperature) into the machine's `flush` profile after a confirmation.
+- **The cycle** and **Step by step** show how it goes; *Change the cycle* has four values (*Pressure*, *Release*, *Times*, *Temperature*), and *Write to GaggiMate* puts them into the machine's `flush` profile after a confirmation.
 
 ## Look at the PID
 
