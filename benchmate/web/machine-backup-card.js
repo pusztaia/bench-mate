@@ -1,5 +1,5 @@
 // @ts-check
-// Diagnose -> Backup: the texts and markup of the machine backup (1.5.28), as pure functions the page (backup-page.js) draws and tests/run-machine-backup.mjs checks.
+// Diagnose -> Update and backup: the texts and markup of the machine backup (1.5.28), as pure functions the page (backup-page.js) draws and tests/run-machine-backup.mjs checks.
 import { esc } from './util.js';
 
 const STATUS = {
@@ -67,7 +67,7 @@ export function planHtml(plan) {
   const s = plan.shots || {};
   const reset = Number.isFinite(s.machine_next_id) && Number.isFinite(s.backup_next_id) && s.machine_next_id < s.backup_next_id;
   const shots = `<h4>Shots</h4><p class="mb-sub">The ${s.archived ?? 0} shot logs in the backup cannot be written back (the machine has no way to take them). They stay in BenchMate's archive, where the Shot Viewer shows them as before.`
-    + (reset ? ` <b>The machine's shot numbering restarted</b> (its next number is ${esc(s.machine_next_id)}, at the backup it was ${esc(s.backup_next_id)}): new shots would get numbers BenchMate has archived already. BenchMate stops syncing until you start a new numbering (Shot numbering, above), and never overwrites an archived shot.` : '') + '</p>';
+    + (reset ? ` <b>The machine's shot numbering restarted</b> (its next number is ${esc(s.machine_next_id)}, at the backup it was ${esc(s.backup_next_id)}): new shots would get numbers BenchMate has archived already. BenchMate stops syncing until you start a new numbering (Shot numbering, on this page), and never overwrites an archived shot.` : '') + '</p>';
   return `<div class="mb-plan"><h3>Restore ${esc(when(m.created_at_utc) || plan.name)}</h3>`
     + '<p class="mb-sub">Tick what to write to the GaggiMate. Nothing is written until you press the button below and confirm. The Wi-Fi, the access point and the Home Assistant password are never saved or restored.</p>'
     + `<h4>Profiles</h4>${profiles}<h4>Settings</h4>${groups}${machineProfiles}${notes}${shots}`
@@ -109,7 +109,7 @@ function movedText(n) {
   return `${ids.length} shot${many ? 's' : ''} saved since the restart (${span(0)}) move${many ? '' : 's'} to ${span(shift)}, with the ratings, marks and the coffee and milk use. A copy of the changed files is kept in data/renumber-backup-${shift}. The pages and the Telegram bot go on showing the machine’s own numbers.`;
 }
 
-/** The shot numbering panel (Diagnose -> Backup): the state as one sentence, and for a restarted numbering the explanation with the button that starts a new one. */
+/** The shot numbering panel (Diagnose -> Update and backup): the state as one sentence, and for a restarted numbering the explanation with the button that starts a new one. */
 export function numberingHtml(n) {
   if (!n) return '';
   const offset = Number(n.offset) || 0;

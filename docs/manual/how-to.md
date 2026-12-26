@@ -95,7 +95,7 @@ Milk is never written to the machine. A carton can have a logo: *Choose a pictur
 
 ## Check the machine and clean it
 
-**Diagnose** runs the health check by itself when the machine answers (about 8 s of live samples plus your recent shots). Tests that cannot be measured say *Not tested*; they are not faults. The check never starts the pump, heater or a brew.
+On Diagnose → *Health* press *Check machine health* (about 8 s of live samples plus your recent shots). Each result stands at the part it measures, from the pump to the scale; press a part for its details. What cannot be measured is listed under *Not measured* with the reason; it is not a fault. *Worth doing* names a due backflush, a missing backup or a newer firmware. The check never starts the pump, heater or a brew.
 
 - **Cleaning** shows when the machine was last backflushed and descaled and whether it is due. On firmware with a cleaning schedule the machine reports it; otherwise BenchMate uses the last backflush run, a synced backflush shot, or *Mark as done*, and "due" is unknown.
 - **Run backflush** (blind basket in; asks first) starts the machine's own program, or the backflush profile you pick. The card shows the phase and seconds, with *Stop*.
@@ -103,20 +103,20 @@ Milk is never written to the machine. A carton can have a logo: *Choose a pictur
 
 ## Look at the PID
 
-![Diagnose, PID: the PID values, the last heat-ups and flushes, and the advice](../screenshots/howto-pid.png)
+![Diagnose, PID: the PID values, a heat-up now and under an earlier PID, and the advice](../screenshots/howto-pid.png)
 
-Diagnose → *PID*: the values the machine has, how heat-ups and shots went under each, a rule-based suggestion, and *Ask AI* on request. Type your heater's watts and the *Kff* advice names the value (Kff = 1000 ÷ watts). The *PID simulator* is a teaching model: move Kp, Ki, Kd and Kff and watch a heat-up, a shot or one of your recorded shots. Nothing is written to the machine.
+Diagnose → *PID*: the values the machine has, its last heat-up beside one under an earlier PID (press a row of *Every PID so far* to choose it), how heat-ups and shots went under each, a rule-based suggestion, and *Ask AI* on request. Type your heater's watts and the *Kff* advice names the value (Kff = 1000 ÷ watts). The *PID simulator* is a teaching model: move Kp, Ki, Kd and Kff and watch a heat-up, a shot or one of your recorded shots. Nothing is written to the machine.
 
 ## Back up and restore
 
-![Diagnose, Backup: the Back up the GaggiMate now button](../screenshots/howto-backup.png)
+![Diagnose, Update and backup: the Back up now button](../screenshots/howto-backup.png)
 
 - **Full backup of BenchMate:** Settings → *Data*: a ZIP of everything under `data/` (never a key). Keep one before every update.
-- **The machine's own settings:** Diagnose → *Backup* saves the machine's profiles, settings and machine profiles. *Restore* lets you tick items one by one, then confirms; the Wi-Fi and the passwords are never saved or restored.
+- **The machine's own settings:** Diagnose → *Update and backup* saves the machine's profiles, settings and machine profiles. *Restore* lets you tick items one by one, then confirms; the Wi-Fi and the passwords are never saved or restored.
 
 ## Update the machine's firmware
 
-Diagnose → *Firmware*: see the versions and the update channel (latest or nightly; switching is confirmed). *Update* asks two questions, makes a machine backup first, and is refused during a shot. The machine downloads the new version from GitHub itself.
+Diagnose → *Update and backup*: see the versions and the update channel (latest or nightly; switching is confirmed). *Update* asks two questions, makes a machine backup first, and is refused during a shot. The machine downloads the new version from GitHub itself.
 
 ## Set up the AI services, the Telegram bot and the machine's own interface
 

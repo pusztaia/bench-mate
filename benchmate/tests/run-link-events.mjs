@@ -1,6 +1,6 @@
 // The connection log card (web/link-events-card.js): the summary sentence, the time, an event's text for each kind, escaping, the empty card.
 import assert from 'node:assert/strict';
-import { when, summaryLine, eventHtml, cardHtml, linkLine } from '../web/link-events-card.js';
+import { when, summaryLine, eventHtml, cardHtml, daysHtml, linkLine } from '../web/link-events-card.js';
 
 const now = new Date('2026-11-18T12:00:00');
 assert.equal(summaryLine({ gap: 0, stale: 0, drop: 0, lag: 0 }, 3), 'No silence of 3 s or more in the last 24 hours.');
@@ -31,6 +31,11 @@ assert.match(empty, /No silence of 3 s or more/);
 const full = cardHtml({ events: [{ at: '2026-11-18T11:00:00', kind: 'gap', seconds: 5, cause: 'machine' }], summary: { gap: 1, machine: 1, app: 0, longest_s: 5 }, gap_s: 3 }, now);
 assert.match(full, /<ul class="le-list">/);
 assert.match(full, /le-refresh/);
+// a bar per day, the last 14; a lag is no interruption; a full log does not claim a quiet day it no longer covers
+const noon = new Date(2026, 11, 20, 12), ev = (d, kind = 'gap') => ({ at: new Date(2026, 11, d, 9).toISOString(), kind });
+const days = daysHtml([ev(20), ev(20), ev(18), ev(18, 'lag'), ev(1)], noon);
+assert.equal((days.match(/<i /g) || []).length, 14); assert.match(days, /3 interruptions in the last 14 days, 2 today/); assert.equal(daysHtml([], noon), '');
+assert.match(daysHtml(Array.from({ length: 300 }, () => ev(19)), noon), /<em>–<\/em>/);
 console.log('link-events card: ok');
 
 // the controller link of firmware 1.10.0 next to an event

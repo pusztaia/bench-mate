@@ -291,7 +291,7 @@ def backflush_profiles(link, timeout=5.0):
     return sorted(rows, key=lambda r: (r['id'] != BACKFLUSH_PROFILE_ID, str(r['label']).lower()))
 
 
-# Diagnose -> Backflush guide: a cycle of pressurising and releasing, edited there by four values (saved in
+# Diagnose -> Cleaning: a cycle of pressurising and releasing, edited there by four values (saved in
 # data/backflush-profile.json) and written over the built-in backflush profile. The default is 5 x (5 s + 10 s).
 BACKFLUSH_GUIDE_FILE = 'backflush-profile.json'
 BACKFLUSH_GUIDE_DEFAULTS = {'pressurize_s': 5, 'depressurize_s': 10, 'cycles': 5, 'temperature': 93}
@@ -362,7 +362,7 @@ def backflush_guide(data_dir):
 def install_backflush_profile(link, profile, timeout=8.0):
     """Write the guide's backflush profile over the machine's built-in one (id 'flush').
 
-    Only reached from the explicit, confirmed *Write to GaggiMate* of Diagnose -> Backflush guide. The one
+    Only reached from the explicit, confirmed *Write to GaggiMate* of Diagnose -> Cleaning. The one
     exception to the system profiles being left alone (SYSTEM_PROFILE_IDS): the profile is always built
     here from the saved guide values (`build_backflush_profile`), never taken from a request body. Saved
     under 'flush', the machine's own backflush start, its cleaning reminder and *Run backflush* all run

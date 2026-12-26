@@ -1,4 +1,4 @@
-"""Diagnose -> Backflush guide. The four values (pressurize s, depressurize s, cycles, temperature) are saved in
+"""Diagnose -> Cleaning. The four values (pressurize s, depressurize s, cycles, temperature) are saved in
 data/backflush-profile.json (GET/POST /api/backflush/guide, nothing sent); POST /api/machine/backflush/profile ->
 install_backflush_profile writes the profile built from them over the built-in 'flush' (req:profiles:save, id
 'flush', utility), never a profile from a request; refused while something runs. Offline: a fake link, temp data."""

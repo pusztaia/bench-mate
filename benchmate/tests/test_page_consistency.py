@@ -25,7 +25,7 @@ assert "@media (min-width:700px){.kinds{grid-template-columns:repeat(2,minmax(0,
 
 # one filled button: Run backflush is outlined (its badge says Due), the in-page Save gives way to the phone's save bar
 diag = read('diagnose.html')
-assert re.search(r'<button class="btn small" id="backflushBtn"', diag) and "' primary'" not in diag.split('id="backflushBtn"')[0][-120:]
+assert '<button class="btn primary" id="backflushBtn"' in diag and '<button class="btn" id="backflushDone"' in diag, 'Run backflush is the one filled button of its view'
 assert "$('saveGenerated').classList.toggle('primary', !shown)" in read('generator.html')
 
 # the Inventory pages share one head: the title, then the Beans / Milk / Gear switch

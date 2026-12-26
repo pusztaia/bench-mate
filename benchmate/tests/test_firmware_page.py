@@ -1,4 +1,4 @@
-"""Diagnose -> Firmware's page contract (web/firmware-page.js, diagnose.html): the tab and its section, the two writes only after the page's own
+"""Diagnose -> Update and backup's page contract (web/firmware-page.js, diagnose.html): the tab and its section, the two writes only after the page's own
 questions (one for the channel, two for the update) and with `confirm: true`, the texts that say what happens, and no machine message in the
 page (the server sends them over the shared link)."""
 import testmode  # noqa: F401  (first: no connection off this computer)
@@ -13,10 +13,10 @@ page = read_source('diagnose.html')
 js = read_source('firmware-page.js')
 dg = read_source('diagnose-page.js')
 
-assert 'id="tabBtnFirmware"' in page and 'data-tab="firmware"' in page and 'aria-controls="firmware"' in page, 'the Firmware tab'
-assert page.index('id="tabBtnBackup"') < page.index('id="tabBtnFirmware"'), 'after Backup'
-assert '<section class="card firmware-card" id="firmware"' in page and 'src="firmware-page.js"' in page
-assert "'firmware'" in dg.split('const tabIds')[1].split(';')[0] and "firmware: $('firmware')" in dg, 'the tabs know the panel'
+assert 'id="tabBtnUpdate"' in page and 'data-tab="update"' in page and 'aria-controls="update"' in page, 'the Update and backup tab'
+assert page.index('id="backupMake"') < page.index('id="fwUpdate"'), 'the backup is the step before the update'
+assert '<section class="panel" id="firmware"' in page and 'src="firmware-page.js"' in page
+assert "'update'" in dg.split('const tabIds')[1].split(';')[0] and "update: $('update')" in dg, 'the tabs know the panel'
 assert "gm-diagnose-tab" in dg and "gm-diagnose-tab" in js, 'the module hears when its tab opens'
 
 assert "'/api/machine/firmware'" in js and "'/api/machine/firmware/channel'" in js and "'/api/machine/firmware/update'" in js

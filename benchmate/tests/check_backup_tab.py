@@ -1,9 +1,9 @@
-"""Developer script (not a test: run_all.py skips it): Diagnose -> Backup in a real browser on a laptop and a phone against a temporary copy of the app (capture_pages.py's Rig; the real machine,
+"""Developer script (not a test: run_all.py skips it): Diagnose -> Update and backup in a real browser on a laptop and a phone against a temporary copy of the app (capture_pages.py's Rig; the real machine,
 the Pi and the real data/ are never touched). The routes /api/machine-backup* are answered by the script, so nothing is read from or written to any machine.
 
     python tests/check_backup_tab.py [OUT_DIR]      # pictures to OUT_DIR when given; exit code 1 on a failure
 
-Checks: the Backup tab opens (also by #backup); the backups are listed with their counts; Back up now posts, with a sync before it when ticked; Restore shows the plan with the new things ticked;
+Checks: Update and backup opens by the old #backup address; the backups are listed with their counts; Back up now posts, with a sync before it when ticked; Restore shows the plan with the new things ticked;
 nothing is posted until the confirmation is accepted; the restore is posted with confirm true and exactly the ticked parts; a cancelled confirmation posts nothing; the results show; the touch
 targets are 44 px; no horizontal overflow; no console error."""
 import json
@@ -72,7 +72,7 @@ with c.Rig() as rig, sync_playwright() as p:
         pg.route('**/api/shot-numbering**', handle)
         pg.goto(rig.url('diagnose') + '#backup')
         pg.wait_for_selector('#backupList .mb-item', timeout=15000)
-        check(pg.locator('#tabBtnBackup').get_attribute('aria-selected') == 'true' and pg.locator('#backup').is_visible(), f'{dev}: the Backup tab opens by #backup')
+        check(pg.locator('#tabBtnUpdate').get_attribute('aria-selected') == 'true' and pg.locator('#backup').is_visible(), f'{dev}: the Backup tab opens by #backup')
         check('3 profiles · 90 settings · 40 shots' in pg.locator('#backupList').inner_text(), f'{dev}: the backup is listed with its counts')
         # the shot numbering: restarted, nothing posted until the confirmation, then the new numbering and a sync
         pg.wait_for_selector('#backupNumbering .mb-restarted', timeout=10000)
@@ -142,5 +142,5 @@ with c.Rig() as rig, sync_playwright() as p:
         check(not errors, f'{dev}: console errors: {errors[:2]}')
         ctx.close()
     browser.close()
-print('\n'.join(failures) if failures else 'Diagnose -> Backup works on the laptop and the phone')
+print('\n'.join(failures) if failures else 'Diagnose -> Update and backup works on the laptop and the phone')
 sys.exit(1 if failures else 0)

@@ -172,7 +172,7 @@ The GaggiMate has a web interface of its own. Opened directly, it uses one of th
 
 1. Publish port **8764** (container: `-p 8764:8764`; plain Python: it listens on it by itself, `--proxy-port` changes it).
 2. **Settings → GaggiMate → *Open it through BenchMate***: switch it on. It is off until you do.
-3. Open `http://<computer>:8764`. The GaggiMate logo in Diagnose → Firmware and in Settings links to it.
+3. Open `http://<computer>:8764`. The GaggiMate logo in Diagnose → Update and backup and in Settings links to it.
 
 What to know:
 

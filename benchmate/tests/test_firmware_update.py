@@ -1,4 +1,4 @@
-"""Diagnose -> Firmware (firmware_update.py): the GaggiMate's versions and channel, the channel switch and the machine's own over-the-air update,
+"""Diagnose -> Update and backup (firmware_update.py): the GaggiMate's versions and channel, the channel switch and the machine's own over-the-air update,
 over the one shared link to a mock machine. The writes need `confirm`; the update is refused while a process runs, while an update runs, when
 nothing is behind and when the backup fails, and the backup always comes first. Nothing reaches a real machine."""
 import testmode  # noqa: F401  (first: no connection off this computer)

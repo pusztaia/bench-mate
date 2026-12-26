@@ -94,7 +94,7 @@ class MachineRoutes:
         return link
 
     def get_machine_firmware(self, _):
-        # Diagnose -> Firmware: the versions, the channel, what is behind and the progress of a running update (a read)
+        # Diagnose -> Update and backup: the versions, the channel, what is behind and the progress of a running update (a read)
         return firmware_update.status(self._firmware_link(self.server.default_gaggimate))
 
     def post_machine_firmware_channel(self, body):
@@ -114,7 +114,7 @@ class MachineRoutes:
         return {'profiles': backflush_profiles(link)}
 
     def post_backflush_profile(self, body):
-        # explicit, confirmed Write to GaggiMate of Diagnose -> Backflush guide; only the saved machine
+        # explicit, confirmed Write to GaggiMate of Diagnose -> Cleaning; only the saved machine
         link = self._shared_link(self._host(body))
         if link is None:
             raise ValueError('the backflush profile can only be written to the saved GaggiMate')
@@ -125,7 +125,7 @@ class MachineRoutes:
         return backflush_guide(self.server.data_dir)
 
     def post_backflush_guide(self, body):
-        # Diagnose -> Backflush guide: Save (the four values) or Reset; kept here only, nothing is sent
+        # Diagnose -> Cleaning: Save (the four values) or Reset; kept here only, nothing is sent
         save_backflush_params(self.server.data_dir, None if body.get('reset') else body.get('params'))
         return backflush_guide(self.server.data_dir)
 

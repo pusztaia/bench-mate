@@ -65,12 +65,12 @@ def main(out):
         pg.screenshot(path=str(out / 'howto-add-coffee.png'))
         pg.close()
 
-        pg = page(1300, 1000)   # Look at the PID: the heat-ups and the flushes
+        pg = page(1300, 1000)   # Look at the PID: the chart, the advice and every PID
         pg.goto(rig.url('diagnose'))
         pg.wait_for_timeout(2500)
         pg.click('#tabBtnPid')
         pg.wait_for_timeout(2500)
-        for sel in ('#pidHeatups > summary', '#pidFlushes > summary'):
+        for sel in ('[data-fold=all] > summary',):
             if pg.locator(sel).count():
                 pg.click(sel)
         pg.wait_for_timeout(600)
@@ -80,10 +80,10 @@ def main(out):
         pg = page(1100, 700)   # Back up and restore
         pg.goto(rig.url('diagnose'))
         pg.wait_for_timeout(2500)
-        pg.click('#tabBtnBackup')
+        pg.click('#tabBtnUpdate')
         pg.wait_for_timeout(1500)
-        box = pg.locator('#backup').bounding_box()   # the top of the card: the mock machine cannot answer the numbering check below it
-        pg.screenshot(path=str(out / 'howto-backup.png'), clip={'x': box['x'], 'y': box['y'], 'width': box['width'], 'height': 232})
+        box = pg.locator('#stepBackup').bounding_box()   # the first step: the mock machine cannot answer the numbering check beside it
+        pg.screenshot(path=str(out / 'howto-backup.png'), clip={'x': box['x'], 'y': box['y'], 'width': box['width'], 'height': box['height']})
         browser.close()
 
 

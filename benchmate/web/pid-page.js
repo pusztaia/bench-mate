@@ -3,11 +3,12 @@
 // and an AI opinion on request. Read only: nothing here is written to the GaggiMate; the one POST is the question to the AI.
 import { normalizeShot } from './shot-parser.js';
 import { shotFigures, sinceShots } from './pid-figures.js';
-import { adviseFrom, canonPid, coefficientName, isCoolDown } from './pid-advice.js';
+import { adviseFrom, canonPid, coefficientName, isCoolDown, THRESHOLDS } from './pid-advice.js';
 import { pidContext, contextKey } from './pid-context.js';
 import { summarize } from './pid-model.js';
 import { modelCardHtml } from './pid-model-card.js';
 import { heatupsCardHtml, COMPARE_MAX } from './pid-heatups-card.js';
+import { pidEntries, comparedWith, heatSvg, heatKeyHtml, pidRowsHtml } from './pid-overview.js';
 import { flushesCardHtml } from './pid-flushes-card.js';
 import { simCardHtml, mountSim } from './pid-sim-card.js';
 import { pumpCardHtml } from './pump-model-card.js';
@@ -24,7 +25,7 @@ const day = iso => { const d = new Date(iso); return Number.isNaN(d.getTime()) ?
 const when = iso => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : d.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }); };
 
 
-const state = { overview: null, shots: [], norm: [], pump: { phase: 'idle', pump: null, error: '' }, normBy: new Map(), pumpHist: { open: false, phase: 'idle', rows: [], entries: null, loaded: 0, total: 0, error: '' }, advice: null, context: null, key: '', kept: null, asking: false, askError: '', settings: { heater_w: null }, wattsNote: '', model: { phase: 'idle', summary: null, error: '' }, heat: { open: false, selected: null, curves: new Map(), compare: /** @type {string[]} */ ([]), comparing: false }, flush: { open: false } };
+const state = { overview: null, shots: [], norm: [], pump: { phase: 'idle', pump: null, error: '' }, normBy: new Map(), pumpHist: { open: false, phase: 'idle', rows: [], entries: null, loaded: 0, total: 0, error: '' }, advice: null, context: null, key: '', kept: null, asking: false, askError: '', settings: { heater_w: null }, wattsNote: '', model: { phase: 'idle', summary: null, error: '' }, heat: { open: false, selected: null, curves: new Map(), compare: /** @type {string[]} */ ([]), comparing: false }, flush: { open: false }, versus: '', folds: new Set() };   // versus: the PID chosen to stand beside the machine's own
 
 const pidLabel = pid => {
   const v = String(pid ?? '').split(',');
@@ -82,7 +83,8 @@ function tableRows() {
 function adviceCard() {
   const a = state.advice;
   if (a.status === 'no_data') {
-    return `<div class="pid-advice"><b>Not enough data yet</b><p>${esc(a.reason)}</p><ul>${a.missing.map(m => `<li>${esc(m)}</li>`).join('')}</ul>
+    const need = THRESHOLDS.minHeatups, have = Math.min(need, state.overview.heatups.filter(h => canonPid(h.pid) === canonPid(state.current?.pid) && !isCoolDown(h)).length);
+    return `<div class="pid-advice"><b>Not enough data yet</b><div class="pid-prog" role="img" aria-label="${have} of ${need} heat-ups">${Array.from({ length: need }, (_, n) => `<i${n < have ? ' class="on"' : ''}></i>`).join('')}</div><p>${esc(a.reason)}</p><ul>${a.missing.map(m => `<li>${esc(m)}</li>`).join('')}</ul>
       <p class="pid-note">Heat-ups and shots are collected while BenchMate is running; one heat-up is counted each time the boiler settles on a target.</p></div>`;
   }
   const name = esc(coefficientName(a.coefficient));
@@ -113,35 +115,58 @@ async function saveWatts() {
 
 function aiBlock() {
   const kept = state.kept?.answer;
-  const stale = state.kept && state.kept.context_key !== state.key ? '<p class="pid-note">The figures have changed since this answer; ask again for a fresh one.</p>' : '';
+  const old = !!state.kept && state.kept.context_key !== state.key;
+  const stale = old ? '<p class="pid-note">The figures have changed since this answer; ask again for a fresh one.</p>' : '';
   const answer = kept ? `<div class="pid-ai"><b>${esc(kept.headline)}</b> <span class="gm-tag" data-kind="ai" title="An AI's reading of the figures; check it before you change anything">AI opinion</span><p>${esc(kept.assessment)}</p><p>${esc(kept.suggestion)}</p>${kept.caution ? `<p class="pid-note">${esc(kept.caution)}</p>` : ''}
     <p class="pid-note">AI opinion, check before you change anything · ${esc(state.kept.model || '')} · ${esc(when(state.kept.created_at))}</p>${stale}</div>` : '';
   return `<div class="pid-ask"><button class="btn ai-btn" id="pidAsk" type="button"${state.asking ? ' disabled' : ''}>${state.asking ? 'Asking…' : 'Ask AI'}</button>
     <span class="pid-note">Sends the PID figures (heat-ups, rest ripple, shot holding, heater power; no names, notes, coffee or dates) to the AI set in Settings → AI.</span></div>
-    ${state.askError ? `<p class="pid-error" role="alert">${esc(state.askError)} The suggestion above is unaffected.</p>` : ''}${answer}`;
+    ${state.askError ? `<p class="pid-error" role="alert">${esc(state.askError)} The suggestion above is unaffected.</p>` : ''}${old && answer ? fold('ai', 'The last answer', esc(when(state.kept.created_at)), answer) : answer}`;
+}
+
+// a fold that stays open when the view is drawn again
+const fold = (id, title, note, html) => `<details class="dg-fold" data-fold="${id}"${state.folds.has(id) ? ' open' : ''}><summary>${title}<small>${note}</small></summary><div>${html}</div></details>`;
+
+function overview() {
+  const entries = pidEntries(state.overview.heatups, state.heat.curves, state.current?.pid), other = comparedWith(entries, state.versus);
+  return { entries, now: entries.find(e => e.now), other };
+}
+/** The chart, its key and the rows: drawn again alone when another PID is chosen or the width changes. */
+function drawOverview() {
+  const { entries, now, other } = overview(), chart = root.querySelector('#pidOverChart');
+  if (!chart) return;
+  const reading = state.model.phase === 'loading' || state.model.phase === 'idle';
+  chart.innerHTML = heatSvg(now, other, chart.clientWidth || 720) || `<p class="pid-note">${reading ? 'Reading the heat-up curves…' : 'No heat-up curve from a colder start is kept yet.'}</p>`;
+  root.querySelector('#pidOverKey').innerHTML = reading ? '' : heatKeyHtml(now, other);
+  root.querySelector('#pidOverRows').innerHTML = pidRowsHtml(entries, other);
 }
 
 function render() {
-  if (!state.overview) { root.innerHTML = '<div class="cardHead"><h2 id="pidTitle">PID</h2></div><div class="cardBody"><div class="empty">Reading…</div></div>'; return; }
+  const plain = html => `<section class="panel wide"><h2 id="pidTitle">PID</h2>${html}</section>`;
+  if (!state.overview) { root.innerHTML = plain('<p class="pid-note">Reading…</p>'); return; }
   const cur = state.current;
   const rows = tableRows();
-  root.innerHTML = `<div class="cardHead"><div><h2 id="pidTitle">PID</h2><p class="pid-note">Read only: BenchMate only suggests; set the value on the machine yourself.</p></div>
-    <button class="btn small" id="pidReload" type="button">Refresh</button></div>
-    <div class="cardBody">
-      <p class="pid-now">${cur ? `<b>${esc(pidLabel(cur.pid))}</b> <span class="pid-note">seen since ${esc(day(cur.seen_at_utc))}</span>` : 'No PID value has been seen yet.'}</p>
-      ${rows ? `<div class="pid-table-wrap"><table class="pid-table"><thead><tr><th>PID</th><th>Heat-ups</th><th title="The median distance from the temperature a heat-up started at to its target: a small step settles quickly whatever the PID">Step</th><th>Overshoot</th><th>Settle</th><th title="Heat-ups that started below 50 °C">Cold starts</th><th>Cold overshoot</th><th>Cold settle</th><th>Rest ripple</th><th>Full power</th><th>Shots</th><th>Hold error</th></tr></thead><tbody>${rows}</tbody></table></div><p class="pid-note">Medians per PID value (the advice reads them the same way: a few odd heat-ups do not move them).</p>`
-        : '<div class="empty">Nothing collected yet. Heat-ups, rest ripple and shot figures are kept while BenchMate is running.</div>'}
+  root.innerHTML = `<section class="panel" aria-labelledby="pidTitle"><div class="dg-head"><div><h2 id="pidTitle">How the boiler heats up</h2><p class="pid-note">${cur ? `This PID seen since ${esc(day(cur.seen_at_utc))}` : 'No PID value has been seen yet.'}</p></div><button class="btn" id="pidReload" type="button">Refresh</button></div>
+      ${cur ? `<dl class="pid-ks" aria-label="${esc(pidLabel(cur.pid))}">${['Kp', 'Ki', 'Kd', 'Kff'].map((k, n) => `<div><dt>${k}</dt><dd>${esc(String(cur.pid).split(',')[n] ?? 0)}</dd></div>`).join('')}</dl>` : ''}
+      <div class="pid-over-key" id="pidOverKey"></div><div id="pidOverChart"></div>
+      <p class="pid-note">Both start 12 °C under their target; the green band is within 1 °C of it.</p></section>
+    <section class="panel" aria-labelledby="pidAdviceTitle"><h2 id="pidAdviceTitle">Advice</h2>
+      ${cur ? adviceCard() : '<p class="pid-note">The advice needs a PID value from the machine.</p>'}
+      ${cur ? heaterRow() : ''}
+      ${cur ? aiBlock() : ''}</section>
+    <section class="panel wide" aria-labelledby="pidAllTitle"><div class="dg-head"><h2 id="pidAllTitle">Every PID so far</h2><p class="pid-note">Press one to lay its last heat-up on the chart.</p></div>
+      ${rows ? `<div id="pidOverRows"></div>${fold('all', 'All figures', 'every PID, cold starts, rest ripple, shots', `<div class="pid-table-wrap"><table class="pid-table"><thead><tr><th>PID</th><th>Heat-ups</th><th title="The median distance from the temperature a heat-up started at to its target: a small step settles quickly whatever the PID">Step</th><th>Overshoot</th><th>Settle</th><th title="Heat-ups that started below 50 °C">Cold starts</th><th>Cold overshoot</th><th>Cold settle</th><th>Rest ripple</th><th>Full power</th><th>Shots</th><th>Hold error</th></tr></thead><tbody>${rows}</tbody></table></div><p class="pid-note">Medians per PID value (the advice reads them the same way: a few odd heat-ups do not move them).</p>`)}`
+        : '<div id="pidOverRows" hidden></div><p class="pid-note">Nothing collected yet. Heat-ups, rest ripple and shot figures are kept while BenchMate is running.</p>'}</section>
+    <section class="panel wide" aria-label="More about the boiler and the pump">
       ${heatupsBlock()}
       ${flushesCardHtml({ flushes: state.overview.flushes, open: state.flush.open, when })}
-      ${cur ? heaterRow() : ''}
-      ${cur ? adviceCard() : ''}
-      ${cur ? modelBlock() : ''}
-      ${pumpCardHtml({ ...state.pump, shots: state.norm, history: state.pumpHist })}
-      ${simCardHtml(simCtx())}
-      ${cur ? aiBlock() : ''}
-    </div>`;
-  window.gmPidFold?.setSummary(cur ? `${pidLabel(cur.pid)} · ${rows ? 'figures collected' : 'nothing collected yet'}` : 'no PID value seen yet');   // (the folded card's line)
+      ${cur ? fold('model', 'Model from your heat-ups', 'the delay, climb rate and lag of the boiler', modelBlock()) : ''}
+      ${fold('pump', 'Pump flow', 'what the pump gives at 1 and 9 bar', pumpCardHtml({ ...state.pump, shots: state.norm, history: state.pumpHist }))}
+      ${fold('sim', 'PID simulator', 'try a PID on the screen', simCardHtml(simCtx()))}</section>`;
+  window.gmPidFold?.setSummary('BenchMate only suggests: you set the PID on the machine.');
+  drawOverview();
   root.querySelector('#pidReload')?.addEventListener('click', refresh);
+  root.querySelectorAll('[data-fold]').forEach(d => d.addEventListener('toggle', () => { const id = /** @type {HTMLElement} */ (d).dataset.fold; if (/** @type {HTMLDetailsElement} */ (d).open) state.folds.add(id); else state.folds.delete(id); }));
   mountSim(root, simCtx());
   bindPumpHistory();
   bindHeatups();
@@ -241,11 +266,20 @@ async function loadPumpShots() {
 }
 
 async function refresh() {
-  try { await load(); } catch (err) { state.overview = null; root.innerHTML = `<div class="cardHead"><h2 id="pidTitle">PID</h2></div><div class="cardBody"><div class="empty">The PID data could not be read: ${esc(err.message)}</div></div>`; return; }
+  try { await load(); } catch (err) { state.overview = null; root.innerHTML = `<section class="panel wide"><h2 id="pidTitle">PID</h2><p class="pid-note">The PID data could not be read: ${esc(err.message)}</p></section>`; return; }
   render();
 }
 
 if (root) {
+  root.addEventListener('click', e => {   // a row of Every PID so far
+    const b = /** @type {HTMLElement} */ (e.target).closest('[data-pid]');
+    if (!b) return;
+    state.versus = b.dataset.pid ?? '';
+    drawOverview();
+    root.querySelector(`[data-pid="${CSS.escape(state.versus)}"]`)?.focus();   // the rows were drawn again
+  });
+  let resized = 0;
+  addEventListener('resize', () => { clearTimeout(resized); resized = setTimeout(() => { if (state.overview && !root.hidden) drawOverview(); }, 150); });
   render();
   refresh();
   // the card asks for the curves when its section is opened, or at once when it was left open

@@ -158,7 +158,7 @@ with tempfile.TemporaryDirectory() as tmp:
     now['now'] = datetime(2026, 10, 18, 8, 10)
     nt.tick()
     nt.tick()
-    assert [t for t in mock.texts() if 'firmware' in t] == ['⬆️ New GaggiMate firmware: 1.9.1 (you have 1.9.0).\nUpdate it on Diagnose → Firmware: http://tools.test/diagnose.html#firmware']
+    assert [t for t in mock.texts() if 'firmware' in t] == ['⬆️ New GaggiMate firmware: 1.9.1 (you have 1.9.0).\nUpdate it on Diagnose → Update and backup: http://tools.test/diagnose.html#update']
 
     # weekly digest: off by default; on -> Sunday 20:00, once a week
     now['now'] = datetime(2026, 10, 18, 20, 5)

@@ -1,7 +1,7 @@
 """The bot's notifications. New shots (after the brew-end sync) start the questionnaire — the first start only
 marks the newest shot, so the old ones are never asked about; Ready after a Wake from the bot (HeatupWatch: stable
 at the target), also when the machine woke by itself (Standby -> Brew on the link); GaggiMate offline after 1 minute and back; backflush due (once a day, after 08:00); the machine's water tank and scale battery warnings (after 30 s, once while they last); new firmware
-(once per version, with a link to Diagnose -> Firmware); the weekly digest. Each kind can be switched off in Settings -> Telegram; quiet hours are
+(once per version, with a link to Diagnose -> Update and backup); the weekly digest. Each kind can be switched off in Settings -> Telegram; quiet hours are
 the bot's (telegram_bot.Bot.send)."""
 import logging
 import threading
@@ -200,8 +200,8 @@ class Notifier:
         latest = ota.get('latestVersion')
         if latest and (ota.get('displayUpdateAvailable') or ota.get('controllerUpdateAvailable')) and self._mark('firmware') != latest:
             self._mark('firmware', latest)
-            link = self.app.page_link('diagnose.html#firmware')
-            more = f'\nUpdate it on Diagnose → Firmware: {link}' if link else ''  # the update itself is only there, never from the chat
+            link = self.app.page_link('diagnose.html#update')
+            more = f'\nUpdate it on Diagnose → Update and backup: {link}' if link else ''  # the update itself is only there, never from the chat
             self.bot.send(f"⬆️ New GaggiMate firmware: {latest} (you have {ota.get('displayVersion') or '?'}).{more}", kind='firmware')
 
     # -- weekly digest ----------------------------------------------------------------------------------------

@@ -59,8 +59,9 @@ def opened(browser, rig, size, theme):
 
 
 def open_pid(pg):
-    pg.click('#tabBtnPid')   # the PID tab of the Diagnose page (1.5: tabs; the tab fires the gm-fold event the page listens to)
+    pg.click('#tabBtnPid')   # the PID view of the Diagnose page (1.5: tabs; the tab fires the gm-fold event the page listens to)
     pg.wait_for_timeout(2500)
+    pg.click('[data-fold=model] > summary')
 
 
 with c.Rig() as rig, sync_playwright() as p:

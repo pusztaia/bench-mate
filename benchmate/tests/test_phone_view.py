@@ -32,7 +32,7 @@ for name in ('beans', 'milk', 'gear'):
 
 # Diagnose: the PID section and its anchor wait for the iPad; Health, Cleaning and Backflush stay
 diag = read('diagnose.html')
-assert 'class="card pid-card gm-wide-only" id="pidSection"' in diag
+assert 'class="dg-view pid-card gm-wide-only" id="pidSection"' in diag
 assert 'class="gm-tab gm-wide-only" role="tab" type="button" id="tabBtnPid"' in diag, 'the PID tab waits for the iPad and the computer (1.5: tabs instead of the anchor bar)'
 for keep in ('id="health"', 'id="cleaning"', 'id="backflush"'):
     assert keep in diag and f'{keep[:-1]} gm-wide-only' not in diag

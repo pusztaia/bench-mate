@@ -236,7 +236,7 @@ Releases are tagged `vX.Y.Z` on GitHub, with a short paragraph per release in `b
 3. Give it back to the app's user: `chown -R 1000:1000 data`.
 4. Start the app.
 
-**The machine's own settings** are separate: Diagnose → Backup saves and restores the machine's profiles, settings and machine profiles (see [how-to.md](how-to.md)). Do that before a firmware update.
+**The machine's own settings** are separate: Diagnose → Update and backup saves and restores the machine's profiles, settings and machine profiles (see [how-to.md](how-to.md)). Do that before a firmware update.
 
 ## 12. Move to another computer
 

@@ -1,9 +1,9 @@
 // @ts-check
-// Diagnose -> Backup (1.5.28): back up the GaggiMate's profiles and settings (and keep BenchMate's shot archive with them) before a firmware update, and put them back after it.
+// Diagnose -> Update and backup (1.5.28): back up the GaggiMate's profiles and settings (and keep BenchMate's shot archive with them) before a firmware update, and put them back after it.
 // Making a backup only reads the machine. Restore is the only thing here that writes to it: it shows what would change, takes the choice item by item, asks once more,
 // and sends `confirm: true` with it (the server refuses a restore without it). The texts and markup are in machine-backup-card.js.
 import { api, post, esc } from './util.js';
-import { backupsHtml, planHtml, selectionFrom, selectionCount, confirmBody, resultsHtml, countsLine, numberingHtml, numberingConfirmBody } from './machine-backup-card.js';
+import { backupsHtml, planHtml, selectionFrom, selectionCount, confirmBody, resultsHtml, countsLine, when, numberingHtml, numberingConfirmBody } from './machine-backup-card.js';
 
 const $ = id => document.getElementById(id);
 let busy = false;
@@ -46,7 +46,15 @@ async function startNumbering() {
 
 async function load() {
   try {
-    $('backupList').innerHTML = backupsHtml(await api('/api/machine-backup'));
+    const data = await api('/api/machine-backup'), newest = data.backups?.find(b => !b.broken);
+    $('backupList').innerHTML = backupsHtml(data);
+    // a backup of the last day: the first step is done, and Update is the filled button
+    const fresh = !!newest && Date.now() - Date.parse(newest.created_at_utc) < 86400000;
+    $('stepBackup').classList.toggle('ok', fresh);
+    $('backupMake').classList.toggle('primary', !fresh);
+    $('fwUpdate').classList.toggle('primary', fresh);
+    window.gmDiagnoseSum?.('update', newest ? `Last backup: ${when(newest.created_at_utc)}.` : 'There is no backup yet.');
+    document.dispatchEvent(new CustomEvent('gm-diagnose-facts', { detail: { backups: data.backups || [] } }));   // Worth doing on Health (machine.js)
   } catch (err) {
     $('backupList').innerHTML = '';
     status(`The backups could not be listed: ${err.message}`, 'bad');
@@ -120,7 +128,7 @@ async function remove(name) {
   }
 }
 
-if (typeof document !== 'undefined' && $('backup')) {
+if (typeof document !== 'undefined' && $('update')) {
   $('backupMake').addEventListener('click', make);
   $('backupList').addEventListener('click', e => {
     const b = e.target.closest('[data-act]');
@@ -133,9 +141,9 @@ if (typeof document !== 'undefined' && $('backup')) {
     if (b?.dataset.act === 'check-numbering') checkNumbering();
     else if (b?.dataset.act === 'start-numbering') startNumbering();
   });
-  // when the tab becomes visible (clicked, by the keyboard, by #backup, or remembered): read the numbering once
-  const sees = () => { if (!$('backup').hidden && !numberingChecked) checkNumbering(); };
-  new MutationObserver(sees).observe($('backup'), { attributes: true, attributeFilter: ['hidden'] });
+  // when the tab becomes visible (clicked, by the keyboard, by #update, or remembered): read the numbering once
+  const sees = () => { if (!$('update').hidden && !numberingChecked) checkNumbering(); };
+  new MutationObserver(sees).observe($('update'), { attributes: true, attributeFilter: ['hidden'] });
   $('backupPlan').addEventListener('click', e => {
     const b = e.target.closest('[data-act]');
     if (b?.dataset.act === 'write') write();

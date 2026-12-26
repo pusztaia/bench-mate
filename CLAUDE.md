@@ -76,12 +76,12 @@ python3 tests/test_machine_notes.py   # GET /api/machine/notes/<id> (HTTP first,
 python3 tests/test_machine_link.py    # one shared websocket: live, health, requests; address change; idle close; a silent socket reconnected after STALE_S
 python3 tests/test_select_profile.py  # Select on GaggiMate: only ids from the machine's list (mock /ws)
 python3 tests/test_machine_mode.py    # mode buttons, Start shot / Stop, Run backflush over the link; refused during a shot / not ready (mock /ws)
-python3 tests/test_firmware_update.py # Diagnose -> Firmware: status, channel and update (confirm, backup first, refused during a shot / a running update) against the mock machine
+python3 tests/test_firmware_update.py # Diagnose -> Update and backup: status, channel and update (confirm, backup first, refused during a shot / a running update) against the mock machine
 python3 tests/test_atomic_writes.py  # every data/ JSON write goes through common.write_json / _atomic_write (no shared temp file), two writers of one shot file
 python3 tests/test_generator_prompt.py # the generator's Show the prompt button: the dialog, the one summary builder, nothing sent to an AI
-python3 tests/test_firmware_page.py  # the Firmware tab's page contract (two questions before the update, one before the channel)
+python3 tests/test_firmware_page.py  # the Update and backup view's page contract (two questions before the update, one before the channel)
 python3 tests/test_cleaning.py      # Diagnose -> Cleaning: machine schedule (1.9.0) or synced backflush shots; no other setting leaks
-python3 tests/test_backflush_profile.py  # Diagnose -> Backflush guide: the four values (limits, saved, reset), the profile they make, written over 'flush' (fake link)
+python3 tests/test_backflush_profile.py  # Diagnose -> Cleaning: the four values (limits, saved, reset), the profile they make, written over 'flush' (fake link)
 python3 tests/test_settings.py      # Settings: machine address + your location (country + city from places.json)
 python3 tests/test_routes.py        # route tables: lookup order, 400/404/413 error mapping (offline)
 python3 tests/test_history_sync.py  # one incremental sync (index.bin diff), deleted marks, brew-end sync, batch rating

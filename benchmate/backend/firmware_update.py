@@ -1,4 +1,4 @@
-"""Diagnose -> Firmware (1.5.73): the GaggiMate's own over-the-air update, started from BenchMate.
+"""Diagnose -> Update and backup (1.5.73): the GaggiMate's own over-the-air update, started from BenchMate.
 
 The machine downloads its own releases from GitHub over HTTPS (channel `latest` or `nightly`, only a newer version; it has no upload of a
 file) when it gets `req:ota-start` {cp: controller | display | both}; `req:ota-settings` reads the versions and, with {update: true, channel},
@@ -6,7 +6,7 @@ stores the channel on the machine. Everything goes over the one shared link (mac
 
 Reading is free. The two writes need the page's `confirm`: the channel switch, and the update, which is also refused while a process runs
 (the firmware itself would start it mid-shot), while an update already runs, when nothing is behind, and when the machine backup made first
-(machine_backup.create_backup, as Diagnose -> Backup) fails. The Telegram bot never calls this."""
+(machine_backup.create_backup, as Diagnose -> Update and backup) fails. The Telegram bot never calls this."""
 from __future__ import annotations
 
 import threading

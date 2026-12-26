@@ -36,7 +36,7 @@ def http_get(url, timeout=15, retries=3, allow_404=False):
 
 def http_post_form(url, fields, timeout=15):
     """One form POST (application/x-www-form-urlencoded, as the machine's web interface sends it); the answer as parsed JSON (or its text).
-    Only reached from the confirmed Restore of Diagnose -> Backup (machine_backup.py). A refusal of the machine ({"error": ...}, 4xx) raises with its words; nothing is retried:
+    Only reached from the confirmed Restore of Diagnose -> Update and backup (machine_backup.py). A refusal of the machine ({"error": ...}, 4xx) raises with its words; nothing is retried:
     a write that may have gone through must not be sent twice."""
     net_guard.check(urlparse(url).hostname)
     link_events.EVENTS.note_request('out', urlparse(url).path)

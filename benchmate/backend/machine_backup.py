@@ -8,7 +8,7 @@ A firmware flash that erases the machine takes its profiles, its settings and it
   machine-profiles/<id>.json  the imported machine profiles of firmware 1.10 (/api/machine-profiles), when the machine has them
   shots/*.slog, notes/*.json, index.bin, manifest.json   the shot archive BenchMate already keeps (it is copied, the machine is not asked for the shots again)
 
-Making a backup only READS the machine. Putting one back WRITES to the machine, so it happens only from the confirmed Restore action of Diagnose -> Backup, item
+Making a backup only READS the machine. Putting one back WRITES to the machine, so it happens only from the confirmed Restore action of Diagnose -> Update and backup, item
 by item as chosen there: profiles (req:profiles:save, the same path as the profile generator), settings (POST /api/settings, only the keys of the groups below), machine
 profiles (POST /api/machine-profiles) and the note of a shot whose note on the machine is empty (req:history:notes:save). The shot logs themselves cannot be written
 back (the machine has no upload); they stay in BenchMate's archive."""

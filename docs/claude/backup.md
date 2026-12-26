@@ -6,4 +6,4 @@
 
 ## 1.5 (BenchMate)
 
-In `benchmate/` the app is named BenchMate on the pages; the backup file names are the same. Since 1.5.39 `backup_files` leaves `data/machine-backups/` (the machine backups of Diagnose -> Backup, each holding the whole shot archive) and `data/support/` (the machine's crash dumps) out of the ZIP (`backup.EXCLUDE_DIRS`; `tests/test_backup.py`).
+In `benchmate/` the app is named BenchMate on the pages; the backup file names are the same. Since 1.5.39 `backup_files` leaves `data/machine-backups/` (the machine backups of Diagnose -> Update and backup, each holding the whole shot archive) and `data/support/` (the machine's crash dumps) out of the ZIP (`backup.EXCLUDE_DIRS`; `tests/test_backup.py`).

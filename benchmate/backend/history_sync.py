@@ -242,7 +242,7 @@ def _sync_history(host, archive_dir, delay_ms, progress_cb, shots_dir):
     if clashes:   # before anything is fetched or written: an archived shot is never overwritten by another shot that got its number
         more = f', and {len(clashes) - 1} more' if len(clashes) > 1 else ''
         raise NumberingReset(f"The machine's shot numbering restarted (shot #{shot_epoch.to_machine(clashes[0])} on the machine is not the archived #{clashes[0]}{more}). "
-                             'Nothing was synced, so no archived shot is overwritten. Diagnose -> Backup -> Shot numbering lets you start a new numbering.')
+                             'Nothing was synced, so no archived shot is overwritten. Diagnose -> Update and backup -> Shot numbering lets you start a new numbering.')
     # data/shots written by an older parser: rebuilt once from the archive (no download)
     reparse = shots_dir is not None and _parser_revision(shots_dir) < PARSER_REVISION
 

@@ -1,4 +1,4 @@
-"""The machine backup routes (Diagnose -> Backup) and the crash dump routes (Diagnose -> Health): back up the GaggiMate's profiles, settings and machine profiles, list and download the backups, see what a restore would
+"""The machine backup routes (Diagnose -> Update and backup) and the crash dump routes (Diagnose -> Health): back up the GaggiMate's profiles, settings and machine profiles, list and download the backups, see what a restore would
 change, and put a backup back (split out as a mixin of the request handler, 1.5.28; its methods are routed from the tables at the end of server.py, by name).
 
 Only `post_machine_backup_restore` writes to the machine, and only with `confirm: true` in the body (the page's confirmed Restore button); everything else here reads."""

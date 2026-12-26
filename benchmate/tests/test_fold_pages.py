@@ -32,15 +32,16 @@ assert 'id="tableCard"' not in viewer and 'id="diagCard"' not in viewer
 assert "foldSection($('notesCard')" not in main and "label: 'Notes'" not in main, 'the rating row is part of the shot card: no fold, no Notes tab'
 assert "'dx:rendered'" in main and "'dx:rendered'" in read('shot-diagnosis.js')
 
-# Diagnose (1.5, phase 7): four views as tabs (Health, PID, Cleaning, Backflush), no folds; a run in progress opens Cleaning
+# Diagnose: four views as tabs (Health, Cleaning, PID, Update and backup); a run in progress opens Cleaning
 diag = read('diagnose.html')
 assert "foldSection" not in diag and "anchorBar" not in diag and "from './viewer/tabs.js'" in diag and 'role="tablist"' in diag
-assert all(f'data-tab="{i}"' in diag for i in ('health', 'pid', 'cleaning', 'backflush')) and 'class="gm-tab gm-wide-only" role="tab" type="button" id="tabBtnPid"' in diag, 'PID waits for the iPad and the computer'
+assert all(f'data-tab="{i}"' in diag for i in ('health', 'cleaning', 'pid', 'update')) and 'class="gm-tab gm-wide-only" role="tab" type="button" id="tabBtnPid"' in diag, 'PID waits for the iPad and the computer'
 assert re.search(r'function showLive\(st\) \{\s*cleaningFold\.open\(\)', diag), 'a backflush run is never hidden behind another view'
-for i in ('health', 'cleaning', 'backflush'):
+assert "{ backflush: 'cleaning', backup: 'update', firmware: 'update' }" in diag, 'the addresses of the tabs before 1.6.20 still open their view'
+for i in ('health', 'cleaning', 'backflush', 'update', 'backup', 'firmware'):
     assert f'id="{i}"' in diag, i
 assert diag.index('class="bfg-warn"') < diag.index('id="bfgWrite"'), 'read the safety note before the button that writes to the machine'
-assert 'pidFold' in diag and 'gmPidFold?.setSummary' in read('pid-page.js')
+assert 'gmPidFold = viewApi' in diag and 'gmPidFold?.setSummary' in read('pid-page.js')
 assert 'start-up address' not in read('machine.js') and "address is not saved yet" in read('machine.js')
 
 # Profiles: the four steps are an accordion on a narrow screen, the cards have ids that cannot clash with the page's own (radar, curve ...)

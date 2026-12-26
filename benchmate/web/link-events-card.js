@@ -57,12 +57,26 @@ export function eventHtml(e, now = new Date()) {
     + `<div><div class="le-title">${esc(title)}</div>${why ? `<div class="le-why">${esc(why)}</div>` : ''}${linkHtml}${reqs}</div></li>`;
 }
 
+const DAYS = 14, KEPT = 300, SHOWN = 40;   // KEPT: link_events.MAX_EVENTS, a full log has lost the days before its oldest event
+/** The silences, reconnects and drops of each of the last 14 days, as bars; '' for an empty log. A day the full log no longer covers has a dash, not a zero. */
+export function daysHtml(events, now = new Date()) {
+  const seen = (events || []).filter(e => e.kind !== 'lag' && !Number.isNaN(Date.parse(e.at)));
+  if (!seen.length) return '';
+  const key = d => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`, count = new Map();
+  for (const e of seen) { const k = key(new Date(e.at)); count.set(k, (count.get(k) || 0) + 1); }
+  const since = events.length >= KEPT ? Math.min(...events.map(e => Date.parse(e.at))) : 0;
+  const days = Array.from({ length: DAYS }, (_, i) => { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (DAYS - 1 - i)); return { d, n: d.getTime() < since && key(d) !== key(new Date(since)) ? null : count.get(key(d)) || 0 }; });
+  const max = Math.max(1, ...days.map(x => x.n || 0)), total = days.reduce((a, x) => a + (x.n || 0), 0);
+  return `<div class="le-days" role="img" aria-label="${total} interruption${total === 1 ? '' : 's'} in the last ${DAYS} days, ${days[DAYS - 1].n} today">${days.map(x => `<div><em>${x.n == null ? '–' : x.n || ''}</em><i style="height:${Math.round((x.n || 0) / max * 70)}px"></i><span>${x.d.getDate()}</span></div>`).join('')}</div>`
+    + `<p class="le-hint">Silences, reconnects and closed links per day, the last ${DAYS} days.</p>`;
+}
+
 export function cardHtml(data, now = new Date()) {
-  const events = data?.events || [];
-  return `<details class="le-card"><summary><b>Connection log</b><span class="le-sum">${esc(summaryLine(data?.summary, data?.gap_s))}</span></summary>`
+  const events = (data?.events || []).slice(0, SHOWN);
+  return `<p class="le-sum">${esc(summaryLine(data?.summary, data?.gap_s))}</p>${daysHtml(data?.events, now)}<details class="le-card dg-fold"><summary>Latest events</summary><div>`
     + (events.length ? `<ul class="le-list">${events.map(e => eventHtml(e, now)).join('')}</ul>` : '<p class="le-none">Nothing to show: the machine has not been silent for long since the log began.</p>')
     + `<p class="le-hint">A silence is counted from ${esc(data?.gap_s ?? 3)} s without a frame (the machine sends about two a second). It is marked as BenchMate's own when BenchMate's process was paused at the same time. Read only.</p>`
-    + '<button class="btn small le-refresh" type="button">Refresh</button></details>';
+    + '<button class="btn small le-refresh" type="button">Refresh</button></div></details>';
 }
 
 export async function mountLinkEvents(host) {
@@ -70,9 +84,9 @@ export async function mountLinkEvents(host) {
   const draw = async () => {
     const open = host.querySelector('details')?.open;
     try {
-      host.innerHTML = cardHtml(await api('/api/link/events?limit=40'));
+      host.innerHTML = cardHtml(await api(`/api/link/events?limit=${KEPT}`));
     } catch (err) {
-      host.innerHTML = `<details class="le-card"><summary><b>Connection log</b><span class="le-sum">could not be read: ${esc(err.message)}</span></summary></details>`;
+      host.innerHTML = `<p class="le-sum">The connection log could not be read: ${esc(err.message)}</p>`;
     }
     const details = host.querySelector('details');
     if (open && details) details.open = true;

@@ -4,7 +4,7 @@ The machine numbers its shots with a counter in its settings. A firmware flash t
 notes, ratings, pins and bean usage are all keyed by the shot number. A new shot #12 on the machine would be taken for the archived #12. Until the owner decides, the sync
 stops (history_sync.NumberingReset); this module is the decision: **start a new numbering**.
 
-BenchMate keeps its own numbers: `local = machine + offset`. The offset is 0 until the owner presses *Start a new numbering* on Diagnose -> Backup; then it becomes
+BenchMate keeps its own numbers: `local = machine + offset`. The offset is 0 until the owner presses *Start a new numbering* on Diagnose -> Update and backup; then it becomes
 the next multiple of 100 above the highest archived shot, so the machine's #0, #1, #2 ... are saved here as #400, #401, #402 ... and no archived shot is touched. Everything
 BenchMate stores uses the local number; everything it asks the machine uses `to_machine`. A shot of an older numbering (a local number below the offset) is not on the machine any
 more: `to_machine` says None, and nothing is read, written or deleted on the machine for it (its number now means another shot there).

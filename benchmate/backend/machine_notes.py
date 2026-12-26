@@ -21,7 +21,7 @@ class NotOnMachine(ValueError):
 def machine_shot_id(sid):
     """The machine's number of a shot (BenchMate keeps its own, shot_epoch.py); NotOnMachine for a shot of an older numbering, and for every shot while the numbers clash."""
     if shot_epoch.clash():
-        raise NotOnMachine("The machine's shot numbering restarted, so a number on it may be another shot: start a new numbering first (Diagnose -> Backup -> Shot numbering).")
+        raise NotOnMachine("The machine's shot numbering restarted, so a number on it may be another shot: start a new numbering first (Diagnose -> Update and backup -> Shot numbering).")
     mid = shot_epoch.to_machine(sid)
     if mid is None:
         raise NotOnMachine("This shot is from before the machine's shot numbering restarted: it is not on the machine, so there is nothing to read or write there.")

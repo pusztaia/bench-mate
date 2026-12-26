@@ -55,11 +55,11 @@ with c.Rig() as rig, sync_playwright() as p:
                     route.fulfill(status=200, content_type='application/json', body=json.dumps({'dumps': [{'name': 'core-dump-20261118-101500.bin', 'size_bytes': 1500000, 'saved_at_utc': '2026-11-18T10:15:00Z'}]}))
             pg.route('**/api/machine/core-dump*', dump_route)
             pg.goto(rig.url('diagnose'))
-            pg.wait_for_selector('#linkLog details', timeout=15000)
+            pg.wait_for_selector('#linkLog .le-sum', timeout=15000)
             card = pg.locator('#linkLog details')
             tag = f'{dev} {mode}'
-            check(not card.evaluate('e => e.open'), f'{tag}: the card starts folded')
-            summary = pg.locator('#linkLog summary').inner_text()
+            check(mode == 'error' or not card.evaluate('e => e.open'), f'{tag}: the events start folded')
+            summary = pg.locator('#linkLog .le-sum').inner_text()
             if mode == 'events':
                 check('2 silences' in summary and 'longest 5.6 s' in summary, f'{tag}: the summary line ({summary[:80]})')
                 pg.locator('#linkLog summary').click()

@@ -115,7 +115,7 @@ The gear in the top bar (a menu entry on a phone). Seven parts in four groups; s
 | `cleaning.json`, `backflush-profile.json` | Backflush records and the guide's four values. |
 | `pid-history.json`, `pid-settings.json`, `heatups.json`, `flushes.json`, `shot-heater.json`, `pump-history.json`, `pid-curves/` | PID and pump data collected while the server runs. |
 | `link-events.json` | The connection log. |
-| `machine-backups/` | The ZIPs of Diagnose → Backup (`machine-backup-*.zip`). |
+| `machine-backups/` | The ZIPs of Diagnose → Update and backup (`machine-backup-*.zip`). |
 | `shot-numbering.json` | Shot numbering state. |
 | `telegram/state.json` | The bot's update offset, a questionnaire in progress, pending confirmations (never the token). |
 | `varieties*.json` | Unused leftovers of an old version; safe to delete. |

@@ -11,6 +11,7 @@ declare var gmWater: any;
 declare var gmFlavor: any;
 declare var gmBtnIcons: any;
 declare var gmPidFold: any;
+declare var gmDiagnoseSum: undefined | ((id: string, text: string) => void);
 declare var gmFoldSummaries: any;
 declare var gmSuggestRender: any;
 declare var gmProfileGroups: any;

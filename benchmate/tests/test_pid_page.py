@@ -22,7 +22,7 @@ assert "e.detail?.id === 'pid' && e.detail.open" in js and 'gmPidFold?.isOpen()'
 assert 'list.slice(i, i + 4)' in js, 'four files at a time'
 assert 'Medians per PID value' in js and re.search(r'median\(up\.map\(h => h\.overshoot_c\)', js), 'the table shows medians, as the advice reads them (two odd heat-ups must not move a mean)'
 assert js.count('if (state.overview) render();') >= 2, 'loadModel never draws over the "could not be read" message of a PID section that failed to load'
-assert js.index('${cur ? adviceCard()') < js.index('${cur ? modelBlock()') < js.index('${cur ? aiBlock()'), 'the card sits between the advice and the AI block'
+assert js.index('${cur ? adviceCard()') < js.index('${cur ? aiBlock()') < js.index("fold('model'"), 'the advice and the AI first, the model folded under them'
 assert '/api/pid/settings' in calls and 'heater_w' in js, 'the heater watts are read and saved here (BenchMate\'s own file)'
 assert '/api/pid' in calls and '/api/pid/shots' in calls and '/api/pid/advice' in calls
 for use in re.findall(r"/api/shots/[^`'\"]*", js):
@@ -36,8 +36,8 @@ assert 'check before you change anything' in js
 assert not re.search(r'#[0-9a-fA-F]{3,6}\b|rgba?\(', js), 'colour literal in pid-page.js'
 block = re.search(r'pointer:\s*coarse\)\s*\{[^}]*\.pid[^}]*min-height:\s*44px', page)
 assert block or re.search(r'pointer:\s*coarse[^@]*\.pid-card[^}]*min-height:\s*44px', page), 'a coarse-pointer rule gives the PID buttons 44 px'
-# the last 20 heat-ups card: below the PID table, folded, its curves are the ones the model already reads (no extra route), a row opens one curve
-assert "from './pid-heatups-card.js'" in js and js.index('${heatupsBlock()}') > js.index('class="pid-table"') and js.index('${heatupsBlock()}') < js.index('${cur ? heaterRow()')
+# the last 20 heat-ups card: below the advice and the PIDs, folded, its curves are the ones the model already reads (no extra route), a row opens one curve
+assert "from './pid-heatups-card.js'" in js and js.index('${heatupsBlock()}') > js.index('class="pid-table"')
 assert 'state.heat.curves = new Map(' in js and 'data-heat' in (WEB / 'pid-heatups-card.js').read_text(encoding='utf-8')
 # the pure modules it builds on
 for name in ('pid-figures.js', 'pid-advice.js', 'pid-context.js'):

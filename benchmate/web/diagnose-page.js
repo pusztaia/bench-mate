@@ -2,41 +2,49 @@
 import { renderGauge, tempScale } from './gauges.js';
 import { createTabs } from './viewer/tabs.js';
 import { esc } from './util.js';
+import { weeksHtml } from './health-view.js';
 // Cleaning: GET /api/machine/cleaning (the machine's own schedule, or the synced shots of the backflush profile)
 const $ = id => document.getElementById(id);
-// the views are tabs (viewer/tabs.js); a view that was folded before keeps the small interface the other code uses (a summary line, open, isOpen), now as a tooltip on its tab
+// the views are tabs (viewer/tabs.js); each has a sentence beside the tabs (setSummary) and the small interface the other code uses (open, isOpen)
 const wide = () => getComputedStyle($('tabBtnPid')).display !== 'none';   // no PID on a phone
-const tabIds = ['health', 'pid', 'cleaning', 'backflush', 'backup', 'firmware'];
-const tabs = createTabs({ list: $('dgTabs'), storageKey: 'gm-diagnose-tab', panels: { health: $('health'), pid: $('pidSection'), cleaning: $('cleaning'), backflush: $('backflush'), backup: $('backup'), firmware: $('firmware') },
+const ALIAS = { backflush: 'cleaning', backup: 'update', firmware: 'update' };   // the tabs before 1.6.20: old addresses (the Telegram bot's too) and a remembered choice still open their view
+const tabIds = ['health', 'cleaning', 'pid', 'update'], KEY = 'gm-diagnose-tab', sums = {};
+try { const was = ALIAS[localStorage.getItem(KEY) ?? '']; if (was) localStorage.setItem(KEY, was); } catch { /* a private window */ }
+const paintSum = id => { $('dgSum').textContent = sums[id] || ''; };
+const tabs = createTabs({ list: $('dgTabs'), storageKey: KEY, panels: { health: $('health'), cleaning: $('cleaning'), pid: $('pidSection'), update: $('update') },
   onSelect: id => { if (id === 'pid' && !wide()) { queueMicrotask(() => tabs.select('health')); return; }   // (a keyboard on a phone must not land on the hidden view)
+    paintSum(id);
+    $('healthBtn').hidden = $('status').hidden = id !== 'health';
     if (id === 'pid') document.dispatchEvent(new CustomEvent('gm-fold', { detail: { id: 'pid', open: true } }));
-    document.dispatchEvent(new CustomEvent('gm-diagnose-tab', { detail: { id } })); } });   // a tab's module loads when it opens (firmware-page.js)
-const viewApi = (id, tabEl) => ({ setSummary: text => { tabEl.title = text || ''; }, open: () => tabs.select(id), isOpen: () => tabs.current() === id });
-const pidFold = window.gmPidFold = viewApi('pid', $('tabBtnPid'));   // (pid-page.js sets its summary)
-const cleaningFold = viewApi('cleaning', $('tabBtnCleaning'));
-const fromAddress = () => { const id = location.hash.slice(1); if (tabIds.includes(id) && (id !== 'pid' || wide())) tabs.select(id); };
+    document.dispatchEvent(new CustomEvent('gm-diagnose-tab', { detail: { id } })); } });   // a view's module loads when it opens (firmware-page.js)
+const setSum = window.gmDiagnoseSum = (id, text) => { sums[id] = text || ''; if (tabs.current() === id) paintSum(id); };
+if (!sums.health) setSum('health', 'Not checked yet.');
+const viewApi = id => ({ setSummary: text => setSum(id, text), open: () => tabs.select(id), isOpen: () => tabs.current() === id });
+window.gmPidFold = viewApi('pid');   // (pid-page.js sets its sentence)
+const cleaningFold = viewApi('cleaning');
+const fromAddress = () => { const at = location.hash.slice(1), id = ALIAS[at] || at; if (tabIds.includes(id) && (id !== 'pid' || wide())) tabs.select(id); };
 if (!wide() && tabs.current() === 'pid') tabs.select('health');
 fromAddress();
 addEventListener('hashchange', fromAddress);
+document.addEventListener('click', e => {   // Open Cleaning, Open PID, See the update
+  const b = e.target.closest('[data-go]');
+  if (b) { tabs.select(b.dataset.go, { focus: true }); scrollTo(0, 0); }
+});
+createTabs({ list: $('bfgSteps'), panels: { detergent: $('stepsDetergent'), rinse: $('stepsRinse') } });
 const fmtDay = iso => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 function ago(iso) {
   const days = Math.floor((Date.now() - Date.parse(iso)) / 86400000);
   return days <= 0 ? 'Today' : days === 1 ? 'Yesterday' : `${days} days ago`;
 }
 function plural(n, word) { return `${n} ${word}${n === 1 ? '' : 's'}`; }
-function item(title, x, fromHistory, action = '') {
+function item(title, x, fromHistory) {
   if (!x) return '';
-  const state = x.due == null ? 'unknown' : x.due ? 'due' : 'ok';
   const badge = x.due == null ? '' : `<span class="clean-badge ${x.due ? 'due' : 'ok'}">${x.due ? 'Due' : 'Not due'}</span>`;
-  // one line: when (big), then the date, the shots since and the machine's interval
-  const details = [
-    x.last_utc ? esc(fmtDay(x.last_utc)) : (fromHistory ? 'run one here, or mark it done after a backflush at the machine' : 'the machine has no date for it yet'),
-    x.last_utc || !fromHistory ? `<b>${esc(plural(x.shots_since, 'shot'))}</b> since` : `<b>${esc(plural(x.shots_since, 'shot'))}</b> synced, none of them a backflush`,
-    x.interval_days || x.interval_shots ? `every ${[x.interval_days && plural(x.interval_days, 'day'), x.interval_shots && plural(x.interval_shots, 'shot')].filter(Boolean).join(' or ')}` : '',
-  ].filter(Boolean).join(' · ');
-  return `<div class="clean-item ${state === 'due' ? 'due' : state === 'unknown' ? 'unknown' : ''}"><div class="clean-sum">`
-    + `<div class="clean-head"><span class="clean-title">${esc(title)}</span>${badge}</div>`
-    + `<div class="clean-main"><span class="clean-when">${esc(x.last_utc ? ago(x.last_utc) : 'Not recorded')}</span><span class="clean-date">${details}</span></div></div>${action}</div>`;
+  // the shots since (big), then when it was and the machine's interval
+  const every = x.interval_days || x.interval_shots ? `every ${[x.interval_days && plural(x.interval_days, 'day'), x.interval_shots && plural(x.interval_shots, 'shot')].filter(Boolean).join(' or ')}` : '';
+  const say = x.last_utc ? `${x.shots_since === 1 ? 'shot' : 'shots'} since the last ${title.toLowerCase()}, on ${esc(fmtDay(x.last_utc))} (${esc(ago(x.last_utc).toLowerCase())})`
+    : fromHistory ? `${x.shots_since === 1 ? 'shot' : 'shots'} synced, none of them a ${title.toLowerCase()}. Run one here, or mark it done after one at the machine.` : `${x.shots_since === 1 ? 'shot' : 'shots'} counted; the machine has no date for the last ${title.toLowerCase()} yet`;
+  return `<div class="clean-item"><b class="clean-when">${esc(x.shots_since)}</b><span>${say}${every ? `, ${every}` : ''}</span>${badge}</div>`;
 }
 async function loadCleaning() {
   const grid = $('cleaningGrid'), source = $('cleaningSource');
@@ -51,6 +59,8 @@ async function loadCleaning() {
     if (fromHistory && !c.machine_error) {
       try { bf.profiles = (await (await fetch('/api/machine/backflush/profiles', { cache: 'no-store' })).json()).profiles || []; } catch { bf.profiles = []; }
     }
+    let rows = [];
+    try { rows = await (await fetch('/api/shots')).json(); } catch { /* the dots are left out, the count stays */ }
     // Run backflush whenever the machine answers; without the cleaning schedule the server selects the chosen
     // profile and records a finished run here, and Mark as done records one made at the machine
     const none = bf.profiles && !bf.profiles.length;
@@ -60,11 +70,12 @@ async function loadCleaning() {
           `<option value="${esc(x.id)}"${x.id === bf.choice ? ' selected' : ''}>${esc(x.label)}${x.utility ? '' : ' (runs as a shot)'}</option>`).join('')}</select></label>`;
     // Run needs the machine; Mark as done only records here, so it stays when the machine does not answer
     const runBtn = c.machine_error ? ''
-      : `${pick}<button class="btn small" id="backflushBtn" type="button"${bf.running || none ? ' disabled' : ''}>Run backflush</button><span class="gm-tag dg-write" title="This sends a command to the GaggiMate, and it asks first">Writes to the machine · asks first</span>`;
-    const doneBtn = fromHistory ? '<button class="btn small" id="backflushDone" type="button" title="Backflushed at the machine: record it here">Mark as done</button>' : '';
-    const run = runBtn || doneBtn ? `<div class="clean-actions">${runBtn}${doneBtn}</div>` : '';
-    grid.innerHTML = item('Backflush', c.backflush, fromHistory, run) + item('Descaling', c.descaling, fromHistory);
-    cleaningFold.setSummary(`Backflush: ${c.backflush?.last_utc ? ago(c.backflush.last_utc) : 'not recorded'}`);
+      : `${pick}<button class="btn primary" id="backflushBtn" type="button"${bf.running || none ? ' disabled' : ''}>Run backflush</button>`;
+    const doneBtn = fromHistory ? '<button class="btn" id="backflushDone" type="button" title="Backflushed at the machine: record it here">Mark as done</button>' : '';
+    const run = runBtn || doneBtn ? `<div class="dg-acts">${runBtn}${doneBtn}</div>${runBtn ? '<p class="dg-dim">Put the blind basket in first. It asks before it starts, and you can stop it at any time.</p>' : ''}` : '';
+    grid.innerHTML = item('Backflush', c.backflush, fromHistory) + weeksHtml(rows, c.backflush?.last_utc) + run + item('Descaling', c.descaling, fromHistory);
+    cleaningFold.setSummary(c.backflush?.due ? 'The backflush is due.' : `Last backflush: ${c.backflush?.last_utc ? ago(c.backflush.last_utc).toLowerCase() : 'not recorded'}.`);
+    document.dispatchEvent(new CustomEvent('gm-diagnose-facts', { detail: { cleaning: c } }));   // the Group and Worth doing on Health (machine.js)
     $('backflushBtn')?.addEventListener('click', runBackflush);
     $('backflushProfile')?.addEventListener('change', e => { bf.choice = e.target.value; try { localStorage.setItem('gm-backflush-profile', bf.choice); } catch { /* not kept */ } });
     $('backflushDone')?.addEventListener('click', markBackflushDone);
@@ -76,7 +87,7 @@ async function loadCleaning() {
       : 'From the machine’s cleaning schedule.';
     source.title = c.machine_error || '';
   } catch (err) {
-    grid.innerHTML = `<div class="empty">Could not read it: ${esc(err.message)}</div>`;
+    grid.innerHTML = `<div class="dg-dim">Could not read it: ${esc(err.message)}</div>`;
     source.textContent = '';
   }
 }
@@ -94,6 +105,7 @@ function showRun(kind, html, buttons = '') {
   box.className = `backflush-run ${kind || ''}`;
   $('backflushMsg').innerHTML = html;
   $('backflushBtns').innerHTML = buttons;
+  if (kind) box.scrollIntoView({ block: 'nearest' });   // it stands above the button that was pressed
 }
 async function runBackflush() {
   const chosen = bf.profiles?.find(x => x.id === $('backflushProfile')?.value);
@@ -246,15 +258,9 @@ function bfgFormValues() {
   return out;
 }
 const bfgSame = (a, b) => Object.keys(BFG_FIELDS).every(k => Number(a[k]) === Number(b[k]));
-function bfgShow(values) {
-  // the tiles, the steps and the chart follow the values in the form
-  const total = values.cycles * (values.pressurize_s + values.depressurize_s);
-  const text = { press: values.pressurize_s, depress: values.depressurize_s, cycles: values.cycles, total };
-  document.querySelectorAll('[data-bfg]').forEach(el => {
-    const k = el.dataset.bfg;
-    el.textContent = k === 'edited' ? (bfgSame(values, bfg.guide.defaults) ? '' : ' (edited)') : String(text[k]);
-  });
-  bfg.profile = bfgBuild(values);
+function bfgShow(v) {   // the sentence and the chart follow the values in the form
+  $('bfgSay').innerHTML = `<b>${v.cycles} times:</b> ${v.pressurize_s} s of pressure against the blind basket, then ${v.depressurize_s} s of release into the drip tray, at ${v.temperature} °C. ${v.cycles * (v.pressurize_s + v.depressurize_s)} s in all.`;
+  bfg.profile = bfgBuild(v);
   drawBfgChart();
 }
 function bfgFormChanged() {
@@ -278,34 +284,16 @@ function bfgFill(guide) {
   bfgShow(guide.params);
 }
 function bfgChartSvg(profile, width) {
-  const css = getComputedStyle(document.documentElement), v = n => css.getPropertyValue(n).trim();
-  const line = v('--gm-line'), muted = v('--gm-muted'), faint = v('--gm-faint'), pump = v('--gm-pressure');
-  const W = Math.max(300, Math.round(width)), H = W < 520 ? 200 : 230, L = 34, R = 12, T = 26, B = 24, PW = W - L - R, PH = H - T - B;
-  const phases = profile.phases || [], total = phases.reduce((a, ph) => a + Math.max(0, Number(ph.duration) || 0), 0) || 1;
-  const X = t => L + t / total * PW, Y = pct => T + (1 - pct / 100) * PH;
-  const pumpPct = ph => typeof ph.pump === 'number' ? ph.pump : (Number(ph.pump?.pressure) > 0 ? 100 : 0);
-  let out = '';
-  [0, 25, 50, 75, 100].forEach(pct => {
-    out += `<line x1="${L}" y1="${Y(pct)}" x2="${W - R}" y2="${Y(pct)}" stroke="${line}"/>`
-      + `<text x="${L - 6}" y="${Y(pct) + 4}" text-anchor="end" fill="${faint}" font-size="11">${pct}</text>`;
-  });
-  const step = W < 520 ? 15 : 5;
-  for (let t = 0; t <= total + 1e-9; t += step)
-    out += `<text x="${X(t).toFixed(1)}" y="${H - 6}" text-anchor="${t === 0 ? 'start' : t >= total ? 'end' : 'middle'}" fill="${faint}" font-size="11">${t}s</text>`;
-  let t = 0, d = '';
-  phases.forEach((ph, i) => {
-    const dur = Math.max(0, Number(ph.duration) || 0), x0 = X(t), x1 = X(t + dur), pct = pumpPct(ph);
-    if (pct === 0) out += `<rect x="${x0.toFixed(1)}" y="${T}" width="${(x1 - x0).toFixed(1)}" height="${PH}" fill="${muted}" opacity=".07"/>`;
-    if (i) out += `<line x1="${x0.toFixed(1)}" y1="${T - 4}" x2="${x0.toFixed(1)}" y2="${H - B}" stroke="${muted}" stroke-opacity=".35"/>`;
-    const name = String(ph.name || ''), fit = (x1 - x0 - 6) / 6;
-    if (fit >= name.length) out += `<text x="${(x0 + 4).toFixed(1)}" y="${T - 9}" fill="${muted}" font-size="11" font-weight="600">${esc(name)}</text>`;
-    else if (fit >= 1) out += `<text x="${(x0 + 4).toFixed(1)}" y="${T - 9}" fill="${muted}" font-size="11" font-weight="600">${esc(name.slice(0, 1))}<title>${esc(name)}</title></text>`;
-    d += `${d ? 'L' : 'M'}${x0.toFixed(1)},${Y(pct).toFixed(1)} L${x1.toFixed(1)},${Y(pct).toFixed(1)} `;
-    t += dur;
-  });
-  out += `<path d="${d}L${X(total).toFixed(1)},${Y(0).toFixed(1)} L${X(0).toFixed(1)},${Y(0).toFixed(1)} Z" fill="${pump}" opacity=".10"/>`
-    + `<path d="${d.trim()}" fill="none" stroke="${pump}" stroke-width="2.5" stroke-linejoin="round"/>`;
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Pump steps of ${esc(profile.label || 'the backflush profile')}">${out}</svg>`;
+  const W = Math.max(240, Math.round(width)), H = 150, L = 44, TOP = 10, BASE = 122, phases = profile.phases;
+  const total = phases.reduce((a, ph) => a + ph.duration, 0) || 1, X = t => L + t / total * (W - L);
+  let t = 0, last = -Infinity, out = `<text x="0" y="${TOP + 12}">Pump</text>`;
+  for (const ph of phases) {
+    const x0 = X(t), w = X(t + ph.duration) - x0;
+    out += ph.pump ? `<rect class="press" x="${x0.toFixed(1)}" y="${TOP}" width="${w.toFixed(1)}" height="${BASE - TOP}" rx="${Math.min(5, w / 2).toFixed(1)}"/>` : `<rect class="release" x="${x0.toFixed(1)}" y="${BASE - 5}" width="${w.toFixed(1)}" height="5"/>`;
+    if (ph.pump && x0 - last > 46 && W - x0 > 70) { out += `<text x="${x0.toFixed(1)}" y="${H - 6}">${t} s</text>`; last = x0; }   // a time at each start that has room
+    t += ph.duration;
+  }
+  return `<svg class="dg-plot" viewBox="0 0 ${W} ${H}" role="img" aria-label="${phases.length / 2} times pressure and release, ${total} s in all">${out}<text x="${W}" y="${H - 6}" text-anchor="end">${total} s</text></svg>`;
 }
 function drawBfgChart() {
   const host = $('bfgChart');
@@ -320,13 +308,12 @@ async function loadBfgProfile() {
     const guide = await r.json();
     if (!r.ok) throw new Error(guide.error || r.status);
     bfgFill(guide);
-    $('bfgLegend').innerHTML = '<span><i style="background:var(--gm-pressure)"></i>Pump (%)</span><span>Shaded: Depressurize, pump off and valve open</span>';
     if (typeof ResizeObserver === 'function') {
       let w = 0;
       new ResizeObserver(([e]) => { const nw = Math.round(e.contentRect.width); if (nw && nw !== w) { w = nw; requestAnimationFrame(drawBfgChart); } }).observe($('bfgChart'));
     }
   } catch (err) {
-    $('bfgChart').innerHTML = `<div class="empty">Could not load the profile: ${esc(err.message)}</div>`;
+    $('bfgChart').innerHTML = `<div class="dg-dim">Could not load the profile: ${esc(err.message)}</div>`;
   }
 }
 async function saveBfg(body, message) {
@@ -396,5 +383,5 @@ $('cleaningReload').addEventListener('click', loadCleaning);
 document.addEventListener('gm-host-saved', loadCleaning);
 loadCleaning();
 
-// the page head's and the Firmware card's GaggiMate icons are `[data-machine-link]`: shell.js gives them the address (BenchMate's proxy port when it is on, else the machine's own) and the lamp's state
+// the GaggiMate logo on Update and backup is `[data-machine-link]`: shell.js gives it the address (BenchMate's proxy port when it is on, else the machine's own) and the lamp's state
 window.gmMachinePaint?.();

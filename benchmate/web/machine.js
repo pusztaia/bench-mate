@@ -4,59 +4,36 @@
 // shell.js), which fires gm-host-saved.
 import { normalizeShot } from './shot-parser.js';
 import { assessMachineHealth } from './machine-health-engine.js';
-import { esc, api } from './util.js';
+import { partsOf, worstPart, wayHtml, partHtml, restHtml, verdictOf, todosOf, todosHtml } from './health-view.js';
+import { api } from './util.js';
 
 const $ = id => document.getElementById(id);
-const state = { serverAvailable: false, savedHost: '' };
+const state = { serverAvailable: false, savedHost: '', report: null, cleaning: null, backups: null, part: '' };   // part: the one the reader chose
 
 function setStatus(msg, error=false){ $('status').textContent=msg; $('status').style.color=error?'var(--gm-crit)':'var(--gm-muted)'; }
 
 
 const postJson = (path, body) => api(path, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
 
-// The button sits in the empty result box until there is a result, then in the card head ("Run again").
-function placeHealthButton(hasReport){
-  const btn=$('healthBtn');
-  if(btn.disabled) return;
-  btn.textContent=hasReport?'Run again':'Check machine health';
-  btn.className=hasReport?'btn':'btn primary';
-  (hasReport?$('healthBtnSlot'):$('machineHealthItems')).appendChild(btn);
+function drawPart(parts=partsOf(state.report, state.cleaning)){
+  const chosen=state.part||worstPart(parts), host=$('healthPart');
+  $('healthWay').innerHTML=wayHtml(parts, chosen);
+  host.innerHTML=partHtml(parts.find(p=>p.id===chosen), innerWidth<=760?host.clientWidth-32:(host.clientWidth-72)*.54);
 }
-
-// 1.5 phase 7: where a figure comes from, in the project's provenance words: read from the machine just now (measured) or from the synced shots (observed)
-function sourceTag(source){
-  const live=/^live \/ws|^\/ws /.test(String(source||''));
-  return live?'<span class="gm-tag" data-kind="measured" title="Read from the machine during this check">Measured</span>'
-    :'<span class="gm-tag" data-kind="observed" title="From the shots synced to BenchMate, not from the machine now">Observed</span>';
+function draw(){
+  const v=verdictOf(state.report);
+  $('machineHealthScore').textContent=v.score; $('healthTitle').textContent=v.title; $('machineHealthSub').textContent=v.text;
+  drawPart();
+  $('healthRest').innerHTML=restHtml(state.report);
+  $('todoList').innerHTML=todosHtml(todosOf(state));
 }
+// the button in the top row: filled until there is a result
+function healthButton(){ const btn=$('healthBtn'); btn.textContent=state.report?'Check again':'Check machine health'; btn.classList.toggle('primary', !state.report); }
 function renderMachineHealth(report){
-  const scoreEl=$('machineHealthScore'), subEl=$('machineHealthSub'), itemsEl=$('machineHealthItems');
-  if(!report){
-    scoreEl.textContent='–'; scoreEl.className='health-score'; subEl.textContent='Samples the machine for 8 s and looks at your recent shots.';
-    $('healthBtnSlot').appendChild($('healthBtn'));  // keep the button while the box is cleared
-    itemsEl.className='health-grid empty'; itemsEl.textContent='';
-    placeHealthButton(false); return;
-  }
-  $('healthBtnSlot').appendChild($('healthBtn'));
-  scoreEl.textContent=report.score==null?'–':report.score;
-  scoreEl.className=`health-score ${report.severity}`;
-  const at=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});   // when the check ran (a verdict is only worth what it says about now)
-  subEl.textContent=`Checked ${at} · ${report.tested}/${report.total} tests scored · ${report.historyShots} recent shot${report.historyShots===1?'':'s'} · ${report.warnings} warning${report.warnings===1?'':'s'}`;
-  placeHealthButton(true);
-  // the items: anything not fine first; the state (lamp + word) leads, the score is small
-  const ORDER={critical:0,warning:1,info:2,good:3};
-  const items=[...report.items].sort((a,b)=>(ORDER[a.severity]??2)-(ORDER[b.severity]??2));
-  const tiles=items.map(x=>`<div class="health-item ${esc(x.severity)}"><div class="health-head"><div class="health-label">${esc(x.label)}</div><div class="health-item-score" title="Score of this check">${x.score==null?'–':x.score}</div></div>`
-    +`<div class="health-status">${esc(x.status)}</div><div class="health-detail">${esc(x.detail)}</div>${x.note?`<div class="health-note-item">${esc(x.note)}</div>`:''}<div class="health-source">${sourceTag(x.source)}<span>${esc(x.source)}</span></div></div>`).join('');
-  // all fine: one line with every check's lamp, the tiles behind "Show details"; otherwise the tiles open
-  const scored=report.items.filter(x=>x.score!=null);
-  const allFine=scored.length>0&&report.items.every(x=>x.score==null||x.severity==='good');
-  itemsEl.className='health-result';
-  itemsEl.innerHTML=allFine
-    ?`<details class="health-fold"><summary><span class="health-allfine">All ${scored.length} checks fine</span>`
-      +`<span class="health-lamps">${report.items.map(x=>`<span class="health-lamp ${esc(x.severity)}" title="${esc(`${x.label}: ${x.status}`)}">${esc(x.label)}</span>`).join('')}</span>`
-      +`<span class="health-more">Show details</span></summary><div class="health-grid">${tiles}</div></details>`
-    :`<div class="health-grid">${tiles}</div>`;
+  state.report=report;
+  if(report) window.gmDiagnoseSum?.('health', `Checked at ${new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}.`);   // a verdict is only worth what it says about now
+  else window.gmDiagnoseSum?.('health', 'Not checked yet.');
+  draw(); healthButton();
 }
 
 // The shots and machine profiles this server has already synced (nothing is synced here).
@@ -101,12 +78,10 @@ async function runMachineHealth(){
     // the head says the score and the counts already: here only what to do when shots are missing
     setStatus(history.shots.length?'':'Sync shots (Shots → Viewer) for the flow, scale and temperature tests.');
   }catch(err){
-    btn.disabled=false;
-    renderMachineHealth({score:0,severity:'critical',tested:1,total:11,warnings:1,historyShots:0,items:[{label:'GaggiMate connection',score:0,severity:'critical',status:'Offline',detail:err.message,source:'live /ws'}]});
+    renderMachineHealth({score:0,severity:'critical',tested:1,total:11,warnings:1,historyShots:0,items:[{label:'GaggiMate connection',score:0,severity:'critical',status:'Offline',detail:err.message,source:'live /ws',key:'connection'}]});
     setStatus(`Machine health check failed: ${err.message}`, true);
   }finally{
-    stopTimer(); btn.textContent='Check machine health';
-    btn.disabled=false; placeHealthButton($('machineHealthItems').className==='health-result');
+    stopTimer(); btn.disabled=false; healthButton();
     document.dispatchEvent(new CustomEvent('gm-health-check', {detail:{running:false}}));
   }
 }
@@ -131,5 +106,15 @@ async function init(){
 }
 
 $('healthBtn').addEventListener('click', runMachineHealth);
+$('healthWay').addEventListener('click', e=>{
+  const b=e.target.closest('[data-part]'); if(!b) return;
+  state.part=b.dataset.part; drawPart();
+  $('healthWay').querySelector(`[data-part="${state.part}"]`).focus();   // the row was drawn again
+});
+// what the other views read (diagnose-page.js: cleaning, backup-page.js: backups) also stands here
+document.addEventListener('gm-diagnose-facts', e=>{ Object.assign(state, e.detail); draw(); });
+document.addEventListener('gm-diagnose-tab', e=>{ if(e.detail?.id==='health') drawPart(); });   // the chart takes the width it has when the view is open
+let resized=0;
+addEventListener('resize', ()=>{ clearTimeout(resized); resized=setTimeout(()=>{ if(!$('health').hidden) drawPart(); }, 150); });
 renderMachineHealth(null);
 init();

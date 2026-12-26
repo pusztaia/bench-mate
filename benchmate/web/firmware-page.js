@@ -1,5 +1,5 @@
 // @ts-check
-// Diagnose -> Firmware (1.5.73): what the GaggiMate runs, its update channel and the machine's own over-the-air update.
+// Diagnose -> Update and backup (1.5.73): what the GaggiMate runs, its update channel and the machine's own over-the-air update.
 // Reading writes nothing. The channel switch asks once and the update asks twice before they post their confirmation; the server refuses both
 // without it, refuses the update during a shot or a running update, and makes a machine backup first (backend/firmware_update.py).
 // The machine drops the connection and restarts while it updates: the tab keeps asking and says "Reconnecting…" until it answers again.
@@ -82,7 +82,7 @@ async function update() {
   const v = state.versions, b = state.behind;
   const part = b.display && b.controller ? 'the display and the controller' : b.display ? 'the display' : 'the controller';
   if (!await window.gmConfirm({ title: `Update the GaggiMate to ${v.latest}?`,
-    body: `BenchMate makes a backup first (Diagnose → Backup). Then the GaggiMate downloads ${v.latest} from GitHub and installs it on ${part}. It takes a few minutes and the machine restarts: keep it switched on and do not pull a shot meanwhile.`,
+    body: `BenchMate makes a backup first (it is listed under Backups). Then the GaggiMate downloads ${v.latest} from GitHub and installs it on ${part}. It takes a few minutes and the machine restarts: keep it switched on and do not pull a shot meanwhile.`,
     confirm: 'Continue' })) return;
   if (!await window.gmConfirm({ title: 'Start the update now?', body: `From ${v.display || '?'} to ${v.latest}.`, confirm: 'Update', danger: true })) return;
   status('Making a backup first…');
@@ -101,7 +101,7 @@ async function poll() {
     const s = await api('/api/machine/firmware');
     const p = s.progress || {};
     render(s);
-    if (p.phase === 5) { watching = null; render(s); status('The update failed: the GaggiMate keeps its current firmware. The backup is on the Backup tab.', 'bad'); return; }
+    if (p.phase === 5) { watching = null; render(s); status('The update failed: the GaggiMate keeps its current firmware. The backup is in the list beside.', 'bad'); return; }
     const done = [s.versions.display, s.versions.controller].map(bare).includes(bare(watching.target)) && !s.behind.display && !s.behind.controller;
     if (done) { watching = null; render(s); status(`Reconnected: the GaggiMate now runs ${s.versions.display || s.versions.controller}.`, 'ok'); return; }
     if ([1, 2, 3].includes(p.phase)) status(`${PHASES[p.phase]}… ${Number(p.progress) || 0} %`);
@@ -115,5 +115,5 @@ async function poll() {
 $('fwCheck').addEventListener('click', load);
 $('fwChannel').addEventListener('change', switchChannel);
 $('fwUpdate').addEventListener('click', update);
-document.addEventListener('gm-diagnose-tab', e => { if (e.detail?.id === 'firmware' && !loaded) load(); });
-if (!$('firmware').hidden) load();
+document.addEventListener('gm-diagnose-tab', e => { if (e.detail?.id === 'update' && !loaded) load(); });
+if (!$('update').hidden && !loaded) load();

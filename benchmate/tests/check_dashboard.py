@@ -91,9 +91,9 @@ with c.Rig() as rig, sync_playwright() as p:
             href = lamp.get_attribute('href') or ''
             check(href.startswith('http://127.0.0.1:') and lamp.get_attribute('target') == '_blank' and lamp.get_attribute('data-state') == 'on', f'{dev}: the top lamp links to the machine and is green (got {href!r})')
             pg.goto(rig.url('diagnose'))
-            pg.wait_for_function("document.getElementById('gmOwnUi')?.dataset.state")
-            own = pg.locator('#gmOwnUi')
-            check(own.is_visible() and own.get_attribute('href') == href and pg.locator('#fwOwnUi').get_attribute('href') == href, f'{dev}: the Diagnose head and the Firmware card link to the same address with a lamp')
+            pg.wait_for_function("document.getElementById('fwOwnUi')?.dataset.state")
+            own = pg.locator('#fwOwnUi')
+            check(own.get_attribute('href') == href, f'{dev}: Update and backup links to the same address with a lamp')
             pg.goto(rig.url('index'))
             settle(pg)
 

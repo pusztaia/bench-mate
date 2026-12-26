@@ -3,7 +3,7 @@ and its mock machine (capture_pages.py's Rig; the real machine, the Pi and the r
 
     python tests/check_diagnose_tabs.py [OUT_DIR]        # pictures to OUT_DIR when given; exit code 1 on a failure
 
-Checks: one view at a time, the PID tab only where there is room (not on a phone), the keyboard (arrows, Home, End), the chosen tab kept after a reload, a #backflush address opens the guide
+Checks: one view at a time, the PID tab only where there is room (not on a phone), the keyboard (arrows, Home, End), the chosen tab kept after a reload, the old #backflush, #backup and #firmware addresses open their view, the guide is there
 with the safety note before the button that writes, 44 px tabs on touch, no horizontal overflow, no console error."""
 import sys
 from pathlib import Path
@@ -14,7 +14,7 @@ from playwright.sync_api import sync_playwright  # noqa: E402
 
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else None
 DEVICES = [('phone', 440, 956, True), ('ipad', 820, 1180, True), ('laptop', 1440, 900, False)]
-PANELS = {'health': 'health', 'pid': 'pidSection', 'cleaning': 'cleaning', 'backflush': 'backflush', 'backup': 'backup', 'firmware': 'firmware'}
+PANELS = {'health': 'health', 'cleaning': 'cleaning', 'pid': 'pidSection', 'update': 'update'}
 failures = []
 check = lambda cond, what: None if cond else failures.append(what)
 
@@ -40,26 +40,38 @@ with c.Rig() as rig, sync_playwright() as p:
                     bb = b.bounding_box()
                     check(bb['height'] >= 43.5, f'{tag}: a tab is at least 44 px high ({bb["height"]:.0f})')
             pg.locator('#tabBtnCleaning').click()
-            check(shown() == ['cleaning'], f'{tag}: Cleaning alone ({shown()})')
-            pg.locator('#tabBtnBackflush').click()
-            check(shown() == ['backflush'] and pg.locator('#bfgWrite').is_visible(), f'{tag}: the guide alone, with its Write button ({shown()})')
+            pg.locator('#backflush details > summary').click()
+            check(shown() == ['cleaning'] and pg.locator('#bfgWrite').is_visible(), f'{tag}: Cleaning alone, the guide in it with its Write button ({shown()})')
+            pg.locator('#tabBtnRinse').click()
+            check(pg.locator('#stepsRinse').is_visible() and not pg.locator('#stepsDetergent').is_visible(), f'{tag}: the steps switch to Rinse')
+            pg.fill('#bfgCycles', '3')
+            check('3 times' in pg.locator('#bfgSay').inner_text() and pg.locator('#bfgChart .press').count() == 3, f'{tag}: the sentence and the chart follow the fields')
             check(pg.evaluate("document.querySelector('.bfg-warn').compareDocumentPosition(document.getElementById('bfgWrite')) & Node.DOCUMENT_POSITION_FOLLOWING") > 0, f'{tag}: the safety note comes before Write')
-            pg.locator('#tabBtnBackup').click()
-            check(shown() == ['backup'] and pg.locator('#backupMake').is_visible(), f'{tag}: Backup alone, with its button ({shown()})')
-            pg.locator('#tabBtnFirmware').click()
-            check(shown() == ['firmware'] and pg.locator('#fwCheck').is_visible(), f'{tag}: Firmware alone, with its Check button ({shown()})')
-            pg.locator('#tabBtnFirmware').focus()
+            pg.locator('#tabBtnUpdate').click()
+            check(shown() == ['update'] and pg.locator('#backupMake').is_visible() and pg.locator('#fwCheck').is_visible(), f'{tag}: Update and backup alone, with both buttons ({shown()})')
+            pg.locator('#tabBtnUpdate').focus()
             pg.keyboard.press('ArrowRight')
             check(pg.locator('#tabBtnHealth').get_attribute('aria-selected') == 'true', f'{tag}: the arrows wrap around to Health')
             pg.keyboard.press('End')
-            check(pg.locator('#tabBtnFirmware').get_attribute('aria-selected') == 'true', f'{tag}: End goes to the last tab')
+            check(pg.locator('#tabBtnUpdate').get_attribute('aria-selected') == 'true', f'{tag}: End goes to the last tab')
             pg.reload(); pg.wait_for_selector('#dgTabs', timeout=15000)
-            check(shown() == ['firmware'], f'{tag}: the chosen tab is kept after a reload ({shown()})')
-            check(pg.evaluate("document.documentElement.scrollWidth") <= w, f'{tag}: six tabs, no sideways scroll')
+            check(shown() == ['update'], f'{tag}: the chosen tab is kept after a reload ({shown()})')
+            check(pg.evaluate("document.documentElement.scrollWidth") <= w, f'{tag}: no sideways scroll')
             sw, cw = pg.locator('#dgTabs').evaluate("e => [e.scrollWidth, e.clientWidth]")
-            check(sw <= cw + 1, f'{tag}: every tab fits in the row, Firmware too ({sw} > {cw})')
+            check(sw <= cw + 1, f'{tag}: every tab fits in the row, the last too ({sw} > {cw})')
             pg.goto(rig.url('diagnose') + '#cleaning'); pg.wait_for_selector('#dgTabs')
             check(shown() == ['cleaning'], f'{tag}: the #cleaning address opens Cleaning ({shown()})')
+            for old, view in (('backflush', 'cleaning'), ('backup', 'update'), ('firmware', 'update')):
+                pg.evaluate("a => { location.hash = a }", old); pg.wait_for_timeout(150)
+                check(shown() == [view], f'{tag}: the old #{old} address opens {view} ({shown()})')
+                pg.evaluate("a => localStorage.setItem('gm-diagnose-tab', a)", old)
+                pg.goto(rig.url('diagnose')); pg.wait_for_selector('#dgTabs')
+                check(shown() == [view], f'{tag}: a remembered {old} tab opens {view} ({shown()})')
+            pg.locator('#tabBtnHealth').click()
+            pg.locator('#healthWay [data-part=group]').click()
+            check(pg.locator('#healthPart h3').inner_text() == 'Group' and pg.locator('#healthWay [data-part=group]').evaluate('e => e === document.activeElement'), f'{tag}: a part opens its detail and keeps the focus')
+            pg.locator('#healthPart [data-go=cleaning]').click()
+            check(shown() == ['cleaning'], f'{tag}: Open Cleaning goes there ({shown()})')
             if OUT:
                 OUT.mkdir(parents=True, exist_ok=True)
                 pg.screenshot(path=str(OUT / f'{dev}-{theme}.png'))

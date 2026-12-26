@@ -32,6 +32,7 @@ const std = xs => { const a=finite(xs); if(a.length<2) return 0; const m=mean(a)
 const median = xs => { const a=finite(xs).sort((a,b)=>a-b); if(!a.length) return NaN; const i=Math.floor(a.length/2); return a.length%2?a[i]:(a[i-1]+a[i])/2; };
 const mae = (a,b) => { const e=[]; for(let i=0;i<Math.min(a.length,b.length);i++) if(Number.isFinite(a[i])&&Number.isFinite(b[i])) e.push(Math.abs(a[i]-b[i])); return mean(e); };
 const clamp = (v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+const signed = v => `${v<0?'−':'+'}${Math.abs(v).toFixed(2)}`;
 const norm = s=>String(s??'').trim().toLocaleLowerCase().replace(/\s+/g,' ');
 
 function profileNeedsVolumetric(profile){
@@ -57,14 +58,16 @@ function temperatureHealth(shots){
     const brew=identifyBrewSamples(shot,null).filter(s=>Number.isFinite(s.temperature_c)&&Number.isFinite(s.target_temperature_c)&&s.target_temperature_c>40);
     if(brew.length<8) continue;
     const offsets=brew.map(s=>s.temperature_c-s.target_temperature_c);
-    per.push({std:std(brew.map(s=>s.temperature_c)),mae:mean(offsets.map(Math.abs)),offset:mean(offsets)});
+    per.push({std:std(brew.map(s=>s.temperature_c)),mae:mean(offsets.map(Math.abs)),offset:mean(offsets),low:Math.min(...offsets)});
   }
   if(!per.length) return item('temperature','Temperature control',NaN,'info','Not tested','No recent shot contains enough valid brew-temperature samples.','shot history',22);
   const stability=median(per.map(x=>x.std)), tracking=median(per.map(x=>x.mae)), offset=median(per.map(x=>x.offset));
   let score=100,severity='good',status='Stable';
   if(stability>MACHINE_HEALTH_CALIBRATION.temperatureStabilityWarnStdC||tracking>MACHINE_HEALTH_CALIBRATION.temperatureTrackingWarnMaeC){score=55;severity='warning';status='Check';}
   else if(stability>MACHINE_HEALTH_CALIBRATION.temperatureStabilityGoodStdC||tracking>MACHINE_HEALTH_CALIBRATION.temperatureTrackingGoodMaeC){score=82;severity='info';status='Moderate';}
-  return item('temperature','Temperature control',score,severity,status,`Median brew stability σ ${stability.toFixed(2)} °C, target MAE ${tracking.toFixed(2)} °C, mean offset ${offset>=0?'+':''}${offset.toFixed(2)} °C across ${per.length} shot${per.length===1?'':'s'}.`,'shot history',22);
+  const off=Math.abs(offset)<0.05?'at the target':`${Math.abs(offset).toFixed(2)} °C ${offset<0?'under':'over'} the target`;
+  return {...item('temperature','Temperature control',score,severity,status,`On average the water is ${off} while you brew, and swings by ${stability.toFixed(2)} °C (${per.length} shot${per.length===1?'':'s'}; typical distance from the target ${tracking.toFixed(2)} °C).`,'shot history',22),
+    figure:[signed(offset),'°C off'], lows:per.map(x=>x.low)};
 }
 
 function pressureSensorHealth(live){
@@ -76,12 +79,12 @@ function pressureSensorHealth(live){
   const flowPlausible=flows.some(v=>Math.abs(v)>1e-12);
   const likelyIdle=Math.max(...pressures.map(Math.abs))<1.2 && (!targets.length || Math.max(...targets.map(Math.abs))<0.8) && (!flowPlausible || Math.max(...flows.map(Math.abs))<0.35);
   if(!likelyIdle) return item('pressure','Pressure sensor',NaN,'info','Not tested','Machine did not appear idle during the live sample window, so zero-offset is intentionally not scored.','live /ws evt:status',18);
-  const avg=mean(pressures), noise=std(pressures), abs=Math.abs(avg);
+  const avg=mean(pressures), noise=std(pressures), abs=Math.abs(avg), figure=[signed(avg),'bar at rest'], reads=`At rest it reads ${signed(avg)} bar, with ${noise.toFixed(3)} bar of noise.`;
   if(abs<=MACHINE_HEALTH_CALIBRATION.idlePressureGoodAbsBar&&noise<=MACHINE_HEALTH_CALIBRATION.idlePressureNoiseGoodStdBar)
-    return item('pressure','Pressure sensor',100,'good','Normal',`Idle offset ${avg>=0?'+':''}${avg.toFixed(2)} bar; noise σ ${noise.toFixed(3)} bar.`,'live /ws evt:status',18);
+    return {...item('pressure','Pressure sensor',100,'good','Normal',`${reads}`,'live /ws evt:status',18),figure};
   if(abs<=MACHINE_HEALTH_CALIBRATION.idlePressureWarnAbsBar&&noise<=MACHINE_HEALTH_CALIBRATION.idlePressureNoiseWarnStdBar)
-    return item('pressure','Pressure sensor',78,'info','Watch',`Idle offset ${avg>=0?'+':''}${avg.toFixed(2)} bar; noise σ ${noise.toFixed(3)} bar. Repeat while fully idle before recalibrating.`,'live /ws evt:status',18);
-  return item('pressure','Pressure sensor',45,'warning','Check',`Idle offset ${avg>=0?'+':''}${avg.toFixed(2)} bar; noise σ ${noise.toFixed(3)} bar. Verify sensor zero/calibration and wiring.`,'live /ws evt:status',18);
+    return {...item('pressure','Pressure sensor',78,'info','Watch',`${reads} Repeat while fully idle before recalibrating.`,'live /ws evt:status',18),figure};
+  return {...item('pressure','Pressure sensor',45,'warning','Check',`${reads} Verify sensor zero/calibration and wiring.`,'live /ws evt:status',18),figure};
 }
 
 function flowHealth(shots, live){
@@ -105,7 +108,7 @@ function flowHealth(shots, live){
   else if(e>MACHINE_HEALTH_CALIBRATION.flowTrackingGoodMae){score=82;severity='info';status='Moderate';}
   // a side remark, not the finding: the page shows it apart (faint), so it does not read against a good score
   const note=liveFlowAnomaly?'The live flow reading is left out: it looks invalid.':'';
-  return {...item('flow','Pump / flow control',score,severity,status,`Median active flow-limit MAE ${e.toFixed(2)} ml/s across ${errs.length} shot${errs.length===1?'':'s'}.`,'shot history',20),note};
+  return {...item('flow','Pump / flow control',score,severity,status,`The flow stays within ${e.toFixed(2)} ml/s of what the profile asks for (the middle of ${errs.length} shot${errs.length===1?'':'s'}).`,'shot history',20),note,figure:[e.toFixed(2),'ml/s off']};
 }
 
 function scaleHealth(shots){
@@ -118,10 +121,10 @@ function scaleHealth(shots){
   if(!fractions.length) return item('scale','Scale',NaN,'info','Not tested','No scale connection flags found in recent shot history.','shot history',14);
   // a machine without a scale (none of the recent shots had one connected) is not a fault: not scored
   if(fractions.every(x=>x===0)) return item('scale','Scale',NaN,'info','No scale',`No scale was connected in the ${fractions.length} recent shot${fractions.length===1?'':'s'}; not scored.`,'shot history',14);
-  const f=median(fractions);
-  if(f>=MACHINE_HEALTH_CALIBRATION.scaleConnectedGood) return item('scale','Scale',100,'good','Stable',`Median connected fraction ${(f*100).toFixed(1)}% across ${fractions.length} shot${fractions.length===1?'':'s'}.`,'shot history',14);
-  if(f>=MACHINE_HEALTH_CALIBRATION.scaleConnectedWarn) return item('scale','Scale',78,'info','Intermittent',`Median connected fraction ${(f*100).toFixed(1)}%. If this repeats, check the scale's placement, battery and (for Bluetooth) interference.`,'shot history',14);
-  return item('scale','Scale',45,'warning','Unstable',`Median connected fraction ${(f*100).toFixed(1)}%. Do not tune brew-by-weight until the scale connection is reliable.`,'shot history',14);
+  const f=median(fractions), figure=[`${Math.round(f*100)} %`,'connected'];
+  if(f>=MACHINE_HEALTH_CALIBRATION.scaleConnectedGood) return {...item('scale','Scale',100,'good','Stable',`Connected for ${(f*100).toFixed(1)} % of the time in your last ${fractions.length} shot${fractions.length===1?'':'s'}.`,'shot history',14),figure};
+  if(f>=MACHINE_HEALTH_CALIBRATION.scaleConnectedWarn) return {...item('scale','Scale',78,'info','Intermittent',`Connected for only ${(f*100).toFixed(1)} % of the time. If this repeats, check the scale's placement, battery and (for Bluetooth) interference.`,'shot history',14),figure};
+  return {...item('scale','Scale',45,'warning','Unstable',`Connected for only ${(f*100).toFixed(1)} % of the time. Do not tune brew-by-weight until the scale connection is reliable.`,'shot history',14),figure};
 }
 
 function bbwHealth(shots,profiles){
@@ -145,7 +148,7 @@ function firmwareHealth(live){
   if(!ota) return item('firmware','Firmware',NaN,'info','Unknown','GaggiMate did not return OTA settings during this health check.','/ws req:ota-settings',8);
   const update=Boolean(ota.displayUpdateAvailable||ota.controllerUpdateAvailable);
   const versions=[ota.displayVersion?`display ${ota.displayVersion}`:null,ota.controllerVersion?`controller ${ota.controllerVersion}`:null].filter(Boolean).join(' · ');
-  if(update) return item('firmware','Firmware',85,'info','Update available',`${versions||'Versions reported'}${ota.latestVersion?` · latest ${ota.latestVersion}`:''}. An update is available; this is informational, not a hardware fault.`,'/ws req:ota-settings',8);
+  if(update) return {...item('firmware','Firmware',85,'info','Update available',`${versions||'Versions reported'}${ota.latestVersion?` · latest ${ota.latestVersion}`:''}. An update is available; this is informational, not a hardware fault.`,'/ws req:ota-settings',8),latest:ota.latestVersion||'A newer version'};
   return item('firmware','Firmware',100,'good','Current',`${versions||'Firmware versions reported'}${ota.hardware?` · ${ota.hardware}`:''}.`,'/ws req:ota-settings',8);
 }
 

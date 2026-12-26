@@ -24,10 +24,10 @@ export function dumpsHtml(data, now = new Date()) {
       + `<span class="sd-acts"><a class="btn small" href="/api/machine/core-dumps/download/${encodeURIComponent(d.name)}" download>Download</a>`
       + `<button class="btn small" type="button" data-act="delete" data-name="${esc(d.name)}" aria-label="Delete this crash dump">Delete</button></span></li>`).join('')}</ul>`
     : '<p class="sd-sub">No crash dump kept here yet.</p>';
-  return '<details class="sd-card"><summary><b>Crash dump</b><span class="sd-sum">'
-    + `${rows.length ? `${rows.length} kept here` : 'what the machine keeps after a crash'}</span></summary>`
+  return '<details class="sd-card dg-fold"><summary>Crash dump<small>'
+    + `${rows.length ? `${rows.length} kept here` : 'what the machine keeps after a crash'}</small></summary><div>`
     + '<p class="sd-sub">When the machine\'s firmware crashes and restarts, it keeps a core dump. The GaggiMate project asks for it in a bug report. This reads it from the machine (nothing is written there) and keeps a copy here.</p>'
-    + `<div class="sd-make"><button class="btn small" type="button" data-act="fetch">Fetch the crash dump</button></div><div class="sd-status" role="status" aria-live="polite"></div>${list}</details>`;
+    + `<div class="sd-make"><button class="btn small" type="button" data-act="fetch">Fetch the crash dump</button></div><div class="sd-status" role="status" aria-live="polite"></div>${list}</div></details>`;
 }
 
 export async function mountSupportDump(host) {
