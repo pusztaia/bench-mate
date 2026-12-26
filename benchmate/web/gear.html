@@ -19,11 +19,6 @@
 <link rel="stylesheet" href="gear.css">
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-  <linearGradient id="brass" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#6f4f17"/><stop offset=".06" stop-color="#c79a3c"/><stop offset=".2" stop-color="#f4e19a"/><stop offset=".32" stop-color="#d4aa48"/><stop offset=".5" stop-color="#97711f"/><stop offset=".62" stop-color="#e2be66"/><stop offset=".78" stop-color="#f6e5a6"/><stop offset=".9" stop-color="#b88a30"/><stop offset="1" stop-color="#62440f"/></linearGradient>
-  <linearGradient id="milkg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#d9cfb8"/><stop offset=".35" stop-color="#fbf5e6"/><stop offset="1" stop-color="#d4c9ae"/></linearGradient>
-  <radialGradient id="rivet" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#f6d4a0"/><stop offset="1" stop-color="#7a4a22"/></radialGradient>
-</defs></svg>
 <header class="gm-bar" data-area="inventory"></header>
 <script src="ui/shell-bar.js"></script>
 
@@ -34,15 +29,26 @@
     <nav class="gm-subnav" aria-label="Inventory" data-subnav="inventory" data-current="gear"></nav>
   </div>
 
-  <section class="panel gm-first setup-panel" aria-label="Current setup">
-    <div class="setup" id="setup"></div>
-    <button class="btn" id="importBtn" type="button" title="Add the items of a JSON file (the same kind + name as one already here is skipped)">Import JSON</button>
-    <input id="importFile" type="file" accept=".json,application/json" hidden>
-  </section>
+  <button class="btn ge-import" id="importBtn" type="button" title="Add the items of a JSON file (the same kind + name as one already here is skipped)">Import JSON</button>
+  <input id="importFile" type="file" accept=".json,application/json" hidden>
   </div>
 
-  <div class="kinds" id="kinds"></div>
-  <p class="note" id="gearNote" role="status"></p>
+  <!-- the four parts in use, in the order the coffee meets them; a press shows below what the shots say about that part -->
+  <section class="panel" aria-label="In use now">
+    <h2 class="ge-title">In use now</h2>
+    <p class="ge-lead">The way of the coffee, from the burrs to the cup. Pick a part to see what your shots say about it.</p>
+    <div class="ge-way" id="setup" role="group" aria-label="Pick a part"></div>
+    <p class="note" id="gearNote" role="status"></p>
+  </section>
+
+  <div class="ge-two">
+    <section class="panel" aria-labelledby="kindTitle">
+      <div class="ge-head"><h2 id="kindTitle"></h2><button class="btn" type="button" id="addBtn" data-act="add"></button></div>
+      <div id="evidence"></div>
+      <p class="ge-dim" id="scoreStatus" aria-live="polite"></p>
+    </section>
+    <section class="panel" id="one" aria-label="The chosen item"></section>
+  </div>
 
   <dialog class="form" id="itemDialog">
     <form method="dialog" id="itemForm">
@@ -57,7 +63,7 @@
   </dialog>
 </main>
 
-<script src="gear-page.js"></script>
+<script type="module" src="gear-page.js"></script>
 <script src="shell.js"></script>
 </body>
 </html>

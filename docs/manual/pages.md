@@ -183,10 +183,15 @@ For the milk of cappuccinos and cortados.
 
 ## Inventory → Gear
 
-Grinders, baskets, puck screens and scales.
+Grinders, baskets, puck screens and scales, and what your shots say about them.
 
 - **Items:** a name and the properties of each kind (a grinder: burrs, grind scale, espresso range; a basket: diameter and dose range; a scale: connection, capacity, resolution, response time; a puck screen: size and material) and *Notes for the AI*.
-- **In use:** one of each kind is marked *in use*; the first of a kind starts in use, and deleting the one in use clears it. Those four are the *Current setup* at the top.
+- **In use:** one of each kind is marked *in use*; the first of a kind starts in use, and deleting the one in use clears it. Those four stand at the top (*In use now*) in the order the coffee meets them; press one to see its figures below. *Use this* puts another in its place.
+- **Baskets:** each with its dose range and the doses you used on one gram scale, its shots, rating and execution score. The shots over its largest dose are counted.
+- **Grinder:** the coffee ground so far (the doses you noted), where each coffee landed on the grind scale, and the grinding speeds.
+- **Puck screen:** its shots, and the baskets it was used with.
+- **Scale:** for the shots that stopped by weight, how far the cup was from the weight the profile asked for (the version it had then).
+- A shot names its basket and puck screen in its rating, so a renamed item leaves its older shots behind. A shot does not say which grinder or scale it used: with two grinders the figures are from both.
 - **Import JSON** adds the items of a file; the same kind and name as one already here is skipped.
 - **Where it goes:** the setup in use, with its notes, is part of what *Explain this shot* and the generator's AI suggestion send to the AI, only when you ask for one. A Bluetooth scale in use switches the generator's *Bluetooth scale available* on. The basket and puck screen in use are what a new shot's rating row offers. Nothing is written to the machine.
 

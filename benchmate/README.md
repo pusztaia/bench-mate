@@ -76,7 +76,7 @@ A *Viewer | Analysis | Insights* switch at the top of the three pages. Every sho
 - **Logos:** a carton can have a logo: *Choose a picture…*, or *Find a picture*: with a website typed in the carton's *Website* field BenchMate reads that public page for its product picture and logos (no AI); without one, the milk's name goes to Google Gemini, which names the brand's website. You pick one; the browser shrinks it before it is saved.
 - Data: `data/milk/<id>.json` (a carton), `data/milk-log.json`, `data/milk-settings.json`, `data/milk-logos.json`; all part of the full backup.
 
-**Gear** (`gear.html`): grinders, baskets, puck screens and scales with their properties and a note for the AI; one of each kind is *in use* and goes to the profile suggestion and to *Explain this shot*. A Bluetooth scale in use switches the generator's *Bluetooth scale available* on.
+**Gear** (`gear.html`): grinders, baskets, puck screens and scales with their properties and a note for the AI; one of each kind is *in use* and goes to the profile suggestion and to *Explain this shot*. A Bluetooth scale in use switches the generator's *Bluetooth scale available* on. The four in use stand at the top as drawings; a press on one shows what the shots say about it: a basket's doses against its range, where each coffee landed on the grinder, how close the cup came to the profile's weight.
 
 ### Knowledge (`knowledge.html`, `coffee-water.html`)
 

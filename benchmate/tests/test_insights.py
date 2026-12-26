@@ -60,6 +60,20 @@ write_shot(6, '2026-10-16T09:00:00Z', 'p1', 'Classic 9 bar', {'rating': 4, 'bala
 six = [r for r in server.insights_rows(shots, notes, profiles)['shots'] if r['id'] == 6][0]
 assert six['notes'] == {'balanceTaste': 'sour', 'notes': 'lemony, thin'}, six['notes']
 (shots / 'shot-000006.json').unlink()
+# the gear a shot names, and the weight its profile asked for: only when the shot stopped by weight (Inventory -> Gear)
+assert one['target_g'] is None and one['by_weight'] is False, one
+write_shot(7, '2026-10-16T10:00:00Z', 'pw', 'By weight', {'rating': 4, 'basket': 'IMS B682', 'puckScreen': 'DS58.5', 'grindRpm': '900'})
+data = json.loads((shots / 'shot-000007.json').read_text(encoding='utf-8'))
+data['shot']['final_exit_reason_name'] = 'target_volumetric'
+(shots / 'shot-000007.json').write_text(json.dumps(data), encoding='utf-8')
+(profiles / 'machine-pw.json').write_text(json.dumps({'id': 'pw', 'label': 'By weight', 'dose': 18, 'phases': [{'targets': [{'type': 'volumetric', 'value': 4}]}, {'targets': [{'type': 'ratio', 'value': 2.1}, {'type': 'flow', 'value': 90}]}]}), encoding='utf-8')
+seven = [r for r in server.insights_rows(shots, notes, profiles)['shots'] if r['id'] == 7][0]
+assert seven['by_weight'] is True and seven['target_g'] == 37.8, seven
+assert seven['notes']['basket'] == 'IMS B682' and seven['notes']['puckScreen'] == 'DS58.5' and str(seven['notes']['grindRpm']) == '900', seven['notes']
+for odd in (None, {}, {'phases': [None, {'targets': [None, {'type': 'volumetric', 'value': 'x'}, {'type': 'ratio', 'value': 2}]}]}):
+    assert shot_list._target_weight(odd) is None, odd
+(shots / 'shot-000007.json').unlink()
+(profiles / 'machine-pw.json').unlink()
 assert one['tech_score'] is None and one['scored'] is False and one['score_key'].endswith(result['engine']), one
 
 # 2. a posted score is kept under the current key; a stale key or an unknown file is not

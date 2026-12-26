@@ -1,30 +1,69 @@
+  /* Inventory -> Gear: colours from theme.css only; the coffees' colours are set by gear-page.js (--c, --gm-cat-1…7 as on Insights) */
   .shell{max-width:var(--gm-max);margin:0 auto;padding:0 var(--gm-pad-r) 48px var(--gm-pad-l)}
-  .shell>section,.shell>.kinds{margin-top:16px}
-  /* the first panel is as low as the Beans toolbar (8px + 42px + 8px), so the Inventory switch beside it lines up on all three pages */
-  .gm-first.panel{padding:8px 10px}
-  .setup-panel{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
-  .setup-panel .btn{box-sizing:border-box;height:42px;min-height:42px}
-  .setup-panel .setup{flex:1 1 auto;min-width:0}
-  .setup{display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px;padding-left:6px}
-  .setup .lab{font-family:var(--gm-font-display);font-weight:600;font-size:18px}
-  .setup .pick{display:flex;flex-direction:column;min-width:0}
-  .setup .pick small{color:var(--gm-muted);font-size:12px;line-height:1.2}
-  .setup .pick b{font-weight:600;font-size:15px;line-height:1.25;overflow-wrap:anywhere}
-  .setup .pick b.none{font-weight:400;color:var(--gm-faint)}
-  .kinds{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
-  @media (min-width:700px){.kinds{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  @media (min-width:1500px){.kinds{grid-template-columns:repeat(4,minmax(0,1fr))}}
-  .kinds .panel-head h2{margin:0;font-family:var(--gm-font-display);font-size:18px}
-  .cards{display:grid;gap:10px}
-  .item{border:1px solid transparent;border-radius:var(--gm-radius-item);padding:12px 14px;background:var(--gm-sunken)}
-  .item.use{border-color:var(--gm-accent);background:var(--gm-accent-soft)}.item.use .notes{color:var(--gm-muted)}
-  .item h3{margin:0;font-family:var(--gm-font-display);font-size:16px;overflow-wrap:anywhere}
-  .item .facts{margin:2px 0 0;color:var(--gm-muted);font-size:13px}
-  .item .notes{margin:6px 0 0;color:var(--gm-faint);font-size:12.5px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-  .item .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-  .item .row .btn{min-height:34px;padding:4px 12px;font-size:13px}
-  .item .use-btn[aria-pressed="true"]{background:transparent;color:var(--gm-accent-strong);border-color:var(--gm-accent)}
-  .empty{color:var(--gm-faint);font-size:14px;margin:0}
+  .gm-toprow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;min-height:0;margin:14px 0}
+  .gm-toprow>.gm-page-head.compact{display:contents}
+  .gm-toprow .gm-page-title{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .gm-toprow .gm-subnav{order:0}
+  .ge-import{order:1;margin-left:auto}
+  #main .panel{min-width:0;padding:24px}
+  #main .panel h2{margin:0;font:600 21px/1.25 var(--gm-font-display);overflow-wrap:anywhere}
+  #main .btn{min-height:44px}
+  #main svg text{font:500 12px var(--gm-font);fill:var(--gm-muted);font-variant-numeric:tabular-nums}
+  #main :is(.ge-part,.ge-item):focus-visible{outline:2px solid var(--gm-accent);outline-offset:2px}
+  #main .panel .ge-title{font-size:34px;line-height:1.1}
+  .ge-lead{margin:8px 0 0;max-width:70ch;color:var(--gm-muted);font-size:15px;line-height:1.5}
+  .ge-dim{margin:14px 0 0;color:var(--gm-muted);font-size:14px;line-height:1.5}
+  .ge-dim:empty{display:none}
+  .ge-say{margin:14px 0 0;font-size:15px;line-height:1.5}
+  .ge-say+:is(.ge-say,.ge-dim){margin-top:6px}
+
+  /* the parts: 1 unit of a drawing is 1 mm for the burrs, the basket and the puck screen, so their widths compare */
+  .ge-way{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px -12px -12px}
+  .ge-part{display:grid;grid-template-rows:170px auto auto 1fr;gap:4px;align-content:start;min-width:0;padding:12px;border:0;border-radius:18px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+  .ge-part[aria-pressed="true"],button.ge-item[aria-pressed="true"]{background:var(--gm-sunken)}
+  @media(hover:hover){.ge-part:hover,button.ge-item:hover{background:var(--gm-sunken)}}
+  .ge-art{display:grid;place-items:center;min-height:0}
+  .ge-art svg{display:block;height:100%;max-width:100%}
+  .ge-part small{font-size:13px;color:var(--gm-muted)}
+  .ge-part b{font:600 19px/1.25 var(--gm-font-display);overflow-wrap:anywhere}
+  .ge-part b.none{color:var(--gm-muted)}
+  .ge-line{color:var(--gm-muted);font-size:14px;line-height:1.45}
+  .ge-line span{display:block}
+  .ge-ink{fill:none;stroke:var(--gm-text);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+  .ge-thin{stroke:var(--gm-faint);stroke-width:1.1}
+  .ge-metal{fill:var(--gm-sunken)}
+  .ge-part[aria-pressed="true"] .ge-metal{fill:var(--gm-surface)}
+  .ge-puck{fill:var(--gm-cat-other);opacity:.55}
+  .ge-hole{fill:var(--gm-muted)}
+
+  .ge-two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+  .ge-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;min-height:44px;margin-bottom:12px}
+  .ge-cols,.ge-item{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.7fr) 168px;gap:4px 18px;align-items:center}
+  .ge-cols{margin-bottom:4px;color:var(--gm-muted);font-size:13px}
+  .ge-nums{display:grid;grid-template-columns:38px minmax(0,1fr) 66px;text-align:right;font-variant-numeric:tabular-nums}
+  .ge-item{box-sizing:border-box;width:calc(100% + 24px);min-height:64px;margin:0 -12px;padding:10px 12px;border:0;border-radius:14px;background:none;color:inherit;font:inherit;font-size:15px;text-align:left}
+  button.ge-item{cursor:pointer}
+  .ge-item .ge-nums{font-weight:600}
+  .ge-name{font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+  .ge-name i{display:inline-block;width:12px;height:12px;margin-right:9px;border-radius:4px;background:var(--c)}
+  .ge-name small{display:block;color:var(--gm-muted);font-size:13px;font-weight:500}
+  .ge-name small.use,.ge-state.use{color:var(--gm-accent-strong);font-weight:600}
+  .ge-strip svg,.ge-chart svg{display:block;width:100%;overflow:visible}
+  .ge-chart{margin-top:12px}
+  .ge-sub{margin:20px 0 8px;font-size:15px;font-weight:600}
+  .ge-speed{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 12px;align-items:center;font-size:14px;font-variant-numeric:tabular-nums}
+  .ge-speed i{display:block;height:14px;min-width:4px;border-radius:4px;background:var(--gm-cat-1)}
+
+  .ge-state{color:var(--gm-muted);font-size:14px}
+  .ge-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;margin:4px 0 18px}
+  .ge-facts:empty{display:none}
+  .ge-facts dt{color:var(--gm-muted);font-size:13px}
+  .ge-facts dd{margin:0;font-size:16px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+  #one h3{margin:0 0 6px;font-size:15px;font-weight:600}
+  .ge-notes{margin:0;max-width:68ch;font-size:15px;line-height:1.55;overflow-wrap:anywhere;white-space:pre-line}
+  .ge-notes+.ge-dim{margin-top:8px}
+  .ge-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+
   .note{margin:10px 0 0;min-height:20px;font-size:14px;color:var(--gm-muted)}
   .note:empty{display:none}
   .note.error{color:var(--gm-crit)}
@@ -37,29 +76,27 @@
   dialog.form .two-f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   dialog.form .acts{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
   dialog.form textarea{min-height:96px;resize:vertical}
-  @media (min-width:701px){
-    .gm-toprow{display:flex;align-items:center;gap:10px;margin:14px 0 12px}
-    .gm-toprow>.gm-page-head.compact{display:contents}
-    .gm-toprow .gm-page-title{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-    .gm-toprow>.gm-first{order:1;flex:1 1 0;min-width:0;margin:0}
-    .gm-toprow .gm-subnav{order:0;flex:none}   /* the area switch is first on the three Inventory pages, so it does not move from one to the next */
+  @media(max-width:1240px){#main .panel .ge-title{font-size:28px}}
+  @media(max-width:640px),(min-width:1001px) and (max-width:1240px){   /* the drawing under the name: beside it there is no room */
+    .ge-cols,.ge-item{grid-template-columns:minmax(0,1fr) 160px}
+    .ge-item .ge-strip{grid-column:1/-1;order:3}
+    .ge-cols>span:nth-child(2){display:none}
   }
-  @media (max-width:520px){dialog.form .two-f{grid-template-columns:minmax(0,1fr)}}
-  /* 1.5: from 701 px the setup is ONE row at the height of the switch beside it: the names are cut with an ellipsis (the full name is the tooltip), Import JSON stays at the right of the row */
-  @media(min-width:701px){
-    .setup-panel{flex-wrap:nowrap}
-    .setup-panel .btn{flex:none;margin-left:auto}
-    .setup{flex-wrap:nowrap;overflow:hidden}
-    .setup .lab{flex:none}
-    .setup .pick{flex:0 1 auto;min-width:7ch;max-width:min(26ch,24vw)}
-    .setup .pick b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+  @media(max-width:1000px){
+    #main .panel{padding:18px}
+    .ge-two{grid-template-columns:minmax(0,1fr)}
+    .ge-part{grid-template-rows:120px auto auto 1fr}
+    .ge-part b{font-size:17px}
+    .ge-facts{grid-template-columns:repeat(3,minmax(0,1fr))}
   }
-  @media(min-width:701px) and (max-width:1000px){   /* narrower: the names are shown in full, the setup takes a second line if it must (Import JSON stays at the right) */
-    .setup{flex-wrap:wrap;overflow:visible}
-    .setup .pick{flex:none;max-width:none}
-    .setup .pick b{white-space:normal;overflow-wrap:anywhere}
+  @media(max-width:640px){
+    .ge-way{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:12px -10px -10px}
+    .ge-part{grid-template-rows:92px auto auto 1fr;padding:10px}
+    .ge-line{font-size:13px}
+    .ge-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .ge-cols,.ge-item{grid-template-columns:minmax(0,1fr) 154px}
+    .ge-nums{font-size:14px}
+    .ge-cols .ge-nums{font-size:12.5px}
   }
-  @media(min-width:701px) and (max-width:1279px){   /* an iPad: the area switch above, the setup under it across the whole width (side by side it was squeezed) */
-    .gm-toprow{flex-wrap:wrap}
-    .gm-toprow>.gm-first{order:2;flex:1 1 100%}
-  }
+  @media(max-height:460px) and (min-width:641px){.ge-part{grid-template-rows:88px auto auto 1fr}}
+  @media(max-width:520px){dialog.form .two-f{grid-template-columns:minmax(0,1fr)}}

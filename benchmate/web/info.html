@@ -224,11 +224,12 @@
         </article>
         <article class="card page-card">
           <div class="head"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#gear"/></svg><h3><a href="gear.html">Inventory → Gear</a></h3></div>
-          <p class="gist">Your equipment: grinders, baskets, puck screens and scales, and the ones in use now.</p>
+          <p class="gist">Your equipment: grinders, baskets, puck screens and scales, the ones in use now, and what your shots say about them.</p>
           <details class="more"><summary>More</summary>
           <ul>
             <li><b>Items</b> — a name and the properties of each kind (a grinder: burrs, grind scale, espresso range; a basket: diameter and dose range; a scale: connection, capacity, resolution, response time; a puck screen: size and material) and <i>Notes for the AI</i>.</li>
-            <li><b>In use</b> — one of each kind is marked in use; those four are the <b>Current setup</b> at the top.</li>
+            <li><b>In use now</b> — one of each kind is in use; those four stand at the top in the order the coffee meets them, and a press on one shows its figures. <i>Use this</i> puts another in its place.</li>
+            <li><b>What your shots say</b> — a <b>basket</b>: its dose range with the doses you used, its shots, rating and execution, and the shots over its largest dose; the <b>grinder</b>: the coffee ground so far, where each coffee landed on its scale, and the grinding speeds; a <b>puck screen</b>: the baskets it was used with; the <b>scale</b>: how close the cup landed to the weight the profile asked for. A basket and a puck screen are found by the name in a shot's rating, so renaming one here leaves its older shots behind. A shot does not say which grinder or scale it used.</li>
             <li><b>Import JSON</b> — adds the items of a file; the same kind and name as one already here is skipped.</li>
             <li><b>Where it goes</b> — the setup in use, with its notes, is part of what <i>Explain this shot</i> and the generator's <i>AI suggestion</i> send to the AI, only when you ask for one. Nothing is written to the GaggiMate.</li>
           </ul>

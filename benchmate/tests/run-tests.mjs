@@ -9,6 +9,7 @@ import { tempScale, gaugeScale, targetMarkX, faceFor, ringTargetFrac } from '../
 import * as lv from '../web/live-view.js';
 import { scoreExecution, EXECUTION_CALIBRATION, ramp, isUtilityProfile, scoreSummary, breakdownRows } from '../web/execution-score.js';
 import * as ins from '../web/insights-engine.js';
+import * as gear from '../web/gear-engine.js';
 import { originsOf, decodeArcs, homeFeature } from '../web/world-map.js';
 import { FLAG_CODES, flagSvg } from '../web/flags.js';
 import { explainContext, contextKey, thinCurve, phaseFigures, followupHtml, followupBody, FOLLOWUP_QUESTIONS, FOLLOWUP_MAX } from '../web/shot-explain.js';
@@ -563,6 +564,35 @@ assert.equal(tempScale({}).min, 0);
     const v = validateProfile(p);
     assert.equal(v.score, 0); assert.ok(v.findings.some(f => f.title === 'No phases' && f.severity === 'critical'));
   }
+}
+
+// --- Inventory -> Gear: what the shots say about a part (gear-engine.js) -------------
+{
+  const row = (d, notes, more = {}) => ({ id: d, timestamp_iso_utc: `2026-11-${String(d).padStart(2, '0')}T07:00:00Z`, notes, ...more });
+  const wide = { kind: 'basket', name: 'Wide', dose_min_g: 16, dose_max_g: 22.5 }, small = { kind: 'basket', name: 'Small', dose_min_g: 14, dose_max_g: 18 };
+  const rows = [
+    row(1, { basket: 'Wide', puckScreen: 'Mesh', doseIn: '19', grindSetting: '10', grindRpm: '900', beanType: 'Huila' }, { rating: 5, tech_score: 90, final_weight_g: 38.4, target_g: 38 }),
+    row(2, { basket: ' small ', puckScreen: 'Mesh', doseIn: 19, grindSetting: '10,5', beanType: 'Huila' }, { rating: 4, tech_score: 80, final_weight_g: 40, target_g: 38 }),
+    row(3, { basket: 'Small', doseIn: '17', grindSetting: 'fine', beanType: 'Sidamo' }, { rating: 0, final_weight_g: 36, target_g: null }),
+    row(4, {}),
+  ];
+  assert.deepEqual(gear.shotsWith(rows, small).map(r => r.id), [2, 3], 'the name decides, whatever its case and spaces');
+  assert.deepEqual(gear.shotsWith(rows, { kind: 'screen', name: 'Mesh' }).map(r => r.id), [1, 2]);
+  assert.deepEqual(gear.shotsWith(rows, { kind: 'grinder', name: 'Wide' }), [], 'a shot does not name its grinder');
+  assert.deepEqual(gear.shotsWith(rows, { kind: 'basket', name: '' }), [], 'no name matches no shot');
+  assert.deepEqual([gear.unnamed(rows, 'basket'), gear.unnamed(rows, 'screen')], [1, 2]);
+  assert.deepEqual(gear.doseCounts(gear.shotsWith(rows, small), small), [{ value: 17, count: 1, out: false }, { value: 19, count: 1, out: true }]);
+  assert.deepEqual(gear.doseCounts([rows[0]], { kind: 'basket', name: 'Wide' }), [{ value: 19, count: 1, out: false }], 'a basket without a range has no dose outside it');
+  assert.deepEqual(gear.doseAxis(rows, [wide, small]), [13, 24]);
+  assert.equal(gear.doseAxis([], [{ kind: 'basket', name: 'x' }]), null);
+  const sum = gear.sumUp(gear.shotsWith(rows, small));
+  assert.deepEqual([sum.count, sum.stars, sum.tech], [2, 4, 80], 'an unrated or unscored shot is not a zero');
+  assert.deepEqual(gear.sumUp([]), { count: 0, stars: null, tech: null, first: null, last: null });
+  assert.deepEqual(gear.ground(rows), { kg: 0.055, shots: 3 });
+  assert.deepEqual(gear.grindLanes(rows, []).map(l => [l.name, l.settings]), [['Huila', [{ value: 10, count: 1 }, { value: 10.5, count: 1 }]]], 'a setting that is not a number is left out');
+  assert.deepEqual(gear.speeds(rows), [{ value: 900, count: 1 }]);
+  const stops = gear.weightStops(rows);
+  assert.deepEqual([stops.near, stops.shots.map(s => s.off)], [1, [0.4, 2]], 'only shots with a target count');
 }
 
 // --- Shots -> Insights (insights-engine.js) and the map's shot counts -------------

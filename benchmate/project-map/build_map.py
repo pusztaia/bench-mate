@@ -117,6 +117,7 @@ JS = {
  'diagnostic-engine': ('Shot engines', "One shot's diagnosis: technical score, the next change, findings. The bot runs it too."),
  'trend-engine': ('Shot engines', 'Trends over several shots from the diagnosis.'),
  'tech-scores': ('Shot engines', "The shots' technical score computed in the browser, stored by the server (score_key)."),
+ 'gear-engine': ('Shot engines', 'Gear without DOM: the shots with a basket or puck screen, doses against its range, where the coffees landed on the grinder, the weight stops.'),
  'insights-engine': ('Shot engines', 'Insights without DOM: filtering, header, trend, average recipe, series.'),
  'bean-working': ('Shot engines', "Beans -> What works without DOM: the favourites' recipe window and the execution score by the age of the beans; 1.5.32."),
  'shot-diagnosis': ('Shot engines', "The Viewer's diagnosis card: score, suggestion, profile check, repeatability."),
@@ -192,7 +193,7 @@ JS = {
  'generator-page-2': ('Profiles generator', "The generator page's second module (moved out of generator.html in 1.5.21)."),
  'generator-page-3': ('Profiles generator', "The generator page's third module (moved out of generator.html in 1.5.21)."),
  'milk-page': ('Inventory -> Milk', "The Milk page's logic (a classic script, moved out of milk.html in 1.5.21)."),
- 'gear-page': ('Inventory -> Gear', "The Gear page's logic (a classic script, moved out of gear.html in 1.5.21)."),
+ 'gear-page': ('Inventory -> Gear', "The Gear page: the four parts in use as drawings, what the shots say about the picked one, its data and the forms."),
 }
 PAGES = {
  'index': ('Dashboard', 'Live view: chart, gauges, machine mode and profile choice, Start / Stop shot.'),

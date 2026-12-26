@@ -71,7 +71,7 @@ def shot_list_rows(shots_dir, notes_dir):
             st = f.stat()
             key = (st.st_mtime_ns, st.st_size)
             cached = _SHOT_ROWS.get(str(f))
-            if cached and cached[0] == key and 'curve' in cached[1]:   # a cache written before 1.6.17 has no curves: read once more
+            if cached and cached[0] == key and 'by_weight' in cached[1]:   # a cache written before 1.6.22 does not have it: read once more
                 row = dict(cached[1])
             else:
                 d = json.loads(f.read_text(encoding='utf-8'))
@@ -81,7 +81,8 @@ def shot_list_rows(shots_dir, notes_dir):
                 row = {'file': f.name, 'id': s.get('id'), 'profile_id': s.get('profile_id'), 'profile_name': s.get('profile_name'),
                        'timestamp_iso_utc': s.get('timestamp_iso_utc'), 'duration_s': s.get('duration_s'),
                        'final_weight_g': s.get('final_weight_g'), 'rating': int(machine_rating or 0),
-                       'deleted': bool((d.get('index_entry') or {}).get('deleted')), 'curve': _curve(d.get('samples'))}
+                       'deleted': bool((d.get('index_entry') or {}).get('deleted')), 'curve': _curve(d.get('samples')),
+                       'by_weight': s.get('final_exit_reason_name') == 'target_volumetric'}
                 _SHOT_ROWS[str(f)] = (key, dict(row), shot_notes.machine_fields(notes))
                 parsed_any = True
         except Exception as e:
@@ -127,7 +128,7 @@ def shot_list_rows(shots_dir, notes_dir):
 
 INSIGHTS_SCORES_FILE = '.insights-scores.json'
 INSIGHTS_ENGINE_FILES = ('diagnostic-engine.js', 'execution-score.js', 'shot-parser.js', 'profile-analyzer.js')
-INSIGHTS_NOTE_FIELDS = ('beanType', 'bean_id', 'doseIn', 'doseOut', 'ratio', 'grindSetting', 'balanceTaste', 'notes')
+INSIGHTS_NOTE_FIELDS = ('beanType', 'bean_id', 'doseIn', 'doseOut', 'ratio', 'grindSetting', 'balanceTaste', 'notes', 'basket', 'puckScreen', 'grindRpm')
 _DIGESTS = {}  # path -> ((mtime_ns, size), sha1 hex)
 _INSIGHTS_LOCK = threading.Lock()
 
@@ -195,12 +196,25 @@ def shot_profile_ref(profiles_dir, shot_json):
     return {k: match.get(k) for k in ('file', 'version', 'current', 'deleted')} if match else None
 
 
+def _target_weight(profile):
+    """The weight (g) a profile stops at, as profile-analyzer.js' getFinalVolumetricTarget: the largest weight stop, a ratio stop times the profile's dose; else None."""
+    def num(v):
+        return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) else 0.0
+    values = []
+    for phase in (profile.get('phases') if isinstance(profile, dict) else None) or []:
+        for t in (phase.get('targets') if isinstance(phase, dict) else None) or []:
+            if isinstance(t, dict) and t.get('type') in ('volumetric', 'ratio'):
+                values.append(num(t.get('value')) * (num(profile.get('dose')) if t['type'] == 'ratio' else 1))
+    return round(max(values), 1) if values and max(values) > 0 else None
+
+
 def insights_rows(shots_dir, notes_dir, profiles_dir, tests=()):
     """{'shots': rows oldest first, 'engine': key}: shot_score_rows without backflush runs (no coffee), the shots
     marked as a test (`tests`: their file names, shot_favorites' 'tests' list) and shots deleted on the machine,
-    each with its `notes` (INSIGHTS_NOTE_FIELDS: the app's saved rating over the machine's note)."""
+    each with its `notes` (INSIGHTS_NOTE_FIELDS: the app's saved rating over the machine's note) and `target_g`: the
+    weight its profile (the version it was pulled with) asks for, None unless the shot stopped by weight."""
     tests = set(tests)
-    out = []
+    out, targets = [], {}
     for row in shot_score_rows(shots_dir, notes_dir, profiles_dir):
         if row.pop('_backflush') or row.get('deleted') or row['file'] in tests:
             continue
@@ -209,6 +223,13 @@ def insights_rows(shots_dir, notes_dir, profiles_dir, tests=()):
         parsed = shot_notes.overlay({'shot': {'id': row.get('id'), 'timestamp_iso_utc': row.get('timestamp_iso_utc')},
                                      'notes': machine}, notes_dir)
         notes = parsed.get('notes') or {}
+        file = row.get('profile_file') if row.get('by_weight') else None
+        if file and file not in targets:
+            try:
+                targets[file] = _target_weight(json.loads((profiles_dir / file).read_text(encoding='utf-8')))
+            except (OSError, ValueError):
+                targets[file] = None
+        row['target_g'] = targets.get(file)
         row['notes'] = {k: notes.get(k) for k in INSIGHTS_NOTE_FIELDS if notes.get(k) not in (None, '')}
         out.append(row)
     out.sort(key=lambda r: (r.get('timestamp_iso_utc') or '', r.get('id') or -1))

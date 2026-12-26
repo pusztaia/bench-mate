@@ -38,7 +38,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert rows[0] == {'file': 'shot-000258.json', 'id': 258, 'profile_id': 'p1', 'profile_name': 'Lever',
                        'timestamp_iso_utc': '2026-10-07T07:00:00Z', 'duration_s': 30.5, 'final_weight_g': 36.1, 'rating': 3,
                        'deleted': False, 'coffee': None, 'dose_g': None, 'grind': None, 'balance': None, 'taste': None,
-                       'curve': {'p': [0.0] * 32, 'w': [0.0] * 32}}
+                       'curve': {'p': [0.0] * 32, 'w': [0.0] * 32}, 'by_weight': False}
     assert rows[1]['rating'] == 0 and 'samples' not in rows[1]
 
     # a rating saved in the app shows in the list; one saved for an older shot with the same id does not
