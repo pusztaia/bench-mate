@@ -1,4 +1,4 @@
-Map data of BenchMate (Tools for GaggiMate) (Beans world map, Settings -> Your location):
+Map data of BenchMate (Tools for GaggiMate) (Beans world map, Settings -> BenchMate):
 
 - places.json: cities from Natural Earth 10m populated places (public domain, https://www.naturalearthdata.com/),
   reduced to country -> [city, latitude, longitude, capital].

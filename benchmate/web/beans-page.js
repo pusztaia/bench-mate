@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DAY = 86400000;
 const DEFAULT_DOSE = 18;
-let CURRENCY = '';  // Settings -> Coffee: the currency of a price that has none
+let CURRENCY = '';  // Settings -> BenchMate: the currency of a price that has none
 let META = { countries: [], species: [], roast_labels: [], base_processes: [], fermentations: [], process_suggestions: [], variety_suggestions: [] };
 let BEANS = [];
 let editing = null;   // working copy of the bean in the editor
@@ -263,7 +263,7 @@ function beanCard(b) {
 }
 
 // ---------------------------------------------------------------- world map (world-map.js)
-let HOME = null;  // Settings -> Your location: {country, city, lat, lon}
+let HOME = null;  // Settings -> BenchMate: {country, city, lat, lon}
 let mapKey = null;
 // Redrawn only when the origins, the stock or your location changed, so a search keeps the zoom.
 function renderMap(force = false) {

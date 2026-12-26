@@ -290,7 +290,7 @@ class Handler(MachineRoutes, ShotRoutes, PidRoutes, LibraryRoutes, AiRoutes, Bac
 
 
     def get_backup_status(self, _):
-        # Settings -> Data: what a full backup would hold now (files, uncompressed bytes)
+        # Settings -> BenchMate: what a full backup would hold now (files, uncompressed bytes)
         return backup.summary(self.server.data_dir)
 
     def _stream_live(self):
@@ -321,7 +321,7 @@ class Handler(MachineRoutes, ShotRoutes, PidRoutes, LibraryRoutes, AiRoutes, Bac
                 time.sleep(0.2 if result['connected'] else 1.0)   # never a busy loop, whatever the link does
 
     def _send_backup(self):
-        """GET /api/backup/download: data/ as one ZIP, sent as a download (Settings -> Data -> Download full backup).
+        """GET /api/backup/download: data/ as one ZIP, sent as a download (Settings -> BenchMate -> Download full backup).
         Packed into a temp file while the shot sync's lock is held, then streamed with its length; the file is deleted."""
         tmp = None
         try:

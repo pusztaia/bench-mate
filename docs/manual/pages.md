@@ -29,7 +29,7 @@ Contents
 - **Confirmations:** every write to the machine and every delete asks first, in a window that names the action. *Esc* or *Cancel* does nothing.
 - **Windows** close with the round **✕** at the top; their action buttons are at the right of the foot.
 - **Waiting:** a button that waits for the machine or an AI service shows a spinner and is disabled.
-- **Theme:** light *Porcelain* and dark *Espresso*, or the system's; set in Settings → Appearance.
+- **Theme:** light, dark, or like your device; set in Settings → BenchMate.
 - **Unreachable machine:** pages that need it say "The GaggiMate at … cannot be reached. Is it switched on and on the same network?". Cached shots, profiles and everything BenchMate keeps itself stay usable.
 
 ## Dashboard
@@ -167,7 +167,7 @@ The coffee library.
 
 **Brew recommendation:** dose, ratio (written like `1:2.25`) or yield, temperature and time. Give the ratio or the yield and the other is worked out from the dose.
 
-**Cost per double shot:** price ÷ pack size × the dose (18 g by default), in the coffee's currency; Settings → Coffee sets the default currency.
+**Cost per double shot:** price ÷ pack size × the dose (18 g by default), in the coffee's currency; Settings → BenchMate sets the default currency.
 
 **My rating (1–10)** and six optional **taste marks** (acidity, body, sweetness, bitterness, aftertaste, balance: how strong you find it, not how good it is). A tap on the same number clears the rating. With **three** coffees rated, the **Coffee advice** panel can ask the AI what to look for, what to avoid, what to search for at a roaster, and which products of your listed roasters to check.
 
@@ -175,7 +175,7 @@ The coffee library.
 
 **Flavour wheel:** each coffee with tasting notes has a small wheel beside its notes; a tap opens the large wheel. A note the wheel does not name (mango, bergamot…) lights its nearest group.
 
-**World map:** each origin country is tinted by its number of beans and has a marker (dim when none is in stock); your own country is marked from *Your location* in Settings. Scroll or pinch to zoom, drag to pan, double-click to reset; a click on a country shows its beans. The map data is offline.
+**World map:** each origin country is tinted by its number of beans and has a marker (dim when none is in stock); your own country is marked from the home in Settings → BenchMate. Scroll or pinch to zoom, drag to pan, double-click to reset; a click on a country shows its beans. The map data is offline.
 
 Each coffee is one file under `data/beans/`. Nothing is sent anywhere unless you press an AI or *Read page* button.
 
@@ -250,19 +250,14 @@ What each page does and what writes to the machine, how syncing and the one mach
 
 ## Settings
 
-The gear (on a phone, in the menu). Seven parts in four groups, saved as you change them (there is no Save button):
+The gear (on a phone, in the menu). Four parts, saved as you change them (there is no Save button). The list says how each part stands, for example *In Brew mode* or *6 of 7 messages*; the last part you opened is remembered in this browser. On a phone the list comes first; press a part to open it, *Back* returns.
 
-| Group | Part | What you do |
-|---|---|---|
-| Machine | **GaggiMate** | Type the machine's address (name or IP). Switch *Open it through BenchMate* on or off (the machine's own interface on port 8764; see [integrations.md](integrations.md)). |
-| Machine | **Coffee** | The default currency of coffee prices (used when a coffee has none of its own). |
-| Services | **AI** | Order, on/off, models, OmniRoute's address and wait, *Test*, how many shots go with a profile suggestion. Shows whether a key file was found; never a key. |
-| Services | **Telegram** | The bot on or off, each notification, quiet hours, *Send test message*, *Reconnect*. |
-| This device | **Appearance** | Light, dark or the system's (kept in this browser). |
-| This device | **Location** | A country and a city, marked on the world map. |
-| This server | **Data** | *Download full backup*: a ZIP of everything under `data/`, never a key. Restoring is by hand (see [install.md](install.md)). |
-
-The last part you opened is remembered in this browser. On a phone the window fills the screen.
+| Part | What you do |
+|---|---|
+| **GaggiMate** | Type the machine's address (name or IP). Switch *Open it through BenchMate* on or off (the machine's own interface on port 8764; see [integrations.md](integrations.md)). |
+| **AI** | Switch each AI on or off and set the order they are asked in with the arrows; *Edit* opens the model, OmniRoute's address and how long to wait for it; *Test* sends one small request. An AI without a key or an address says that it is skipped. Choose how many shots go with a profile suggestion. Keys are never shown. |
+| **Telegram** | The bot on or off, the quiet hours (drawn on a line of the day), each message, the day of the weekly digest, *Send test message*, *Reconnect*. |
+| **BenchMate** | The look: light, dark, or like your device (kept in this browser). The currency for prices without one. Your country and city, marked on the world map. *Download full backup*: a ZIP of everything under `data/`, never a key. Restoring is by hand (see [install.md](install.md)). |
 
 ## What writes to the machine, in one table
 

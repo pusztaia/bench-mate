@@ -156,34 +156,34 @@ window.gmOfflineIcon=function(tip){
   window.gmMachinePaint=paint;   // a page that adds a machine link later asks for it to be filled in
 })();
 
-// Settings (the gear in the top bar): a side bar of six parts — the theme, the GaggiMate address every page uses,
-// your location (your country, marked on the world maps), the default currency of a coffee's price, the AI services
-// and the Telegram bot. Nothing has a Save button: a switch or a choice is saved at once, a text field when it is
+// Settings (the gear in the top bar): four parts, each with its state in words under its name in the list — GaggiMate (the address every
+// page uses, the machine's own interface), AI, Telegram, BenchMate (the look, currency, home, full backup). On a phone the list comes
+// first and a part fills the screen, with Back. Nothing has a Save button: a switch or a choice is saved at once, a text field when it is
 // left (or on Enter); the head says Saving… / Saved. Saved by the server (POST /api/settings, POST /api/telegram);
 // pages listen for `gm-host-saved` / `gm-location-saved` / `gm-currency-saved` / `gm-ai-saved`.
 (function(){
   var btn=document.getElementById('settingsBtn');
   if(!btn)return;
   btn.innerHTML='<svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#settings"/></svg>';
-  var THEMES=[['light','Porcelain'],['dark','Espresso'],['system','System']];
-  // the side bar: id, name, icon (a symbol of icons/ui.svg)
+  var THEMES=[['light','Light'],['dark','Dark'],['system','Like your device']];
+  // the parts: id, name, icon (a symbol of icons/ui.svg)
   var TABS=[
     ['gaggimate','GaggiMate','set-gaggimate'],
-    ['coffee','Coffee','set-coffee'],
     ['ai','AI','set-ai'],
     ['telegram','Telegram','set-telegram'],
-    ['appearance','Appearance','set-appearance'],
-    ['location','Location','set-location'],
-    ['data','Data','set-data']];
-  // a title before the first tab of each group: [title, index of its first tab]
-  var GROUPS=[['Machine',0],['Services',2],['This device',4],['This server',6]];
+    ['app','BenchMate','settings']];
   var TAB_KEY='gm-settings-tab';
   var dlg=null;
   function q(sel){return dlg.querySelector(sel);}
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-  function setNote(id,text,kind){  // keeps the note's own look (gm-set-state)
-    var n=q(id);n.textContent=text;n.className='gm-settings-note'+(n.id==='gmTgState'?' gm-set-state':'')+(kind?' '+kind:'');
+  function setNote(id,text,kind){var n=q(id);n.textContent=text;n.className='gm-settings-note'+(kind?' '+kind:'');}
+  // a part's sentence and the line under it, and its state in the list (`lamp`: ok, bad, off or none)
+  function setHead(id,title,lead){q('#gmSetPanel-'+id+' h3').textContent=title;q('#gmSetPanel-'+id+' .gm-set-lead').textContent=lead;}
+  function setState(id,text,lamp){
+    var n=q('#gmSetTab-'+id+' .gm-set-st');n.textContent=text;
+    if(lamp)n.insertAdjacentHTML('afterbegin','<i class="gm-set-lamp '+lamp+'" aria-hidden="true"></i>');
   }
+  function andList(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];}
   function note(text,kind){setNote('#gmHostNote',text,kind);}
   function locNote(text,kind){setNote('#gmLocationNote',text,kind);}
   function curNote(text,kind){setNote('#gmCurrencyNote',text,kind);}
@@ -218,37 +218,45 @@ window.gmOfflineIcon=function(tip){
     return fn;
   }
 
-  // -- tabs ------------------------------------------------------------------------------------------------------
+  // -- parts -----------------------------------------------------------------------------------------------------
   function showTab(id,focusTab){
     if(!TABS.some(function(t){return t[0]===id;}))id='gaggimate';
     dlg.querySelectorAll('.gm-set-tab').forEach(function(t){
       var on=t.dataset.tab===id;
       t.setAttribute('aria-selected',String(on));t.tabIndex=on?0:-1;
-      if(on&&focusTab)t.focus();
-      if(on)t.scrollIntoView({block:'nearest',inline:'nearest'});
+      if(on){q('.gm-set-one').textContent=t.querySelector('b').textContent;if(focusTab)t.focus();}
     });
     dlg.querySelectorAll('.gm-set-panel').forEach(function(p){p.hidden=p.dataset.panel!==id;});
     q('.gm-set-panels').scrollTop=0;
     try{localStorage.setItem(TAB_KEY,id);}catch(e){}
   }
   function lastTab(){try{return localStorage.getItem(TAB_KEY)||'gaggimate';}catch(e){return 'gaggimate';}}
+  // a phone shows the list or one part (theme.css reads data-view there only); the focus follows
+  function setView(view){
+    dlg.dataset.view=view;
+    var to=view==='list'?q('.gm-set-tab[aria-selected="true"]'):q('[data-back]');
+    if(to.offsetParent)to.focus();
+  }
 
-  // -- Appearance ------------------------------------------------------------------------------------------------
+  // -- BenchMate: the look -----------------------------------------------------------------------------------------
   function renderTheme(){
     var current=window.gmTheme?gmTheme.get():'system';
     dlg.querySelectorAll('[data-theme-choice]').forEach(function(b){b.setAttribute('aria-checked',String(b.dataset.themeChoice===current));});
+    appState();
+  }
+  function appState(){
+    var look=THEMES.filter(function(t){return t[0]===(window.gmTheme?gmTheme.get():'system');})[0]||THEMES[2];
+    setState('app',[look[1],saved.currency,saved.city||saved.country].filter(Boolean).join(', '));
   }
 
   // -- GaggiMate: the original interface through BenchMate (GET / POST /api/proxy; off until switched on) -----------
   function proxyShow(st){
-    var n=q('#gmProxyNote'),url=location.protocol+'//'+location.hostname+':'+st.port+'/';
     q('#gmProxyOn').checked=!!st.enabled;
-    if(st.error){n.className='gm-settings-note error';n.textContent='Not started: '+st.error+'.';}
-    else if(st.running){
-      n.className='gm-settings-note ok';
-      n.innerHTML='On · <a class="gm-lamp gm-lamp-machine" data-machine-link href="'+esc(url)+'" target="_blank" rel="noopener" aria-label="GaggiMate\'s own interface" title="'+esc(url)+'"><i class="gm-lamp-dot" aria-hidden="true"></i><span class="gm-lamp-mark" aria-hidden="true"></span></a> · '+st.clients+' browser'+(st.clients===1?'':'s')+' connected. There is no login: anyone on this network who opens it can control the machine.';
-    }else{n.className='gm-settings-note';n.textContent='Off.';}
-    if(st.target_error){n.className='gm-settings-note error';n.innerHTML+='<br>The proxy would refuse the saved machine address: '+esc(st.target_error)+'.';}  // (resolved server-side: only the allowed networks)
+    q('#gmProxyOpen').hidden=!st.running;
+    if(st.error)setNote('#gmProxyNote','Not started: '+st.error+'.','error');
+    else if(st.running)setNote('#gmProxyNote','On, at port '+st.port+', '+st.clients+' browser'+(st.clients===1?'':'s')+' connected. There is no login: anyone on this network who opens it can control the machine.');
+    else setNote('#gmProxyNote','');
+    if(st.target_error)setNote('#gmProxyNote','The saved machine address would be refused here: '+st.target_error+'.','error');  // (resolved server-side: only the allowed networks)
     document.dispatchEvent(new CustomEvent('gm-proxy-changed',{detail:st}));
   }
   function proxyLoad(){
@@ -258,15 +266,19 @@ window.gmOfflineIcon=function(tip){
     var box=q('#gmProxyOn'),on=box.checked;
     status('saving');
     post('/api/proxy',{enabled:on}).then(function(st){proxyShow(st);status(st.error?'error':'saved');}).catch(function(e){
-      box.checked=!on;var n=q('#gmProxyNote');n.className='gm-settings-note error';n.textContent='Not changed: '+e.message;status('error');
+      box.checked=!on;setNote('#gmProxyNote','Not changed: '+e.message,'error');status('error');
     });
   }
 
   // -- GaggiMate: the address (saved when the field is left or on Enter; the server checks it) ----------------
+  var ONE_LINK='Every page, the shot sync and the Telegram bot share one connection to it.';
+  function hostHead(title,lead,state,lamp){
+    setHead('gaggimate',title,lead);setState('gaggimate',state,lamp);q('.gm-set-path').dataset.state=lamp;
+  }
   function showState(){
     fetch('/api/machine/state',{cache:'no-store'}).then(function(r){return r.ok?r.json():Promise.reject();}).then(function(st){
-      if(q('#gmHostNote').dataset.locked)return;
-      note(st.reachable?'Reachable'+(st.mode_label?' · mode '+st.mode_label:''):'Not reachable right now (switched off, or another address?)',st.reachable?'ok':'warn');
+      if(st.reachable)hostHead('Connected.'+(st.mode_label?' The machine is in '+st.mode_label+' mode.':''),ONE_LINK,st.mode_label?'In '+st.mode_label+' mode':'Connected','ok');
+      else hostHead('The GaggiMate does not answer.','It is switched off, or at another address.','Does not answer','bad');
     }).catch(function(){});
   }
   var saved={host:null,country:null,city:null,currency:null};  // what the server has, so an unchanged field sends nothing
@@ -275,7 +287,6 @@ window.gmOfflineIcon=function(tip){
     var input=q('#gmHost');
     delete input.dataset.edited;
     note('');
-    delete q('#gmHostNote').dataset.locked;
     fetch('/api/settings',{cache:'no-store'}).then(function(r){return r.ok?r.json():Promise.reject();}).then(function(st){
       LOCAL_FIELDS.forEach(function(sel){q(sel).disabled=false;});
       var home=st.home_location||{};
@@ -283,30 +294,28 @@ window.gmOfflineIcon=function(tip){
       if(!input.dataset.edited)input.value=saved.host;  // a late answer must not overwrite typing
       if(!q('#gmCountry').dataset.edited){q('#gmCountry').value=saved.country;q('#gmCity').value=saved.city;}
       if(!q('#gmCurrency').dataset.edited)q('#gmCurrency').value=saved.currency;
-      showState();
+      appState();showState();
     }).catch(function(){
       LOCAL_FIELDS.forEach(function(sel){q(sel).disabled=true;});
-      note('The local server is not running: start server.py to change the address.','error');
+      hostHead('The local server is not running.','Start server.py to change these settings.','No server','bad');
     });
   }
   var saveHost=saver(function(){
     var input=q('#gmHost'),host=input.value.trim();
     if(saved.host===null||host===saved.host)return null;
     status('saving');
-    q('#gmHostNote').dataset.locked='1';
     return post('/api/settings',{gaggimate_host:host}).then(function(b){
       saved.host=b.gaggimate_host;
       if(input.value.trim()===host){input.value=b.gaggimate_host;delete input.dataset.edited;}
-      note('Saved · every page now uses the GaggiMate at '+b.gaggimate_host+'.','ok');
+      note('Saved. Every page now uses the GaggiMate at '+b.gaggimate_host+'.','ok');
       document.dispatchEvent(new CustomEvent('gm-host-saved',{detail:{host:b.gaggimate_host}}));
       if(window.gmMachineCheck)gmMachineCheck();
-      delete q('#gmHostNote').dataset.locked;
       setTimeout(showState,1500);
       return true;
-    }).catch(function(e){note('Not saved: '+e.message,'error');delete q('#gmHostNote').dataset.locked;return false;});
+    }).catch(function(e){note('Not saved: '+e.message,'error');return false;});
   });
 
-  // -- Location: a country and a city of places.json (the server checks them and finds the coordinates) ---------
+  // -- BenchMate: your home, a country and a city of places.json (the server checks them and finds the coordinates) ---------
   var saveLocation=saver(function(){
     var country=q('#gmCountry').value.trim(),city=q('#gmCity').value.trim();
     if(saved.country===null||(country===saved.country&&city===saved.city))return null;
@@ -317,7 +326,8 @@ window.gmOfflineIcon=function(tip){
       if(q('#gmCountry').value.trim()===country&&q('#gmCity').value.trim()===city){
         q('#gmCountry').value=saved.country;q('#gmCity').value=saved.city;delete q('#gmCountry').dataset.edited;
       }
-      locNote(home?'Saved · your country on the world maps: '+home.country+' ('+home.city+').':'Removed · no country is marked on the world maps.','ok');
+      locNote(home?'Saved. Marked on the world maps: '+home.country+' ('+home.city+').':'Removed. No country is marked on the world maps.','ok');
+      appState();
       document.dispatchEvent(new CustomEvent('gm-location-saved',{detail:{location:home}}));
       return true;
     }).catch(function(e){locNote('Not saved: '+e.message,'error');return false;});
@@ -341,7 +351,7 @@ window.gmOfflineIcon=function(tip){
     q('#gmCity').placeholder=name&&places[name].length?places[name][0][0]+' (empty: the capital)':'City';
   }
 
-  // -- Coffee: the currency of a price that has none (the cost per dose on Beans, a new coffee's default) --------
+  // -- BenchMate: the currency of a price that has none (the cost per dose on Beans, a new coffee's default) --------
   var saveCurrency=saver(function(){
     var value=q('#gmCurrency').value.trim();
     if(saved.currency===null||value===saved.currency)return null;
@@ -349,7 +359,8 @@ window.gmOfflineIcon=function(tip){
     return post('/api/settings',{currency:value}).then(function(b){
       saved.currency=b.currency||'';
       if(q('#gmCurrency').value.trim()===value){q('#gmCurrency').value=saved.currency;delete q('#gmCurrency').dataset.edited;}
-      curNote(b.currency?'Saved · prices without a currency are shown in '+b.currency+'.':'Removed · prices without a currency show none.','ok');
+      curNote(b.currency?'Saved. Prices without a currency are shown in '+b.currency+'.':'Removed. Prices without a currency show none.','ok');
+      appState();
       document.dispatchEvent(new CustomEvent('gm-currency-saved',{detail:{currency:b.currency||''}}));
       return true;
     }).catch(function(e){curNote('Not saved: '+e.message,'error');return false;});
@@ -359,6 +370,7 @@ window.gmOfflineIcon=function(tip){
   // OmniRoute's address; the keys are files on the server, only whether one is there is shown. GET /api/ai,
   // POST /api/settings {ai}, POST /api/ai/test {provider} (one small request to that service only, on the button).
   var ai=null;  // {order, off: {id: true}, models: {id: name}, url, shots, timeout, timeoutDefault, providers: {id: overview row}}
+  var aiOpen={};  // the services whose fields are open
   // how long to wait for OmniRoute is a setting too (omniroute_timeout_s, 10-600 s; the default is not stored)
   function aiBody(){return {ai:{order:ai.order,off:Object.keys(ai.off),models:ai.models,omniroute_url:ai.url,suggest_shots:ai.shots,omniroute_timeout_s:ai.timeout===ai.timeoutDefault?'':ai.timeout}};}
   function aiFromOverview(ov){
@@ -374,7 +386,6 @@ window.gmOfflineIcon=function(tip){
   }
   function aiCollect(){  // what is typed, into the state (before a redraw or a save)
     if(!ai)return;
-    var sh=q('#gmAiShots');if(sh)ai.shots=+sh.value||6;
     var tm=q('#gmAiTimeout');if(tm){var n=parseInt(tm.value,10);ai.timeout=n>=10&&n<=600?n:ai.timeoutDefault;}
     dlg.querySelectorAll('.gm-ai-row').forEach(function(row){
       var id=row.dataset.p,m=row.querySelector('.gm-ai-model'),u=row.querySelector('.gm-ai-url');
@@ -382,59 +393,75 @@ window.gmOfflineIcon=function(tip){
       if(u)ai.url=u.value.trim();
     });
   }
-  function aiState(p){
-    if(p.id==='omniroute'){
-      var miss=p.missing.length?'needs '+p.missing.join(' and '):'ready';
-      return {text:miss+' · '+(p.key?'key file found':'no key file (optional)'),cls:p.missing.length?'missing':'ready'};
-    }
-    return {text:p.key?'key file found · ready':'no key file ('+p.key_file.split('/').pop()+')',cls:p.key?'ready':'missing'};
+  function aiHead(){
+    var on=ai.order.filter(function(id){return !ai.off[id];}),names=on.filter(function(id){return ai.providers[id].ready;}).map(function(id){return ai.providers[id].label;});
+    var sent=' Nothing is sent until you press an AI button or Test.';
+    if(names.length>1)setHead('ai',names[0]+' is asked first, then '+andList(names.slice(1))+'.','The first that answers is used.'+sent);
+    else if(names.length)setHead('ai',names[0]+' answers your questions.','If it does not answer, no other AI is asked.'+sent);
+    else setHead('ai',on.length?'No AI is set up yet.':'No AI is on.',(on.length?'What is on still needs a key or an address.':'Switch one on below.')+' Explain this shot, the AI coach, the profile suggestion and the readings on Beans use it.');
+    setState('ai',names.length?names.join(', then '):on.length?'Not set up':'Off');
+  }
+  function aiSub(p,id){  // what stands under a service's name
+    if(!p.ready)return '<span class="gm-set-sub warn">Skipped: '+(id==='omniroute'?'it needs '+(p.missing.length>1?'an address and a model':p.missing[0]==='address'?'an address':'a model')+'.':'no key on the server ('+esc(p.key_file.split(/[\\/]/).pop())+').')+'</span>';
+    return '<span class="gm-set-sub">'+esc((ai.models[id]||p.default_model||'')+(id==='omniroute'?', '+ai.url.replace(/^https?:\/\//,''):''))+(p.search?', searches the web':'')+'</span>';
   }
   function aiRender(){
-    var shotsSel=q('#gmAiShots');if(shotsSel&&ai)shotsSel.value=String(ai.shots);
-    var waitIn=q('#gmAiTimeout');if(waitIn&&ai)waitIn.value=String(ai.timeout);
-    var list=q('#gmAiList'),act=document.activeElement,keep=null;
-    if(act&&list.contains(act)){  // a redraw keeps the focus where it was
-      var row=act.closest('.gm-ai-row');
-      keep={p:row&&row.dataset.p,cls:['gm-ai-model','gm-ai-url','gm-switch'].filter(function(c){return act.classList.contains(c);})[0],
-        data:['aiUp','aiDown','aiTest'].filter(function(k){return k in act.dataset;})[0]};
+    dlg.querySelectorAll('[data-ai-shots]').forEach(function(b){b.setAttribute('aria-checked',String(+b.dataset.aiShots===ai.shots));});
+    var list=q('#gmAiList'),offList=q('#gmAiOff'),act=document.activeElement,keep=null,hit=act&&act.closest('.gm-ai-row');
+    if(hit&&dlg.contains(hit)){  // a redraw keeps the focus where it was
+      keep={p:hit.dataset.p,sel:['.gm-ai-model','.gm-ai-url','.gm-ai-wait','.gm-switch','[data-ai-up]','[data-ai-down]','[data-ai-edit]','[data-ai-test]'].filter(function(s){return act.matches(s);})[0]};
     }
-    list.innerHTML=ai.order.map(function(id,i){
-      var p=ai.providers[id],on=!ai.off[id],st=aiState(p);
-      return '<div class="gm-ai-row'+(on?'':' off')+'" data-p="'+id+'">'
-        +'<div class="gm-ai-top"><span class="gm-ai-rank">'+(i+1)+'</span>'
-        +'<span class="gm-ai-name"><b>'+esc(p.label)+'</b><span class="gm-ai-state '+st.cls+'">'+esc(st.text)+(p.search?' · web search':'')+'</span></span>'
-        +'<span class="gm-ai-btns"><button type="button" data-ai-up aria-label="Ask '+esc(p.label)+' earlier" title="Ask earlier"'+(i?'':' disabled')+'>↑</button>'
-        +'<button type="button" data-ai-down aria-label="Ask '+esc(p.label)+' later" title="Ask later"'+(i<ai.order.length-1?'':' disabled')+'>↓</button>'
-        +'<button type="button" data-ai-test title="Send one small request to '+esc(p.label)+'">Test</button></span>'
-        +'<input type="checkbox" role="switch" class="gm-switch" data-ai-on aria-label="'+esc(p.label)+' on"'+(on?' checked':'')+'></div>'
-        +'<div class="gm-ai-fields">'
-        +(id==='omniroute'?'<label>Address<input class="gm-ai-url" value="'+esc(ai.url)+'" placeholder="http://192.168.1.10:20128/v1" spellcheck="false" autocomplete="off" inputmode="url"></label>':'')
-        +'<label>Model<input class="gm-ai-model" value="'+esc(ai.models[id]||'')+'" placeholder="'+esc(p.default_model||'the model name in OmniRoute')+'" spellcheck="false" autocomplete="off"></label>'
-        +'</div><p class="gm-settings-note gm-ai-test" role="status"></p></div>';
+    var on=ai.order.filter(function(id){return !ai.off[id];}),off=ai.order.filter(function(id){return ai.off[id];});
+    var sw1=function(p,isOn){return '<input type="checkbox" role="switch" class="gm-switch gm-ios" data-ai-on aria-label="'+esc(p.label)+' on"'+(isOn?' checked':'')+'>';};
+    list.innerHTML=on.map(function(id,i){
+      var p=ai.providers[id],name=esc(p.label),open=!!aiOpen[id];
+      return '<li class="gm-ai-row" data-p="'+id+'"><span class="gm-ai-rank">'+(i+1)+'</span><div>'
+        +'<div class="gm-ai-top"><div class="gm-ai-name"><b>'+name+'</b>'+aiSub(p,id)+'</div>'
+        +(on.length>1?'<button type="button" class="gm-confirm-btn gm-ai-step" data-ai-up aria-label="Ask '+name+' earlier" title="Ask earlier"'+(i?'':' disabled')+'>'+icon('up')+'</button>'
+          +'<button type="button" class="gm-confirm-btn gm-ai-step" data-ai-down aria-label="Ask '+name+' later" title="Ask later"'+(i<on.length-1?'':' disabled')+'>'+icon('down')+'</button>':'')
+        +'<button type="button" class="gm-confirm-btn" data-ai-edit aria-label="Edit '+name+'" aria-expanded="'+open+'">Edit</button>'
+        +'<button type="button" class="gm-confirm-btn" data-ai-test aria-label="Test '+name+'" title="Send one small request to '+name+'">Test</button>'+sw1(p,true)+'</div>'
+        +'<div class="gm-ai-fields"'+(open?'':' hidden')+'>'
+        +(id==='omniroute'?fld('','Address','','<input class="gm-ai-url" value="'+esc(ai.url)+'" placeholder="http://192.168.1.10:20128/v1" spellcheck="false" autocomplete="off" inputmode="url">'):'')
+        +fld('','Model','','<input class="gm-ai-model" value="'+esc(ai.models[id]||'')+'" placeholder="'+esc(p.default_model||'model name')+'" spellcheck="false" autocomplete="off">')
+        +(id==='omniroute'?fld('','Wait for its answer','10 to 600 seconds, then the next AI is asked.','<input class="gm-ai-wait" id="gmAiTimeout" type="number" min="10" max="600" step="10" inputmode="numeric" value="'+ai.timeout+'">'):'')
+        +'</div><p class="gm-settings-note gm-ai-test" role="status"></p></div></li>';
     }).join('');
-    list.querySelectorAll('.gm-ai-row').forEach(function(row){
-      var id=row.dataset.p;
-      row.querySelector('[data-ai-on]').addEventListener('change',function(e){aiCollect();if(e.target.checked)delete ai.off[id];else ai.off[id]=true;aiRender();saveAi();});
-      row.querySelector('[data-ai-up]').addEventListener('click',function(){aiMove(id,-1);});
-      row.querySelector('[data-ai-down]').addEventListener('click',function(){aiMove(id,1);});
-      row.querySelector('[data-ai-test]').addEventListener('click',function(){aiTest(id);});
+    offList.innerHTML=off.length?'<h4>Not asked</h4>'+off.map(function(id){
+      var p=ai.providers[id];
+      return '<div class="gm-set-item gm-ai-row" data-p="'+id+'"><div class="gm-set-text"><span class="gm-set-label">'+esc(p.label)+'</span><span class="gm-set-sub">'
+        +(id==='gemini'?'The only one that searches the web.':id==='omniroute'?'Your own AI gateway.':'Quick, without web search.')+(p.ready?'':' Not set up yet.')+'</span></div>'+sw1(p,false)+'</div>';
+    }).join(''):'';
+    dlg.querySelectorAll('.gm-ai-row').forEach(function(row){
+      var id=row.dataset.p,at=function(sel,ev,fn){var el=row.querySelector(sel);if(el)el.addEventListener(ev,fn);};
+      at('[data-ai-on]','change',function(e){
+        aiCollect();
+        if(e.target.checked){delete ai.off[id];if(!ai.providers[id].ready&&id==='omniroute')aiOpen[id]=true;}else ai.off[id]=true;
+        aiRender();saveAi();
+      });
+      at('[data-ai-up]','click',function(){aiMove(id,-1);});
+      at('[data-ai-down]','click',function(){aiMove(id,1);});
+      at('[data-ai-test]','click',function(){aiTest(id);});
+      at('[data-ai-edit]','click',function(e){
+        aiOpen[id]=!aiOpen[id];e.currentTarget.setAttribute('aria-expanded',String(aiOpen[id]));row.querySelector('.gm-ai-fields').hidden=!aiOpen[id];
+      });
       row.querySelectorAll('input:not([type=checkbox])').forEach(function(inp){
-        inp.addEventListener('change',function(){saveAi();});
+        inp.addEventListener('change',function(){saveAi(inp.type==='number'?500:0);});
         inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();saveAi();}});
       });
     });
-    if(keep){
-      var r=list.querySelector('.gm-ai-row[data-p="'+keep.p+'"]'),el=null;
-      if(r&&keep.cls)el=r.querySelector('.'+keep.cls);
-      if(r&&keep.data)el=r.querySelector('[data-'+keep.data.replace(/[A-Z]/g,function(c){return '-'+c.toLowerCase();})+']');
+    aiHead();
+    if(keep&&keep.sel){
+      var el=dlg.querySelector('.gm-ai-row[data-p="'+keep.p+'"] '+keep.sel);
       if(el&&!el.disabled)el.focus();
     }
   }
-  function aiMove(id,step){
+  function aiMove(id,step){  // changes places with the next one that is on
     aiCollect();
-    var i=ai.order.indexOf(id),j=i+step;
-    if(j<0||j>=ai.order.length)return;
-    ai.order.splice(i,1);ai.order.splice(j,0,id);aiRender();saveAi();
+    var on=ai.order.filter(function(x){return !ai.off[x];}),other=on[on.indexOf(id)+step];
+    if(!other)return;
+    var i=ai.order.indexOf(id),j=ai.order.indexOf(other);
+    ai.order[i]=other;ai.order[j]=id;aiRender();saveAi();
   }
   var aiSent=null;  // the last body the server has, so an unchanged field sends nothing
   var saveAi=saver(function(){
@@ -448,7 +475,7 @@ window.gmOfflineIcon=function(tip){
       var fresh=aiFromOverview(b.ai);
       ai.providers=fresh.providers;  // only the services' state: the order and switches stay as they are shown
       aiRender();
-      aiNote(b.ai.usable.length?'Asked in this order: '+b.ai.usable.map(function(id){return ai.providers[id].label;}).join(' → ')+'.':'No service is on and set up: the AI features are off.',b.ai.usable.length?'':'warn');
+      aiNote('');
       document.dispatchEvent(new CustomEvent('gm-ai-saved',{detail:b.ai}));
       return true;
     }).catch(function(e){aiNote('Not saved: '+e.message,'error');return false;});
@@ -461,7 +488,7 @@ window.gmOfflineIcon=function(tip){
       var r=q('.gm-ai-row[data-p="'+id+'"]'),out=r.querySelector('.gm-ai-test'),b=r.querySelector('[data-ai-test]');
       b.disabled=true;out.className='gm-settings-note gm-ai-test';out.textContent='Asking '+ai.providers[id].label+'…';
       post('/api/ai/test',{provider:id})
-        .then(function(res){out.textContent='Answered · '+res.model+' · '+(res.ms/1000).toFixed(1)+' s';out.className='gm-settings-note gm-ai-test ok';})
+        .then(function(res){out.textContent='It answered in '+(res.ms/1000).toFixed(1)+' s ('+res.model+').';out.className='gm-settings-note gm-ai-test ok';})
         .catch(function(e){out.textContent=e.message;out.className='gm-settings-note gm-ai-test error';})
         .then(function(){var n=q('.gm-ai-row[data-p="'+id+'"] [data-ai-test]');if(n)n.disabled=false;});
     };
@@ -472,15 +499,43 @@ window.gmOfflineIcon=function(tip){
     fetch('/api/ai',{cache:'no-store'}).then(function(r){return r.ok?r.json():Promise.reject();}).then(function(ov){
       ai=aiFromOverview(ov);aiSent=null;aiRender();
       aiCollect();aiSent=JSON.stringify(aiBody());
-    }).catch(function(){ai=null;q('#gmAiList').innerHTML='';aiNote('The local server is not running: start server.py to change these.','error');});
+    }).catch(function(){ai=null;q('#gmAiList').innerHTML=q('#gmAiOff').innerHTML='';setHead('ai','The local server is not running.','Start server.py to change these settings.');setState('ai','No server');});
   }
 
   // -- Telegram: on, the notifications, quiet hours, the digest's day (POST /api/telegram); Test and Reconnect ---
   function tgShow(t){
-    var s=!t.configured?'Not set up: the '+t.missing.join(' and ')+' file'+(t.missing.length>1?'s are':' is')+' missing.':t.disabled_by_env?'Switched off on the server (BENCHMATE_TELEGRAM=0).':
-      t.state==='ok'?'Connected.':t.state==='off'?'Off.':(t.error||t.state);
-    var kind=!t.configured||t.disabled_by_env?'warn':t.state==='ok'?'ok':t.state==='off'?'':t.state==='error'?'error':'warn';
-    setNote('#gmTgState',s+(t.node?'':' Node.js is missing: no diagnosis in the messages.'),kind);
+    var n=dlg.querySelectorAll('[data-tg-notify]:checked').length,all=dlg.querySelectorAll('[data-tg-notify]').length;
+    var s=!t.configured?['The bot is not set up.','The '+andList(t.missing)+' file'+(t.missing.length>1?'s are':' is')+' missing on the server.','Not set up','off']
+      :t.disabled_by_env?['The bot is switched off on the server.','BENCHMATE_TELEGRAM=0 is set there.','Off on the server','off']
+      :!t.on?['The bot is off.','It reads nothing and sends nothing.','Off','off']
+      :t.state==='ok'?['Connected. '+n+' of '+all+' messages are on.','Your own bot, in your own chat. It writes to the machine only after you confirm it there.',n+' of '+all+' messages','ok']
+      :t.state==='error'||t.error?['The bot cannot connect.',t.error||'','Cannot connect','bad']
+      :['The bot is connecting.','This can take a minute.','Connecting','off'];
+    setHead('telegram',s[0],s[1]);setState('telegram',s[2],s[3]);
+    if(!t.configured)q('#gmTgHelp').open=true;
+    setNote('#gmTgState',t.node?'':'Node.js is missing on the server: no diagnosis in the messages.',t.node?'':'warn');
+    tgDay();
+    clearTimeout(tgTimer);   // just switched on: ask again until it is connected or says why not
+    if(t.configured&&!t.disabled_by_env&&t.on&&t.state!=='ok'&&t.state!=='error'&&!t.error)
+      tgTimer=setTimeout(function(){if(dlg.open)tgCall('/api/telegram').then(tgShow).catch(function(){});},2000);
+  }
+  var tgTimer=null;
+  // the day with its quiet hours, drawn from the fields as they stand (again when its width changes)
+  function tgDay(){
+    var box=q('#gmTgDayline'),w=box.clientWidth,from=q('#gmTgQuietFrom').value,to=q('#gmTgQuietTo').value;
+    q('#gmTgDigest').hidden=!q('[data-tg-notify="digest"]').checked;
+    if(!w||!from||!to)return;
+    var mins=function(t){return +t.slice(0,2)*60+ +t.slice(3,5);},x=function(m){return Math.round(m/144*w)/10;};
+    var a=mins(from),b=mins(to),parts=a===b?[]:a<b?[[a,b]]:[[0,b],[a,1440]],wide=parts.slice().sort(function(p,r){return r[1]-r[0]-p[1]+p[0];})[0];
+    var tick=function(m){return '<path d="M'+x(m)+' 46v12"/>';},svg='';
+    if(q('[data-tg-notify="backflush"]').checked)svg+=tick(480)+'<text class="s" x="'+(x(480)+6)+'" y="58">Backflush due</text>';
+    var dig=!q('#gmTgDigest').hidden&&q('#gmTgTime').value,low=dig?90:72;
+    if(dig){var d=mins(dig);svg+=tick(d)+'<text class="s" x="'+x(d)+'" y="74" text-anchor="'+(d>720?'end':'start')+'">Digest, '+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][+q('#gmTgDay').value]+'</text>';}
+    box.innerHTML='<svg viewBox="0 0 '+w+' '+(low+6)+'" role="img" aria-label="Quiet from '+from+' to '+to+'"><rect class="day" width="'+w+'" height="44" rx="12"/>'
+      +'<clipPath id="gmTgClip"><rect width="'+w+'" height="44" rx="12"/></clipPath><g clip-path="url(#gmTgClip)">'
+      +parts.map(function(p){return '<rect class="quiet" x="'+x(p[0])+'" width="'+(x(p[1])-x(p[0]))+'" height="44"/>';}).join('')+'</g>'
+      +(wide&&x(wide[1]-wide[0])>50?'<text class="on" x="'+x((wide[0]+wide[1])/2)+'" y="27" text-anchor="middle">Quiet</text>':'')+svg
+      +[0,6,12,18,24].map(function(h){return '<text x="'+x(h*60)+'" y="'+low+'" text-anchor="'+(h?h<24?'middle':'end':'start')+'">'+(h<10?'0':'')+h+':00</text>';}).join('')+'</svg>';
   }
   function tgFill(t){
     q('#gmTgOn').checked=!!t.on;
@@ -517,93 +572,96 @@ window.gmOfflineIcon=function(tip){
   }
   function tgLoad(){
     tgLoaded=false;
-    tgCall('/api/telegram').then(function(t){tgFill(t);tgLoaded=true;}).catch(function(){setNote('#gmTgState','Not available.','');});
+    tgCall('/api/telegram').then(function(t){tgFill(t);tgLoaded=true;}).catch(function(){setHead('telegram','The local server is not running.','Start server.py to change these settings.');setState('telegram','No server');});
   }
 
   // -- the dialog ------------------------------------------------------------------------------------------------
+  function icon(name){return '<svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#'+name+'"/></svg>';}
   function sw(attrs,label){return '<input type="checkbox" role="switch" class="gm-switch gm-ios" '+attrs+' aria-label="'+esc(label)+'">';}
-  function item(label,sub,control){
-    return '<div class="gm-set-item"><div class="gm-set-text"><span class="gm-set-label">'+label+'</span>'+(sub?'<span class="gm-set-sub">'+sub+'</span>':'')+'</div>'+control+'</div>';
+  function item(label,sub,control,more){
+    return '<div class="gm-set-item"><div class="gm-set-text"><span class="gm-set-label">'+label+'</span>'+(sub?'<span class="gm-set-sub">'+sub+'</span>':'')+(more||'')+'</div>'+control+'</div>';
   }
-  function field(id,label,sub,control){  // a row whose control is a field: the label names it
-    return '<div class="gm-set-item"><div class="gm-set-text"><label class="gm-set-label" for="'+id+'">'+label+'</label>'+(sub?'<span class="gm-set-sub">'+sub+'</span>':'')+'</div>'+control+'</div>';
+  function fld(id,label,sub,control){  // a field under its label
+    return '<label class="gm-set-fld"'+(id?' for="'+id+'"':'')+'>'+label+control+(sub?'<small>'+sub+'</small>':'')+'</label>';
   }
-  function help(summary,html){return '<details class="gm-set-help"><summary>'+summary+'</summary><div>'+html+'</div></details>';}
-  function panel(id,title,lead,html){
+  function help(id,summary,html){return '<details class="gm-set-help" id="'+id+'"><summary>'+summary+'</summary><p>'+html+'</p></details>';}
+  function panel(id,title,side,html){
     return '<section class="gm-set-panel" role="tabpanel" id="gmSetPanel-'+id+'" aria-labelledby="gmSetTab-'+id+'" data-panel="'+id+'" hidden>'
-      +'<h3>'+title+'</h3>'+(lead?'<p class="gm-set-lead">'+lead+'</p>':'')+html+'</section>';
+      +'<div class="gm-set-top"><h3>'+title+'</h3>'+side+'</div><p class="gm-set-lead"></p>'+html+'</section>';
   }
-  var SECRETS='create them with <code>podman secret create</code>';
+  function notify(k){return item(k[1],k[2],sw('data-tg-notify="'+k[0]+'"',k[1]),k[3]);}
+  // a small picture of the Dashboard in a theme (theme.css colours it: .gm-look-light, .gm-look-dark)
+  function look(kind){
+    var draw=function(k,x,w){return '<svg class="gm-look-'+k+'" x="'+x+'" width="'+w+'" height="76" viewBox="'+x+' 0 '+w+' 76"><rect class="p" width="120" height="76"/>'
+      +'<rect class="c" x="10" y="12" width="44" height="54" rx="7"/><circle class="a" cx="32" cy="37" r="13" stroke-width="4" stroke-dasharray="60 90" transform="rotate(130 32 37)"/>'
+      +'<rect class="c" x="62" y="12" width="48" height="32" rx="7"/><path class="a" stroke-width="2.5" d="M68 38c8 0 8-16 18-16s10 4 18 6"/>'
+      +'<rect class="c" x="62" y="50" width="48" height="16" rx="6"/><rect class="t" x="68" y="56" width="24" height="4" rx="2"/></svg>';};
+    return '<svg viewBox="0 0 120 76" aria-hidden="true">'+(kind==='system'?draw('light',0,60)+draw('dark',60,60):draw(kind,0,120))+'</svg>';
+  }
+  var SECRETS='secrets on the server, never typed or shown here (create them with <code>podman secret create</code>): ';
   function build(){
     dlg=document.createElement('dialog');
     dlg.className='gm-settings';
     dlg.setAttribute('aria-labelledby','gmSettingsTitle');
-    dlg.innerHTML='<div class="gm-settings-head"><h2 id="gmSettingsTitle">Settings</h2><span class="gm-set-saved" id="gmSetSaved" role="status" aria-live="polite"></span>'
+    dlg.innerHTML='<div class="gm-settings-head"><button class="gm-confirm-btn gm-set-back" type="button" data-back>Back</button>'
+      +'<h2 id="gmSettingsTitle"><span class="gm-set-all">Settings</span><span class="gm-set-one"></span></h2><span class="gm-set-saved" id="gmSetSaved" role="status" aria-live="polite"></span>'
       +'<button class="gm-close" type="button" data-close aria-label="Close" title="Close">✕</button></div>'
-      +'<div class="gm-settings-body"><nav class="gm-set-nav" role="tablist" aria-label="Settings" aria-orientation="vertical">'
-      +TABS.map(function(t,i){
-        var g=GROUPS.filter(function(x){return x[1]===i;})[0];
-        return (g?'<div class="gm-set-grp" role="presentation">'+g[0]+'</div>':'')+'<button type="button" role="tab" class="gm-set-tab" id="gmSetTab-'+t[0]+'" aria-controls="gmSetPanel-'+t[0]+'" data-tab="'+t[0]+'" aria-selected="false" tabindex="-1">'
-          +'<svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#'+t[2]+'"/></svg>'
-          +'<span>'+t[1]+'</span></button>';
-      }).join('')+'</nav><div class="gm-set-panels">'
-      +panel('gaggimate','GaggiMate','The machine every page, the shot sync and the Telegram bot use.',
-        '<h4>Connection</h4><div class="gm-set-group">'
-        +field('gmHost','Address','IP or host name. Saved when you leave the field or press Enter.','<input id="gmHost" class="gm-set-wide" placeholder="gaggimate.local" autocomplete="off" spellcheck="false" inputmode="url">')
-        +'</div><p class="gm-settings-note" id="gmHostNote" role="status"></p>'
-        +'<h4>The machine\'s own interface</h4><div class="gm-set-group">'
-        +item('Open it through BenchMate','The GaggiMate\'s original web interface on its own port, sharing the one connection BenchMate keeps to the machine: no dropouts from several open pages.',sw('id="gmProxyOn"','The GaggiMate\'s own interface through BenchMate'))
-        +'</div><p class="gm-settings-note" id="gmProxyNote" role="status"></p>')
-      +panel('coffee','Coffee','Prices and defaults for your coffees.',
-        '<h4>Prices</h4><div class="gm-set-group">'
-        +field('gmCurrency','Currency of prices','Used for a coffee whose price has no currency (the cost per shot on Beans) and filled in for a new coffee.','<input id="gmCurrency" placeholder="HUF" maxlength="8" autocomplete="off" spellcheck="false">')
-        +'</div><p class="gm-settings-note" id="gmCurrencyNote" role="status"></p>')
-      +panel('ai','AI','Explain this shot, the AI coach, the profile suggestion and reading a coffee on Beans ask these in this order; the first that answers is used. Nothing is sent until you press one of those buttons (or Test).',
-        '<h4>Order of asking</h4><div class="gm-ai-list" id="gmAiList"></div>'
-        +'<h4>Behaviour</h4><div class="gm-set-group">'
-        +field('gmAiShots','Shots in a profile suggestion','The newest shots of the coffee that go to the AI (at most this many; fewer is a quicker request).','<select id="gmAiShots"><option>3</option><option>4</option><option>5</option><option>6</option></select>')
-        +field('gmAiTimeout','OmniRoute wait','Seconds to wait for its answer before asking the next service (10 to 600).','<input id="gmAiTimeout" type="number" min="10" max="600" step="10" inputmode="numeric">')
-        +'</div><p class="gm-settings-note" id="gmAiNote" role="status"></p>'
-        +help('How to set up a key','<p>The keys are Podman secrets on the server, never typed here: <code>benchmate-gemini-api-key</code>, <code>benchmate-groq-api-key</code> and (if OmniRoute asks for one) <code>benchmate-omniroute-api-key</code> ('+SECRETS+'). Only Gemini can search the web (Beans).</p>'))
-      +panel('telegram','Telegram','Your own bot: the questionnaire after a shot, the machine’s state and notifications.',
-        '<p class="gm-settings-note gm-set-state" id="gmTgState" role="status"></p>'
-        +'<div class="gm-set-group">'+item('Telegram bot','Reads your chat while on.',sw('id="gmTgOn"','Telegram bot on'))+'</div>'
-        +'<h4>Notifications</h4><div class="gm-set-group">'
-        +[['shot','Questionnaire after a shot',''],['ready','Ready after a wake-up','After /wake or when the machine wakes by itself. Sent in quiet hours too.'],['offline','GaggiMate offline','After 1 minute, and when it is back.'],['warn','Water tank and scale battery','When the machine warns for 30 s; once until it clears.'],
-          ['backflush','Backflush due','At most once a day, after 08:00.'],['firmware','New firmware','Once per version.'],['digest','Weekly digest','']]
-          .map(function(k){return item(k[1],k[2],sw('data-tg-notify="'+k[0]+'"',k[1]));}).join('')
-        +'</div><h4>Timing</h4><div class="gm-set-group">'
-        +item('Quiet hours','Only the questionnaire, answers and Ready are sent then.','<span class="gm-set-inline"><input type="time" id="gmTgQuietFrom" aria-label="Quiet from"><span>–</span><input type="time" id="gmTgQuietTo" aria-label="Quiet to"></span>')
-        +item('Weekly digest on','','<span class="gm-set-inline"><select id="gmTgDay" aria-label="Digest day">'+['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].map(function(d,i){return '<option value="'+i+'">'+d+'</option>';}).join('')+'</select><input type="time" id="gmTgTime" aria-label="Digest time"></span>')
-        +'</div><div class="gm-set-actions"><button class="gm-confirm-btn" type="button" id="gmTgTest">Send test message</button><button class="gm-confirm-btn" type="button" id="gmTgReconnect">Reconnect</button></div>'
-        +help('How to set it up','<p>The bot token and chat id are Podman secrets on the server, never typed here: <code>benchmate-telegram-bot-token</code> and <code>benchmate-telegram-chat-id</code> ('+SECRETS+'). Only that chat can use the bot; it writes to the GaggiMate only after you press Yes (Wake, Sleep, a profile) or Save &amp; write to GaggiMate.</p>'))
-      +panel('appearance','Appearance','How the pages look on this device.',
-        '<div class="gm-seg" role="radiogroup" aria-label="Theme">'
-        +THEMES.map(function(t){return '<button type="button" role="radio" data-theme-choice="'+t[0]+'">'+t[1]+'</button>';}).join('')
-        +'</div><p class="gm-settings-hint">System follows your device’s light or dark setting.</p>')
-      +panel('location','Your location','Your country is marked on the coffee world maps (Beans, Shots → Insights). Kept on this server only.',
-        '<h4>Home</h4><div class="gm-set-group">'
-        +field('gmCountry','Country','','<input id="gmCountry" list="gmCountries" placeholder="Hungary" autocomplete="off" spellcheck="false">')
-        +field('gmCity','City','Empty: the capital.','<input id="gmCity" list="gmCities" placeholder="City" autocomplete="off" spellcheck="false">')
+      +'<div class="gm-settings-body"><div class="gm-set-side"><nav class="gm-set-nav" role="tablist" aria-label="Settings" aria-orientation="vertical">'
+      +TABS.map(function(t){
+        return '<button type="button" role="tab" class="gm-set-tab" id="gmSetTab-'+t[0]+'" aria-controls="gmSetPanel-'+t[0]+'" data-tab="'+t[0]+'" aria-selected="false" tabindex="-1">'
+          +'<span class="gm-set-ic">'+icon(t[2])+'</span><b>'+t[1]+'</b><span class="gm-set-st"></span></button>';
+      }).join('')+'</nav><p class="gm-settings-foot"><span id="gmSetVersion"></span>What you change is saved at once.</p></div><div class="gm-set-panels">'
+      +panel('gaggimate','GaggiMate','',
+        '<div class="gm-set-path"><div><span class="gm-set-node">'+icon('area-dashboard')+'</span>Your devices<small>phone, tablet, computer</small></div><span class="gm-set-wire many" aria-hidden="true"><i></i><i></i><i></i></span>'
+        +'<div><span class="gm-set-node me">'+icon('plug')+'</span>BenchMate<small>this server</small></div><span class="gm-set-wire" aria-hidden="true"><i></i></span>'
+        +'<div><span class="gm-set-node">'+icon('machine')+'</span>GaggiMate<small>one connection</small></div></div>'
+        +'<h4>Its address</h4>'+fld('gmHost','','IP address or name. Saved when you leave the field.','<input id="gmHost" aria-label="Address of the GaggiMate" placeholder="gaggimate.local" autocomplete="off" spellcheck="false" inputmode="url">')
+        +'<p class="gm-settings-note" id="gmHostNote" role="status"></p>'
+        +'<h4>The machine\'s own interface</h4>'
+        +item('Open it through BenchMate','It then shares the connection above, so several open pages do not push each other out.',sw('id="gmProxyOn"','The GaggiMate\'s own interface through BenchMate'))
+        +'<p class="gm-settings-note" id="gmProxyNote" role="status"></p>'
+        +'<div class="gm-set-actions" id="gmProxyOpen" hidden><a class="gm-confirm-btn" data-machine-link href="#" target="_blank" rel="noopener">Open the machine\'s interface</a></div>')
+      +panel('ai','AI','',
+        '<ol class="gm-ai-list" id="gmAiList"></ol><p class="gm-settings-note" id="gmAiNote" role="status"></p><div id="gmAiOff"></div>'
+        +'<h4 id="gmAiShotsTitle">Shots in a profile suggestion</h4><p class="gm-set-sub">How many of the coffee\'s newest shots go with the question. Fewer is quicker.</p>'
+        +'<div class="gm-seg" id="gmAiShots" role="radiogroup" aria-labelledby="gmAiShotsTitle">'+[3,4,5,6].map(function(n){return '<button type="button" role="radio" data-ai-shots="'+n+'">'+n+'</button>';}).join('')+'</div>'
+        +help('gmAiHelp','Where the keys are','They are '+SECRETS+'<code>benchmate-gemini-api-key</code>, <code>benchmate-groq-api-key</code> and, if OmniRoute asks for one, <code>benchmate-omniroute-api-key</code>.'))
+      +panel('telegram','Telegram',sw('id="gmTgOn"','Telegram bot on'),
+        '<p class="gm-settings-note" id="gmTgState" role="status"></p><div id="gmTgDayline"></div>'
+        +'<div class="gm-set-inline"><span>Quiet from</span><input type="time" id="gmTgQuietFrom" aria-label="Quiet from"><span>to</span><input type="time" id="gmTgQuietTo" aria-label="Quiet to"></div>'
+        +'<h4>Sent at any hour</h4>'
+        +[['shot','Questionnaire after a shot','Your rating and notes, asked in the chat.'],['ready','Ready after a wake-up','After /wake. When the machine wakes by itself, not in quiet hours.']].map(notify).join('')
+        +'<h4>Not in quiet hours</h4>'
+        +[['offline','GaggiMate offline','After 1 minute, and when it is back.'],['warn','Water tank and scale battery','When the machine warns for 30 s; once until it clears.'],
+          ['backflush','Backflush due','At most once a day, after 08:00.'],['firmware','New firmware','Once per version.'],
+          ['digest','Weekly digest','What you brewed in the last week.','<span class="gm-set-inline" id="gmTgDigest"><select id="gmTgDay" aria-label="Digest day">'
+            +['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].map(function(d,i){return '<option value="'+i+'">'+d+'</option>';}).join('')+'</select><input type="time" id="gmTgTime" aria-label="Digest time"></span>']].map(notify).join('')
+        +'<div class="gm-set-actions"><button class="gm-confirm-btn" type="button" id="gmTgTest">Send test message</button><button class="gm-confirm-btn" type="button" id="gmTgReconnect">Reconnect</button></div>'
+        +help('gmTgHelp','Where the bot\'s token is','The token and the chat id are '+SECRETS+'<code>benchmate-telegram-bot-token</code> and <code>benchmate-telegram-chat-id</code>. Only that chat can use the bot. It writes to the GaggiMate only after you press Yes (Wake, Sleep, a profile) or Save &amp; write to GaggiMate.'))
+      +panel('app','How BenchMate looks, and what it keeps.','',
+        '<h4 id="gmLookTitle">Look</h4><div class="gm-looks" role="radiogroup" aria-labelledby="gmLookTitle">'
+        +THEMES.map(function(t){return '<button type="button" role="radio" data-theme-choice="'+t[0]+'"><span>'+look(t[0])+'</span>'+t[1]+'</button>';}).join('')
+        +'</div><p class="gm-set-sub">Only for this browser.</p>'
+        +'<h4>Prices and home</h4><div class="gm-set-flds">'
+        +fld('gmCurrency','Currency','For a price without one, and for a new coffee.','<input id="gmCurrency" placeholder="HUF" maxlength="8" autocomplete="off" spellcheck="false">')
+        +fld('gmCountry','Country','Marked on the coffee world maps, kept on this server only. Empty: no mark.','<input id="gmCountry" list="gmCountries" placeholder="Hungary" autocomplete="off" spellcheck="false">')
+        +fld('gmCity','City','Empty: the capital.','<input id="gmCity" list="gmCities" placeholder="City" autocomplete="off" spellcheck="false">')
         +'</div><datalist id="gmCountries"></datalist><datalist id="gmCities"></datalist>'
-        +'<p class="gm-settings-note" id="gmLocationNote" role="status"></p>'
-        +help('How it is saved','<p>Saved when you pick one or leave the field. Empty the country to remove it.</p>'))
-      +panel('data','Data','Everything BenchMate keeps is a file under data/ on this server.',
-        '<h4>Full backup</h4><div class="gm-set-group">'
-        +item('In the backup','Shots, ratings, coffees, profiles, settings.','<span class="gm-set-value" id="gmBkFiles">–</span>')
-        +item('Size before packing','The ZIP is smaller.','<span class="gm-set-value" id="gmBkSize">–</span>')
-        +'</div><div class="gm-set-actions"><a class="gm-confirm-btn primary" id="gmBkBtn" href="/api/backup/download" download>Download full backup</a></div>'
+        +'<p class="gm-settings-note" id="gmCurrencyNote" role="status"></p><p class="gm-settings-note" id="gmLocationNote" role="status"></p>'
+        +'<h4>Everything BenchMate keeps</h4><div class="gm-set-big"><div><b id="gmBkFiles">–</b>files</div><div><b id="gmBkSize">–</b>before packing</div></div>'
+        +'<p class="gm-set-sub">Shots, ratings, coffees, profiles and settings, never a key.</p>'
+        +'<div class="gm-set-actions"><a class="gm-confirm-btn primary" id="gmBkBtn" href="/api/backup/download" download>Download full backup</a></div>'
         +'<p class="gm-settings-note" id="gmBkNote" role="status" aria-live="polite"></p>'
-        +help('How to restore','<p>By hand: stop the app, unzip the backup next to the data folder (it holds <code>data/…</code>), give it back to the app’s user (<code>chown -R 1000:1000 data</code>) and start the app. Nothing leaves this server: the ZIP is packed here and your browser saves it to this device.</p>'))
-      +'</div></div>'
-      +'<p class="gm-settings-foot" id="gmSetVersion"></p>';
+        +help('gmBkHelp','How to restore it','By hand: stop the app, unzip the backup next to the data folder (it holds <code>data/…</code>), give it back to the app’s user (<code>chown -R 1000:1000 data</code>) and start the app. The ZIP is packed on this server and your browser saves it; nothing goes anywhere else.'))
+      +'</div></div>';
     document.body.appendChild(dlg);
     q('[data-close]').addEventListener('click',function(){dlg.close();});
+    q('[data-back]').addEventListener('click',function(){setView('list');});
     dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close();});  // a click on the backdrop
-    // tabs: a click, or the arrow keys / Home / End in the side bar
+    // parts: a click, or the arrow keys / Home / End in the list
     var tabs=Array.prototype.slice.call(dlg.querySelectorAll('.gm-set-tab'));
     tabs.forEach(function(t,i){
-      t.addEventListener('click',function(){showTab(t.dataset.tab);});
+      t.addEventListener('click',function(){showTab(t.dataset.tab);setView('part');});
       t.addEventListener('keydown',function(e){
         var j={ArrowDown:i+1,ArrowRight:i+1,ArrowUp:i-1,ArrowLeft:i-1,Home:0,End:tabs.length-1}[e.key];
         if(j===undefined)return;
@@ -620,9 +678,7 @@ window.gmOfflineIcon=function(tip){
       q(sel).addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();fn();}});
       q(sel).addEventListener('input',function(){q(sel).dataset.edited='1';});
     }
-    q('#gmAiShots').addEventListener('change',function(){saveAi();});
-    q('#gmAiTimeout').addEventListener('change',function(){saveAi();});
-    q('#gmAiTimeout').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();saveAi();}});
+    dlg.querySelectorAll('[data-ai-shots]').forEach(function(b){b.addEventListener('click',function(){if(!ai)return;aiCollect();ai.shots=+b.dataset.aiShots;aiRender();saveAi();});});
     onCommit('#gmHost',saveHost);
     q('#gmProxyOn').addEventListener('change',proxySwitch);
     onCommit('#gmCurrency',saveCurrency);
@@ -636,20 +692,21 @@ window.gmOfflineIcon=function(tip){
     });
     // Telegram: a switch or a choice is saved at once; a time a moment later (its spin buttons change it often)
     q('#gmTgOn').addEventListener('change',function(){saveTg();});
-    dlg.querySelectorAll('[data-tg-notify]').forEach(function(b){b.addEventListener('change',function(){saveTg();});});
-    q('#gmTgDay').addEventListener('change',function(){saveTg();});
-    ['#gmTgQuietFrom','#gmTgQuietTo','#gmTgTime'].forEach(function(sel){q(sel).addEventListener('change',function(){saveTg(700);});});
+    dlg.querySelectorAll('[data-tg-notify]').forEach(function(b){b.addEventListener('change',function(){tgDay();saveTg();});});
+    q('#gmTgDay').addEventListener('change',function(){tgDay();saveTg();});
+    ['#gmTgQuietFrom','#gmTgQuietTo','#gmTgTime'].forEach(function(sel){q(sel).addEventListener('change',function(){tgDay();saveTg(700);});});
+    new ResizeObserver(tgDay).observe(q('#gmTgDayline'));   // also when the part is opened
     q('#gmTgTest').addEventListener('click',function(){
       tgRun(function(){return tgCall('/api/telegram/test',{});},'Not sent.',function(r){setNote('#gmTgState',r.ok?'Test message sent.':(r.error||'Not sent.'),r.ok?'ok':'error');});
     });
     q('#gmTgReconnect').addEventListener('click',function(){tgRun(function(){return tgCall('/api/telegram/reconnect',{});},'Could not reconnect.',tgFill);});
   }
-  // Data: what a full backup would hold now; the download itself is the link (GET /api/backup/download, a ZIP)
+  // BenchMate: what a full backup would hold now; the download itself is the link (GET /api/backup/download, a ZIP)
   var bkTimer=null;
   function bkSize(n){return n>=1048576?(n/1048576).toFixed(1)+' MB':(n?Math.max(1,Math.round(n/1024)):0)+' KB';}
   function bkLoad(){
     fetch('/api/backup/status',{cache:'no-store'}).then(function(r){return r.ok?r.json():Promise.reject();}).then(function(st){
-      q('#gmBkFiles').textContent=st.files+(st.files===1?' file':' files');q('#gmBkSize').textContent=bkSize(st.bytes);
+      q('#gmBkFiles').textContent=st.files.toLocaleString('en-US');q('#gmBkSize').textContent=bkSize(st.bytes);
     }).catch(function(){q('#gmBkFiles').textContent='–';q('#gmBkSize').textContent='–';});
   }
   function bkWire(){
@@ -662,11 +719,11 @@ window.gmOfflineIcon=function(tip){
       bkTimer=setTimeout(function(){b.removeAttribute('aria-disabled');setNote('#gmBkNote','','');bkLoad();},15000);
     });
   }
-  // the version at the foot of the dialog, only the number: v1.3 (a suffix such as -beta left out)
+  // the version under the list, only the number (a suffix such as -beta left out)
   function loadVersion(){
     var n=q('#gmSetVersion');
     fetch('/api/status',{cache:'no-store'}).then(function(r){return r.ok?r.json():Promise.reject();}).then(function(st){
-      n.textContent='v'+String(st.version).split('-')[0];
+      n.textContent='Version '+String(st.version).split('-')[0]+'. ';
       n.title=st.image?'The container image this server runs':'Started by hand (python server.py)';
     }).catch(function(){n.textContent='';n.removeAttribute('title');});
   }
@@ -675,8 +732,9 @@ window.gmOfflineIcon=function(tip){
     renderTheme();status('');
     delete q('#gmCountry').dataset.edited;delete q('#gmCurrency').dataset.edited;locNote('');curNote('');
     load();proxyLoad();loadAi();tgLoad();loadVersion();bkLoad();
-    showTab({host:'gaggimate',location:'location',ai:'ai',telegram:'telegram'}[focus]||lastTab());
-    dlg.showModal();
+    showTab({host:'gaggimate',location:'app',ai:'ai',telegram:'telegram'}[focus]||lastTab());
+    dlg.showModal();setView(focus?'part':'list');
+    if(!focus)q('.gm-set-tab[aria-selected="true"]').focus();
     if(focus==='host')q('#gmHost').focus();
     if(focus==='location'){loadPlaces();q('#gmCountry').focus();}
   };

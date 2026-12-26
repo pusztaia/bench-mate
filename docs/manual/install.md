@@ -216,7 +216,7 @@ If you lock yourself out (a wrong network list), restart the container once with
 
 ## 10. Update
 
-1. Take a full backup first (Settings → Data).
+1. Take a full backup first (Settings → BenchMate).
 2. **Container:** pull the repository (`git pull`), rebuild (`podman build -t benchmate .`), remove the old container and start a new one with the same volume and options. Tag the image with the version (`-t benchmate:1.6.1`) if you want to keep an older one to go back to.
 3. **Plain Python:** stop the program, `git pull`, start it again.
 4. Reload the page in the browser.
@@ -227,7 +227,7 @@ Releases are tagged `vX.Y.Z` on GitHub, with a short paragraph per release in `b
 
 ## 11. Back up and restore
 
-**Back up the data.** Settings → Data → *Download full backup* makes a ZIP of everything under `data/` on the server, and the browser saves it. It never contains a key (keys are not in `data/`). Do it before an update and from time to time. A plain copy of the stopped `data/` folder is as good.
+**Back up the data.** Settings → BenchMate → *Download full backup* makes a ZIP of everything under `data/` on the server, and the browser saves it. It never contains a key (keys are not in `data/`). Do it before an update and from time to time. A plain copy of the stopped `data/` folder is as good.
 
 **Restore the data** (by hand):
 

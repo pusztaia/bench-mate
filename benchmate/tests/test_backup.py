@@ -1,4 +1,4 @@
-"""Full backup (backup.py, Settings -> Data -> Download full backup): every file under data/ as data/... in one ZIP (caches too,
+"""Full backup (backup.py, Settings -> BenchMate -> Download full backup): every file under data/ as data/... in one ZIP (caches too,
 no *.tmp), sent as a download with its name and length, the temp file removed, the summary; offline."""
 import testmode  # noqa: F401  (first: no connection off this computer)
 import io

@@ -362,7 +362,7 @@ function renderSpend(rows) {
   const all = sp.shots + sp.unpriced + sp.otherCurrency;
   $('spendNote').innerHTML = [sp.unpriced ? `<em>${sp.shots} of ${count(all, 'shot')} priced.</em> ${count(sp.unpriced, 'shot')} without a priced coffee ${sp.unpriced === 1 ? 'is' : 'are'} only in Grams: pick the coffee in the <a href="shot-viewer.html">Viewer</a> and give it a price on <a href="beans.html">Beans</a>.` : '',
     sp.otherCurrency ? `${count(sp.otherCurrency, 'shot')} priced in another currency than ${esc(cur || 'the most used one')} ${sp.otherCurrency === 1 ? 'is' : 'are'} not added.` : '',
-    sp.assumedCurrency ? `${count(sp.assumedCurrency, 'shot')} of a coffee whose price has no currency ${sp.assumedCurrency === 1 ? 'is' : 'are'} counted in ${esc(cur)} (set it on Beans, or a default in Settings → Coffee).` : ''].filter(Boolean).join(' ');
+    sp.assumedCurrency ? `${count(sp.assumedCurrency, 'shot')} of a coffee whose price has no currency ${sp.assumedCurrency === 1 ? 'is' : 'are'} counted in ${esc(cur)} (set it on Beans, or a default in Settings → BenchMate).` : ''].filter(Boolean).join(' ');
   $('spendTable').innerHTML = !sp.shots && !sp.unpriced ? '' : `<table><thead><tr><th>Week of</th><th>Shots</th>${sp.coffees.map(c => `<th>${esc(c)}</th>`).join('')}<th>Coffee (all)</th><th>Total</th></tr></thead><tbody>`
     + [...sp.weeks].reverse().map(w => `<tr><td>${esc(shortDate(w.t))}</td><td>${w.shots + w.unpricedShots}</td>${sp.coffees.map(c => `<td>${w.byCoffee[c] ? esc(money(w.byCoffee[c].cost, '')) : '–'}</td>`).join('')}<td>${w.grams + w.unpricedGrams ? grams(w.grams + w.unpricedGrams) : '–'}</td><td>${w.total ? esc(money(w.total, cur)) : '–'}</td></tr>`).join('')
     + '</tbody></table>';
@@ -497,7 +497,7 @@ async function load() {
     state.beans = Array.isArray(beans) ? beans : beans.beans || [];
     state.countries = meta.countries || [];
     state.home = settings.home_location || null;
-    state.currency = settings.currency || '';  // a coffee's price without a currency of its own (Settings -> Coffee)
+    state.currency = settings.currency || '';  // a coffee's price without a currency of its own (Settings -> BenchMate)
     coach.list = kept.answers || [];
     state.loaded = true;
     render();

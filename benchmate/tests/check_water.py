@@ -49,13 +49,13 @@ with c.Rig() as rig, sync_playwright() as p:
         check(pg.locator('#recipes button').count() == 4, f'{dev}: four recipes')
         if OUT:
             pg.locator('#water').screenshot(path=str(OUT / f'water-page-{dev}.png'))
-        # the full backup lives in Settings -> Data now
+        # the full backup lives in Settings -> BenchMate
         check(pg.locator('#backup').count() == 0, f'{dev}: the backup card is still on Info')
         pg.evaluate('gmOpenSettings()')
-        pg.locator('#gmSetTab-data').click()
+        pg.locator('#gmSetTab-app').click()
         pg.wait_for_timeout(700)
-        check(pg.locator('#gmBkBtn').is_visible() and pg.locator('#gmBkBtn').get_attribute('href') == '/api/backup/download', f'{dev}: backup button missing in Settings -> Data')
-        check('file' in pg.locator('#gmBkFiles').inner_text(), f'{dev}: backup facts not loaded: {pg.locator("#gmBkFiles").inner_text()}')
+        check(pg.locator('#gmBkBtn').is_visible() and pg.locator('#gmBkBtn').get_attribute('href') == '/api/backup/download', f'{dev}: backup button missing in Settings -> BenchMate')
+        check(pg.locator('#gmBkFiles').inner_text()[0].isdigit(), f'{dev}: backup facts not loaded: {pg.locator("#gmBkFiles").inner_text()}')
         check(pg.evaluate("(() => { const d = document.querySelector('dialog.gm-settings'); return d.scrollWidth <= d.clientWidth; })()"), f'{dev}: Settings scrolls sideways')
         if OUT:
             pg.screenshot(path=str(OUT / f'settings-data-{dev}.png'))

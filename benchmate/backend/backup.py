@@ -1,4 +1,4 @@
-"""Full backup (Settings -> Data, 1.4; the Info page in 1.2): every file under data/ packed into one ZIP that the browser downloads to the user's
+"""Full backup (Settings -> BenchMate, 1.4; the Info page in 1.2): every file under data/ packed into one ZIP that the browser downloads to the user's
 computer, only when the Download button is pressed. Standard library only; nothing leaves the home network.
 
 The ZIP holds data/ as `data/...` (so unzipping it next to the data folder restores it), caches included, and is

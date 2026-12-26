@@ -69,7 +69,7 @@ Node.js is optional: the image has it, and only the Telegram bot's score lines n
 2. **Settings** (the gear, top right; on a phone in the menu) → *GaggiMate*: type the machine's address (`gaggimate.local` or its IP). The change is saved at once, and the lamp turns green when the machine answers.
 3. Optional, same place: *Coffee* (default currency for prices), *Location* (a country and a city, marked on the world map), *Appearance* (light, dark or follow the system), *AI* and *Telegram* (they need keys on the server, see [integrations.md](integrations.md)).
 4. Open **Shots**. The first sync downloads the whole history from the machine, gently, one shot at a time, with a progress bar; later syncs fetch only what is new. A brew that ends while BenchMate runs is picked up by itself.
-5. Take a first full backup: Settings → *Data*. Do it before you ever restore or update anything.
+5. Take a first full backup: Settings → *BenchMate*. Do it before you ever restore or update anything.
 
 ## 4. The screen
 

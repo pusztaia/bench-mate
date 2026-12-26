@@ -10,7 +10,7 @@ for i in ('installation', 'writes', 'pages', 'how', 'privacy'):
 assert "anchorBar(" in html and "from './fold.js'" in html
 # the installation, then what writes to the machine
 assert html.index('id="installation"') < html.index('id="writes"') < html.index('id="pages"') < html.index('id="how"') < html.index('id="privacy"')
-assert 'id="backup"' not in html and 'bkBtn' not in html, 'the full backup moved to Settings -> Data'
+assert 'id="backup"' not in html and 'bkBtn' not in html, 'the full backup moved to Settings -> BenchMate'
 
 # every page has a card: the navigation's order, Gear included, details folded (no `open`)
 titles = re.findall(r'<h3><a href="[^"]+">([^<]+)</a></h3>', html)

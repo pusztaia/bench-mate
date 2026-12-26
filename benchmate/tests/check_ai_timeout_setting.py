@@ -1,4 +1,4 @@
-"""Developer script (not a test: run_all.py skips it): Settings -> AI -> OmniRoute -> "Wait for an answer (seconds)" in a real browser (an iPhone and an iPad), against a
+"""Developer script (not a test: run_all.py skips it): Settings -> AI -> OmniRoute -> "Wait for its answer" in a real browser (an iPhone and an iPad), against a
 temporary copy of the app (see capture_pages.py; the real machine, the Pi and data/ are never touched). The value is saved, shown again after a reload, and the default
 is not stored.
 
@@ -21,6 +21,14 @@ def ai_settings(rig):
     return (json.loads(f.read_text(encoding='utf-8')) if f.exists() else {}).get('ai', {})
 
 
+def open_fields(pg):  # Settings -> AI, OmniRoute on, its fields open
+    pg.click('#gmSetTab-ai')
+    if not pg.locator('[data-p="omniroute"] [data-ai-on]').is_checked():
+        pg.click('[data-p="omniroute"] [data-ai-on]')
+    if not pg.locator('#gmAiTimeout').is_visible():
+        pg.click('[data-p="omniroute"] [data-ai-edit]')
+
+
 with c.Rig() as rig, sync_playwright() as p:
     b = p.chromium.launch()
     for dev, size in (('upright', (440, 956)), ('ipad', (820, 1180))):
@@ -33,7 +41,7 @@ with c.Rig() as rig, sync_playwright() as p:
         pg.goto(rig.url('beans'))
         pg.wait_for_timeout(1000)
         pg.click('#settingsBtn') if pg.locator('#settingsBtn').is_visible() else (pg.click('.gm-menu-btn'), pg.click('.gm-menu-settings'))
-        pg.click('#gmSetTab-ai')
+        open_fields(pg)
         field = pg.locator('#gmAiTimeout')
         field.wait_for(state='attached', timeout=10000)
         field.scroll_into_view_if_needed()
@@ -50,7 +58,7 @@ with c.Rig() as rig, sync_playwright() as p:
         pg.reload()
         pg.wait_for_timeout(800)
         pg.click('#settingsBtn') if pg.locator('#settingsBtn').is_visible() else (pg.click('.gm-menu-btn'), pg.click('.gm-menu-settings'))
-        pg.click('#gmSetTab-ai')
+        open_fields(pg)
         field = pg.locator('#gmAiTimeout')
         field.wait_for(state='attached', timeout=10000)
         check(field.input_value() == '420', f'{dev}: 420 is shown after a reload ({field.input_value()})')

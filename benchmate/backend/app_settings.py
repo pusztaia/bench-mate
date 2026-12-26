@@ -92,7 +92,7 @@ def resolve_place(country, city=''):
 
 
 def save_home_location(data_dir, location):
-    """Settings -> Your location: {country, city} (city optional: then the capital); None/empty removes it.
+    """Settings -> BenchMate: {country, city} (city optional: then the capital); None/empty removes it.
 
     Only the start of the routes on the Beans world map; it is kept here and never sent anywhere.
     """
@@ -104,7 +104,7 @@ def save_home_location(data_dir, location):
 
 
 def save_currency(data_dir, value):
-    """Settings -> Coffee: the currency of a bean's price when the bean has none (the Beans page's cost per
+    """Settings -> BenchMate: the currency of a bean's price when the bean has none (the Beans page's cost per
     dose, and the editor's default for a new bean). Up to 8 characters ("HUF", "EUR", "Ft", "€"); empty removes it."""
     text = ' '.join(str(value or '').split())
     if len(text) > 8 or any(not (c.isalnum() or c in '€$£¥₽₺₹₩¢. ') for c in text):

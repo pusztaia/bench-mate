@@ -48,7 +48,7 @@ finally:
 
 # the dialog: a number field in the AI tab's Behaviour section (10-600), sent with the other AI settings; the default is not stored
 assert 'id="gmAiTimeout"' in shell and 'min="10" max="600"' in shell
-assert "OmniRoute wait" in shell
+assert "Wait for its answer" in shell
 assert shell.count('omniroute_timeout_s') >= 2, 'sent when saving, and when the saved state is compared'
 assert "ov.omniroute_timeout_default" in shell and "ov.omniroute_timeout_s" in shell
 print('AI timeout setting test passed.')

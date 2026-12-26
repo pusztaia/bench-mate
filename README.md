@@ -33,7 +33,7 @@ It runs next to the machine on your home network (for example on a Raspberry Pi,
 | **Knowledge** | The flavour wheel with your own coffees on it, in English and Hungarian, and Coffee water: a calculator for four recipes from distilled water and two salts. |
 | **Telegram bot** | After each shot a short questionnaire (rating, taste, coffee, grind, dose, notes); `/status`, `/doctor`, `/profile`, `/profiles`, `/wake`, `/sleep`, `/explain`, `/digest`, `/bag`; notifications (ready after `/wake`, offline, backflush due, new firmware, the weekly digest) with quiet hours. Set up in Settings → Telegram. |
 
-**Settings**, the gear at the top right, has seven parts in a side bar, in four groups: *Machine* (the GaggiMate's address and its own web interface through BenchMate; the default currency of coffee prices), *Services* (the AI services: their order, on or off, models, a *Test*, and how many shots go with a profile suggestion; the Telegram bot: on or off, each notification, quiet hours, a test message), *This device* (the theme; your location, for the maps) and *This server* (*Data*: the full backup). There is no Save button: every change is saved as you make it.
+**Settings**, the gear at the top right, has four parts, each with its state in the list: *GaggiMate* (its address and its own web interface through BenchMate), *AI* (which services are asked, in what order, their models, a *Test*, and how many shots go with a profile suggestion), *Telegram* (the bot on or off, each message, the quiet hours, a test message) and *BenchMate* (light or dark, the default currency, your country and city for the maps, the full backup). There is no Save button: every change is saved as you make it.
 
 | | |
 |---|---|
@@ -45,7 +45,7 @@ It runs next to the machine on your home network (for example on a Raspberry Pi,
 
 ![Coffee world map: origins tinted by number of beans, your country marked](docs/screenshots/worldmap.png)
 
-<img alt="Settings on its AI part: a side bar of seven parts in four groups" src="docs/screenshots/settings.png" width="640">
+<img alt="Settings on its AI part: the services in the order they are asked" src="docs/screenshots/settings.png" width="640">
 
 *The pictures show the Porcelain light theme and the Espresso dark theme, against a local mock machine and invented sample data, made by `benchmate/tests/capture_pages.py OUT_DIR --docs` (Dashboard, Diagnose, Profiles, Shots, Insights, Settings) and `benchmate/tests/capture_readme.py OUT_DIR` (Beans, Gear, Milk, the world map). None of them is made from real data.*
 

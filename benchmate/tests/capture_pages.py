@@ -251,7 +251,7 @@ def docs(out):
         pg.wait_for_timeout(1500)
         pg.evaluate("document.getElementById('settingsBtn').click()")
         pg.wait_for_timeout(500)
-        pg.locator('.gm-set-tab', has_text='AI').first.click()
+        pg.click('#gmSetTab-ai')
         pg.wait_for_timeout(500)
         pg.locator('dialog.gm-settings').screenshot(path=str(out / 'settings.png'))
         ctx.close()

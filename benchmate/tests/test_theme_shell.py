@@ -1,4 +1,4 @@
-"""Shell: Settings names the themes Porcelain/Espresso (values unchanged), the theme-color meta default is the dark page
+"""Shell: Settings names the themes Light / Dark / Like your device (values unchanged), the theme-color meta default is the dark page
 colour on every page (shell.js sets the right one), the app shapes are the 1.4 ones, the shared classes exist, and the
 target devices (iPhone 16 Pro Max, iPad 10th gen) are served: viewport-fit=cover on every page, the side safe areas in the
 page margins, 44 px touch targets on a coarse pointer."""
@@ -10,7 +10,7 @@ WEB = Path(__file__).resolve().parents[1] / 'web'
 shell = (WEB / 'shell.js').read_text(encoding='utf-8')
 css = (WEB / 'theme.css').read_text(encoding='utf-8')
 assert "var BAR={dark:'#17110d',light:'#f3f0ea'}" in shell, 'BAR'
-assert "[['light','Porcelain'],['dark','Espresso'],['system','System']]" in shell, 'THEMES'
+assert "[['light','Light'],['dark','Dark'],['system','Like your device']]" in shell, 'THEMES'
 assert "localStorage.getItem('gm-theme')" in shell and "localStorage.removeItem('gm-theme')" in shell  # the stored values are unchanged
 for page in WEB.glob('*.html'):
     text = page.read_text(encoding='utf-8')

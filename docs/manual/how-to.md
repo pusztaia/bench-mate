@@ -111,7 +111,7 @@ Diagnose → *PID*: the values the machine has, its last heat-up beside one unde
 
 ![Diagnose, Update and backup: the Back up now button](../screenshots/howto-backup.png)
 
-- **Full backup of BenchMate:** Settings → *Data*: a ZIP of everything under `data/` (never a key). Keep one before every update.
+- **Full backup of BenchMate:** Settings → *BenchMate*: a ZIP of everything under `data/` (never a key). Keep one before every update.
 - **The machine's own settings:** Diagnose → *Update and backup* saves the machine's profiles, settings and machine profiles. *Restore* lets you tick items one by one, then confirms; the Wi-Fi and the passwords are never saved or restored.
 
 ## Update the machine's firmware

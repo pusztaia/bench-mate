@@ -1,7 +1,7 @@
 // @ts-check
 // Coffee world map of the Beans page and Shots -> Insights: the origin countries on a world map (world-110m.json:
 // Natural Earth 110m via world-atlas, see map-data.LICENSE.txt), a glowing marker per country sized by its
-// beans (or shots), your own country in its own colour (Settings -> Your location), a chip per country.
+// beans (or shots), your own country in its own colour (Settings -> BenchMate), a chip per country.
 // Scroll or pinch to zoom, drag to pan, double-click to reset. Plain SVG, no library; all bean text is escaped.
 
 import { flagSvg } from './flags.js';
@@ -80,7 +80,7 @@ function polygons(geom) {
   return geom.type === 'Polygon' ? [geom.arcs] : geom.type === 'MultiPolygon' ? geom.arcs : [];
 }
 
-// Settings -> Your location: {country, city, lat, lon}, already checked and resolved by the server (places.json).
+// Settings -> BenchMate: {country, city, lat, lon}, already checked and resolved by the server (places.json).
 export function resolveHome(home) {
   if (!home || !Number.isFinite(+home.lat) || !Number.isFinite(+home.lon)) return null;
   const lat = Math.max(LAT_BOTTOM, Math.min(LAT_TOP, +home.lat));
