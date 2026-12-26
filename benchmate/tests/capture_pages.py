@@ -7,7 +7,7 @@
                                                     #   no horizontal overflow, no console errors, 44 px targets on the top bar
                                                     #   and the Dashboard (exit code 1 on a failure). --shots with --quick also writes the pictures
     python tests/capture_pages.py OUT_DIR --docs    # the README pictures (1400 px wide, the Dashboard in both themes, Diagnose,
-                                                    #   Profiles, Shots with the sample shot, Settings) instead
+                                                    #   Profiles, Shots with the sample shot, Insights, Settings) instead
 
 Target sizes: the global CLAUDE.md's four devices upright and sideways, and the owner's desktop and 4K monitor.
 Safe: it runs a temporary copy of the app (its own empty data folder, the sample shot of tests/fixtures) against a mock machine on
@@ -190,10 +190,18 @@ def docs(out):
         browser = p.chromium.launch()
         for theme, file, page, h, full in (('light', 'dashboard', 'index', 900, False), ('dark', 'dashboard-dark', 'index', 900, False),
                                            ('light', 'diagnose', 'diagnose', 830, False), ('light', 'profiles', 'generator', 900, False),
-                                           ('light', 'shots', 'shot-viewer', 1150, False)):
+                                           ('light', 'shots', 'shot-viewer', 1150, False), ('light', 'insights', 'shot-insights', 1000, False)):
             ctx = browser.new_context(viewport={'width': 1400, 'height': h})
             ctx.add_init_script(theme_script(theme))
             pg = ctx.new_page()
+            if page == 'shot-insights':   # invented scores: the copies of the one sample shot would all score 100
+                scores = [82, 88, 71, 90, 93, 86, 95, 64, 91, 96, 89, 97, 94, 98]
+                def scored(route):
+                    d = route.fetch().json()
+                    for r in d['shots']:
+                        r.update(scored=True, tech_score=scores[r['id'] % len(scores)])
+                    route.fulfill(json=d)
+                pg.route('**/api/insights', scored)
             pg.goto(rig.url(page))   # Shots: the list with the newest shot beside it
             if page == 'diagnose':   # the read-only health check against the mock (8 s of samples), so the picture shows a result
                 pg.wait_for_timeout(1500)

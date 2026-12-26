@@ -9,7 +9,7 @@
 
 **New here? Start with the [user guide](docs/manual/README.md)** (install, first start, how-to, reference).
 
-**Version 1.6.20.** BenchMate is a local web app for a [GaggiMate](https://github.com/jniebuhr/gaggimate)-equipped espresso machine, made for the phone, the iPad and the computer, in a light and a dark theme. The app is in `benchmate/`; its [README](benchmate/README.md) documents every feature.
+**Version 1.6.21.** BenchMate is a local web app for a [GaggiMate](https://github.com/jniebuhr/gaggimate)-equipped espresso machine, made for the phone, the iPad and the computer, in a light and a dark theme. The app is in `benchmate/`; its [README](benchmate/README.md) documents every feature.
 
 It brings a live dashboard, a machine health check and backflush, a shot viewer with ratings and an execution score, a profile generator that also edits the machine's own profiles, a coffee library with a world map of where your beans come from, a milk and gear inventory, a flavour wheel, and a Telegram bot for the shot questionnaire, the machine's state and notifications.
 
@@ -41,11 +41,13 @@ It runs next to the machine on your home network (for example on a Raspberry Pi,
 | ![Profile generator with the flavour radar](docs/screenshots/profiles.png) | ![Coffee library](docs/screenshots/beans.png) |
 | ![Gear: grinder, baskets and puck screens, one of each in use](docs/screenshots/gear.png) | ![Milk inventory: the open carton, the shelf and the drinks](docs/screenshots/milk.png) |
 
+![Insights: every shot as a dot by its execution score, with a lane per coffee under it](docs/screenshots/insights.png)
+
 ![Coffee world map: origins tinted by number of beans, your country marked](docs/screenshots/worldmap.png)
 
 <img alt="Settings on its AI part: a side bar of seven parts in four groups" src="docs/screenshots/settings.png" width="640">
 
-*The pictures show the Porcelain light theme and the Espresso dark theme, against a local mock machine and invented sample data, made by `benchmate/tests/capture_pages.py OUT_DIR --docs` (Dashboard, Diagnose, Profiles, Shots, Settings) and `benchmate/tests/capture_readme.py OUT_DIR` (Beans, Gear, Milk, the world map). None of them is made from real data.*
+*The pictures show the Porcelain light theme and the Espresso dark theme, against a local mock machine and invented sample data, made by `benchmate/tests/capture_pages.py OUT_DIR --docs` (Dashboard, Diagnose, Profiles, Shots, Insights, Settings) and `benchmate/tests/capture_readme.py OUT_DIR` (Beans, Gear, Milk, the world map). None of them is made from real data.*
 
 **AI integration (optional).** *Explain this shot* (with follow-up questions), the Insights *AI coach*, the generator's *AI suggestion*, reading a coffee on Beans, the coffee advice, the tasting notes' translation, the PID *Ask AI* and the milk picture search use one shared AI call. Settings → AI sets the order of the services, switches each on or off, names the models and tests them: **[OmniRoute](https://github.com/cheaper-inference/OmniRoute)**, an OpenAI-compatible gateway you run on your own network, **[Google Gemini](https://ai.google.dev/gemini-api/docs)** and **[Groq](https://console.groq.com/docs)** (the built-in order is Gemini, Groq, OmniRoute; put OmniRoute first to try it first). Keys are server-side secrets, never typed into the app; every call happens only when you press its button, and none of them writes to the machine.
 
