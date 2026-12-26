@@ -213,11 +213,11 @@ def docs(out):
         browser = p.chromium.launch()
         for theme, file, page, h, full in (('light', 'dashboard', 'index', 900, False), ('dark', 'dashboard-dark', 'index', 900, False),
                                            ('light', 'diagnose', 'diagnose', 830, False), ('light', 'profiles', 'generator', 900, False),
-                                           ('light', 'shots', 'shot-viewer', 1150, False), ('light', 'insights', 'shot-insights', 1000, False)):
+                                           ('light', 'shots', 'shot-viewer', 1150, False), ('light', 'insights', 'shot-insights', 1000, False), ('light', 'analysis', 'shot-analysis', 1150, False)):
             ctx = browser.new_context(viewport={'width': 1400, 'height': h})
             ctx.add_init_script(theme_script(theme))
             pg = ctx.new_page()
-            if page == 'shot-insights':   # invented scores: the copies of the one sample shot would all score 100
+            if page in ('shot-insights', 'shot-analysis'):   # invented scores: the copies of the one sample shot would all score 100
                 scores = [82, 88, 71, 90, 93, 86, 95, 64, 91, 96, 89, 97, 94, 98]
                 def scored(route):
                     d = route.fetch().json()
@@ -225,6 +225,15 @@ def docs(out):
                         r.update(scored=True, tech_score=scores[r['id'] % len(scores)])
                     route.fulfill(json=d)
                 pg.route('**/api/insights', scored)
+            if page == 'shot-analysis':   # and invented curves: each copy a little different
+                def varied(route):
+                    d = route.fetch().json()
+                    k = d['shot']['id'] * 5 % 7
+                    for s in d['samples']:
+                        s['pressure_bar'] = round(s['pressure_bar'] * (0.86 + k * 0.04), 2)
+                        s['temperature_c'] = round(s['temperature_c'] + (k - 3) * 0.15, 2)
+                    route.fulfill(json=d)
+                pg.route('**/api/shots/shot-*', varied)
             if page == 'generator':
                 sample_profiles(pg)
             pg.goto(rig.url(page))   # Shots: the list with the newest shot beside it

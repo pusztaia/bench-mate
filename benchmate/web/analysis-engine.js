@@ -22,11 +22,11 @@ function weightedAvg(samples, get) {
   return plain.length ? plain.reduce((a, b) => a + b, 0) / plain.length : null;
 }
 const maxOf = (samples, get) => { const v = samples.map(get).filter(finite); return v.length ? Math.max(...v) : null; };
-// the scale's weight; without a scale it is 0 on every sample, then the machine's estimate stands in
-const weightOf = s => finite(s.scale_weight_g) && s.scale_weight_g > 0 ? s.scale_weight_g : (finite(s.estimated_weight_g) ? s.estimated_weight_g : (finite(s.scale_weight_g) ? s.scale_weight_g : null));
+// the scale's weight when it read anything in the shot, else the machine's estimate: one choice per shot, as in the Viewer's chart
+const weightIn = samples => (samples.some(s => finite(s.scale_weight_g) && s.scale_weight_g > 0) ? s => s.scale_weight_g : s => s.estimated_weight_g);
 const gain = (samples, get) => { const v = samples.map(get).filter(finite); return v.length ? v[v.length - 1] - v[0] : null; };
 
-function rowFor(name, number, start, end, samples) {
+function rowFor(name, number, start, end, samples, weightOf) {
   return {
     phase_number: number, name, start_s: round(start), end_s: round(end), duration_s: round(Math.max(0, end - start)),
     pressure_avg: round(weightedAvg(samples, s => s.pressure_bar)),
@@ -45,19 +45,19 @@ function rowFor(name, number, start, end, samples) {
 export function phaseMetrics(shot) {
   const samples = (shot?.samples ?? []).filter(s => finite(s.time_s));
   if (samples.length < 2) return { phases: [], total: null };
-  const endAll = samples[samples.length - 1].time_s;
+  const endAll = samples[samples.length - 1].time_s, weightOf = weightIn(samples);
   const marks = (shot.phase_transitions ?? []).filter(p => finite(p.time_s)).sort((a, b) => a.time_s - b.time_s);
   if (!marks.length) {
     const first = samples[0];
-    const row = rowFor(first.phase_name || 'Shot', first.phase_number ?? null, first.time_s, endAll, samples);
+    const row = rowFor(first.phase_name || 'Shot', first.phase_number ?? null, first.time_s, endAll, samples, weightOf);
     return { phases: [row], total: { ...row, name: 'Shot', phase_number: null } };
   }
   const phases = marks.map((mark, i) => {
     const start = mark.time_s, end = marks[i + 1]?.time_s ?? endAll;
     const inside = samples.filter(s => s.time_s >= start && (i === marks.length - 1 ? true : s.time_s < end));
-    return rowFor(mark.phase_name || `Phase ${mark.phase_number ?? i + 1}`, mark.phase_number ?? null, start, end, inside);
+    return rowFor(mark.phase_name || `Phase ${mark.phase_number ?? i + 1}`, mark.phase_number ?? null, start, end, inside, weightOf);
   });
-  const total = rowFor('Shot', null, marks[0].time_s, endAll, samples.filter(s => s.time_s >= marks[0].time_s));
+  const total = rowFor('Shot', null, marks[0].time_s, endAll, samples.filter(s => s.time_s >= marks[0].time_s), weightOf);
   return { phases, total };
 }
 
@@ -75,6 +75,7 @@ export function compactShot(shot) {
       return at < 0 ? null : round(get(samples[at]) ?? NaN, d);
     });
   };
+  const weightOf = weightIn(samples);
   let most = 0;
   const w = curve(weightOf, 1).map(v => (v === null ? null : (most = Math.max(most, v))));
   return { c: { p: curve(s => s.pressure_bar, 1), f: curve(s => s.pump_flow_ml_s, 1), w, t: curve(s => s.temperature_c, 1) }, total: total ?? {}, phases, drop_s: samples.find(s => weightOf(s) >= WEIGHT_FROM_G)?.time_s ?? null };

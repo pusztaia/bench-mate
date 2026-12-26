@@ -25,6 +25,10 @@ assert.equal(flat.phases.length, 1);
 // no scale: scale_weight_g is 0 on every sample, the machine's estimate is used (the curve and 'weight gained' are not flat zero)
 const noScale = normalizeShot({ ...raw, samples: raw.samples.map(x => ({ ...x, scale_weight_g: 0 })) });
 assert.ok(phaseMetrics(noScale).total.weight_gain_g > 0, 'the estimated weight stands in when there is no scale');
+const scaled = compactShot(shot);   // with a scale its zero counts: the machine's estimate never fills in before the first drop
+assert.equal(scaled.c.w[12], 0, 'nothing in the cup at 6 s');
+assert.ok(scaled.drop_s > 8 && scaled.drop_s < 9, `the first gram at 8.4 s, not ${scaled.drop_s}`);
+assert.ok(m.phases[1].weight_gain_g >= 0 && m.phases[1].weight_gain_g < 4, `the second phase gave ${m.phases[1].weight_gain_g} g`);
 // ---- the shot made small: half-second steps, the weight never falls, the first gram
 const small = compactShot(shot), last = raw.samples.at(-1).time_s;
 for (const k of ['p', 'f', 'w', 't']) assert.equal(small.c[k].length, Math.floor(last * 2) + 1, k);
