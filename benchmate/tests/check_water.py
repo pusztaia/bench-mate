@@ -29,18 +29,6 @@ with c.Rig() as rig, sync_playwright() as p:
         pg = ctx.new_page()
         errors = []
         pg.on('pageerror', lambda e: errors.append(str(e)))
-        pg.goto(rig.url('info'))
-        pg.wait_for_selector('#writes')
-        pg.wait_for_timeout(400)
-        check(pg.locator('#water').count() == 0, f'{dev}: Coffee water is still on Info')
-        check(all(pg.locator(f'#{i}.gm-folded').count() == 1 for i in ('writes', 'how', 'privacy')), f'{dev}: the three parts are not folded at first')
-        check(pg.locator('#pages.gm-folded').count() == 0, f'{dev}: Pages must not fold')
-        check(all(pg.locator(f'#{i}.gm-folded .gm-fold-sum').first.inner_text().strip() != '' and pg.locator(f'#{i} h2 svg').count() == 1 for i in ('writes', 'how', 'privacy')), f'{dev}: sentence or pictogram missing')
-        check(pg.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'{dev}: Info scrolls sideways when folded')
-        if OUT:
-            pg.screenshot(path=str(OUT / f'info-folded-{dev}.png'), full_page=True)
-        pg.locator('#how .gm-fold-btn').click()
-        check(pg.locator('#how.gm-folded').count() == 0 and pg.locator('#how li').first.is_visible(), f'{dev}: How it works did not open')
         pg.goto(rig.url('coffee-water'))
         pg.wait_for_selector('#water')
         pg.wait_for_timeout(400)
@@ -50,7 +38,6 @@ with c.Rig() as rig, sync_playwright() as p:
         if OUT:
             pg.locator('#water').screenshot(path=str(OUT / f'water-page-{dev}.png'))
         # the full backup lives in Settings -> BenchMate
-        check(pg.locator('#backup').count() == 0, f'{dev}: the backup card is still on Info')
         pg.evaluate('gmOpenSettings()')
         pg.locator('#gmSetTab-app').click()
         pg.wait_for_timeout(700)

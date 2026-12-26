@@ -89,7 +89,7 @@ Node.js is optional: the image has it, and only the Telegram bot's score lines n
 | **Inventory** | *Beans:* the coffee library with bags, stock, rating, cost and a flavour wheel per coffee. *Milk:* cartons and drinks. *Gear:* grinders, baskets, puck screens, scales. |
 | **Knowledge** | *Flavour wheel:* your coffees on the coffee flavour wheel, searchable, English and Hungarian. *Coffee water:* a calculator for four recipes from distilled water and two salts. |
 | **Diagnose** | *Health:* the machine check, what is worth doing, the connection log. *Cleaning:* backflush. *PID:* heat-ups, advice, simulator, pump flow. *Update and backup:* the machine's own settings saved and put back, the firmware. |
-| **Info** | What each page does, live facts from the server. |
+| **Info** | What each part does, what it writes to the machine and what leaves your home. |
 | **Settings** | The machine's address, the machine's own interface through BenchMate, currency, AI services, Telegram, theme, location, full backup. |
 
 More detail for each: the app README, *The pages*.

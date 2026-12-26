@@ -34,7 +34,7 @@ for p in sorted(WEB.glob('*.html')):
         continue
     assert re.search(r'<header class="gm-bar" data-area="(dashboard|shots|profiles|inventory|knowledge|diagnose|info)"></header>\s*<script src="ui/shell-bar\.js"></script>', t), (p.name, 'shell header')
     assert 'class="gm-nav"' not in t and 'id="main"' in t, (p.name, 'no hand-written bar; the skip link target')
-# the Inventory tab is a stock box (not the bean: that is Beans, one level down); the Milk card of the Info page is a carton, not a bean
+# the Inventory tab is a stock box (not the bean: that is Beans, one level down); Milk in the list of the Info page is a carton, not a bean
 BOX = 'M12 3 4 7.2v9.6L12 21l8-4.2V7.2z'
 assert BOX in re.search(r'<symbol id="area-inventory".*?</symbol>', (WEB / 'icons' / 'ui.svg').read_text(encoding='utf-8')).group(0), 'the box'
 for name in PAGES + ['knowledge', 'coffee-water']:
@@ -42,8 +42,8 @@ for name in PAGES + ['knowledge', 'coffee-water']:
     tab = re.search(r'<a href="beans\.html"[^>]*>.*?</a>', re.search(r'<nav class="gm-nav".*?</nav>', html, re.S).group(0), re.S).group(0)
     assert 'ui.svg#area-inventory' in tab, (name, 'the Inventory tab icon')
 info = (WEB / 'info.html').read_text(encoding='utf-8')
-milk_card = re.search(r'<div class="head">(<svg(?:(?!</svg>).)*</svg>)<h3><a href="milk\.html">Inventory → Milk</a></h3>', info, re.S).group(1)   # (the one svg right before the title)
-assert "ui.svg#milk" in milk_card and 'ellipse' not in milk_card, 'the Milk card has the carton'
+milk_card = re.search(r'<a class="in-item" href="#milk"[^>]*>(<svg.*?</svg>)<b>Milk</b>', info).group(1)
+assert 'ui.svg#milk' in milk_card and 'ellipse' not in milk_card, 'Milk has the carton'
 # one name everywhere: the top bar's tab is the area, the page's title is the view inside it (and the browser tab says both)
 TITLES = {'shot-viewer': ('Viewer', 'Shots'), 'shot-analysis': ('Analysis', 'Shots'), 'shot-insights': ('Insights', 'Shots'),
           'beans': ('Beans', 'Inventory'), 'milk': ('Milk', 'Inventory'), 'gear': ('Gear', 'Inventory'), 'generator': ('Profiles', None)}

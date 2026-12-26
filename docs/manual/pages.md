@@ -246,7 +246,9 @@ Four views: *Health*, *Cleaning*, *PID* (not on a phone) and *Update and backup*
 
 ## Info
 
-What each page does and what writes to the machine, how syncing and the one machine connection work, live facts read from this server (the version, the machine's reachability, the Telegram bot, counts of shots, profiles and beans), your data and privacy (what each AI button sends), the installation notes, and the page's contents as a chip row under the title. The long parts fold; what you open stays open in this browser.
+What each part of BenchMate does, what it writes to the machine and what leaves your home. On top three places: the **GaggiMate** (connected or not, its mode), **BenchMate** (the version, the machine profiles kept, the newest shot) and **Outside your home** (the Telegram bot and the AI). Press the GaggiMate to see only the parts that write to it, or *Outside your home* for those that send something out; *Show all* brings the rest back.
+
+Choose a part from the list: its texts stand beside it, with a button that opens the page. What it writes to the GaggiMate and what it sends out stand in their own boxes. On a phone the list comes first and *Back* returns to it. Type a word in *Find* (for example *backflush*) and only the lines with it stay, with the word marked. *About BenchMate* at the end of the list has how it works, your data (with the backup and the AI keys), and the version and licence.
 
 ## Settings
 

@@ -212,7 +212,7 @@ If you lock yourself out (a wrong network list), restart the container once with
 2. The top bar's GaggiMate lamp is green once the address is right.
 3. Settings → AI and Settings → Telegram show their lamps and key lines (see [integrations.md](integrations.md)).
 4. Shots shows the history after the first sync.
-5. The Info page lists the version, the machine's reachability, counts of shots, profiles and beans.
+5. The Info page shows the version, whether the machine answers, and how many shots, coffees and machine profiles are kept.
 
 ## 10. Update
 

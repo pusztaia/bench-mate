@@ -132,6 +132,6 @@
 .dx-ai{scroll-margin-top:calc(var(--gm-bar-h,56px) + 12px)}
 @media (pointer:coarse){.dx-btn{min-height:44px}}  /* a finger (iPhone, iPad) */
 
-/* the folded card has its own title (fold.js): the one inside the panel is not said twice */
+/* the card has its own title: the one inside the panel is not said twice */
 #diagCard .dx-title-row h2{display:none}
 #diagCard .dx-title-row{justify-content:flex-end}

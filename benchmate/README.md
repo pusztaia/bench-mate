@@ -102,11 +102,11 @@ Four views: *Health* (with the connection log and the crash dump), *Cleaning*, *
 
 ### Info (`info.html`)
 
-What each page does and what writes to the machine, how syncing and the one machine connection work, live facts read from this server (the version, the machine's reachability, the Telegram bot, counts of shots, profiles and beans). The full backup (a ZIP of everything under `data/`; never a key) is in Settings → BenchMate.
+What each part of BenchMate does, one at a time from a list with a search. Three places on top, the GaggiMate, BenchMate and *Outside your home*, show how they stand (the connection and the mode, the version, the shots, coffees and machine profiles kept, the Telegram bot and the AI) and filter the list: which parts write to the machine, and which send something out. How syncing and the one machine connection work, your data and the licence are at the end of the list. The full backup (a ZIP of everything under `data/`; never a key) is in Settings → BenchMate.
 
 ### Settings
 
-Seven parts in a side bar, in four groups, saved as you change them (there is no Save button): *Machine* (the GaggiMate's address and its own web interface through BenchMate; the default currency of coffee prices), *Services* (the AI services: their order, on or off, models, a *Test*, and how many shots go with a profile suggestion; the Telegram bot: on or off, each notification, quiet hours, a test message), *This device* (the theme: light, dark or the system's; your location, a country and a city, marked on the world map) and *This server* (*Data*: the full backup). The top bar shows a **GaggiMate lamp** (green when reachable, red when not) and a **Telegram lamp** (green: the bot is reading Telegram; amber: connecting or Telegram unreachable; red: the token was refused or another program reads the bot; hidden while the bot is off).
+Four parts, saved as you change them (there is no Save button), and the list says how each one stands: *GaggiMate* (the machine's address and its own web interface through BenchMate), *AI* (the services in the order they are asked, on or off, models, a *Test*, and how many shots go with a profile suggestion), *Telegram* (the bot on or off, each message, quiet hours, a test message) and *BenchMate* (the look: light, dark or like your device; the default currency of coffee prices; your country and city, marked on the world map; the full backup). On a phone the list comes first. The top bar shows a **GaggiMate lamp** (green when reachable, red when not) and a **Telegram lamp** (green: the bot is reading Telegram; amber: connecting or Telegram unreachable; red: the token was refused or another program reads the bot; hidden while the bot is off).
 
 ## How a shot is scored
 

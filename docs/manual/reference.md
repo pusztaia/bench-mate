@@ -84,17 +84,14 @@ None is required. Keys are only ever read from the environment or from files; th
 
 ## Settings, part by part
 
-The gear in the top bar (a menu entry on a phone). Seven parts in four groups; saved as you change them.
+The gear in the top bar (a menu entry on a phone). Four parts; saved as you change them.
 
-| Group | Part | What it holds |
-|---|---|---|
-| Machine | **GaggiMate** | The machine's address; *Open it through BenchMate* (switches on the proxy port). |
-| Machine | **Coffee** | The default currency of coffee prices. |
-| Services | **AI** | The order of asking (Gemini, Groq, OmniRoute by default), each service on or off, the models, OmniRoute's address, model and wait (10–600 s), *Test* per service, how many shots go with a profile suggestion. Shows whether a key file was found; never a key. |
-| Services | **Telegram** | Bot on or off (off by default), each notification on or off (questionnaire, ready, offline, warnings such as low water or scale battery, backflush due, new firmware; the weekly digest, which is off by default and goes out on Sunday at 20:00 unless changed), quiet hours (default 22:00–07:00), *Send test message*. |
-| This device | **Appearance** | Light (Porcelain), dark (Espresso) or the system's. Kept in this browser. |
-| This device | **Location** | A country and a city, marked on the world map. |
-| This server | **Data** | The full backup (a ZIP of everything under `data/`, never a key). |
+| Part | What it holds |
+|---|---|
+| **GaggiMate** | The machine's address; *Open it through BenchMate* (switches on the proxy port). |
+| **AI** | The order of asking (Gemini, Groq, OmniRoute by default), each service on or off, the models, OmniRoute's address, model and wait (10–600 s), *Test* per service, how many shots go with a profile suggestion. Shows whether a key file was found; never a key. |
+| **Telegram** | Bot on or off (off by default), each notification on or off (questionnaire, ready, offline, warnings such as low water or scale battery, backflush due, new firmware; the weekly digest, which is off by default and goes out on Sunday at 20:00 unless changed), quiet hours (default 22:00–07:00), *Send test message*. |
+| **BenchMate** | The look: light, dark or like your device, kept in this browser. The default currency of coffee prices. A country and a city, marked on the world map. The full backup (a ZIP of everything under `data/`, never a key). |
 
 ## The data folder
 

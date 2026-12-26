@@ -1,4 +1,4 @@
-"""The long pages fold (fold.js): the Viewer, Diagnose and Profiles pages wire it, their cards have the ids the anchor bar jumps to, and the
+"""The long pages show one view at a time (no folding cards, no anchor bar): the Viewer, Diagnose and Profiles pages have their tabs and cards, and the
 safety note of the backflush guide comes before the button that writes to the machine."""
 import testmode  # noqa: F401  (first: no connection off this computer)
 import re
@@ -8,10 +8,8 @@ from pathlib import Path
 WEB = Path(__file__).resolve().parents[1] / 'web'
 read = shellbar.read_source
 
-css = read('theme.css')
-for sel in ('.gm-fold.gm-folded > :not(.gm-fold-head)', '.gm-fold-btn', '.gm-fold-sum', '.gm-anchors{position:sticky'):
-    assert sel in css, sel
-assert not re.search(r'\.gm-(fold|anchors)[^{]*\{[^}]*#[0-9a-fA-F]{3,6}\b', css), 'the fold styles take tokens, no colour literal'
+# the folding cards and the anchor bar (fold.js) are gone: Info, their last page, has a list beside the chosen part since 1.6.27
+assert not (WEB / 'fold.js').exists() and '.gm-fold' not in read('theme.css') and '.gm-anchors' not in read('theme.css')
 
 # Viewer (1.5): the chart comes before the details card; the phase table, the diagnosis and the PID are tabs, one at a time (no folds, no anchor bar)
 viewer = read('shot-viewer.html')

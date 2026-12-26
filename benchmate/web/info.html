@@ -15,365 +15,256 @@
 <script>(function(){document.documentElement.dataset.palette='warm';try{var t=localStorage.getItem('gm-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='dark';}})();</script>
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="theme-warm.css">
-<style>
-  /* Info page (info.html): colours, fonts and the app bar come from theme.css */
-  .shell{max-width:var(--gm-max);margin:0 auto;padding:0 var(--gm-pad-r) 48px var(--gm-pad-l)}
-  .info-grid{display:grid;gap:16px}
-  /* the jump bar (fold.js anchorBar) is the row of chips under the title on every width, as on Profiles (after 1.5.66; a rail on the left from 1100 px before) */
-  .card{background:var(--gm-surface);border:1px solid transparent;border-radius:var(--gm-radius-panel);padding:18px 20px;min-width:0}
-  .card h2{margin:0 0 12px;font-family:var(--gm-font-display);font-size:18px;font-weight:600}
-  .card.gm-folded h2{margin-bottom:0}
-  .card h2 svg{flex:0 0 auto;color:var(--gm-muted);vertical-align:-4px;margin-right:8px}   /* the pictogram of a folding part */
-  .card .gm-fold-sum{white-space:normal;margin-left:0;margin-top:4px;line-height:1.45;overflow:visible}
-  .card h3{margin:0;font-family:var(--gm-font-display);font-size:16px;font-weight:600}
-  .lead{margin:0 0 4px;color:var(--gm-muted);line-height:1.55;max-width:80ch}
-  .sys-card{padding:12px 16px}
-  .sys-head{display:flex;align-items:baseline;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;margin-bottom:8px}
-  .sys-head h2{margin:0}
-  .sys-hint{font-size:12px;color:var(--gm-faint)}
-  .facts{display:flex;flex-wrap:wrap;gap:6px}
-  .fact{flex:1 1 150px;border-radius:12px;background:var(--gm-sunken);padding:7px 12px;min-width:0;position:relative}  /* a short last row fills the width */
-  .fact .k{font-size:12px;color:var(--gm-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .fact .v{font-size:15px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .fact .v.good{color:var(--gm-good)}.fact .v.warn{color:var(--gm-warn)}.fact .v.bad{color:var(--gm-crit)}
-  .fact .s{font-size:12px;color:var(--gm-faint);line-height:1.35}  /* may wrap: nothing cut on a phone */
-  /* the small info pictogram of the version tile: hover, focus or a tap shows what the version supports */
-  .fact .tip{position:absolute;top:4px;right:4px;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--gm-faint);cursor:help}
-  .fact .tip:hover,.fact .tip:focus-visible,.fact .tip[aria-expanded="true"]{color:var(--gm-text)}
-  .fact .tip-text{display:none;position:absolute;z-index:5;top:32px;left:0;width:max-content;max-width:min(260px,calc(100vw - 32px));padding:8px 10px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-control);background:var(--gm-surface);color:var(--gm-text);font-size:13px;line-height:1.45}
-  .fact .tip:hover + .tip-text,.fact .tip:focus-visible + .tip-text,.fact .tip[aria-expanded="true"] + .tip-text{display:block}
-  @media (pointer:coarse){.fact .tip{width:44px;height:44px;top:0;right:0}.fact .tip-text{top:44px}}
-  /* the page cards: one column, two from 700 px (a card opens to its details without moving the one beside it) */
-  .pages{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
-  @media(min-width:700px){.pages{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  .page-card{display:flex;flex-direction:column;gap:8px}
-  .info-grid > section,.info-grid .two > section{scroll-margin-top:calc(var(--gm-bar-h) + 64px)}
-  .page-card .head{display:flex;align-items:center;gap:10px}
-  .page-card .head svg{flex:0 0 auto;color:var(--gm-muted)}
-  .page-card .head a{color:var(--gm-text);text-decoration:none}
-  .page-card .head a::after{content:" →";color:var(--gm-faint);font-weight:500}  /* the title opens the page */
-  .page-card .head a:hover{color:var(--gm-accent);text-decoration:underline;text-underline-offset:3px}
-  .page-card .gist{margin:0;color:var(--gm-text);line-height:1.5}
-  /* the details are folded; "More" opens them */
-  .page-card .more>summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--gm-accent);width:max-content}
-  @media (pointer:coarse),(max-width:960px){.page-card .more>summary{min-height:44px;min-width:44px;display:flex;align-items:center}}   /* 1.5 phase 9: a fold line is a thumb target */
-  .page-card .more>ul{margin-top:6px}
-  .page-card .head a:focus-visible{outline:2px solid var(--gm-accent);outline-offset:2px;border-radius:4px}
-  ul{margin:0;padding-left:18px;color:var(--gm-muted);line-height:1.55}
-  li > ul{margin:4px 0 6px}
-  li{margin:3px 0}
-  li b{color:var(--gm-text);font-weight:600}
-  .section-title{margin:8px 0 12px;font-family:var(--gm-font-display);font-size:22px;font-weight:600}
-  .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
-  .writes li::marker{color:var(--gm-warn)}
-  .note{font-size:13px;color:var(--gm-faint);line-height:1.5;margin:10px 0 0}
-  code{font-family:var(--gm-font-mono);font-size:.88em;background:var(--gm-surface-2);padding:1px 5px;border-radius:5px}
-  .footer{color:var(--gm-faint);font-size:13px;text-align:center;margin:24px auto 0;max-width:90ch;line-height:1.5}
-  .footer a{color:inherit}
-  @media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
-  .lex-card{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px}
-  .lex-card h2{margin:0 0 4px}.lex-card p{margin:0;max-width:70ch;color:var(--gm-muted);font-size:14px;line-height:1.5}
-  .lex-open{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:var(--gm-radius-control);background:var(--gm-accent);color:var(--gm-on-accent);font-weight:600;text-decoration:none}
-  .lex-open:hover{background:var(--gm-accent-strong)}
-  .kn-buttons{display:flex;flex-wrap:wrap;gap:8px}
-  @media(max-width:640px){.card{padding:16px}.pages{grid-template-columns:minmax(0,1fr)}}
-</style>
+<link rel="stylesheet" href="info.css">
 </head>
 <body>
 <header class="gm-bar" data-area="info"></header>
 <script src="ui/shell-bar.js"></script>
 <script src="shot-offsets.js"></script>
 
-<main class="shell" id="main">
+<main class="shell" id="main" data-view="list" data-show="all">
   <div class="gm-page-head compact"><h1 class="gm-page-title">Info</h1></div>
-
-  <div class="info-grid">
-    <section class="card sys-card" id="installation" aria-labelledby="sysTitle">
-      <div class="sys-head"><h2 id="sysTitle">This installation</h2><span class="sys-hint">Address, location and look: <b>Settings</b>, the gear at the top right</span></div>
-      <div class="facts" id="facts">
-        <div class="fact"><div class="k">BenchMate</div><div class="v" id="fVersion">–</div><button type="button" class="tip" aria-label="Which firmware and shot logs this version supports" aria-expanded="false" aria-describedby="fVersionTip"><svg class="gm-icon gm-icon-s" aria-hidden="true"><use href="icons/ui.svg#area-info"/></svg></button><span class="tip-text" id="fVersionTip" role="tooltip">Supported: GaggiMate firmware 1.10.0 (1.9.0 too), shot logs .slog v5–v8 (1.8.x – 1.10.0).</span></div>
-        <div class="fact"><div class="k">GaggiMate</div><div class="v" id="fMachine">–</div><div class="s" id="fMachineSub">–</div></div>
-        <div class="fact"><div class="k">Telegram bot</div><div class="v" id="fTelegram">–</div><div class="s" id="fTelegramSub" title="Set up in Settings → Telegram">in your chat</div></div>
-        <div class="fact"><div class="k">Shots synced</div><div class="v" id="fShots">–</div><div class="s" id="fShotsSub">–</div></div>
-        <div class="fact"><div class="k">Machine profiles</div><div class="v" id="fProfiles">–</div><div class="s" title="Read from the machine, refreshed by Sync">cached here</div></div>
-        <div class="fact"><div class="k">Beans</div><div class="v" id="fBeans">–</div><div class="s" id="fBeansSub">–</div></div>
+  <section class="in-panel in-top" aria-labelledby="say">
+    <h2 class="in-say" id="say">Everything is kept on this server</h2>
+    <p>Little goes further, and nearly always because you pressed a button. Tap a place to see what reaches it.</p>
+    <div class="in-flow" role="group" aria-label="Show the parts that reach a place">
+      <button type="button" class="in-place" data-noicon data-show="writes" aria-pressed="false"><span class="in-ic"><svg class="gm-icon gm-icon-l" aria-hidden="true"><use href="icons/ui.svg#machine"/></svg></span><b>GaggiMate</b><span class="in-n" id="nWrites">Written to only by you</span><span id="fMachine">Asking the machine</span></button>
+      <i class="in-line" aria-hidden="true"></i>
+      <button type="button" class="in-place" data-noicon data-show="all" aria-pressed="true"><span class="in-ic"><svg class="gm-icon gm-icon-l" aria-hidden="true"><use href="icons/ui.svg#plug"/></svg></span><b>BenchMate</b><span class="in-n" id="fVersion">This server</span><span id="fHere">Reading what it has</span></button>
+      <i class="in-line out" aria-hidden="true"></i>
+      <button type="button" class="in-place" data-noicon data-show="sends" aria-pressed="false"><span class="in-ic"><svg class="gm-icon gm-icon-l" aria-hidden="true"><use href="icons/ui.svg#send"/></svg></span><b>Outside your home</b><span class="in-n" id="nSends">Only what you send</span><span id="fOut">Asking this server</span></button>
+    </div>
+  </section>
+  <div class="in-two">
+    <nav class="in-panel in-side" aria-label="Parts of BenchMate">
+      <label class="in-find"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#search"/></svg><input id="find" type="search" autocomplete="off" maxlength="60" placeholder="Find: backflush, price" aria-label="Find in these texts"></label>
+      <div class="in-found" id="found" hidden><span id="foundSay" role="status"></span><button type="button" class="in-btn" data-noicon id="clear">Show all</button></div>
+      <p class="in-none" id="none" hidden>Nothing here has “<span id="noneWord"></span>”. Try one word, for example backflush or price.</p>
+      <div class="in-group"><h3>Pages</h3>
+        <a class="in-item" href="#dashboard" data-to="dashboard"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#area-dashboard"/></svg><b>Dashboard</b><small>Writes to the machine</small></a>
+        <a class="in-item" href="#viewer" data-to="viewer"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#area-shots"/></svg><b>Viewer</b><small>Writes to the machine, sends out</small></a>
+        <a class="in-item" href="#analysis" data-to="analysis"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#area-analysis"/></svg><b>Analysis</b></a>
+        <a class="in-item" href="#insights" data-to="insights"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#area-analysis"/></svg><b>Insights</b><small>Sends out</small></a>
+        <a class="in-item" href="#profiles" data-to="profiles"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#area-profiles"/></svg><b>Profiles</b><small>Writes to the machine, sends out</small></a>
+        <a class="in-item" href="#beans" data-to="beans"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#bean"/></svg><b>Beans</b><small>Sends out</small></a>
+        <a class="in-item" href="#milk" data-to="milk"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#milk"/></svg><b>Milk</b><small>Sends out</small></a>
+        <a class="in-item" href="#gear" data-to="gear"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#gear"/></svg><b>Gear</b></a>
+        <a class="in-item" href="#wheel" data-to="wheel"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#area-library"/></svg><b>Flavour wheel</b></a>
+        <a class="in-item" href="#water" data-to="water"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#drop"/></svg><b>Coffee water</b></a>
+        <a class="in-item" href="#diagnose" data-to="diagnose"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#area-diagnose"/></svg><b>Diagnose</b><small>Writes to the machine, sends out</small></a>
+</div>
+      <div class="in-group"><h3>Outside these pages</h3>
+        <a class="in-item" href="#telegram" data-to="telegram"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#telegram"/></svg><b>Telegram bot</b><small>Writes to the machine, sends out</small></a>
+        <a class="in-item" href="#machine" data-to="machine"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#machine"/></svg><b>The machine's own interface</b><small>Writes to the machine</small></a>
+</div>
+      <div class="in-group"><h3>About BenchMate</h3>
+        <a class="in-item" href="#how" data-to="how"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#how"/></svg><b>How it works</b></a>
+        <a class="in-item" href="#data" data-to="data"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#lock"/></svg><b>Your data</b></a>
+        <a class="in-item" href="#version" data-to="version"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#area-info"/></svg><b>Version and licence</b></a>
       </div>
-    </section>
-
-    <section class="card writes" id="writes" aria-labelledby="writesTitle">
-        <h2 id="writesTitle"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#edit"/></svg><span>What writes to the GaggiMate</span></h2>
-        <p class="lead">Only these, and each asks for confirmation first. Everything else only reads from the machine.</p>
-        <ul>
-          <li><b>Dashboard</b> — mode buttons, <b>Start shot / Stop</b> (stopping does not ask), <b>Select on GaggiMate</b> (never starts a brew).</li>
-          <li><b>Diagnose → Update and backup</b> — <b>Update to …</b>: after two questions, BenchMate makes a backup first, then asks the GaggiMate to download the newer firmware from GitHub and install it (never during a shot or while an update runs). Switching the update <b>channel</b> (latest release / nightly) asks once. The Telegram bot never does either.</li>
-          <li><b>Diagnose</b> — <b>Run backflush</b>; the backflush guide's <b>Write to GaggiMate</b> (the built-in backflush profile). The <b>PID</b> section only reads and suggests: it never writes a PID to the machine.</li>
-          <li><b>Shots → Viewer</b> — <b>Write to GaggiMate</b> / <b>Save &amp; write to GaggiMate</b> of a rating: the machine's note is read first and only your fields replace it. <b>Delete</b> of a shot removes it from this server; only with <i>Also delete on the GaggiMate</i> ticked and a second <i>Delete on the machine</i> answered does the machine drop it from its own history too.</li>
-          <li><b>Diagnose → Update and backup</b> — <b>Restore</b>: after you tick what to write and confirm, it writes the chosen profiles, groups of settings, machine profiles and the notes of shots whose note on the machine is empty (only of the very shot: same number and start time) from a backup. Making a backup only reads. The Wi-Fi and the passwords are never saved or restored. If a firmware update makes the machine count its shots from the beginning, the tab says so and <b>Start a new numbering</b> keeps the archived shots and saves the machine's new ones under higher numbers, taking along the shots already saved since the restart (nothing is written to the machine). The pages and the Telegram bot go on showing the machine's own numbers.</li>
-          <li><b>Profiles</b> — <b>Send to GaggiMate</b>, saving an edited machine profile, deleting one (never the selected one or the built-in ones).</li>
-          <li><b>The GaggiMate's own interface</b> — when you switch <i>Open it through BenchMate</i> on (Settings → GaggiMate) its original web interface is served from a second port of this app and passes through unchanged: whatever you do there is your own action on the machine, and this app asks for no extra confirmation. Off until you switch it on; there is no login, so anyone on this network who opens that port can use it (a web page from another site cannot: writes and the websocket must come from the port's own page, and only machine addresses in 192.168.0.0/16 are reached).</li>
-          <li><b>The Telegram bot</b> — Wake / Sleep and a profile from /profiles after you press Yes in the chat, and a shot's note after <b>Save &amp; write to GaggiMate</b> at the end of the questionnaire.</li>
-        </ul>
-        <p class="note">The Analysis page never writes to the machine (only its Sync reads from it). The Telegram bot's confirmed actions go through this app's connection too.</p>
+    </nav>
+    <div class="in-panel in-detail">
+      <button type="button" class="in-btn in-back" data-noicon id="back">Back</button>
+      <section class="in-part" data-part="dashboard">
+        <div class="in-head"><div><h2 tabindex="-1">Dashboard</h2><p>The machine live: gauges, graphs, mode and shot buttons, and its profiles.</p></div><a class="in-btn" href="index.html">Open Dashboard</a></div>
+        <div class="in-sec"><h3>What you can do here</h3>
+          <div class="in-row"><b>Live gauges</b><div><p>Temperature, pressure, flow and weight as round gauges, with targets; four smaller round meters for pump and heater power, puck flow and water pumped.</p></div></div>
+          <div class="in-row"><b>Graphs</b><div><p>The last 5 minutes, kept by the server, so what came while the page was hidden or another page was open is there too (the server keeps the machine connection open while it answers); while a shot runs, only that shot, with its phase, time left and puck resistance.</p></div></div>
+          <div class="in-row"><b>Modes and shots</b><div><p>Standby, Brew, Steam and Hot water, and <b>Start shot</b> / <b>Stop</b>.</p></div></div>
+          <div class="in-row"><b>Machine state</b><div><p>Mode, scale, brew-by-weight, system state and warnings, and the last <b>heat-up</b>: how far the temperature went past the target and how long it took from that peak to be stable there (±0.5 °C for 30 s). <b>Start shot</b> turns green while the temperature is stable at the target.</p></div></div>
+          <div class="in-row"><b>Profiles on GaggiMate</b><div><p>The list, the curve of the one you pick, its phases and checks, and <b>Select on GaggiMate</b>.</p></div></div>
+        </div>
+        <div class="in-sec in-box" data-kind="writes"><h3><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#edit"/></svg>Writes to the GaggiMate, after you confirm</h3>
+          <div class="in-row wide"><div><p>Mode buttons, <b>Start shot / Stop</b> (stopping does not ask), <b>Select on GaggiMate</b> (never starts a brew).</p></div></div>
+        </div>
       </section>
-
-
-
-    <section class="card lex-card" id="knowledge" aria-labelledby="knTitle">
-      <div>
-        <h2 id="knTitle">Coffee knowledge</h2>
-        <p>The Knowledge tab of the top bar: the flavour wheel in English and Hungarian with your own coffees on it (which of them have a flavour, and which words roasters write for it) and Coffee water, a calculator for four recipes from distilled water and two salts.</p>
-      </div>
-      <span class="kn-buttons"><a class="lex-open" id="lexicon" href="knowledge.html"><span>Flavour wheel</span></a><a class="lex-open" id="waterLink" href="coffee-water.html"><span>Coffee water</span></a></span>
-    </section>
-
-    <section id="pages" aria-labelledby="pagesTitle">
-      <h2 id="pagesTitle" class="section-title">What each page does</h2>
-      <div class="pages">
-        <article class="card page-card">
-          <div class="head"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#area-dashboard"/></svg><h3><a href="index.html">Dashboard</a></h3></div>
-          <p class="gist">The machine live: gauges, graphs, mode and shot buttons, and its profiles.</p>
-          <details class="more"><summary>More</summary>
-          <ul>
-            <li><b>Live gauges</b> — temperature, pressure, flow and weight as round gauges, with targets; four smaller round meters for pump and heater power, puck flow and water pumped.</li>
-            <li><b>Graphs</b> — the last 5 minutes, kept by the server, so what came while the page was hidden or another page was open is there too (the server keeps the machine connection open while it answers); while a shot runs, only that shot, with its phase, time left and puck resistance.</li>
-            <li><b>Mode buttons</b> (Standby, Brew, Steam, Hot water) and <b>Start shot / Stop</b>.</li>
-            <li><b>Machine state</b> — mode, scale, brew-by-weight, system state and warnings, and the last <b>heat-up</b>: how far the temperature went past the target and how long it took from that peak to be stable there (±0.5 °C for 30 s). <b>Start shot</b> turns green while the temperature is stable at the target.</li>
-            <li><b>Profiles on GaggiMate</b> — the list, the curve of the one you pick, its phases and checks, and <b>Select on GaggiMate</b>.</li>
-          </ul>
-          </details>
-        </article>
-        <article class="card page-card">
-          <div class="head"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#area-shots"/></svg><h3><a href="shot-viewer.html">Shots → Viewer</a></h3></div>
-          <p class="gist">Every shot: its curves, coffee, rating and notes, and this app's diagnosis.</p>
-          <details class="more"><summary>More</summary>
-          <ul>
-            <li><b>Every shot</b> from the machine in a sortable table (cards on a phone), newest first, with its coffee, dose → yield, ratio, grind, taste, stars and technical score; a click on a heading sorts by it. A row opens the shot, with <i>‹ List</i> and previous / next above it (← → and Esc on a keyboard). New ones arrive by themselves, or with <i>Sync</i> (the circular arrows); search (also by coffee), unrated filter; open shot files or a folder from the ⋯ menu.</li>
-            <li><b>Curves and phase table</b> — pressure, flow, weight, temperature, puck and scale flow, with phase names and how each phase ended (only a stop by hand or a safety stop is marked); replay.</li>
-            <li><b>The shot's card</b> — the profile name with the coffee under it, the PID, the numbers (date, time, yield, dose, ratio, grind, how it stopped) and the rating row: stars, a heart to mark the shot as a favourite and a flask to mark it as a test (a blind basket, a trial: left out of Insights, no coffee or rating asked, its coffee and grind not shown; both kept here only), drinks, <i>Edit</i> (coffee from the library, doses, grind, balance, tasting notes), JSON and Delete; rate several shots at once; write the note to the GaggiMate.</li>
-            <li><b>Diagnosis</b> under each shot — technical score, the one change to try next, findings, profile check, repeatability and trends.</li>
-            <li><b>AI explanation</b> (optional, with an AI set up in Settings → AI) — on <i>Explain this shot</i>, the AI says in a few sentences what happened, how it links to the taste, and what to try next; the answer is kept with the shot. Under it you can ask up to 8 follow-up questions about the same shot (<i>Why?</i>, <i>What should I change first?</i>, <i>Grind, dose or profile?</i>, <i>Explain it simpler</i>, or your own); each sends the same summary, the explanation and the questions and answers so far, and the conversation is kept until <i>Ask again</i>. When the data supports it, it also proposes changes to the profile's numbers (pressure, flow, time, temperature, a stop value): a <i>Show the difference</i> button draws the profile now (dashed) against the proposed one (solid) right there, pressure and flow, the changed phases marked, and a button opens them as a copy in Profiles, with the original curve dashed behind, and, for a profile that is on the machine as it is, a second button opens the machine's own profile with the changes (same name and id) to update it. Nothing is saved or sent until you confirm <i>Save to GaggiMate</i>; the version it had stays in the history, so older shots keep their profile.</li>
-          </ul>
-          </details>
-        </article>
-        <article class="card page-card">
-          <div class="head"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#area-analysis"/></svg><h3><a href="shot-analysis.html">Shots → Analysis</a></h3></div>
-          <p class="gist">Up to four shots side by side, against the usual of their profile or coffee.</p>
-          <details class="more"><summary>More</summary>
-          <ul>
-            <li><b>Compare</b> — tap up to four shots of a profile or a coffee: a sentence with the biggest difference, four charts on one time axis with the middle half of the other shots behind them (point at one to read all four), the figures with the most different first, and the phases. One shot alone is held against the usual.</li>
-            <li><b>Shots</b> — the table to pick from: search, profile or coffee, period, <i>Unrated</i>, sorting by the headings, and ☆ to pin a shot to the top.</li>
-            <li><b>Profiles</b> — the averages of each profile, how much its shots vary, and a dot per shot; tap one to compare its shots.</li>
-            <li><b>Sync with GaggiMate</b>, the icon in the head row — profiles and new shots, with progress. Ratings and notes are edited in the Viewer.</li>
-          </ul>
-          </details>
-        </article>
-        <article class="card page-card">
-          <div class="head"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#area-analysis"/></svg><h3><a href="shot-insights.html">Shots → Insights</a></h3></div>
-          <p class="gist">How your shots go over time: scores, recipes per coffee, origins and streaks.</p>
-          <details class="more"><summary>More</summary>
-          <ul>
-            <li><b>Your shots over time</b> over 7, 30, 90 days or all, filtered by coffee, origin or profile: every shot is a dot by its execution score, in its coffee's colour, with the 7-day average; the weakest are named, and a press on a dot tells its shot and opens it. Beside it the average of your stars and of the execution score, and your last week against the rest (<i>Improving</i>, <i>Steady</i>, <i>Holding high</i>, <i>Dipping</i>).</li>
-            <li><b>A lane per coffee</b> on the same time axis: when you brewed it, how many shots, its rating and execution. Pick a lane and the whole page is about that coffee; pick it again, or <i>All coffees</i>, to go back.</li>
-            <li><b>Your recipes</b> — time, grind, dose, yield and ratio on average, one row per coffee; for a picked coffee their range too, and its grind shot by shot.</li>
-            <li><b>Coffee spend</b> — what the coffee of your shots cost, or how many grams it was, week by week, stacked by coffee: dose × the price of a gram (the bag's own price over its weight when it has one, else the coffee's price ÷ pack size; a rated shot by the bags it was taken from, an unrated one by the bag open on its day). Press a week for its details; the shots without a priced coffee are counted, and shown grey in <i>Grams</i>. The numbers are also in a table.</li>
-            <li><b>Coffee year</b> from your first shot: a square a day, bigger with more shots, in the colour of the coffee you brewed most; streaks, the busiest day, the 5-star shots. <b>Where they come from</b>: a world map of the shots' coffees.</li>
-            <li><b>AI coach</b> (optional, with an AI set up in Settings → AI) — pick a coffee: <i>This bag</i> sends the newest 3–6 shots of the bag in use (with their phase figures and diagnosis), <i>This coffee</i> up to 60 shot summaries, to the AI when you press <i>Ask AI</i>. It answers with what happened and a recipe — for the next shot, or the best one so far — kept here, and listed before you pick a coffee.</li>
-            <li>The execution score is worked out once per shot in your browser and kept here; nothing is sent to the GaggiMate.</li>
-          </ul>
-          </details>
-        </article>
-        <article class="card page-card">
-          <div class="head"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#area-profiles"/></svg><h3><a href="generator.html">Profiles</a></h3></div>
-          <p class="gist">Build a profile for a coffee, and manage the ones saved here and on the machine.</p>
-          <details class="more"><summary>More</summary>
-          <ul>
-            <li><b>Your profiles</b> — every profile on the machine, saved here or used before, with its curve. The chosen one shows the real pressure of your last shots over the plan, what your shots say and the phases in words; from there you select it, send it, edit it, keep a copy, download or delete it. Every write to the machine asks first.</li>
-            <li><b>New profile</b> — one of your beans (or the process, roast and age by hand), the shape, a taste radar for the cup you want; then <b>Save</b>, or <b>Save and send to GaggiMate</b>. The figures, the curve and the phases update as you go.</li>
-            <li><b>AI suggestion</b> (optional, with an AI set up in Settings → AI) — with one of your beans chosen, <i>Suggest with AI</i> sends the coffee, the page's settings, the grinder, basket, puck screen and scale in use on Inventory → Gear (their figures and notes) and, with 3 or more shots of it, the newest 3–6 (phase figures and diagnosis) to the AI. It answers with the settings to use, among them a dose chosen for the coffee and the basket in use, with its reason; <i>Apply</i> loads them, <i>Undo</i> brings yours back. Kept here; nothing is written to the machine.</li>
-          </ul>
-          </details>
-        </article>
-        <article class="card page-card">
-          <div class="head"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#bean"/></svg><h3><a href="beans.html">Inventory → Beans</a></h3></div>
-          <p class="gist">Your coffee library: stock, freshness, cost per shot and where it comes from.</p>
-          <details class="more"><summary>More</summary>
-          <ul>
-            <li><b>Bean library</b> — your coffees with origin, process, roast, tasting notes and the roaster's recipe.</li>
-            <li><b>Read a roaster's web page</b> in <i>+ New bean</i> (or pasted page text): it fills the fields you left empty, to check before saving, and <i>Read with AI</i> compares it; or a <b>JSON file</b> of coffees saved by this app, opened there too (new ones are added, existing ones kept).</li>
-            <li><b>Read with AI</b> (optional, with an AI set up in Settings → AI) — after the page is read, the AI can read it too; its reading (in English) is shown beside this app's field by field, and where they differ you pick one. A saved coffee's editor has <b>Re-read with AI</b>: its product page read again and the coffee put in English (without a page, what is saved is translated), beside the saved values; <i>Use these</i> fills the editor, <i>Save</i> stores it. Your own notes and the stock are never sent or changed.</li>
-            <li><b>What works</b> — a folded card of each coffee: where your <i>favourite</i> shots lie (dose, yield, ratio, time, grind) and whether the latest shot is inside, and how the shots' execution score changes with the days since roasting. It needs at least 3 favourites (the heart in Shots → Viewer) and a roast date; it reads only this app's own data and says so when there is too little. The execution score says how well the machine did what the profile asked, not how it tasted.</li>
-            <li><b>My rating and coffee advice</b> — give each coffee a mark from 1 to 10 (a tap on the same number clears it) and, if you like, taste marks (acidity, body, sweetness, bitterness, aftertaste, balance: how strong you find it, not how good). With three coffees rated, the <b>Coffee advice</b> panel asks your AI (Settings → AI) what to look for and what to avoid, a ready list of what to search for (country, region, process, variety, roast, altitude, flavours, what to avoid: to type into any roaster's search yourself), and, from the roasters you list there, which products to check. It sends only the properties of your coffees, your marks and the roasters' names and websites, never prices, bags, usage or shots, and only when you press <b>Suggest</b>. Products come from a web search: check them on the roaster's page.</li>
-            <li><b>Stock</b> — bags, what is left (it says when a coffee runs low), roast age and freshness; a dose is taken when a shot is rated, and the coffee shows the last dose (a shot, or an older hand entry), its <b>last six shots</b> with their score, and <b>what a double shot costs</b> (price ÷ pack size × dose, or the price of the bag in use when it has its own; a price without a currency uses the one in Settings → BenchMate). The list groups your coffees (open, waiting, finished, hidden), and a lane shows where each stands between roast and the end of its peak.</li>
-            <li><b>Create profile</b> from a bean, and a <b>world map</b> of your coffees' origins.</li>
-          </ul>
-          </details>
-        </article>
-        <article class="card page-card">
-          <div class="head"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#milk"/></svg><h3><a href="milk.html">Inventory → Milk</a></h3></div>
-          <p class="gist">Your milk: cartons, one-tap drinks, how much is used and what it costs.</p>
-          <details class="more"><summary>More</summary>
-          <ul>
-            <li><b>Cartons</b> — name, volume, best-before date and an optional price; the one in use first, then the same milk, then the one that expires first; an expired carton is never opened by itself.</li>
-            <li><b>On the shelf</b> — add several cartons at once; one row per milk with a little carton for each, an expired one first. The open carton is drawn with its level.</li>
-            <li><b>One tap per drink</b> — Cortado (50 ml) and Cappuccino (85 ml) by default, editable, plus any amount with <i>Log other</i>; or tag a shot in the <b>Shots → Viewer</b> with its drink. <i>Undo</i> takes a drink back; <i>Out of milk</i> closes a carton by hand.</li>
-            <li><b>Milk and cost</b> — milk a day and a week, drinks by kind, and the price of the milk (this week, this month, per drink). Nothing is written to the GaggiMate.</li>
-          </ul>
-          </details>
-        </article>
-        <article class="card page-card">
-          <div class="head"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#gear"/></svg><h3><a href="gear.html">Inventory → Gear</a></h3></div>
-          <p class="gist">Your equipment: grinders, baskets, puck screens and scales, the ones in use now, and what your shots say about them.</p>
-          <details class="more"><summary>More</summary>
-          <ul>
-            <li><b>Items</b> — a name and the properties of each kind (a grinder: burrs, grind scale, espresso range; a basket: diameter and dose range; a scale: connection, capacity, resolution, response time; a puck screen: size and material) and <i>Notes for the AI</i>.</li>
-            <li><b>In use now</b> — one of each kind is in use; those four stand at the top in the order the coffee meets them, and a press on one shows its figures. <i>Use this</i> puts another in its place.</li>
-            <li><b>What your shots say</b> — a <b>basket</b>: its dose range with the doses you used, its shots, rating and execution, and the shots over its largest dose; the <b>grinder</b>: the coffee ground so far, where each coffee landed on its scale, and the grinding speeds; a <b>puck screen</b>: the baskets it was used with; the <b>scale</b>: how close the cup landed to the weight the profile asked for. A basket and a puck screen are found by the name in a shot's rating, so renaming one here leaves its older shots behind. A shot does not say which grinder or scale it used.</li>
-            <li><b>Import JSON</b> — adds the items of a file; the same kind and name as one already here is skipped.</li>
-            <li><b>Where it goes</b> — the setup in use, with its notes, is part of what <i>Explain this shot</i> and the generator's <i>AI suggestion</i> send to the AI, only when you ask for one. Nothing is written to the GaggiMate.</li>
-          </ul>
-          </details>
-        </article>
-        <article class="card page-card">
-          <div class="head"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#area-diagnose"/></svg><h3><a href="diagnose.html">Diagnose</a></h3></div>
-          <p class="gist">The machine's health, its cleaning, its PID, and a safe firmware update with a backup.</p>
-          <details class="more"><summary>More</summary>
-          <ul>
-            <li><b>Crash dump</b> — under the connection log: when the machine's firmware has crashed it keeps a core dump; <b>Fetch the crash dump</b> reads it (nothing is written to the machine) and keeps a copy here to download for a bug report.</li>
-            <li><b>Connection log</b> — under the health check: every time the machine was silent for 3 s or more (it sends about two messages a second), how long, whether BenchMate itself was held up at that moment, what was being asked then, and (firmware 1.10.0) how the controller link was: Bluetooth signal, delay and frames resent. Read only; it asks the machine for nothing.</li>
-            <li><b>Machine health</b> — samples the machine for 8 s and looks at your recent shots: temperature, idle pressure, flow tracking, scale, brew-by-weight, firmware, the controller link, the machine's own storage and the state of its firmware tasks (firmware 1.10.0 reports them). Read only. Each result stands at the part it measures, from the pump to the scale; press a part for its details. <b>Worth doing</b> names a due backflush, a missing backup or a newer firmware.</li>
-            <li><b>Cleaning</b> — the last backflush and descale, shots since, whether one is due; <b>Run backflush</b> with live gauges, or mark one done.</li>
-            <li><b>The cycle</b> and <b>Step by step</b> — on Cleaning: the backflush profile as a chart, built from four values you can change and written to the machine on request, and the steps with detergent and the rinse.</li>
-            <li><b>PID</b> — the PID the machine has, how its heat-ups and shots went under each value, a suggestion (rules, always) and an AI opinion on request; and a <b>Model from your heat-ups</b>: how the boiler behaves under full heating (delay, climb, lag) worked out from the kept heat-up curves, with the PID that implies. Read only: it never writes a PID to the machine.</li>
-            <li><b>PID simulator</b> — move Kp, Ki, Kd and Kff on sliders and see what the heater and the temperature would do in a heat-up, a shot, a target step or one of your own recorded shots; it can search the best values for the scenario and pin up to three runs. A teaching model: a direction, not a number. Nothing is sent to the machine.</li>
-            <li><b>Pump flow</b> — the machine's pump flow model (its flow at 1 and 9 bar), how the scale agreed with it in your recent shots, and the history of its values. Read only.</li>
-          </ul>
-          </details>
-        </article>
-        <article class="card page-card">
-          <div class="head"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#telegram"/></svg><h3>Telegram</h3></div>
-          <p class="gist">The bot in your chat: the questionnaire after a shot, status, Wake/Sleep, profiles, explain, digest, stock.</p>
-          <details class="more"><summary>More</summary>
-          <ul>
-            <li><b>Set up</b> — the token and chat id are files on the server; switch the bot on and choose its notifications in Settings → Telegram. Only your chat can use it.</li>
-            <li><b>After a shot</b> — a short questionnaire (rating, balance, doses, grind, notes) ending with <b>Save &amp; write to GaggiMate</b> or <b>Save in BenchMate only</b> (a <b>♥ Favourite</b> button on the same message marks the shot as a favourite at once; nothing is written to the machine); <code>/skip</code> drops it, <code>/fix</code> (or <code>/fix 258</code>) asks again, <code>/last</code> shows the latest shot.</li>
-            <li><b>Status</b> — <code>/status</code> (mode, temperature, profile), <code>/doctor</code> (the health check and the bot's own state), <code>/profile</code> (the selected profile).</li>
-            <li><b>Machine control</b> — <code>/wake</code>, <code>/sleep</code>, <code>/profiles</code> and <code>/profiles all</code>; each asks Yes / No first. No Start shot, Stop or backflush from the chat.</li>
-            <li><b>Analysis and stock</b> — <code>/explain</code> (the AI, only when you ask), <code>/digest</code> (the week), <code>/bag</code> (your coffee stock).</li>
-            <li><b>Notifications</b> — ready after <code>/wake</code> or when the machine wakes by itself, machine offline, water tank low, scale battery low, backflush due, new firmware, weekly digest; quiet hours in Settings.</li>
-          </ul>
-          </details>
-        </article>
-      </div>
-    </section>
-
-    <div class="two">
-      <section class="card" id="how" aria-labelledby="howTitle">
-        <h2 id="howTitle"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#how"/></svg><span>How it works</span></h2>
-        <ul>
-          <li><b>Sync</b> — the machine's shot index is compared with the last one; only new or changed shots are fetched. Each shot log is kept unchanged in a local archive and read from there; it also runs by itself after every brew.</li>
-          <li><b>One connection</b> — the GaggiMate accepts only three websocket clients, so this app keeps a single shared one; the Telegram bot uses it too, and so does the machine's own interface when you open it through this app (Settings → GaggiMate), however many tabs are open.</li>
-          <li><b>Telegram bot</b> — runs inside this app: it polls Telegram, uses your coffee library as its bean stock and writes to the machine only after you press Yes (the lamp at the top shows whether it is connected).</li>
-          <li><b>Lamps</b> — GaggiMate (green with its mode, red when it cannot be reached) and Telegram (shown while the bot is on), top right.</li>
-        </ul>
+      <section class="in-part" data-part="viewer">
+        <div class="in-head"><div><h2 tabindex="-1">Viewer</h2><p>Every shot: its curves, coffee, rating and notes, and this app's diagnosis.</p></div><a class="in-btn" href="shot-viewer.html">Open Viewer</a></div>
+        <div class="in-sec"><h3>What you can do here</h3>
+          <div class="in-row"><b>Every shot</b><div><p>In a sortable table (cards on a phone), newest first, with its coffee, dose → yield, ratio, grind, taste, stars and technical score; a click on a heading sorts by it. A row opens the shot, with <i>‹ List</i> and previous / next above it (← → and Esc on a keyboard). New ones arrive by themselves, or with <i>Sync</i> (the circular arrows); search (also by coffee), unrated filter; open shot files or a folder from the ⋯ menu.</p></div></div>
+          <div class="in-row"><b>Curves and phase table</b><div><p>Pressure, flow, weight, temperature, puck and scale flow, with phase names and how each phase ended (only a stop by hand or a safety stop is marked); replay.</p></div></div>
+          <div class="in-row"><b>The shot's card</b><div><p>The profile name with the coffee under it, the PID, the numbers (date, time, yield, dose, ratio, grind, how it stopped) and the rating row: stars, a heart to mark the shot as a favourite and a flask to mark it as a test (a blind basket, a trial: left out of Insights, no coffee or rating asked, its coffee and grind not shown; both kept here only), drinks, <i>Edit</i> (coffee from the library, doses, grind, balance, tasting notes), JSON and Delete; rate several shots at once; write the note to the GaggiMate.</p></div></div>
+          <div class="in-row"><b>Diagnosis</b><div><p>Under each shot, technical score, the one change to try next, findings, profile check, repeatability and trends.</p></div></div>
+          <div class="in-row"><b>AI explanation</b><div><p>Optional, with an AI set up in Settings → AI. On <i>Explain this shot</i>, the AI says in a few sentences what happened, how it links to the taste, and what to try next; the answer is kept with the shot.</p><details><summary>More</summary><p>Under it you can ask up to 8 follow-up questions about the same shot (<i>Why?</i>, <i>What should I change first?</i>, <i>Grind, dose or profile?</i>, <i>Explain it simpler</i>, or your own); each sends the same summary, the explanation and the questions and answers so far, and the conversation is kept until <i>Ask again</i>. When the data supports it, it also proposes changes to the profile's numbers (pressure, flow, time, temperature, a stop value): a <i>Show the difference</i> button draws the profile now (dashed) against the proposed one (solid) right there, pressure and flow, the changed phases marked, and a button opens them as a copy in Profiles, with the original curve dashed behind, and, for a profile that is on the machine as it is, a second button opens the machine's own profile with the changes (same name and id) to update it. Nothing is saved or sent until you confirm <i>Save to GaggiMate</i>; the version it had stays in the history, so older shots keep their profile.</p></details></div></div>
+        </div>
+        <div class="in-sec in-box" data-kind="writes"><h3><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#edit"/></svg>Writes to the GaggiMate, after you confirm</h3>
+          <div class="in-row wide"><div><p><b>Write to GaggiMate</b> / <b>Save &amp; write to GaggiMate</b> of a rating: the machine's note is read first and only your fields replace it. <b>Delete</b> of a shot removes it from this server; only with <i>Also delete on the GaggiMate</i> ticked and a second <i>Delete on the machine</i> answered does the machine drop it from its own history too.</p></div></div>
+        </div>
+        <div class="in-sec in-box" data-kind="sends"><h3><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#send"/></svg>Leaves your home</h3>
+          <div class="in-row"><b>Explain this shot</b><div><p>One shot's summary: its diagnosis, phase figures, a thinned curve, rating, notes, coffee, profile and the grinder, basket, puck screen and scale in use now; a follow-up question sends the same, with the explanation and the questions and answers so far.</p></div></div>
+        </div>
       </section>
-      <section class="card" id="privacy" aria-labelledby="privacyTitle">
-        <h2 id="privacyTitle"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#lock"/></svg><span>Your data and privacy</span></h2>
-        <ul>
-          <li><b>Your data</b> — shots, ratings, profiles (and the earlier versions of profiles you change or delete on the GaggiMate, so older shots keep the profile they were pulled with), beans and settings are files under <code>data/</code> on this server (the folder mounted as the container's data directory). Nothing is sent anywhere else, except what is listed next.</li>
-          <li><b>What goes to an AI</b> — only when you press the button, to the AI of Settings → <i>AI</i>:
-            <ul>
-              <li><i>Explain this shot</i> (Shots → Viewer) — one shot's summary: its diagnosis, phase figures, a thinned curve, rating, notes, coffee, profile and the grinder, basket, puck screen and scale in use now; a follow-up question sends the same, with the explanation and the questions and answers so far.</li>
-              <li><i>Ask AI</i> (Shots → Insights) — one coffee's shot summaries.</li>
-              <li><i>Suggest with AI</i> (Profiles) — one coffee with the generator's settings (and, with 3 or more, its newest shots).</li>
-              <li><i>Read with AI</i> / <i>Re-read with AI</i> (Beans) — a roaster's page's visible text (with a saved coffee's details for a re-read).</li>
-              <li><i>Suggest</i> / <i>Ask again</i> (Beans → <i>Coffee advice</i>) — the properties of your coffees with your 1-10 marks and taste marks, and the names and websites of the roasters you listed (never prices, bags, usage or shots).</li>
-            </ul></li>
-          <li><b>Which AI</b> — the services are asked in the order set in Settings → <i>AI</i> (Google Gemini, Groq, OmniRoute — the AI gateway on the home network); when one cannot answer (busy, refused, unreachable, or an answer that does not pass the check) the next one gets the same request. Only Gemini searches the web; the answer names the model that wrote it. The keys are Podman secrets on the server (<code>benchmate-gemini-api-key</code>, <code>benchmate-groq-api-key</code>, <code>benchmate-omniroute-api-key</code>), never typed into the app; without a service set up nothing is sent.</li>
-          <li><b>Backup</b> — <i>Download full backup</i> (Settings → <i>BenchMate</i>) packs every file under <code>data/</code> into one ZIP on this server and your browser saves it to this computer; nothing is sent anywhere else. Restoring is by hand: stop the app, unzip the backup next to the data folder (it holds <code>data/…</code>), give it back to the app's user (<code>chown -R 1000:1000 data</code>) and start the app.</li>
-          <li><b>PID advice</b> (optional, with an AI set up in Settings → AI) — <i>Ask AI</i> in Diagnose → PID sends the PID figures (the heat-ups, the temperature ripple at rest, how the temperature held in your latest shots and the heater power, with times as “seconds ago”), never names, ratings, notes, coffee, milk, dates or addresses, to the AI of Settings → AI; the answer is kept on this server and is advice only. The rule-based suggestion above it is worked out here and sends nothing. Type your heater's watts in the PID section: <b>Kff</b> is the flow feed-forward, <code>1000 / watts</code> (0 switches it off), and the heater's watts are sent with the figures.</li>
-        </ul>
+      <section class="in-part" data-part="analysis">
+        <div class="in-head"><div><h2 tabindex="-1">Analysis</h2><p>Up to four shots side by side, against the usual of their profile or coffee.</p></div><a class="in-btn" href="shot-analysis.html">Open Analysis</a></div>
+        <div class="in-sec"><h3>What you can do here</h3>
+          <div class="in-row"><b>Compare</b><div><p>Tap up to four shots of a profile or a coffee: a sentence with the biggest difference, four charts on one time axis with the middle half of the other shots behind them (point at one to read all four), the figures with the most different first, and the phases. One shot alone is held against the usual.</p></div></div>
+          <div class="in-row"><b>Shots</b><div><p>The table to pick from: search, profile or coffee, period, <i>Unrated</i>, sorting by the headings, and ☆ to pin a shot to the top.</p></div></div>
+          <div class="in-row"><b>Profiles</b><div><p>The averages of each profile, how much its shots vary, and a dot per shot; tap one to compare its shots.</p></div></div>
+          <div class="in-row"><b>Sync with GaggiMate</b><div><p>The icon in the head row, profiles and new shots, with progress. Ratings and notes are edited in the Viewer. Nothing on this page writes to the machine.</p></div></div>
+        </div>
       </section>
+      <section class="in-part" data-part="insights">
+        <div class="in-head"><div><h2 tabindex="-1">Insights</h2><p>How your shots go over time: scores, recipes per coffee, origins and streaks.</p></div><a class="in-btn" href="shot-insights.html">Open Insights</a></div>
+        <div class="in-sec"><h3>What you can do here</h3>
+          <div class="in-row"><b>Your shots over time</b><div><p>Over 7, 30, 90 days or all, filtered by coffee, origin or profile: every shot is a dot by its execution score, in its coffee's colour, with the 7-day average; the weakest are named, and a press on a dot tells its shot and opens it. Beside it the average of your stars and of the execution score, and your last week against the rest (<i>Improving</i>, <i>Steady</i>, <i>Holding high</i>, <i>Dipping</i>).</p></div></div>
+          <div class="in-row"><b>A lane per coffee</b><div><p>On the same time axis: when you brewed it, how many shots, its rating and execution. Pick a lane and the whole page is about that coffee; pick it again, or <i>All coffees</i>, to go back.</p></div></div>
+          <div class="in-row"><b>Your recipes</b><div><p>Time, grind, dose, yield and ratio on average, one row per coffee; for a picked coffee their range too, and its grind shot by shot.</p></div></div>
+          <div class="in-row"><b>Coffee spend</b><div><p>What the coffee of your shots cost, or how many grams it was, week by week, stacked by coffee: dose × the price of a gram (the bag's own price over its weight when it has one, else the coffee's price ÷ pack size; a rated shot by the bags it was taken from, an unrated one by the bag open on its day).</p><details><summary>More</summary><p>Press a week for its details; the shots without a priced coffee are counted, and shown grey in <i>Grams</i>. The numbers are also in a table.</p></details></div></div>
+          <div class="in-row"><b>Coffee year</b><div><p>From your first shot: a square a day, bigger with more shots, in the colour of the coffee you brewed most; streaks, the busiest day, the 5-star shots. <b>Where they come from</b>: a world map of the shots' coffees.</p></div></div>
+          <div class="in-row"><b>AI coach</b><div><p>Optional, with an AI set up in Settings → AI. Pick a coffee: <i>This bag</i> sends the newest 3–6 shots of the bag in use (with their phase figures and diagnosis), <i>This coffee</i> up to 60 shot summaries, to the AI when you press <i>Ask AI</i>. It answers with what happened and a recipe, for the next shot, or the best one so far, kept here, and listed before you pick a coffee.</p></div></div>
+          <div class="in-row wide"><div><p>The execution score is worked out once per shot in your browser and kept here; nothing is sent to the GaggiMate.</p></div></div>
+        </div>
+        <div class="in-sec in-box" data-kind="sends"><h3><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#send"/></svg>Leaves your home</h3>
+          <div class="in-row"><b>Ask AI</b><div><p>One coffee's shot summaries.</p></div></div>
+        </div>
+      </section>
+      <section class="in-part" data-part="profiles">
+        <div class="in-head"><div><h2 tabindex="-1">Profiles</h2><p>Build a profile for a coffee, and manage the ones saved here and on the machine.</p></div><a class="in-btn" href="generator.html">Open Profiles</a></div>
+        <div class="in-sec"><h3>What you can do here</h3>
+          <div class="in-row"><b>Your profiles</b><div><p>Every profile on the machine, saved here or used before, with its curve. The chosen one shows the real pressure of your last shots over the plan, what your shots say and the phases in words; from there you select it, send it, edit it, keep a copy, download or delete it. Every write to the machine asks first.</p></div></div>
+          <div class="in-row"><b>New profile</b><div><p>One of your beans (or the process, roast and age by hand), the shape, a taste radar for the cup you want; then <b>Save</b>, or <b>Save and send to GaggiMate</b>. The figures, the curve and the phases update as you go.</p></div></div>
+          <div class="in-row"><b>AI suggestion</b><div><p>Optional, with an AI set up in Settings → AI. With one of your beans chosen, <i>Suggest with AI</i> sends the coffee, the page's settings, the grinder, basket, puck screen and scale in use on Inventory → Gear (their figures and notes) and, with 3 or more shots of it, the newest 3–6 (phase figures and diagnosis) to the AI.</p><details><summary>More</summary><p>It answers with the settings to use, among them a dose chosen for the coffee and the basket in use, with its reason; <i>Apply</i> loads them, <i>Undo</i> brings yours back. Kept here; nothing is written to the machine.</p></details></div></div>
+        </div>
+        <div class="in-sec in-box" data-kind="writes"><h3><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#edit"/></svg>Writes to the GaggiMate, after you confirm</h3>
+          <div class="in-row wide"><div><p><b>Send to GaggiMate</b>, saving an edited machine profile, deleting one (never the selected one or the built-in ones).</p></div></div>
+        </div>
+        <div class="in-sec in-box" data-kind="sends"><h3><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#send"/></svg>Leaves your home</h3>
+          <div class="in-row"><b>Suggest with AI</b><div><p>One coffee with the generator's settings (and, with 3 or more, its newest shots).</p></div></div>
+        </div>
+      </section>
+      <section class="in-part" data-part="beans">
+        <div class="in-head"><div><h2 tabindex="-1">Beans</h2><p>Your coffee library: stock, freshness, cost per shot and where it comes from.</p></div><a class="in-btn" href="beans.html">Open Beans</a></div>
+        <div class="in-sec"><h3>What you can do here</h3>
+          <div class="in-row"><b>Bean library</b><div><p>Your coffees with origin, process, roast, tasting notes and the roaster's recipe.</p></div></div>
+          <div class="in-row"><b>Read a roaster's web page</b><div><p>In <i>+ New bean</i> (or pasted page text): it fills the fields you left empty, to check before saving, and <i>Read with AI</i> compares it; or a <b>JSON file</b> of coffees saved by this app, opened there too (new ones are added, existing ones kept).</p></div></div>
+          <div class="in-row"><b>Read with AI</b><div><p>Optional, with an AI set up in Settings → AI. After the page is read, the AI can read it too; its reading (in English) is shown beside this app's field by field, and where they differ you pick one.</p><details><summary>More</summary><p>A saved coffee's editor has <b>Re-read with AI</b>: its product page read again and the coffee put in English (without a page, what is saved is translated), beside the saved values; <i>Use these</i> fills the editor, <i>Save</i> stores it. Your own notes and the stock are never sent or changed.</p></details></div></div>
+          <div class="in-row"><b>What works</b><div><p>A folded card of each coffee: where your <i>favourite</i> shots lie (dose, yield, ratio, time, grind) and whether the latest shot is inside, and how the shots' execution score changes with the days since roasting.</p><details><summary>More</summary><p>It needs at least 3 favourites (the heart in Shots → Viewer) and a roast date; it reads only this app's own data and says so when there is too little. The execution score says how well the machine did what the profile asked, not how it tasted.</p></details></div></div>
+          <div class="in-row"><b>My rating and coffee advice</b><div><p>Give each coffee a mark from 1 to 10 (a tap on the same number clears it) and, if you like, taste marks (acidity, body, sweetness, bitterness, aftertaste, balance: how strong you find it, not how good).</p><details><summary>More</summary><p>With three coffees rated, the <b>Coffee advice</b> panel asks your AI (Settings → AI) what to look for and what to avoid, a ready list of what to search for (country, region, process, variety, roast, altitude, flavours, what to avoid: to type into any roaster's search yourself), and, from the roasters you list there, which products to check. It sends only the properties of your coffees, your marks and the roasters' names and websites, never prices, bags, usage or shots, and only when you press <b>Suggest</b>. Products come from a web search: check them on the roaster's page.</p></details></div></div>
+          <div class="in-row"><b>Stock</b><div><p>Bags, what is left (it says when a coffee runs low), roast age and freshness; a dose is taken when a shot is rated, and the coffee shows the last dose (a shot, or an older hand entry), its <b>last six shots</b> with their score, and <b>what a double shot costs</b> (price ÷ pack size × dose, or the price of the bag in use when it has its own; a price without a currency uses the one in Settings → BenchMate).</p><details><summary>More</summary><p>The list groups your coffees (open, waiting, finished, hidden), and a lane shows where each stands between roast and the end of its peak.</p></details></div></div>
+          <div class="in-row"><b>Create a profile</b><div><p>From a bean, and a <b>world map</b> of your coffees' origins.</p></div></div>
+        </div>
+        <div class="in-sec in-box" data-kind="sends"><h3><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#send"/></svg>Leaves your home</h3>
+          <div class="in-row"><b>Read with AI</b><div><p>Also <b>Re-read with AI</b>. A roaster's page's visible text (with a saved coffee's details for a re-read).</p></div></div>
+          <div class="in-row"><b>Suggest</b><div><p>Also <b>Ask again</b>. The properties of your coffees with your 1-10 marks and taste marks, and the names and websites of the roasters you listed (never prices, bags, usage or shots).</p></div></div>
+          <div class="in-row"><b>Translate to English</b><div><p>Only the text of the tasting notes. Nothing is saved until you press <b>Save</b>.</p></div></div>
+          <div class="in-row"><b>A roaster's page</b><div><p>When you ask BenchMate to read a web page, the server opens that address.</p></div></div>
+        </div>
+      </section>
+      <section class="in-part" data-part="milk">
+        <div class="in-head"><div><h2 tabindex="-1">Milk</h2><p>Your milk: cartons, one-tap drinks, how much is used and what it costs.</p></div><a class="in-btn" href="milk.html">Open Milk</a></div>
+        <div class="in-sec"><h3>What you can do here</h3>
+          <div class="in-row"><b>Cartons</b><div><p>Name, volume, best-before date and an optional price; the one in use first, then the same milk, then the one that expires first; an expired carton is never opened by itself.</p></div></div>
+          <div class="in-row"><b>On the shelf</b><div><p>Add several cartons at once; one row per milk with a little carton for each, an expired one first. The open carton is drawn with its level.</p></div></div>
+          <div class="in-row"><b>One tap per drink</b><div><p>Cortado (50 ml) and Cappuccino (85 ml) by default, editable, plus any amount with <i>Log other</i>; or tag a shot in the <b>Shots → Viewer</b> with its drink. <i>Undo</i> takes a drink back; <i>Out of milk</i> closes a carton by hand.</p></div></div>
+          <div class="in-row"><b>Milk and cost</b><div><p>Milk a day and a week, drinks by kind, and the price of the milk (this week, this month, per drink). Nothing is written to the GaggiMate.</p></div></div>
+        </div>
+        <div class="in-sec in-box" data-kind="sends"><h3><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#send"/></svg>Leaves your home</h3>
+          <div class="in-row"><b>Find a picture</b><div><p>The website you typed for a carton is opened for its product picture and logo, without an AI. Without a website, only the name of the milk goes to Gemini, which searches the web for the brand.</p></div></div>
+        </div>
+      </section>
+      <section class="in-part" data-part="gear">
+        <div class="in-head"><div><h2 tabindex="-1">Gear</h2><p>Your equipment: grinders, baskets, puck screens and scales, the ones in use now, and what your shots say about them.</p></div><a class="in-btn" href="gear.html">Open Gear</a></div>
+        <div class="in-sec"><h3>What you can do here</h3>
+          <div class="in-row"><b>Items</b><div><p>A name and the properties of each kind (a grinder: burrs, grind scale, espresso range; a basket: diameter and dose range; a scale: connection, capacity, resolution, response time; a puck screen: size and material) and <i>Notes for the AI</i>.</p></div></div>
+          <div class="in-row"><b>In use now</b><div><p>One of each kind is in use; those four stand at the top in the order the coffee meets them, and a press on one shows its figures. <i>Use this</i> puts another in its place.</p></div></div>
+          <div class="in-row"><b>What your shots say</b><div><p>A <b>basket</b>: its dose range with the doses you used, its shots, rating and execution, and the shots over its largest dose; the <b>grinder</b>: the coffee ground so far, where each coffee landed on its scale, and the grinding speeds; a <b>puck screen</b>: the baskets it was used with; the <b>scale</b>: how close the cup landed to the weight the profile asked for.</p><details><summary>More</summary><p>A basket and a puck screen are found by the name in a shot's rating, so renaming one here leaves its older shots behind. A shot does not say which grinder or scale it used.</p></details></div></div>
+          <div class="in-row"><b>Import JSON</b><div><p>Adds the items of a file; the same kind and name as one already here is skipped.</p></div></div>
+          <div class="in-row"><b>Where it goes</b><div><p>The setup in use, with its notes, is part of what <i>Explain this shot</i> and the generator's <i>AI suggestion</i> send to the AI, only when you ask for one. Nothing is written to the GaggiMate.</p></div></div>
+        </div>
+      </section>
+      <section class="in-part" data-part="wheel">
+        <div class="in-head"><div><h2 tabindex="-1">Flavour wheel</h2><p>Your coffees on the flavour wheel, in English and Hungarian.</p></div><a class="in-btn" href="knowledge.html">Open Flavour wheel</a></div>
+        <div class="in-sec"><h3>What you can do here</h3>
+          <div class="in-row"><b>Your coffees</b><div><p>Pick a coffee and only its flavours stay in colour, with the water that suits it.</p></div></div>
+          <div class="in-row"><b>The words</b><div><p>Pick a wedge or search a word: which of your coffees have it, and the other ways roasters write it.</p></div></div>
+        </div>
+      </section>
+      <section class="in-part" data-part="water">
+        <div class="in-head"><div><h2 tabindex="-1">Coffee water</h2><p>A calculator for four recipes from distilled water and two salts.</p></div><a class="in-btn" href="coffee-water.html">Open Coffee water</a></div>
+        <div class="in-sec"><h3>What you can do here</h3>
+          <div class="in-row"><b>The recipe</b><div><p>Choose the litres and it gives the grams of Epsom salt and baking soda, with the steps.</p></div></div>
+          <div class="in-row"><b>By taste</b><div><p><b>Too sharp</b> and <b>Flat, dull</b> move the alkalinity by a step.</p></div></div>
+          <div class="in-row"><b>Protect the machine</b><div><p>The page says what to watch for with low-alkalinity water.</p></div></div>
+        </div>
+      </section>
+      <section class="in-part" data-part="diagnose">
+        <div class="in-head"><div><h2 tabindex="-1">Diagnose</h2><p>The machine's health, its cleaning, its PID, and a safe firmware update with a backup.</p></div><a class="in-btn" href="diagnose.html">Open Diagnose</a></div>
+        <div class="in-sec"><h3>What you can do here</h3>
+          <div class="in-row"><b>Machine health</b><div><p>Samples the machine for 8 s and looks at your recent shots: temperature, idle pressure, flow tracking, scale, brew-by-weight, firmware, the controller link, the machine's own storage and the state of its firmware tasks (firmware 1.10.0 reports them).</p><details><summary>More</summary><p>Read only. Each result stands at the part it measures, from the pump to the scale; press a part for its details. <b>Worth doing</b> names a due backflush, a missing backup or a newer firmware.</p></details></div></div>
+          <div class="in-row"><b>Cleaning</b><div><p>The last backflush and descale, shots since, whether one is due; <b>Run backflush</b> with live gauges, or mark one done.</p></div></div>
+          <div class="in-row"><b>The backflush cycle</b><div><p>On Cleaning, with <b>Step by step</b>: the backflush profile as a chart, built from four values you can change and written to the machine on request, and the steps with detergent and the rinse.</p></div></div>
+          <div class="in-row"><b>PID</b><div><p>The PID the machine has, how its heat-ups and shots went under each value, a suggestion (rules, always) and an AI opinion on request; and a <b>Model from your heat-ups</b>: how the boiler behaves under full heating (delay, climb, lag) worked out from the kept heat-up curves, with the PID that implies. Read only: it never writes a PID to the machine.</p></div></div>
+          <div class="in-row"><b>PID simulator</b><div><p>Move Kp, Ki, Kd and Kff on sliders and see what the heater and the temperature would do in a heat-up, a shot, a target step or one of your own recorded shots; it can search the best values for the scenario and pin up to three runs. A teaching model: a direction, not a number. Nothing is sent to the machine.</p></div></div>
+          <div class="in-row"><b>Pump flow</b><div><p>The machine's pump flow model (its flow at 1 and 9 bar), how the scale agreed with it in your recent shots, and the history of its values. Read only.</p></div></div>
+          <div class="in-row"><b>Connection log</b><div><p>Under the health check: every time the machine was silent for 3 s or more (it sends about two messages a second), how long, whether BenchMate itself was held up at that moment, what was being asked then, and (firmware 1.10.0) how the controller link was: Bluetooth signal, delay and frames resent. Read only; it asks the machine for nothing.</p></div></div>
+          <div class="in-row"><b>Crash dump</b><div><p>Under the connection log: when the machine's firmware has crashed it keeps a core dump; <b>Fetch the crash dump</b> reads it (nothing is written to the machine) and keeps a copy here to download for a bug report.</p></div></div>
+        </div>
+        <div class="in-sec in-box" data-kind="writes"><h3><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#edit"/></svg>Writes to the GaggiMate, after you confirm</h3>
+          <div class="in-row"><b>Firmware update</b><div><p><b>Update to …</b>: after two questions, BenchMate makes a backup first, then asks the GaggiMate to download the newer firmware from GitHub and install it (never during a shot or while an update runs). Switching the update <b>channel</b> (latest release / nightly) asks once. The Telegram bot never does either.</p></div></div>
+          <div class="in-row"><b>Restore a backup</b><div><p><b>Restore</b>: after you tick what to write and confirm, it writes the chosen profiles, groups of settings, machine profiles and the notes of shots whose note on the machine is empty (only of the very shot: same number and start time) from a backup.</p><details><summary>More</summary><p>Making a backup only reads. The Wi-Fi and the passwords are never saved or restored. If a firmware update makes the machine count its shots from the beginning, the tab says so and <b>Start a new numbering</b> keeps the archived shots and saves the machine's new ones under higher numbers, taking along the shots already saved since the restart (nothing is written to the machine). The pages and the Telegram bot go on showing the machine's own numbers.</p></details></div></div>
+          <div class="in-row"><b>Backflush</b><div><p><b>Run backflush</b>; the backflush guide's <b>Write to GaggiMate</b> (the built-in backflush profile). The <b>PID</b> section only reads and suggests: it never writes a PID to the machine.</p></div></div>
+        </div>
+        <div class="in-sec in-box" data-kind="sends"><h3><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#send"/></svg>Leaves your home</h3>
+          <div class="in-row"><b>Ask AI about the PID</b><div><p>Optional, with an AI set up in Settings → AI. <i>Ask AI</i> in Diagnose → PID sends the PID figures (the heat-ups, the temperature ripple at rest, how the temperature held in your latest shots and the heater power, with times as “seconds ago”), never names, ratings, notes, coffee, milk, dates or addresses, to the AI of Settings → AI; the answer is kept on this server and is advice only.</p><details><summary>More</summary><p>The rule-based suggestion above it is worked out here and sends nothing. The heater's watts, typed in the PID section, are sent with the figures: Kff is the flow feed-forward, 1000 / watts (0 switches it off).</p></details></div></div>
+        </div>
+      </section>
+      <section class="in-part" data-part="telegram">
+        <div class="in-head"><div><h2 tabindex="-1">Telegram bot</h2><p>The bot in your chat: the questionnaire after a shot, status, Wake/Sleep, profiles, explain, digest, stock.</p></div></div>
+        <div class="in-sec"><h3>What you can do here</h3>
+          <div class="in-row"><b>Set up</b><div><p>The token and chat id are files on the server; switch the bot on and choose its notifications in Settings → Telegram. Only your chat can use it.</p></div></div>
+          <div class="in-row"><b>After a shot</b><div><p>A short questionnaire (rating, balance, doses, grind, notes) ending with <b>Save &amp; write to GaggiMate</b> or <b>Save in BenchMate only</b> (a <b>♥ Favourite</b> button on the same message marks the shot as a favourite at once; nothing is written to the machine); <code>/skip</code> drops it, <code>/fix</code> (or <code>/fix 258</code>) asks again, <code>/last</code> shows the latest shot.</p></div></div>
+          <div class="in-row"><b>Status</b><div><p><code>/status</code> (mode, temperature, profile), <code>/doctor</code> (the health check and the bot's own state), <code>/profile</code> (the selected profile).</p></div></div>
+          <div class="in-row"><b>Machine control</b><div><p><code>/wake</code>, <code>/sleep</code>, <code>/profiles</code> and <code>/profiles all</code>; each asks Yes / No first. No Start shot, Stop or backflush from the chat.</p></div></div>
+          <div class="in-row"><b>Analysis and stock</b><div><p><code>/explain</code> (the AI, only when you ask), <code>/digest</code> (the week), <code>/bag</code> (your coffee stock).</p></div></div>
+          <div class="in-row"><b>Notifications</b><div><p>Ready after <code>/wake</code> or when the machine wakes by itself, machine offline, water tank low, scale battery low, backflush due, new firmware, weekly digest; quiet hours in Settings.</p></div></div>
+        </div>
+        <div class="in-sec in-box" data-kind="writes"><h3><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#edit"/></svg>Writes to the GaggiMate, after you confirm</h3>
+          <div class="in-row wide"><div><p>Wake / Sleep and a profile from /profiles after you press Yes in the chat, and a shot's note after <b>Save &amp; write to GaggiMate</b> at the end of the questionnaire.</p></div></div>
+        </div>
+        <div class="in-sec in-box" data-kind="sends"><h3><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#send"/></svg>Leaves your home</h3>
+          <div class="in-row"><b>Its messages</b><div><p>While the bot is on, it keeps a connection from this server to api.telegram.org and sends there what it shows in your chat. Nothing connects in.</p></div></div>
+          <div class="in-row"><b>/explain</b><div><p>The same summary of the shot as <i>Explain this shot</i>, to your AI, only when you ask.</p></div></div>
+        </div>
+      </section>
+      <section class="in-part" data-part="machine">
+        <div class="in-head"><div><h2 tabindex="-1">The machine's own interface</h2><p>The GaggiMate's original web pages, opened through BenchMate.</p></div></div>
+        <div class="in-sec in-box" data-kind="writes"><h3><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#edit"/></svg>Writes to the GaggiMate</h3>
+          <div class="in-row wide"><div><p>When you switch <i>Open it through BenchMate</i> on (Settings → GaggiMate) its original web interface is served from a second port of this app and passes through unchanged: whatever you do there is your own action on the machine, and this app asks for no extra confirmation.</p><details><summary>More</summary><p>Off until you switch it on; there is no login, so anyone on this network who opens that port can use it (a web page from another site cannot: writes and the websocket must come from the port's own page, and only machine addresses in 192.168.0.0/16 are reached).</p></details></div></div>
+        </div>
+      </section>
+      <section class="in-part" data-part="how">
+        <div class="in-head"><div><h2 tabindex="-1">How it works</h2><p>One shared connection to the machine, a sync that keeps every shot, and a bot inside this app.</p></div></div>
+        <div class="in-sec">
+          <div class="in-row"><b>Reads and writes</b><div><p>BenchMate only reads from the machine, except for what stands under <i>Writes to the GaggiMate</i> in each part.</p></div></div>
+          <div class="in-row"><b>Sync</b><div><p>The machine's shot index is compared with the last one; only new or changed shots are fetched. Each shot log is kept unchanged in a local archive and read from there; it also runs by itself after every brew.</p></div></div>
+          <div class="in-row"><b>One connection</b><div><p>The GaggiMate accepts only three websocket clients, so this app keeps a single shared one; the Telegram bot uses it too, and so does the machine's own interface when you open it through this app (Settings → GaggiMate), however many tabs are open.</p></div></div>
+          <div class="in-row"><b>Telegram bot</b><div><p>Runs inside this app: it polls Telegram, uses your coffee library as its bean stock and writes to the machine only after you press Yes (the lamp at the top shows whether it is connected).</p></div></div>
+          <div class="in-row"><b>Lamps</b><div><p>GaggiMate (green with its mode, red when it cannot be reached) and Telegram (shown while the bot is on), top right.</p></div></div>
+        </div>
+      </section>
+      <section class="in-part" data-part="data">
+        <div class="in-head"><div><h2 tabindex="-1">Your data</h2><p>Everything is in files on this server, and one ZIP holds it all.</p></div></div>
+        <div class="in-sec">
+          <div class="in-row"><b>Where it is</b><div><p>Shots, ratings, profiles (and the earlier versions of profiles you change or delete on the GaggiMate, so older shots keep the profile they were pulled with), beans and settings are files under <code>data/</code> on this server (the folder mounted as the container's data directory). Nothing is sent anywhere else, except what is listed next.</p></div></div>
+          <div class="in-row"><b>Backup</b><div><p><i>Download full backup</i> (Settings → <i>BenchMate</i>) packs every file under <code>data/</code> into one ZIP on this server and your browser saves it to this computer; nothing is sent anywhere else. Restoring is by hand: stop the app, unzip the backup next to the data folder (it holds <code>data/…</code>), give it back to the app's user (<code>chown -R 1000:1000 data</code>) and start the app.</p></div></div>
+          <div class="in-row"><b>What goes to an AI</b><div><p>Only what you send with a button, to the AI of Settings → AI. Each part says what, under <i>Leaves your home</i>.</p></div></div>
+          <div class="in-row"><b>Which AI</b><div><p>The services are asked in the order set in Settings → <i>AI</i> (Google Gemini, Groq, OmniRoute, the AI gateway on the home network); when one cannot answer (busy, refused, unreachable, or an answer that does not pass the check) the next one gets the same request.</p><details><summary>More</summary><p>Only Gemini searches the web; the answer names the model that wrote it. The keys are Podman secrets on the server (<code>benchmate-gemini-api-key</code>, <code>benchmate-groq-api-key</code>, <code>benchmate-omniroute-api-key</code>), never typed into the app; without a service set up nothing is sent.</p></details></div></div>
+        </div>
+      </section>
+      <section class="in-part" data-part="version">
+        <div class="in-head"><div><h2 tabindex="-1">Version and licence</h2><p><span id="aboutVersion">BenchMate</span></p></div></div>
+        <div class="in-sec">
+          <div class="in-row"><b>This server</b><div><p><span id="fServer">Its files are under <code>data/</code>.</span></p></div></div>
+          <div class="in-row"><b>Works with</b><div><p>GaggiMate firmware 1.10.0 and 1.9.0, and shot logs (.slog) v5 to v8.</p></div></div>
+          <div class="in-row"><b>Licence</b><div><p>© 2026 pusztaia. CC BY-NC-SA 4.0, see LICENSE and NOTICE. BenchMate talks to the GaggiMate firmware and contains none of its code.</p></div></div>
+          <div class="in-row"><b>Fonts and map</b><div><p>Newsreader and Figtree (SIL OFL). World map: Natural Earth / world-atlas.</p></div></div>
+        </div>
+      </section>
+      <button type="button" class="in-btn in-all" data-noicon id="showAll" hidden>Show all</button>
     </div>
   </div>
-
-  <p class="footer">BenchMate for GaggiMate · © 2026 pusztaia · CC BY-NC-SA 4.0 (see LICENSE and NOTICE). Talks to the <a href="https://github.com/jniebuhr/gaggimate">GaggiMate</a> firmware; contains none of its code. Fonts: Newsreader and Figtree (SIL OFL). World map: Natural Earth / world-atlas.</p>
 </main>
-<script type="module">
-// The live facts: read only, from this server (never directly from the machine).
-import { foldSection, anchorBar } from './fold.js';
-const $ = id => document.getElementById(id);
-const set = (id, text, cls = '') => { const el = $(id); el.textContent = text; el.className = `v ${cls}`.trim(); };
-async function json(path) {
-  const r = await fetch(path);
-  if (!r.ok) throw new Error(`${r.status}`);
-  return r.json();
-}
-const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
-// the info pictogram of the version tile: a tap (a touch screen has no hover) opens the text, a tap elsewhere or Escape closes it
-{
-  const tip = document.querySelector('.fact .tip');
-  const close = () => tip.setAttribute('aria-expanded', 'false');
-  tip.addEventListener('click', e => { e.stopPropagation(); tip.setAttribute('aria-expanded', String(tip.getAttribute('aria-expanded') !== 'true')); });
-  document.addEventListener('click', close);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
-}
-async function load() {
-  try {
-    const st = await json('/api/status');
-    set('fVersion', `v${st.version}`);
-    $('fVersion').title = st.image ? 'The container image this server runs' : 'Started by hand (python server.py)';
-    $('fMachineSub').textContent = st.gaggimate_host || 'address not set';
-  } catch {
-    set('fVersion', 'server not reachable', 'bad');
-    return;
-  }
-  json('/api/machine/state').then(m => {
-    set('fMachine', m.reachable ? (m.mode_label ? `Connected · ${m.mode_label}` : 'Reachable') : 'Not reachable', m.reachable ? 'good' : 'bad');
-  }).catch(() => set('fMachine', 'unknown', 'warn'));
-  json('/api/telegram').then(t => {
-    if (t.disabled_by_env) { set('fTelegram', 'Switched off'); return; }
-    if (!t.configured) { set('fTelegram', 'Not set up'); return; }
-    if (!t.on) { set('fTelegram', 'Off'); return; }
-    set('fTelegram', t.state === 'ok' ? 'Connected' : (t.state === 'error' ? 'Error' : 'Connecting'), t.state === 'ok' ? 'good' : (t.state === 'error' ? 'bad' : 'warn'));
-    if (t.error) $('fTelegramSub').textContent = t.error;
-  }).catch(() => set('fTelegram', 'unknown', 'warn'));
-  json('/api/shots').then(rows => {
-    const live = rows.filter(r => !r.deleted);
-    set('fShots', plural(live.length, 'shot'));
-    const newest = rows.at(-1);
-    $('fShotsSub').textContent = newest ? `newest #${(globalThis.gmShotNo?.(newest.id) ?? newest.id)}${newest.timestamp_iso_utc ? ' · ' + new Date(newest.timestamp_iso_utc).toLocaleDateString('en-GB', {day: 'numeric', month: 'short'}) : ''}` : 'press Sync on Shots';
-  }).catch(() => set('fShots', '–'));
-  json('/api/profiles').then(rows => set('fProfiles', plural(rows.length, 'profile'))).catch(() => set('fProfiles', '–'));
-  json('/api/beans').then(beans => {
-    const on = beans.filter(b => b.enabled !== false);
-    set('fBeans', plural(on.length, 'coffee'));
-    const open = on.filter(b => (b.bags || []).some(g => g.status === 'open')).length;
-    $('fBeansSub').textContent = `${open} with an open bag`;
-  }).catch(() => set('fBeans', '–'));
-}
-load();
-
-// the long text parts fold, closed at first (what you open stays open in this browser); a link to one  opens it
-const folds = {};
-const SENTENCE = {
-  writes: 'The few actions that write to the machine, and each one asks first; everything else only reads.',
-  how: 'One shared connection to the machine, a sync that keeps every shot, and the Telegram bot inside this app.',
-  privacy: 'Your data stays in files on this server; only what you send by pressing an AI button leaves it.',
-};
-for (const id of Object.keys(SENTENCE)) { folds[id] = foldSection($(id), { id, open: false }); folds[id].setSummary(SENTENCE[id]); }
-const openHash = () => { const f = folds[location.hash.slice(1)]; if (f) { f.open(); f.section.scrollIntoView({ block: 'start' }); } };
-openHash();
-addEventListener('hashchange', openHash);
-
-// a bar that jumps between the parts of this long page
-anchorBar({ host: document.querySelector('main.shell'), after: document.querySelector('.gm-page-head'), label: 'On this page', items: [
-  { id: 'installation', label: 'Installation', section: $('installation') },
-  { id: 'writes', label: 'Writes', section: $('writes'), fold: folds.writes },
-  { id: 'pages', label: 'Pages', section: $('pages') },
-  { id: 'how', label: 'How it works', section: $('how'), fold: folds.how },
-  { id: 'privacy', label: 'Privacy', section: $('privacy'), fold: folds.privacy },
-] });
-</script>
+<script type="module" src="info-page.js"></script>
 <script src="shell.js"></script>
 </body>
 </html>
