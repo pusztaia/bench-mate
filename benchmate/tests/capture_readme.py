@@ -34,8 +34,14 @@ BEANS = [
     {'name': 'Ethiopia Guji', 'roaster': 'Sample Roasters', 'base_process': 'Natural', 'origins': [{'country': 'Ethiopia', 'percent': 100}], 'bags': [bag(day(5), 1000, 0, 'unopened')], 'price': 15900, 'pack_weight_g': 1000, 'currency': 'HUF'},
     {'name': 'House blend', 'roaster': 'Local', 'origins': [{'country': 'Brazil', 'percent': 60}, {'country': 'Guatemala', 'percent': 40}], 'bags': [bag(day(18), 1000, 300)], 'price': 8900, 'pack_weight_g': 1000, 'currency': 'HUF'},
 ]
-GEAR = [{'kind': 'grinder', 'name': 'Sample flat-burr grinder', 'type': 'flat', 'burr_mm': 64}, {'kind': 'basket', 'name': 'Precision basket 18 g'}, {'kind': 'basket', 'name': 'Precision basket 20 g'},
-        {'kind': 'screen', 'name': 'Puck screen 58.5 mm'}, {'kind': 'scale', 'name': 'Bluetooth scale', 'connection': 'bluetooth'}]
+GEAR = [{'kind': 'grinder', 'name': 'Sample flat-burr grinder', 'type': 'flat', 'burr_mm': 64},
+        {'kind': 'basket', 'name': 'Precision basket 18 g', 'type': 'precision', 'diameter_mm': 58.5, 'dose_min_g': 16, 'dose_max_g': 19, 'ai_notes': 'Straight walls, fast flow: grind a little finer than for the 20 g basket.'},
+        {'kind': 'basket', 'name': 'Precision basket 20 g', 'type': 'precision', 'diameter_mm': 58.5, 'dose_min_g': 18, 'dose_max_g': 22},
+        {'kind': 'screen', 'name': 'Puck screen 58.5 mm', 'diameter_mm': 58.5, 'thickness_mm': 0.8}, {'kind': 'scale', 'name': 'Bluetooth scale', 'connection': 'bluetooth', 'resolution_g': 0.1}]
+# the Gear page's shots: the script's own answer to /api/insights
+SHOTS = [{'file': f'shot-{900 + i:06d}.json', 'id': 900 + i, 'score_key': 'k', 'scored': True, 'tech_score': 84 + i * 7 % 13, 'timestamp_iso_utc': f'{day(40 - i)}T07:10:00Z', 'duration_s': 28, 'final_weight_g': 38 + (i * 3 % 7 - 3) / 10,
+          'target_g': 38, 'profile_name': 'Sample', 'rating': 4 + (i % 3 > 0), 'deleted': False, 'notes': {'beanType': BEANS[i % 3]['name'], 'grindSetting': str(10 + i % 3 * 2 + i % 4 / 2), 'puckScreen': 'Puck screen 58.5 mm',
+          'basket': f'Precision basket {20 if i % 4 == 0 else 18} g', 'doseIn': str((20 if i % 4 == 0 else 18) + (i * 5 % 4 - 1) / 2)}} for i in range(40)]
 
 
 def main(out):
@@ -71,6 +77,8 @@ def main(out):
         ctx.add_init_script(c.theme_script('light'))
         for page, file in (('beans', 'beans'), ('gear', 'gear'), ('milk', 'milk')):
             pg = ctx.new_page()
+            if page == 'gear':
+                pg.route('**/api/insights', lambda r: r.fulfill(json={'shots': SHOTS, 'engine': 'sample'}))
             pg.goto(rig.url(page))
             pg.wait_for_timeout(3000)
             pg.screenshot(path=str(out / f'{file}.png'), full_page=(page != 'beans'))

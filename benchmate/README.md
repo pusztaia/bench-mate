@@ -2,7 +2,7 @@
 
 **New here? Start with the [user guide](../docs/manual/README.md)** (install, first start, how-to, reference).
 
-> **Version 1.6.21.** BenchMate is a local web app for a [GaggiMate](https://github.com/jniebuhr/gaggimate)-equipped espresso machine: a live dashboard, a machine health check, a shot viewer with ratings and an execution score, a profile generator and editor, a coffee and milk inventory, and a Telegram bot. This document describes everything it does. The notes for people working on the code are in [`../CLAUDE.md`](../CLAUDE.md) and `../docs/claude/`; what each release changed is in [CHANGELOG.md](CHANGELOG.md).
+> **Version 1.6.22.** BenchMate is a local web app for a [GaggiMate](https://github.com/jniebuhr/gaggimate)-equipped espresso machine: a live dashboard, a machine health check, a shot viewer with ratings and an execution score, a profile generator and editor, a coffee and milk inventory, and a Telegram bot. This document describes everything it does. The notes for people working on the code are in [`../CLAUDE.md`](../CLAUDE.md) and `../docs/claude/`; what each release changed is in [CHANGELOG.md](CHANGELOG.md).
 
 BenchMate runs next to your machine on the home network, for example as a container (Podman or Docker) on a Raspberry Pi, with its data in a mounted folder. There is no build step and no third-party package: a Python standard-library server and plain ES modules in the browser. It is made for the phone (iPhone 13 mini up to 16 Pro Max), the iPad and the computer, upright and sideways, in a light theme (**Porcelain**) and a dark one (**Espresso**).
 

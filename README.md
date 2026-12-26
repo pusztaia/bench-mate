@@ -9,7 +9,7 @@
 
 **New here? Start with the [user guide](docs/manual/README.md)** (install, first start, how-to, reference).
 
-**Version 1.6.21.** BenchMate is a local web app for a [GaggiMate](https://github.com/jniebuhr/gaggimate)-equipped espresso machine, made for the phone, the iPad and the computer, in a light and a dark theme. The app is in `benchmate/`; its [README](benchmate/README.md) documents every feature.
+**Version 1.6.22.** BenchMate is a local web app for a [GaggiMate](https://github.com/jniebuhr/gaggimate)-equipped espresso machine, made for the phone, the iPad and the computer, in a light and a dark theme. The app is in `benchmate/`; its [README](benchmate/README.md) documents every feature.
 
 It brings a live dashboard, a machine health check and backflush, a shot viewer with ratings and an execution score, a profile generator that also edits the machine's own profiles, a coffee library with a world map of where your beans come from, a milk and gear inventory, a flavour wheel, and a Telegram bot for the shot questionnaire, the machine's state and notifications.
 
@@ -39,7 +39,7 @@ It runs next to the machine on your home network (for example on a Raspberry Pi,
 |---|---|
 | ![Shot viewer: the list of shots beside a shot with its pressure, flow, weight and temperature curves](docs/screenshots/shots.png) | ![Diagnose: the read-only machine health check, all checks fine](docs/screenshots/diagnose.png) |
 | ![Profile generator with the flavour radar](docs/screenshots/profiles.png) | ![Coffee library](docs/screenshots/beans.png) |
-| ![Gear: grinder, baskets and puck screens, one of each in use](docs/screenshots/gear.png) | ![Milk inventory: the open carton, the shelf and the drinks](docs/screenshots/milk.png) |
+| ![Gear: the grinder, basket, puck screen and scale in use, and the doses used in each basket](docs/screenshots/gear.png) | ![Milk inventory: the open carton, the shelf and the drinks](docs/screenshots/milk.png) |
 
 ![Insights: every shot as a dot by its execution score, with a lane per coffee under it](docs/screenshots/insights.png)
 
