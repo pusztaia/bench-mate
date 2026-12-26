@@ -1,6 +1,6 @@
 // @ts-check
-// The sync with the machine (read only): the profiles, then the shots, with the progress bar. Only this button contacts the GaggiMate.
-import { api, post } from '../util.js';
+// The sync with the machine (read only): one job of the server, which reads the profiles, then the shots, with the progress bar. Only this button contacts the GaggiMate.
+import { api } from '../util.js';
 import { setSyncBusy } from '../shots/navigator.js';
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -45,14 +45,13 @@ export function createSync(els, { available, onDone }) {
     setSyncBusy(els.button, true);
     try {
       setStatus('Syncing profiles and shots from the GaggiMate (read only)…');
-      await post('/api/sync/profiles', {});
       render({ state: 'starting', phase: 'index', processed: 0, total: 0, created: 0, skipped: 0, errors_count: 0, percent: 0 });
       const r = await fetch('/api/archive/sync/start', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ delay_ms: 200 }) });
       if (r.status !== 202 && r.status !== 409) throw new Error((await r.json().catch(() => ({}))).error || `${r.status} ${r.statusText}`);
       const progress = await waitForDone();   // 409: a sync is already running; wait for that one
       await onDone();
       const created = Number(progress.result?.created) || 0, errors = Number(progress.errors_count) || 0;
-      setStatus(`Sync complete · ${created} new shot${created === 1 ? '' : 's'}${errors ? ` · ${errors} error${errors === 1 ? '' : 's'}` : ''}`);
+      setStatus(`Sync complete · ${created} new shot${created === 1 ? '' : 's'}${errors ? ` · ${errors} error${errors === 1 ? '' : 's'}` : ''}${progress.result?.profiles_error ? ' · the machine profiles could not be read' : ''}`);
     } catch (err) {
       if (err.kind === 'unreachable') { render({ state: 'idle' }); setOffline(`${err.message} Showing the shots already saved here.`); }
       else { try { render(await api('/api/archive/progress')); } catch { /* keep what is shown */ } setStatus(`Sync failed: ${err.message}`, true); }

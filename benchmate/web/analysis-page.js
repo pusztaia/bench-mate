@@ -70,25 +70,20 @@ async function waitForArchiveCompletion() {
   }
 }
 
-const refreshProfileCache = async (sync = false) => {
-  if (sync) await api('/api/sync/profiles', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
-  return api('/api/profiles');
-};
-
 $('syncBtn').addEventListener('click', async () => {
   if (!state.serverAvailable) { setStatus('Syncing needs the local server (server.py).', true); return; }
   setSyncBusy($('syncBtn'), true);
   try {
     setStatus('Syncing profiles and shots from the GaggiMate (read only)…');
-    const profiles = await refreshProfileCache(true);
     renderArchiveProgress({ state: 'starting', phase: 'index', processed: 0, total: 0, created: 0, skipped: 0, errors_count: 0, percent: 0 });
     const r = await fetch('/api/archive/sync/start', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ delay_ms: 200 }) });
     if (r.status !== 202 && r.status !== 409) throw new Error((await r.json().catch(() => ({}))).error || `${r.status} ${r.statusText}`);
     const progress = await waitForArchiveCompletion();   // 409: a sync is already running; wait for that one
     const res = progress.result || {};
     await loadRows();
+    const profiles = res.profiles_error ? 'the machine profiles could not be read' : count((await api('/api/profiles')).length, 'machine profile');
     const errors = Number(progress.errors_count) || 0;
-    setStatus(`Sync complete · ${profiles.length} machine profiles · ${Number(res.created) || 0} new shot${Number(res.created) === 1 ? '' : 's'} · ${state.rows.length} in total${errors ? ` · ${errors} error${errors === 1 ? '' : 's'}` : ''}`, errors > 0);
+    setStatus(`Sync complete · ${profiles} · ${Number(res.created) || 0} new shot${Number(res.created) === 1 ? '' : 's'} · ${state.rows.length} in total${errors ? ` · ${errors} error${errors === 1 ? '' : 's'}` : ''}`, errors > 0 || !!res.profiles_error);
   } catch (err) {
     if (err.kind === 'unreachable') { renderArchiveProgress({ state: 'idle' }); setOffline(`${err.message} Showing the shots and profiles already saved here.`); }
     else { try { renderArchiveProgress(await api('/api/archive/progress')); } catch { /* keep what is shown */ } setStatus(`Sync failed: ${err.message}`, true); }
@@ -384,15 +379,8 @@ async function init() {
     await api('/api/status');
     state.serverAvailable = true;
     await loadRows();
-  } catch { setStatus('The local server (server.py) is not reachable.', true); applyHash(); return; }
-  try {
-    setStatus('Reading profiles from GaggiMate…');
-    await refreshProfileCache(true);
-    setStatus('');   // connected and nothing to say: the line is for a sync or a problem
-  } catch (err) {
-    const msg = `${err.message} Showing the ${count(state.rows.length, 'shot')} saved here.`;
-    if (err.kind === 'unreachable' && state.rows.length) setOffline(msg); else setStatus(msg, !state.rows.length);
-  }
+    setStatus('');   // the line is for a sync or a problem; opening the page asks the machine for nothing (its profile list keeps it silent for seconds)
+  } catch { setStatus('The local server (server.py) is not reachable.', true); applyHash(); }
 }
 let resizeTimer = 0, lastWidth = 0;
 new ResizeObserver(([entry]) => {   // the drawings are made for their width: again when it changes (rotating the device), not for a height change of our own making

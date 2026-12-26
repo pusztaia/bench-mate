@@ -117,6 +117,21 @@ with c.Rig() as rig, sync_playwright() as p:
             check(not errors, f'{tag}: page errors {errors[:2]}')
             ctx.close()
 
+    # opening Analysis or the Viewer asks the machine for nothing, and Sync reads its profile list once
+    for name in ('shot-analysis', 'shot-viewer'):
+        asked = lambda: [m['tp'] for m in rig.machine.requests if m['tp'].startswith('req:profiles')]
+        ctx = browser.new_context(viewport={'width': 1440, 'height': 900})
+        pg = ctx.new_page()
+        before = len(asked())
+        pg.goto(rig.url(name))
+        pg.wait_for_load_state('networkidle')
+        pg.wait_for_timeout(1500)
+        check(len(asked()) == before, f'{name}: opening it asked the machine {asked()[before:]}')
+        pg.click('#syncBtn')
+        pg.wait_for_function("(() => { const b = document.getElementById('syncBtn'); return !b.classList.contains('busy') && /^Sync /.test(document.getElementById('status').textContent); })()", timeout=30000)
+        check(asked()[before:] == ['req:profiles:list'], f'{name}: Sync asked the machine {asked()[before:]}')
+        ctx.close()
+
     # once, on the laptop and on a phone: what the buttons do
     text = lambda pg, sel: pg.locator(sel).first.inner_text()
     ctx, pg, errors = page('laptop')

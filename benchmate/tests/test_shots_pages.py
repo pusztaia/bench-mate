@@ -48,6 +48,6 @@ assert 'gmDelMachine' in mods['remove.js'] and mods['remove.js'].count('await co
 # the routes the Viewer uses (a subset of this server's): no other address is called
 routes = set(re.findall(r"['\"`](/api/[a-z/_-]+)", ''.join(mods.values())))
 allowed = {'/api/shots', '/api/shots/', '/api/shots/favorites', '/api/shots/tests', '/api/shots/notes', '/api/shots/notes/batch', '/api/shots/delete', '/api/milk/shot', '/api/milk/shots', '/api/milk', '/api/beans', '/api/notes/', '/api/equipment',   # (/api/equipment: the baskets and puck screens of the rating editor, a read)
-           '/api/sync/profiles', '/api/archive/progress', '/api/archive/sync/start'}
-assert routes <= allowed, routes - allowed
+           '/api/archive/progress', '/api/archive/sync/start'}
+assert routes <= allowed, routes - allowed   # (not /api/sync/profiles: the archive sync reads the machine's profiles itself, once)
 print('Shots pages test passed.')

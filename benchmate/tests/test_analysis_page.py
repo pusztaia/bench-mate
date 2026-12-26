@@ -22,7 +22,9 @@ assert "{ list: 'shots', stats: 'profiles', shot: 'compare' }" in js
 assert "sheetSelect($(id), 'Profile or coffee'" in js and "from './viewer/library.js'" in js and "from './shots/shot-table.js'" in js
 # the script reads these routes only, and never writes to the machine (pins and the sync are this server's); the rows leave out backflush runs and tests (/api/insights)
 routes = set(re.findall(r"['`](/api/[a-z/_-]+)", js))
-assert routes == {'/api/status', '/api/shots/', '/api/shots/pins', '/api/insights', '/api/profiles', '/api/sync/profiles', '/api/archive/progress', '/api/archive/sync/start'}, routes
+assert routes == {'/api/status', '/api/shots/', '/api/shots/pins', '/api/insights', '/api/profiles', '/api/archive/progress', '/api/archive/sync/start'}, routes
+# opening the page asks the machine for nothing: reading its whole profile list keeps it silent for seconds and can cost the connection (check_analysis_page.py counts the requests)
+assert js.count("'/api/archive/sync/start'") == 1 and js.index("$('syncBtn').addEventListener('click'") < js.index("'/api/archive/sync/start'") < js.index('async function init()')
 assert 'machine/' not in js and 'WebSocket' not in js
 # the head row: the views in it, and on a phone Viewer | Analysis | Insights fold into one menu
 head = html.split('class="gm-page-head compact"', 1)[1].split('id="compareView"', 1)[0]

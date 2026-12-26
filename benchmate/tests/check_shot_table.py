@@ -415,8 +415,8 @@ with c.Rig() as rig, sync_playwright() as p:
         pg.goto(rig.url(f'shot-{page}'))
         try:
             pg.wait_for_selector('#stList [data-key], #rows [data-pick]', state='attached', timeout=15000)
-            pg.wait_for_load_state('networkidle')   # Analysis reads the profiles once at start (from the mock machine): that one goes through
-            pg.route('**/api/sync/profiles', lambda r: held.append(r))   # the Sync's is held: the button is busy meanwhile
+            pg.wait_for_load_state('networkidle')
+            pg.route('**/api/archive/progress', lambda r: held.append(r))   # the answer is held: the button is busy meanwhile
             pg.locator('#syncBtn.st-sync').click(timeout=5000)
             pg.wait_for_function("document.getElementById('syncBtn').classList.contains('busy')", timeout=5000)
             check(pg.locator('#syncBtn').get_attribute('aria-busy') == 'true', f'{tag}: aria-busy while it runs')
@@ -428,7 +428,7 @@ with c.Rig() as rig, sync_playwright() as p:
                 break
             pg.wait_for_timeout(100)
         for r in held:
-            r.fulfill(status=200, content_type='application/json', body='{}')
+            r.fulfill(status=200, content_type='application/json', body=json.dumps({'state': 'done', 'result': {'created': 0}}))
         try:
             pg.wait_for_function("!document.getElementById('syncBtn').classList.contains('busy') && !document.getElementById('syncBtn').hasAttribute('aria-busy')", timeout=10000)
         except Exception:
