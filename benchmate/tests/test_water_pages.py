@@ -7,8 +7,17 @@ web = Path(__file__).resolve().parents[1] / 'web'
 info = (web / 'coffee-water.html').read_text(encoding='utf-8')
 assert 'id="water"' in info and 'Coffee water' in info
 assert 'id="water"' not in (web / 'info.html').read_text(encoding='utf-8'), 'Info no longer carries it'
-for text in ('A · Clarity', 'B · Juicy', 'C · Balanced', 'D · Round', '0.86 g', '0.25 g', '0.92 g', '0.29 g', '0.34 g', '0.42 g', 'Protect the machine', 'baking powder', 'La Marzocco'):
+page = (web / 'coffee-water-page.js').read_text(encoding='utf-8')
+for text in ('Protect the machine', 'no calcium', 'taste experiment', 'La Marzocco', 'coffee-water-page.js', 'knowledge.css'):
     assert text in info, text
+assert '<style' not in info and 'baking powder' in page and "from './water-recipes.js'" in page, 'the recipes and the grams come from the one module (run-water-recipes.mjs checks them)'
+# both Knowledge pages only read, and what a coffee is called reaches the page escaped
+wheel = (web / 'flavour-wheel-page.js').read_text(encoding='utf-8')
+for js in (page, wheel):
+    assert "api('/api/beans')" in js and 'method:' not in js and 'fetch(' not in js and 'esc(c.name)' in js
+import re
+css = (web / 'knowledge.css').read_text(encoding='utf-8')
+assert not re.search(r'#[0-9a-fA-F]{3,8}\b(?![^{]*\{)|rgba?\(', css), 'colours only as tokens'
 import shellbar
 beans = shellbar.read_source('beans.html')
 assert "from './water-recipes.js'" in beans and 'window.gmWater' in beans

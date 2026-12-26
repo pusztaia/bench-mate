@@ -1,6 +1,6 @@
 // Coffee water recipes and the suggestion for a coffee (web/water-recipes.js). Pure.
 import assert from 'node:assert/strict';
-import { RECIPES, recipe, salts, suggestWater } from '../web/water-recipes.js';
+import { RECIPES, KH_FROM, KH_TO, recipe, salts, mix, suggestWater } from '../web/water-recipes.js';
 
 // the grams of the guide's table (5 L of distilled water)
 const grams = Object.fromEntries(RECIPES.map(r => [r.id, [r.gh, r.kh, r.epsom, r.soda]]));
@@ -32,4 +32,14 @@ for (const b of [{}, { base_process: 'Washed', tasting_notes: ['tea'] }, { ferme
 // missing or odd input never throws
 assert.doesNotThrow(() => suggestWater(undefined));
 assert.doesNotThrow(() => suggestWater({ tasting_notes: [null, 5, 'x'], roast_level: null, fermentation: null }));
+// the calculator: the litres scale the grams, a step of KH moves only the soda, and it stops at the ends
+const r2 = v => Math.round(v * 100) / 100;
+for (const r of RECIPES) assert.deepEqual([r2(mix(r.id).epsom), r2(mix(r.id).soda)], [r.epsom, r.soda], 'the same grams as the table');
+assert.deepEqual([r2(mix('C', 0, 1).epsom), r2(mix('C', 0, 1).soda)], [0.17, 0.07]);
+assert.equal(r2(mix('C', 5).soda), 0.38);
+assert.equal(mix('C', 5).epsom, mix('C').epsom);
+assert.equal(mix('D', 90).kh, KH_TO);
+assert.equal(mix('A', -90).kh, KH_FROM);
+assert.equal(mix('Z').id, 'C', 'an unknown recipe is the balanced one');
+assert.ok(mix('C', 0, 1).off > 3 && mix('C').off < 3, 'a small bottle is hard to weigh');
 console.log('water recipes ok');

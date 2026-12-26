@@ -2,7 +2,7 @@
 // text, every wedge is reachable and named, and nothing from the data reaches the SVG unescaped.
 import assert from 'node:assert/strict';
 import { FLAVOURS } from '../web/flavor-data.js';
-import { TREE, findNode, hasChildren, crumbs, wheelGeometry, wheelSvg, nameOf, searchNodes } from '../web/flavor-wheel.js';
+import { TREE, findNode, hasChildren, crumbs, wheelGeometry, wheelSvg, rimMarks, nameOf, searchNodes } from '../web/flavor-wheel.js';
 
 const sum = (xs) => xs.reduce((a, b) => a + b, 0);
 const span = w => w.a1 - w.a0;
@@ -142,4 +142,18 @@ assert.deepEqual(searchNodes(''), []);
 assert.deepEqual(searchNodes('a'), []);
 for (const odd of ['(', '[', '*', '\\', '..', '%%', null, undefined, 5, 'x'.repeat(5000)]) assert.ok(Array.isArray(searchNodes(odd)));
 assert.deepEqual(searchNodes('zzzzqq'), []);
+
+// ---- the numbers on the rim (Knowledge): one per flavour, near its wedge, none over another, and the centre is left to the page
+{
+  const counts = new Map([['fruity/berry/raspberry', 3], ['fruity/berry/blueberry', 1], ['fruity/berry/blackberry', 2], ['floral/floral', 1], ['nope', 4]]), m = rimMarks(counts, 9);
+  assert.equal(m.length, 4, 'an unknown id has no number');
+  m.forEach((x, i) => { const next = m[(i + 1) % m.length]; assert.ok((next.a - x.a + 360) % 360 >= 8.9, `${x.id} is covered`); });
+  const crowd = rimMarks(new Map(all.wedges.filter(w => w.ring === 2).map(w => [w.id, 1])), 9);
+  assert.ok(crowd.every(x => Number.isFinite(x.a)), 'more numbers than places');
+  assert.deepEqual(rimMarks(new Map(), 9), []);
+  const drawn = wheelSvg({ inside: true, dimRest: true, marks: counts, lit: new Set(['fruity', 'fruity/berry', 'fruity/berry/raspberry']) });
+  assert.equal((drawn.match(/class="fw-mark/g) || []).length, 4);
+  assert.equal((drawn.match(/class="fw-mark off"/g) || []).length, 3, 'the numbers off the lit way step back');
+  assert.ok(!/fw-count/.test(drawn));
+}
 console.log('Flavour wheel test passed.');

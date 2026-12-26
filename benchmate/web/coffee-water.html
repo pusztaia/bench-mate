@@ -15,27 +15,7 @@
 <script>(function(){document.documentElement.dataset.palette='warm';try{var t=localStorage.getItem('gm-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='dark';}})();</script>
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="theme-warm.css">
-<style>
-  /* Knowledge page (coffee-water.html): the recipes were on the Info page before; colours, fonts and the app bar come from theme.css */
-  .shell{max-width:var(--gm-max);margin:0 auto;padding:0 var(--gm-pad-r) 48px var(--gm-pad-l)}
-  .card{background:var(--gm-surface);border:1px solid transparent;border-radius:var(--gm-radius-panel);padding:18px 20px;min-width:0}
-  .card h2{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-family:var(--gm-font-display);font-size:18px;font-weight:600}
-  .lead{margin:0 0 6px;color:var(--gm-muted);line-height:1.55;max-width:80ch}
-  ul,ol{color:var(--gm-muted);line-height:1.55}
-  li b{color:var(--gm-text);font-weight:600}
-  /* Coffee water */
-  .water h3{margin:18px 0 6px}
-  .water p,.water li{line-height:1.55;max-width:80ch}
-  .water ul,.water ol{margin:6px 0 0;padding-left:20px}
-  .water .tbl{overflow-x:auto;margin-top:8px}
-  .water table{border-collapse:collapse;width:100%;font-size:14px}
-  .water th,.water td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--gm-line);vertical-align:top}
-  .water th{color:var(--gm-muted);font-weight:600;font-size:13px}
-  .water .sub{display:block;margin-top:2px;font-size:13px;color:var(--gm-muted);line-height:1.4}
-  .water td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
-  .water .caution{margin-top:14px;padding:10px 14px;background:var(--gm-sunken);border:1px solid transparent;border-radius:var(--gm-radius-item)}
-  .water .src{font-size:13px;color:var(--gm-muted)}
-</style>
+<link rel="stylesheet" href="knowledge.css">
 </head>
 <body>
 <header class="gm-bar" data-area="knowledge"></header>
@@ -43,44 +23,50 @@
 <main class="shell" id="main">
   <div class="gm-page-head compact"><h1 class="gm-page-title">Coffee water</h1>
     <nav class="gm-subnav" aria-label="Knowledge" data-subnav="knowledge" data-current="water"></nav></div>
-    <section class="card water" id="water" aria-labelledby="waterTitle">
-      <h2 id="waterTitle"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#drop"/></svg><span>Recipes and what to watch</span></h2>
-      <p class="lead">Water is most of what is in the cup. Two numbers matter most: <b>GH</b> (general hardness, from magnesium: Epsom salt) and <b>KH</b> (alkalinity, the buffer against acids: baking soda). Less KH gives livelier acids and more clarity; more KH gives a rounder, calmer acidity. GH matters less and is worth changing only in small steps.</p>
-
-      <h3>Four recipes for 5 L of distilled water</h3>
-      <div class="tbl"><table>
-        <thead><tr><th>Water, and what it suits</th><th>GH / KH</th><th>Epsom salt</th><th>Baking soda</th></tr></thead>
-        <tbody>
-          <tr><td><b>A · Clarity</b><span class="sub">light washed coffees: floral, tea-like, citrus (Kenya, Ethiopia)</span></td><td class="n">70 / 30</td><td class="n">0.86 g</td><td class="n">0.25 g</td></tr>
-          <tr><td><b>B · Juicy</b><span class="sub">clean naturals: berry, melon, stone fruit</span></td><td class="n">75 / 35</td><td class="n">0.92 g</td><td class="n">0.29 g</td></tr>
-          <tr><td><b>C · Balanced</b><span class="sub">the default: any espresso, and the first dial-in of a new coffee</span></td><td class="n">70 / 40</td><td class="n">0.86 g</td><td class="n">0.34 g</td></tr>
-          <tr><td><b>D · Round</b><span class="sub">anaerobic, jammy, winey coffees; tames a dominant fermented note</span></td><td class="n">70 / 50</td><td class="n">0.86 g</td><td class="n">0.42 g</td></tr>
-        </tbody>
-      </table></div>
-      <p class="lead">Not sure? <b>C</b>. The other three are fine-tuning, not needed for a good espresso. Inventory → Beans suggests one for each coffee, from its process, roast and tasting notes.</p>
-
-      <h3>Making it</h3>
-      <ol>
-        <li>Pour 150–250 ml out of a 5 L bottle of distilled water into a clean glass.</li>
-        <li>Weigh the two salts for the recipe (a scale with 0.01 g resolution is best). Use plain Epsom salt (MgSO₄·7H₂O) with no scent or additive, and baking soda (NaHCO₃), not baking powder.</li>
-        <li>Dissolve both completely in the glass, pour it back, close the bottle and shake it well.</li>
-        <li>Label it, for example <i>BALANCED 70/40</i> with the date, and use one water for several shots in a row while you dial in.</li>
-      </ol>
-      <p class="lead">Other amounts: Epsom salt in g per 5 L ≈ GH × 0.01225, baking soda in g per 5 L ≈ KH × 0.0084.</p>
-
-      <h3>Fine-tuning and when to change the water</h3>
-      <ul>
-        <li>About ±5 ppm KH is ±0.04 g of baking soda per 5 L. Too sharp or sour: try +5 KH. Flat, dull, fruit gone: try −5 KH. If a Round water turns chalky or flat, go back to 40 KH.</li>
-        <li>About ±5 ppm GH is ±0.06 g of Epsom salt per 5 L. Change KH first.</li>
-        <li>Change the water last. First check puck preparation and channeling, then grind and shot time, then yield, then temperature. Switch when the same stable recipe stays too sharp over several shots, a fermented note keeps dominating, or a light washed coffee tastes dull. Change one thing at a time.</li>
-      </ul>
-
-      <div class="caution">
-        <b>Protect the machine.</b> These waters set only GH and KH. All the hardness is magnesium, there is no calcium, and the sulfate can be higher than in natural water of the same GH, so they are a taste experiment, not a manufacturer-approved water. Barista Hustle warns that calcium-free distilled-water recipes can corrode expensive machines. La Marzocco asks of its machines 90–150 ppm TDS, 70–100 ppm hardness, 40–80 ppm alkalinity, pH 6.5–8 and low chloride; Gaggia advises moderately hard drinking water. Do not use plain distilled water on its own as the regular machine water. For the long run, a remineralisation made for espresso machines, or water of known full composition, is the conservative choice.
-      </div>
-      <p class="src">Sources: Specialty Coffee Association, <i>Water and the Taste of Coffee</i>; Barista Hustle, <i>DIY Water Recipes Redux</i>, <i>The World in Two Bottles</i> and <i>The Water Course</i>; La Marzocco, <i>Water Specifications</i>. The recipes are a practical suggestion, not an official recipe of any of them.</p>
-    </section>
+  <section class="kn-panel kn-calc" id="water" aria-labelledby="say">
+    <div>
+      <h2 class="kn-big" id="say" aria-live="polite">Coffee water</h2>
+      <p class="kn-dim" id="sub">Four recipes from distilled water and two salts.</p>
+      <div id="ruler"></div>
+      <div class="kn-recipes" id="recipes" role="group" aria-label="Recipe"></div>
+      <p class="kn-dim">GH / KH in ppm. Not sure? <b>Balanced</b>. The others are fine-tuning, not needed for a good espresso.</p>
+    </div>
+    <div class="kn-dose">
+      <h3>How much water</h3>
+      <div class="kn-seg" role="group" aria-label="Litres"><button type="button" data-litres="1">1 l</button><button type="button" data-litres="2">2 l</button><button type="button" data-litres="5">5 l</button><button type="button" data-litres="own">Other</button></div>
+      <label class="kn-own" id="own" hidden><input id="ownLitres" inputmode="decimal" autocomplete="off" maxlength="5" aria-label="Litres of distilled water, 0.5 to 20" aria-describedby="ownSay"> <span id="ownSay">litres (0.5 to 20)</span></label>
+      <div id="salts"></div>
+      <h3>How does it taste?</h3>
+      <p class="kn-dim" id="tuneSay"></p>
+      <div class="kn-tune"><button type="button" class="kn-btn" data-noicon id="sharp">Too sharp</button><button type="button" class="kn-btn" data-noicon id="flat">Flat, dull</button><button type="button" class="kn-btn" data-noicon id="back" hidden>Back to the recipe</button></div>
+      <a class="kn-link" href="#protect">A taste experiment: protect the machine</a>
+    </div>
+  </section>
+  <div class="kn-cols">
+    <div class="kn-stack">
+      <section class="kn-panel"><h2>Making it</h2><ol class="kn-steps" id="steps"></ol></section>
+      <section class="kn-panel"><h2>Change the water last</h2>
+        <p>When a shot is not right, go through these in order, one change at a time.</p>
+        <ol class="kn-steps">
+          <li><span>Puck preparation and channeling</span></li>
+          <li><span>Grind and shot time</span></li>
+          <li><span>Yield</span></li>
+          <li><span>Temperature</span></li>
+          <li><span><b>Water</b>, when the same stable recipe stays too sharp over several shots, a fermented note keeps dominating, or a light washed coffee tastes dull. KH first, then GH.</span></li>
+        </ol></section>
+      <section class="kn-panel"><h2>GH and KH</h2>
+        <p><b>KH</b> is alkalinity, the buffer against acids, from baking soda. Less gives livelier acids and more clarity, more gives a rounder, calmer acidity.</p>
+        <p><b>GH</b> is general hardness, here only magnesium, from Epsom salt. It matters less and is worth changing only in small steps.</p>
+        <details><summary>The formula</summary><p>For 5 litres: Epsom salt in g is GH × 0.01225, baking soda in g is KH × 0.0084. 5 ppm of KH is 0.04 g of baking soda, 5 ppm of GH is 0.06 g of Epsom salt.</p></details>
+        <details><summary>Sources</summary><p class="kn-dim">Sources: Specialty Coffee Association, <i>Water and the Taste of Coffee</i>; Barista Hustle, <i>DIY Water Recipes Redux</i>, <i>The World in Two Bottles</i> and <i>The Water Course</i>; La Marzocco, <i>Water Specifications</i>. The recipes are a practical suggestion, not an official recipe of any of them.</p></details></section>
+    </div>
+    <div class="kn-stack">
+      <section class="kn-panel" id="suitsBox" hidden><h2>What suits your coffees</h2><p class="kn-dim">From the process, the roast and the tasting notes. Tap one to see its water.</p><div id="suits"></div><button type="button" class="kn-btn" id="suitsMore" data-noicon hidden></button></section>
+      <section class="kn-panel kn-warn" id="protect"><h2>Protect the machine</h2><p>These waters set only GH and KH. All the hardness is magnesium, there is no calcium, and the sulfate can be higher than in natural water of the same GH, so they are a taste experiment, not a manufacturer-approved water. Barista Hustle warns that calcium-free distilled-water recipes can corrode expensive machines. La Marzocco asks of its machines 90–150 ppm TDS, 70–100 ppm hardness, 40–80 ppm alkalinity, pH 6.5–8 and low chloride; Gaggia advises moderately hard drinking water. Do not use plain distilled water on its own as the regular machine water. For the long run, a remineralisation made for espresso machines, or water of known full composition, is the conservative choice.</p></section>
+    </div>
+  </div>
 </main>
+<script type="module" src="coffee-water-page.js"></script>
 <script src="shell.js"></script>
 </body>
 </html>

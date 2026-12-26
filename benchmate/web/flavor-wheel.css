@@ -30,6 +30,10 @@
 .fw-label.fw-i1{fill:var(--gm-flavor-ink-1)}.fw-label.fw-i2{fill:var(--gm-flavor-ink-2)}.fw-label.fw-i3{fill:var(--gm-flavor-ink-3)}.fw-label.fw-i4{fill:var(--gm-flavor-ink-4)}.fw-label.fw-i5{fill:var(--gm-flavor-ink-5)}.fw-label.fw-i6{fill:var(--gm-flavor-ink-6)}.fw-label.fw-i7{fill:var(--gm-flavor-ink-7)}.fw-label.fw-i8{fill:var(--gm-flavor-ink-8)}.fw-label.fw-i9{fill:var(--gm-flavor-ink-9)}
 .fw-label.idle{fill:var(--gm-wheel-idle-ink)}
 .fw-label.out{font-size:6.6px;font-weight:600;fill:var(--gm-text)}
+.fw-mark{pointer-events:none}
+.fw-mark circle{fill:var(--gm-text)}
+.fw-mark text{font-size:7px;font-weight:700;fill:var(--gm-surface)}
+.fw-mark.off{opacity:.18}
 .fw path.fw-lead{fill:none;stroke-width:.8}
 .fw-lead.fw-f1{stroke:var(--gm-flavor-1)}.fw-lead.fw-f2{stroke:var(--gm-flavor-2)}.fw-lead.fw-f3{stroke:var(--gm-flavor-3)}.fw-lead.fw-f4{stroke:var(--gm-flavor-4)}.fw-lead.fw-f5{stroke:var(--gm-flavor-5)}
 .fw-lead.fw-f6{stroke:var(--gm-flavor-6)}.fw-lead.fw-f7{stroke:var(--gm-flavor-7)}.fw-lead.fw-f8{stroke:var(--gm-flavor-8)}.fw-lead.fw-f9{stroke:var(--gm-flavor-9)}

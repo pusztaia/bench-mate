@@ -46,7 +46,7 @@ with c.Rig() as rig, sync_playwright() as p:
         pg.wait_for_timeout(400)
         check(pg.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'{dev}: Coffee water scrolls sideways')
         check(pg.locator('.gm-subnav a[aria-current="page"]').inner_text().strip() == 'Coffee water', f'{dev}: the switch does not show Coffee water')
-        check(pg.locator('#water tbody tr').count() == 4, f'{dev}: four recipes')
+        check(pg.locator('#recipes button').count() == 4, f'{dev}: four recipes')
         if OUT:
             pg.locator('#water').screenshot(path=str(OUT / f'water-page-{dev}.png'))
         # the full backup lives in Settings -> Data now

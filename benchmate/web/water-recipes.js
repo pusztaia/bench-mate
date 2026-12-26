@@ -20,6 +20,17 @@ export const RECIPES = [
 ];
 export const recipe = id => RECIPES.find(r => r.id === id) || null;
 
+export const KH_STEP = 5, KH_FROM = 25, KH_TO = 55;   // one step of the fine-tuning, and how far it goes
+/**
+ * What to weigh for `litres` of distilled water: { gh, kh, epsom, soda, off }, grams unrounded. shift: ppm of KH added to the recipe.
+ * off: how far (in %) a scale that shows 0.01 g can be from the baking soda.
+ */
+export function mix(id, shift = 0, litres = LITRES) {
+  const r = recipe(id) || RECIPES[2], kh = Math.min(KH_TO, Math.max(KH_FROM, r.kh + shift)), part = litres / LITRES;
+  const epsom = r.gh * EPSOM_PER_GH * part, soda = kh * SODA_PER_KH * part;
+  return { id: r.id, name: r.name, gh: r.gh, kh, epsom, soda, off: 0.005 / soda * 100 };
+}
+
 const has = (notes, words) => notes.some(n => words.some(w => n.includes(w)));
 const FERMENTY = ['wine', 'winey', 'sangria', 'jam', 'jammy', 'ferment', 'boozy', 'rum', 'liqueur'];
 const CLARITY = ['floral', 'flower', 'jasmine', 'tea', 'bergamot', 'hibiscus', 'rosehip', 'rose hip', 'citrus', 'lemon', 'lime', 'grapefruit', 'pomelo', 'orange blossom', 'elderflower'];

@@ -66,6 +66,21 @@ function sector(r0, r1, a0, a1) {
 }
 /** The CSS custom property that holds a wedge's colour (theme.css): its own for a group or a note, the family's for a family. */
 export const toneVar = n => (n.c ? `--gm-fn-${n.c}` : `--gm-flavor-${n.fam}`);
+/** Where the numbers on the rim stand: [{ id, n, a }] by angle, each at the middle of its wedge, pushed apart until none covers another (gap: the least angle between two). */
+export function rimMarks(counts, gap, tree = TREE) {
+  const { wedges } = wheelGeometry(null, tree), at = new Map(wedges.map(w => [w.id, (w.a0 + w.a1) / 2]));
+  const out = [...counts].filter(([id]) => at.has(id)).map(([id, n]) => ({ id, n, a: at.get(id) })).sort((x, y) => x.a - y.a);
+  const least = Math.min(gap, 360 / Math.max(out.length, 1));   // more numbers than places: as far apart as the rim allows
+  for (let round = 0; round < 200; round++) {
+    let moved = false;
+    out.forEach((m, i) => {
+      const next = out[(i + 1) % out.length], away = next.a - m.a + (i + 1 === out.length ? 360 : 0);   // the last one's neighbour is the first
+      if (out.length > 1 && away < least - 0.01) { const d = (least - away) / 2; m.a -= d; next.a += d; moved = true; }
+    });
+    if (!moved) break;
+  }
+  return out;
+}
 const inkClass = n => (n.ink ? (n.ink === 'l' ? 'fw-il' : 'fw-id') : `fw-i${n.fam}`);
 const pathNames = (id, tree, lang) => crumbs(id, tree, lang).slice(1).map(c => c.name).join(' › ');
 
@@ -90,8 +105,9 @@ function fitLabel(name, th, arc) {
  *  The centre of the full wheel says how many notes matched; the lit notes of the whole wheel are named outside the circle with a short leader line.
  *  inside: the outer ring is thick and every wedge carries its name (the Lexicon page; a long one in two lines or along the arc), so nothing is named outside the circle;
  *  a group that only stands for its one note of the same name is not drawn: the note takes its place, and every note is a button.
+ *  marks: Map(id -> number), numbers on the rim outside the circle (markR: the size of one); then the centre stays empty for the page's own text.
  *  dimRest: the whole wheel stays in colour; what matched (lit) and the way down to the pick keep their colour and the rest steps back (class fw-dim on the svg, fw-on on the wedge). */
-export function wheelSvg({ focus = null, lit = new Set(), pick = '', labels = 'full', interactive = true, size = null, tree = TREE, lang = 'en', inside = false, dimRest = false } = {}) {
+export function wheelSvg({ focus = null, lit = new Set(), pick = '', labels = 'full', interactive = true, size = null, tree = TREE, lang = 'en', inside = false, dimRest = false, marks = null, markR = 5.6 } = {}) {
   const { rings, wedges } = wheelGeometry(focus, tree);
   const zoomed = !!(focus && findNode(focus, tree));
   const full = labels === 'full', hole = full ? 30 : 13, deep = full && inside && rings >= 2, t = (R_OUT - hole) / rings;
@@ -145,9 +161,11 @@ export function wheelSvg({ focus = null, lit = new Set(), pick = '', labels = 'f
   });
   // the picked wedge is drawn last, so its outline is not covered by a neighbour
   const order = [...paths.keys()].sort((a, b) => (/\bfw-pick\b/.test(paths[a]) ? 1 : 0) - (/\bfw-pick\b/.test(paths[b]) ? 1 : 0));
-  const centre = full && anyLit ? `<text class="fw-count" y="-3" text-anchor="middle" dominant-baseline="central">${matchedNotes}</text><text class="fw-count-l" y="8" text-anchor="middle" dominant-baseline="central">${matchedNotes === 1 ? 'note matched' : 'notes matched'}</text>` : '';
-  const named = full && !zoomed && rings === 3 && !deep, padX = named ? 56 : 4, padY = named ? 12 : 4;   // the named wheel: room at the sides for the names, little above and below
+  const centre = full && anyLit && !marks ? `<text class="fw-count" y="-3" text-anchor="middle" dominant-baseline="central">${matchedNotes}</text><text class="fw-count-l" y="8" text-anchor="middle" dominant-baseline="central">${matchedNotes === 1 ? 'note matched' : 'notes matched'}</text>` : '';
+  const named = full && !zoomed && rings === 3 && !deep, padX = marks ? 2 * markR + 4 : named ? 56 : 4, padY = marks ? padX : named ? 12 : 4;   // the named wheel: room at the sides for the names, little above and below
+  const rim = rOut + markR + 2.5;
+  const numbers = !marks ? '' : rimMarks(marks, (2 * markR + 0.8) / rim * 180 / Math.PI, tree).map(m => { const [x, y] = pt(rim, m.a); return `<g class="fw-mark${anyLit && !lit.has(m.id) ? ' off' : ''}" transform="translate(${f1(x)} ${f1(y)})"><circle r="${markR}"/><text text-anchor="middle" dominant-baseline="central"${markR > 7 ? ' style="font-size:12px"' : ''}>${esc(m.n)}</text></g>`; }).join('');
   const dim = size ? ` width="${size}" height="${size}"` : '';
   const aria = interactive ? 'role="group" aria-label="Flavour wheel"' : 'aria-hidden="true" focusable="false"';
-  return `<svg class="fw${dimRest && (anyLit || pick) ? ' fw-dim' : ''}" viewBox="${-(rOut + padX)} ${-(rOut + padY)} ${2 * (rOut + padX)} ${2 * (rOut + padY)}"${dim} ${aria}>${order.map(i => paths[i]).join('')}${text.join('')}${centre}</svg>`;
+  return `<svg class="fw${dimRest && (anyLit || pick) ? ' fw-dim' : ''}" viewBox="${-(rOut + padX)} ${-(rOut + padY)} ${2 * (rOut + padX)} ${2 * (rOut + padY)}"${dim} ${aria}>${order.map(i => paths[i]).join('')}${text.join('')}${numbers}${centre}</svg>`;
 }

@@ -82,9 +82,9 @@ A *Viewer | Analysis | Insights* switch at the top of the three pages. Every sho
 
 Two pages behind one tab, with a switch between them.
 
-**Flavour wheel:** a coffee flavour wheel, large and searchable in English and Hungarian words (nine families, 28 groups, 85 notes). Pick a wedge to see where it sits, other ways the word is written and the flavours inside it. The wheel is read only. The Hungarian names are an unofficial translation.
+**Flavour wheel:** a coffee flavour wheel in English and Hungarian (nine families, 28 groups, 85 notes) with the coffees of your library on it. A sentence says what they taste of most and which families none of them has; a number on the rim is how many of your coffees have that flavour. Pick a coffee and only its flavours stay in colour; pick a wedge, a family or a search result and the card shows which of your coffees have it, the other ways the word is written and what is inside and next to it. On a phone a tap opens the family. The page only reads your library. The Hungarian names are an unofficial translation.
 
-**Coffee water:** four recipes for 5 L of distilled water with Epsom salt (GH) and baking soda (KH), how to make one, how to fine-tune it, when to change the water and what protects the machine. A taste suggestion, not a machine specification. A coffee on Beans suggests one of the four and links here.
+**Coffee water:** a calculator for distilled water with Epsom salt (GH) and baking soda (KH): four recipes, 1, 2, 5 or any other litres (0.5 to 20), and the grams to weigh. *Too sharp* and *Flat, dull* move the KH by 5 ppm. Below: how to make it, when to change the water, which water suits each of your coffees, and what protects the machine. A taste suggestion, not a machine specification. A coffee on Beans suggests one of the four and links here.
 
 ### Diagnose (`diagnose.html`)
 
