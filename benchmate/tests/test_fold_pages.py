@@ -1,5 +1,5 @@
 """The long pages fold (fold.js): the Viewer, Diagnose and Profiles pages wire it, their cards have the ids the anchor bar jumps to, and the
-safety note of the backflush guide comes before the button that writes to the machine. The behaviour in a browser: tests/check_folds.py."""
+safety note of the backflush guide comes before the button that writes to the machine."""
 import testmode  # noqa: F401  (first: no connection off this computer)
 import re
 import shellbar
@@ -44,16 +44,13 @@ assert diag.index('class="bfg-warn"') < diag.index('id="bfgWrite"'), 'read the s
 assert 'gmPidFold = viewApi' in diag and 'gmPidFold?.setSummary' in read('pid-page.js')
 assert 'start-up address' not in read('machine.js') and "address is not saved yet" in read('machine.js')
 
-# Profiles: the four steps are an accordion on a narrow screen, the cards have ids that cannot clash with the page's own (radar, curve ...)
+# Profiles (1.6.23): two views as tabs, nothing folds into an accordion; every machine write still asks first in profile-page.js
 gen = shellbar.read_page('generator.html')
-for i in ('coffee', 'flavour', 'name', 'radar', 'curve', 'profiles'):
-    assert f'id="sec-{i}"' in gen, i
-assert len(re.findall(r'\sid="radar"', gen)) == 1, 'the radar svg keeps the only id="radar"'
-assert 'window.gmFoldSummaries?.()' in gen and "from './fold.js'" in gen
-assert 'id="sec-save"' not in gen, 'Name, description and Save are one card (step 3)'
-assert "'saveGenerated'" in gen and 'id="saveGenerated"' in gen     # the save bar clicks the real button
-# the generator only saves: no Send to GaggiMate, no JSON buttons (a saved profile is sent from Your profiles, which asks first)
-for gone in ('sendToMachine', 'downloadJson', 'copyJson', 'genSend', 'genJson', 'jsonOut', 'renderJson', 'Raw JSON profile'):
-    assert gone not in gen, gone
-assert 'savedSend' not in gen and 'class="btn iconBtn savedEdit"' in gen and 'id="editorSend"' in gen and 'Name, description &amp; save' in gen
+for i in ('mine', 'new', 'one', 'machineList', 'savedList', 'sec-coffee', 'sec-shape', 'sec-taste', 'sec-result', 'saveGenerated', 'saveSend', 'refreshMachineProfiles', 'uploadProfiles'):
+    assert len(re.findall(rf'\sid="{i}"', gen)) == 1, i
+assert "from './fold.js'" not in gen and 'sec-profiles' not in gen and 'gen-savebar' not in gen
+assert "fromAddress" in gen and "params.get('bean')" in gen, 'Beans -> Create profile opens the new profile'
+for fn in ('sendProfile', 'selectMachineProfile', 'deleteMachineProfile', 'deleteSavedProfile', 'saveEditedMachineProfile'):
+    body = gen[gen.index(f'async function {fn}('):]
+    assert 'await gmConfirm(' in body[:body.index('fetch(') if 'fetch(' in body[:900] else 900], f'{fn} asks before it writes'
 print('Fold pages test passed.')

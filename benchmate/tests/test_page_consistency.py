@@ -26,7 +26,7 @@ assert gear.count('btn primary') == 2, 'Use this and the form\'s Save'
 # one filled button: Run backflush is outlined (its badge says Due), the in-page Save gives way to the phone's save bar
 diag = read('diagnose.html')
 assert '<button class="btn primary" id="backflushBtn"' in diag and '<button class="btn" id="backflushDone"' in diag, 'Run backflush is the one filled button of its view'
-assert "$('saveGenerated').classList.toggle('primary', !shown)" in read('generator.html')
+assert read('generator.html').count('class="btn primary" id="saveGenerated"') == 1 and 'class="btn" id="saveSend"' in read('generator.html'), 'Save is the one filled button of the new profile'
 
 # the Inventory pages share one head: the title, then the Beans / Milk / Gear switch
 for name, title in (('beans', 'Beans'), ('milk', 'Milk'), ('gear', 'Gear')):

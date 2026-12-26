@@ -11,12 +11,16 @@ import milk_store
 from common import NotFound, _json_file
 from generated_profiles import delete_generated_profile, list_generated_profiles, rename_generated_profile, save_generated_profile
 from pathlib import Path
+from profile_library import library
 from urllib.parse import unquote
 
 
 class LibraryRoutes:
     def get_generated_profiles(self, _):
         return list_generated_profiles(self.server.generated_profiles_dir)
+
+    def get_profile_library(self, _):
+        return library(self.server.profiles_dir, self.server.generated_profiles_dir)
 
     def get_generated_profile(self, rest):
         name = Path(unquote(rest)).name

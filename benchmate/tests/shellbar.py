@@ -47,7 +47,7 @@ def inline_files(html):
         f = WEB / m.group(2)
         return f'<script{m.group(1)}>\n' + f.read_text(encoding='utf-8') + '</script>' if f.is_file() else m.group(0)
     html = re.sub(r'<link rel="stylesheet" href="((?:beans|dashboard|diagnose|shot-insights|generator|milk|gear)\.css)">', css, html)
-    return re.sub(r'<script( type="module")? src="((?:beans|dashboard|diagnose|insights|generator|milk|gear)-page(?:-\d)?\.js)"></script>', js, html)
+    return re.sub(r'<script( type="module")? src="((?:(?:beans|dashboard|diagnose|insights|generator|milk|gear)-page(?:-\d)?|profile-view)\.js)"></script>', js, html)
 
 
 def read_source(name):

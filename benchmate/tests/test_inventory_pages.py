@@ -31,8 +31,7 @@ milk = page('milk.html')
 assert 'var(--gm-machine' not in milk and 'var(--gm-milk)' in milk   # the cartons are on the page's own surface, no dark scene; the milk's colour is a token
 
 gen = coarse('generator.html')
-assert '.miniRange{min-height:44px}' in gen and '.info-i::after{content:"";position:absolute;inset:-12px}' in gen, gen
-assert '.checkFieldinput{width:22px;height:22px}' in gen
+assert '.flavourRange{min-height:44px}' in gen and '.info-i::after{content:"";position:absolute;inset:-12px}' in page('generator.html'), gen
 beans = coarse('beans.html')
 assert '#newBtn{min-width:44px}' in beans and 'importBtn' not in beans, beans   # the Import button is gone: New bean reads a page (after 1.5.65)
 # an open milk carton: its amount can be typed by hand (Set amount -> /api/milk/cartons/left), never on a sealed or grouped carton

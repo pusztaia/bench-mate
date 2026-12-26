@@ -11,7 +11,7 @@ async function openProposalUpdate(entry, seen) {
   const synced = await sync.json().catch(() => ({}));
   if (!sync.ok) throw new Error(synced.error || `${sync.status} ${sync.statusText}`);
   const rows = await (await fetch('/api/profiles')).json();
-  renderMachineList(rows);
+  await loadMachineProfiles();
   const row = rows.find(x => x.id === seen.id);
   if (!row) throw new Error('the profile is no longer on the GaggiMate');
   const pr = await fetch(`/api/profiles/${encodeURIComponent(row.file)}`);

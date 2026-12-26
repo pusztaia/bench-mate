@@ -509,6 +509,7 @@ _GET = (
     ('/api/archive/progress', 'get_archive_progress'),
     ('/api/archive/', 'get_archived_shot'),
     ('/api/profiles', 'get_profiles'),
+    ('/api/profiles/library', 'get_profile_library'),
     ('/api/profiles/generated', 'get_generated_profiles'),
     ('/api/profiles/generated/', 'get_generated_profile'),
     ('/api/profiles/', 'get_machine_profile'),

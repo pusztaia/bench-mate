@@ -118,20 +118,32 @@ How your shots go over time.
 
 ## Profiles
 
-**The generator**, four steps with the result at the right:
+Two views: **Your profiles** and **New profile**.
 
-1. **Coffee:** the roast, the bean age (fresh, rested…), the base process and the fermentation. The tool works out a flavour baseline for that bean.
-2. **Flavour:** a 10-axis radar. Drag the "intended cup" to where you want it; the tool corrects the baseline toward it. Then choose (or accept the recommended) brew ratio and extraction archetype: *Traditional Italian*, *Modern Sweet*, *Lever Style*, *Nordic Clarity*, *Turbo Shot*, *Syrupy Body*, *Cafe Allrounder*, *Adaptive Dynamic*, *Bloom & Decline*.
-3. **Name** it.
-4. **Save.**
+**Your profiles** lists, each with its curve:
 
-The phases, the pressure/flow curve and the raw GaggiMate JSON update live. *Bluetooth scale available* follows the scale in use on Inventory → Gear. *Suggest with AI* and *Show the prompt* are described in [integrations.md](integrations.md).
+- **On the GaggiMate**: the machine's own profiles, the selected one first. *Refresh* reads them again.
+- **Saved in BenchMate**: the ones kept here; those without a shot are folded under *Not brewed yet*.
+- **Used before, now gone**: profiles of older shots that the machine no longer has.
 
-**Profiles · BenchMate** (the profiles saved here; a switch at the top of the pop-up chooses the side): upload JSON files (a `label`, a non-empty `phases` list and a temperature of 60–110 °C are checked). One pencil per row opens the **editor**: the name, base temperature, description and every phase (name, type, duration, temperature, pump target, pressure, flow, transition; stop targets such as `weight>=36`; add, reorder or remove phases; a *Raw JSON* toggle), with a live pressure/flow chart. Fields the form does not show are kept. The **⋯ menu** has *Send to GaggiMate*, *Download*, *Rename*, *Delete*. *Save & send to GaggiMate* does both at once.
+Tap one to see it (on a phone it opens as its own screen, *All profiles* or Back returns). It shows the plan: a solid line is what the pump holds in a phase, a dotted one only a limit; and over it the real pressure of your last 12 shots with that profile, the newest strongest. Under it: what your shots say, their average rating and execution, and the phases in words. The buttons:
 
-- Sending asks first. If a profile of the same name is already on the machine it asks a second time before replacing it; a new profile is sent without an id so the firmware gives it one. Sending does not select or run it; afterwards the page offers to select it.
+- *Select on GaggiMate* makes it the active profile (asked first; nothing is brewed).
+- *Send to GaggiMate* (a saved one) asks first. If a profile of the same name is already on the machine it asks a second time before replacing it; a new profile is sent without an id so the firmware gives it one. Afterwards the page offers to select it.
+- *Edit* opens the **editor**: the name, base temperature, description and every phase (name, type, duration, temperature, pump target, pressure, flow, transition; stop targets such as `volumetric>=36`; add, reorder or remove phases; a *Raw JSON* toggle), with a live pressure/flow chart. Fields the form does not show are kept. *Save to GaggiMate* replaces a machine profile under its own id after confirmation (renaming is allowed, but not to another machine profile's name). A machine profile's `id`, `selected` and `favorite` are never sent back. *Rename* (the file) is in its ⋯ menu.
+- *Save a copy here* keeps a copy of a machine profile in BenchMate, or brings back one that is gone from the machine, when BenchMate kept its phases.
+- *Download* and *Delete*. On the machine the selected profile and the built-in Flush and Descale cannot be deleted.
 
-**Profiles · GaggiMate** (the machine's own profiles): one pencil per row opens the editor. *Save to GaggiMate* replaces the profile under its own id after confirmation (renaming is allowed, but not to another machine profile's name); *Save a copy here* keeps a copy in BenchMate. In the ⋯ menu: *Select* (makes it the active profile) and *Delete* (never the selected one, never the built-in Flush and Descale, which only keep a *Select* button). A machine profile's `id`, `selected` and `favorite` are never sent back.
+*Upload JSON* adds profile files (a `label`, a `type`, a non-empty `phases` list and a temperature of 60–110 °C are checked).
+
+**New profile**:
+
+1. **The coffee:** choose one of your beans, or set the process, fermentation, roast and bean age by hand; then the dose and the ratio. A suggested ratio is shown when yours is another one. *Stop by a Bluetooth scale* follows the scale in use on Inventory → Gear.
+2. **The shape:** the three styles that fit the coffee best, or all nine: *Traditional Italian*, *Modern Sweet*, *Lever Style*, *Nordic Clarity*, *Turbo Shot*, *Syrupy Body*, *Cafe Allrounder*, *Adaptive Dynamic*, *Bloom & Decline*.
+3. **The taste:** drag a point of the radar to the cup you want, or use the sliders under *Set by number*; the profile follows.
+4. **Save**, or **Save and send to GaggiMate**, which asks before it sends.
+
+The figures, the curve and the phases update as you go; they are worked out from your settings, not measured. *Suggest with AI* and *Show the prompt* are described in [integrations.md](integrations.md).
 
 **Ratio stop targets** (stop at yield ÷ the profile's dose, for example `ratio 2`) are understood everywhere: the checker, the health check, the Dashboard table and the editor. Sending requires a profile `type`.
 

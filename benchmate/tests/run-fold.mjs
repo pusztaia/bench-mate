@@ -1,4 +1,4 @@
-// The fold helpers (web/fold.js): the pure parts. The DOM part is looked at in a browser by tests/check_folds.py.
+// The fold helpers (web/fold.js): the pure parts.
 import assert from 'node:assert/strict';
 import { resolveOpen, currentAnchor } from '../web/fold.js';
 

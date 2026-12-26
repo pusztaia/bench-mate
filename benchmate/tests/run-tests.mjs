@@ -1365,4 +1365,32 @@ assert.equal(lv.heaterDuty({ m: 1, hp: 37 }), 37);
 assert.equal(lv.heaterDuty({ m: 1 }), null);
 assert.equal(lv.heaterDuty({ hp: 12 }), 12, 'a status without a mode is shown as it comes');
 
+// Profiles -> Your profiles (profile-library.js): the shots of each profile, the plan drawn and said
+{
+  await import('../web/profile-engine.js');
+  await import('../web/profile-library.js');
+  const L = globalThis.GaggiMateProfileLibrary;
+  const plan = [{ name: 'Soak <i>', duration: 8, pump: { target: 'flow', flow: 4, pressure: 0 } }, { name: 'Hold', duration: 30, temperature: 90, pump: { target: 'pressure', pressure: 9, flow: 2.5 }, targets: [{ type: 'volumetric', operator: 'gte', value: 36 }, { type: 'flow', operator: 'lte', value: 1 }] }];
+  const row = (id, profile_id, profile_name, more = {}) => ({ id, profile_id, profile_name, timestamp_iso_utc: `2026-10-${10 + id}T08:00:00Z`, duration_s: 25, final_weight_g: 36, rating: 0, tech_score: null, coffee: null, curve: { p: [0, 3, 6] }, ...more });
+  const lib = { keys: { 'versions/x/a.json': 'K', 'versions/x/b.json': 'other' }, profiles: [
+    { where: 'machine', id: 'm', label: 'On it', phases: plan }, { where: 'saved', id: 's.json', key: 'K', label: 'Same', phases: plan }, { where: 'saved', id: 't.json', key: 'K', label: 'Another name', phases: plan },
+    { where: 'gone', id: 'x', label: 'Same', phases: plan, versions: 2 }, { where: 'gone', id: 'never', label: 'Never brewed', phases: plan }] };
+  const all = L.matchShots(lib, [row(3, 'm', 'Renamed since'), row(1, 'x', 'Same', { profile_file: 'versions/x/a.json' }), row(2, 'x', 'Same', { profile_file: 'versions/x/b.json' }), row(4, 'x', 'Same', { deleted: true }),
+    row(5, 'c', '[Calibration] PID'), row(6, null, 'Only a name'), row(7, null, null)]);
+  assert.deepEqual(all.map(p => [p.uid, p.shots.map(r => r.id)]), [['machine:m', [3]], ['saved:s.json', [1]], ['saved:t.json', []], ['gone:x', [2]], ['gone:Only a name', [6]]]);
+  assert.deepEqual([all[3].versions, all[3].phases.length, all[4].phases.length], [2, 2, 0]);
+  assert.equal(L.yieldOf(plan), 36);
+  assert.match(L.shotsSay(all[0]), /^1 shot, 13 Oct\. Usually done in 25 s, 13 s before the plan runs out.* The plan holds 9 bar, your shots usually peak at 6\.$/);
+  assert.equal(L.pumpSay(plan[0]), 'Holds 4 ml/s');
+  assert.equal(L.pumpSay(plan[1]), 'Holds 9 bar, up to 2.5 ml/s');
+  assert.equal(L.pumpSay({ pump: 60 }), 'Pump at 60%');
+  assert.equal(L.pumpSay({ pump: { target: 'pressure', pressure: 0, flow: 2 } }), 'Pump off');
+  assert.equal(L.endsSay(plan[1]), 'Ends early at 36 g in the cup, or flow under 1 ml/s');
+  const svg = L.planSvg(600, plan, [all[0].shots[0], { duration_s: 0, curve: { p: [1, 2] } }, { duration_s: 20, curve: null }]);
+  assert.equal((svg.match(/class="pr-real/g) || []).length, 1, 'only a shot with a curve is drawn');
+  assert.equal((svg.match(/pr-lim/g) || []).length, 1, 'a limit of 0 is no limit');
+  assert.ok(!/NaN|<i>/.test(svg + L.stepsHtml(plan, 92)), 'no broken number, no markup from a name');
+  assert.ok(!/NaN/.test(L.planSvg(0, [], [all[0].shots[0]]) + L.miniSvg([]) + L.miniSvg([{ name: 'a', pump: 100, duration: 5 }])), 'no phases, no width, only power');
+}
+
 console.log('All diagnostics tests passed.');

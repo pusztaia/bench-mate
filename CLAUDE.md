@@ -108,12 +108,13 @@ python3 tests/test_bot_notify.py     # notifications: new shots start the questi
 python3 tests/test_telegram_server.py # the bot inside the server: /api/telegram (never the token or chat id), settings applied, test message, BotApp on the mock machine, the brew-end hook
 python3 tests/test_bean_notes_english.py # the Beans editor's Translate to English: only the tasting notes go to the AI (mock), the answer checked; test_beans_translate_notes.py is its button's page contract
 python3 tests/test_equipment.py      # Inventory -> Gear: the /api/equipment routes and the store behind them, an unreadable file kept aside
+python3 tests/test_profile_library.py  # Profiles: GET /api/profiles/library (machine, saved and gone profiles with their phases, the phase keys)
 python3 tests/test_profile_versions.py # the machine's profile versions (record, version_for_shot)
 python3 tests/test_shot_remove.py    # Shots -> Viewer's delete: the files of a shot go, the removal list keeps the sync from fetching it again
 python3 tests/test_log_failure.py    # common.log_failure: tag, type and place, never an error's text; a repeat prints once
 python3 tests/test_bot_final_fixes.py # the Telegram bot's review fixes (a shot synced by anyone reaches the questionnaire, stale shots not offered); test_bot_undelivered.py: a questionnaire that never reached the chat does not block later shots
 python3 tests/test_busy_spinner.py   # the waiting picture on a disabled button / a status line ending in an ellipsis (shell.js)
-python3 tests/test_dash_lanes_page.py # the Dashboard chart in three lanes; test_dashboard_look.py, test_inventory_pages.py, test_shots_pages.py, test_editor_dialog.py, test_profile_groups_page.py, test_water_pages.py: the pages' look and contracts (tokens, one scroll bar, grouping by coffee, the water card)
+python3 tests/test_dash_lanes_page.py # the Dashboard chart in three lanes; test_dashboard_look.py, test_inventory_pages.py, test_shots_pages.py, test_editor_dialog.py, test_water_pages.py: the pages' look and contracts (tokens, one scroll bar, the water card)
 (cd backend && python3 -m py_compile *.py)   # every module compiles (they are in backend/ since 1.3)
 ruff check .                          # Python bugs only (ruff.toml: E9, F, B, PLE); CI runs it
 npx -y -p typescript@5.9.3 tsc -p jsconfig.json   # every web/**/*.js; CI runs it

@@ -150,7 +150,7 @@ The app's pages use it; it is not a public, stable interface, and it has no logi
 
 **Profiles**
 
-- `GET /api/profiles`, `/api/profiles/<id>`, `/api/profiles/generated`, `/api/profiles/generated/<name>`
+- `GET /api/profiles`, `/api/profiles/library`, `/api/profiles/<id>`, `/api/profiles/generated`, `/api/profiles/generated/<name>`
 - `POST /api/profiles/generated`, `/api/profiles/generated/rename`, `/api/profiles/send`, `/api/profiles/select`, `/api/profiles/machine/delete`; `DELETE /api/profiles/generated/<name>`
 
 **Beans, milk, gear**

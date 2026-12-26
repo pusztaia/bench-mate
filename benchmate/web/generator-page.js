@@ -6,7 +6,7 @@ import * as ps from './profile-suggest.js';
 // the scale in use on Inventory -> Gear: a Bluetooth one switches "Bluetooth scale available" on (once, when the page opens; the box is still yours to change)
 fetch('/api/equipment').then(r=>r.ok?r.json():null).then(g=>{
   const sc=ps.equipmentBlock(g)?.scale;
-  if(sc && sc.connection==='bluetooth' && !state.hasBluetoothScale){ state.hasBluetoothScale=true; populateControls(); renderAll(); setStatus(`Bluetooth scale on: ${sc.name} is in use on Inventory → Gear.`); }
+  if(sc && sc.connection==='bluetooth' && !state.hasBluetoothScale){ state.hasBluetoothScale=true; populateControls(); renderAll(); }
 }).catch(()=>{});
 import { shotDetail, profileCount } from './coach-context.js';
 import { normalizeShot } from './shot-parser.js';
@@ -52,10 +52,10 @@ function answerHtml(rec, picked) {
   const moved = JSON.stringify(rec.current) !== JSON.stringify(ps.currentSettings(state, E));
   const canUndo = ps.undoValid(ai.undo, ai.applied, state);
   const basis = rec.basis === 'shots' ? `from ${rec.shot_ids.length} shots` : 'from the coffee';
-  return `<div class="aiLine">${escapeHtml(rec.model)} · ${escapeHtml(when(rec.created_at))} · ${escapeHtml(basis)} · ${escapeHtml(a.confidence)} confidence</div>`
+  return `<h3>${escapeHtml(a.headline)}</h3>${rows.length || canUndo ? '' : '<div class="aiLine">The settings are as it suggests.</div>'}<details${canUndo ? ' open' : ''}><summary>Read ${rows.length ? 'and apply' : 'it'}</summary><p>${escapeHtml(a.reasoning)}</p>`
+    + `<div class="aiLine">${escapeHtml(rec.model)} · ${escapeHtml(when(rec.created_at))} · ${escapeHtml(basis)} · ${escapeHtml(a.confidence)} confidence</div>`
     + (stale ? '<div class="aiLine warn">Out of date: new shots, ratings or coffee details since this suggestion.</div>' : '')
     + (moved && !canUndo ? '<div class="aiLine">Your settings changed since this suggestion; the changes below are against the settings now.</div>' : '')
-    + `<h3>${escapeHtml(a.headline)}</h3><p>${escapeHtml(a.reasoning)}</p>`
     + (ps.droppedLine(a) ? `<div class="aiLine warn">${escapeHtml(ps.droppedLine(a))}</div>` : '')
     + (ps.grinderShort(a.grinder) ? '' : `<div class="aiLine">No grinder advice in this suggestion: ${escapeHtml(noGrinderWhy())}.</div>`)
     + (rows.length
@@ -68,7 +68,7 @@ function answerHtml(rec, picked) {
     + (a.caveat ? `<div class="aiLine">${escapeHtml(a.caveat)}</div>` : '')
     + `<div class="actions">${rows.length ? '<button class="btn primary" type="button" data-ai="apply">Apply</button>' : ''}`
     + `${canUndo ? '<button class="btn" type="button" data-ai="undo">Undo</button>' : ''}`
-    + '<button class="btn ghost ai-btn" type="button" data-ai="ask">Ask again</button></div>';
+    + '<button class="btn ghost ai-btn" type="button" data-ai="ask">Ask again</button></div></details>';
 }
 
 function render() {
@@ -77,8 +77,8 @@ function render() {
   const advice = id && ai.beanId === id && ai.rec ? ps.grinderShort(ai.rec.answer?.grinder) : '';
   if (advice !== (state.grinderAdvice || '')) { state.grinderAdvice = advice; syncIdentity(); }  // the Description follows the suggestion on screen
   if (!id) {
-    sent.textContent = 'Pick a coffee on Beans → Create profile to get a suggestion from the AI (Settings → AI).';
-    ask.hidden = true; answer.hidden = true; return;
+    sent.textContent = 'Choose one of your beans above to get a suggestion from the AI (Settings → AI).';
+    ask.hidden = true; $('aiPrompt').hidden = true; answer.hidden = true; $('aiMeta').textContent = ''; return;
   }
   if (ai.beanId !== id) { sent.textContent = 'Loading the coffee…'; ask.hidden = true; answer.hidden = true; load(id); return; }
   if (!ai.ready) return;

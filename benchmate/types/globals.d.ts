@@ -12,13 +12,13 @@ declare var gmFlavor: any;
 declare var gmBtnIcons: any;
 declare var gmPidFold: any;
 declare var gmDiagnoseSum: undefined | ((id: string, text: string) => void);
-declare var gmFoldSummaries: any;
 declare var gmSuggestRender: any;
-declare var gmProfileGroups: any;
+declare var gmProfilesReload: any;
 declare var gmShell: any;
 declare var GaggiMateBeanMerge: any;
 declare var GaggiMateInventory: any;
 declare var GaggiMateProfileEngine: any;
+declare var GaggiMateProfileLibrary: any;
 declare var GaggiMateUrlShot: any;
 
 // DOM lookups return the base types (Element, HTMLElement, EventTarget); the pages know which element they have, so these
@@ -72,7 +72,16 @@ declare var slugify: any;
 declare var populateControls: any;
 declare var syncIdentity: any;
 declare var renderAll: any;
-declare var renderMachineList: any;
+declare var loadMachineProfiles: any;
+declare var fmtModified: any;
+declare var saveCopy: any;
+declare var selectMachineProfile: any;
+declare var openMachineProfileEditor: any;
+declare var openProfileEditor: any;
+declare var sendSavedProfile: any;
+declare var downloadSavedProfile: any;
+declare var deleteMachineProfile: any;
+declare var deleteSavedProfile: any;
 declare var showEditor: any;
 declare var buildCurveFromJsonPhases: any;
 

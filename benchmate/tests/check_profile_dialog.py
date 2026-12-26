@@ -1,5 +1,5 @@
-"""Developer script (not a test: run_all.py skips it): Your profiles keep one pencil per row; Send, Download, Rename, Delete (Saved here) and Select,
-Delete from GaggiMate (On GaggiMate) are in the edit dialog, inside the screen on a laptop, an iPad and an iPhone (upright and sideways). Runs against a
+"""Developer script (not a test: run_all.py skips it): the editor opens from the chosen profile; Send, Download, Rename, Delete (a saved one) and Select,
+Delete from GaggiMate (one on the machine) are in the dialog, inside the screen on a laptop, an iPad and an iPhone (upright and sideways). Runs against a
 temporary copy of the app and the mock machine (see capture_pages.py); the real machine, the Pi and data/ are never touched. Pictures go to OUT_DIR.
 
     python tests/check_profile_dialog.py [OUT_DIR]        # exit code 1 on a failure"""
@@ -30,7 +30,7 @@ def inside(pg, selector):
 
 with c.Rig() as rig, sync_playwright() as p:
     prof = {'label': 'Bloom & Decline', 'type': 'pro', 'temperature': 90, 'description': 'sample', 'phases': [phase(i) for i in range(3)]}
-    body = json.dumps({'filename': 'honduras-las-calaveras-modern-sweet.json', 'profile': prof}).encode()
+    body = json.dumps({'filename': 'sample-washed-modern-sweet.json', 'profile': prof}).encode()
     urllib.request.urlopen(urllib.request.Request(f'http://127.0.0.1:{rig.port}/api/profiles/generated', data=body, headers={'Content-Type': 'application/json'}, method='POST'), timeout=10).read()
     time.sleep(0.2)
     b = p.chromium.launch()
@@ -41,15 +41,10 @@ with c.Rig() as rig, sync_playwright() as p:
         errors = []
         pg.on('pageerror', lambda e: errors.append(str(e)))
         pg.goto(rig.url('generator'))
-        pg.wait_for_selector('.savedEdit', state='attached')
-        if pg.locator('a[data-anchor="profiles"]').count():   # 1.5: on a wide screen the saved profiles are in a drawer
-            pg.locator('a[data-anchor="profiles"]').click(); pg.wait_for_timeout(400)
-        # Saved here: the row holds the pencil only
-        row = pg.locator('#savedList li', has=pg.locator('.savedEdit')).first
-        check(row.locator('button').count() == 1 and row.locator('details').count() == 0, f'{dev}: the saved row has more than the pencil')
-        box = row.locator('.savedEdit').bounding_box()
-        check(box and box['width'] >= 39.5 and box['height'] >= 39.5, f'{dev}: the pencil is under 40 px {box}')
-        row.locator('.savedEdit').click()
+        pg.wait_for_selector('#foldIdle', state='attached')
+        pg.evaluate("document.querySelector('#foldIdle .pr-item').click()")   # the saved one, not brewed yet
+        check(pg.locator('#one [data-act]').evaluate_all('l => l.map(b => b.dataset.act)') == ['send', 'edit', 'download', 'delete'], f'{dev}: the actions of a saved profile')
+        pg.locator('#one [data-act=edit]').click()
         pg.wait_for_selector('dialog.editor[open]')
         cut = pg.evaluate("""() => { const c = document.createElement('canvas').getContext('2d');   // the phase table's selects show their whole value (after 1.5.61: preinfusion, pressure, ease-out were cut)
           return [...document.querySelectorAll('dialog.editor[open] .editTable select')].filter(s => { c.font = getComputedStyle(s).font; return Math.max(...[...s.options].map(o => c.measureText(o.text).width)) + 24 > s.getBoundingClientRect().width; }).map(s => s.dataset.k); }""")
@@ -78,31 +73,32 @@ with c.Rig() as rig, sync_playwright() as p:
         check(pg.locator('dialog[open]:has-text("Send")').count() >= 1 or pg.locator('text=Send "Bloom').count() >= 1, f'{dev}: Send did not ask first')
         pg.keyboard.press('Escape')
         pg.wait_for_timeout(200)
-        # On GaggiMate: refresh from the mock machine, one pencil per row
+        if pg.locator('.pr-back').is_visible():   # a phone: the chosen profile is its own screen, also after a reload
+            pg.locator('.pr-back').click(); pg.wait_for_timeout(150)
+        # on the GaggiMate: Refresh reads them from the mock machine
         pg.goto(rig.url('generator'))
-        pg.wait_for_selector('#refreshMachineProfiles', state='attached')
-        if pg.locator('a[data-anchor="profiles"]').count():
-            pg.locator('a[data-anchor="profiles"]').click(); pg.wait_for_timeout(400)
-        pg.locator('[data-lib="machine"]').click()
-        check(not pg.locator('#savedList').is_visible(), f'{dev}: the GaggiMate switch still shows the saved list')
         pg.locator('#refreshMachineProfiles').click()
-        pg.wait_for_timeout(1500)
-        mrows = pg.locator('#machineList li')
-        if mrows.count():
-            check(mrows.first.locator('details').count() == 0 and mrows.first.locator('.machineEdit').count() == 1, f'{dev}: machine row is not one pencil')
-            edit = pg.locator('#machineList .machineEdit:not([disabled])').first
-            if edit.count():
-                edit.click()
-                pg.wait_for_selector('dialog.editor[open]')
-                pg.wait_for_timeout(300)
-                check(vis('#editorSaveCopy') and not vis('#editorSend') and not vis('#editorMachineDelete'), f'{dev}: machine footer / menu closed')
-                pg.locator('#editorMenu > summary').click()
-                pg.wait_for_timeout(150)
-                check(vis('#editorMachineDelete') and not vis('#editorDelete') and not vis('#editorRename'), f'{dev}: machine menu items')
-                if OUT:
-                    pg.screenshot(path=str(OUT / f'dialog-machine-{dev}.png'))
-        else:
-            failures.append(f'{dev}: no machine profile rows to check')
+        pg.wait_for_selector('#machineList .pr-item')
+        pg.wait_for_function("document.getElementById('refreshMachineProfiles').textContent.trim() === 'Refresh'")
+        edited = False
+        for i in range(pg.locator('#machineList .pr-item').count()):
+            pg.evaluate("i => document.querySelectorAll('#machineList .pr-item')[i].click()", i)
+            if not pg.locator('#one [data-act=edit]').count():
+                if pg.locator('.pr-back').is_visible():
+                    pg.locator('.pr-back').click(); pg.wait_for_timeout(100)
+                continue
+            edited = True
+            pg.locator('#one [data-act=edit]').click()
+            pg.wait_for_selector('dialog.editor[open]')
+            pg.wait_for_timeout(300)
+            check(vis('#editorSaveCopy') and not vis('#editorSend') and not vis('#editorMachineDelete'), f'{dev}: machine footer / menu closed')
+            pg.locator('#editorMenu > summary').click()
+            pg.wait_for_timeout(150)
+            check(vis('#editorMachineDelete') and not vis('#editorDelete') and not vis('#editorRename'), f'{dev}: machine menu items')
+            if OUT:
+                pg.screenshot(path=str(OUT / f'dialog-machine-{dev}.png'))
+            break
+        check(edited, f'{dev}: no machine profile to edit')
         check(not errors, f'{dev}: page errors {errors}')
         ctx.close()
     b.close()

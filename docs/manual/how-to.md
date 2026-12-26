@@ -55,18 +55,18 @@ The coffee shows its freshness on a lane with the peak marked, the grams left an
 
 ## Make a profile for a coffee
 
-1. **Inventory → Beans →** *Create profile* on the coffee (or **Profiles** directly).
-2. Check the roast, age, process and fermentation, drag the intended cup on the 10-axis radar, pick the ratio and the extraction archetype.
+1. **Inventory → Beans →** *Create profile* on the coffee (or **Profiles → New profile**, *From your beans*).
+2. Check the process, fermentation, roast, age, dose and ratio, choose the shape, and drag the points of the radar to the cup you want.
 3. Watch the phases and the pressure/flow curve update.
-4. **Save** keeps it in BenchMate (`data/profiles/generated/`). Nothing is on the machine yet.
+4. **Save** keeps it in BenchMate (`data/profiles/generated/`), nothing is on the machine yet; **Save and send to GaggiMate** also sends it, after a question.
 5. Optional: *AI suggestion* proposes the settings for the coffee; *Apply* loads them, *Undo* brings yours back.
 
 ## Send, select, edit and delete profiles on the machine
 
-All on **Profiles**, and every one asks first.
+All on **Profiles → Your profiles**: tap the profile, the buttons are under it. Every write to the machine asks first.
 
 - **Send to GaggiMate** from a saved profile. If a profile of that name is already on the machine it asks a second time before replacing it; a new one is sent without an id so the firmware assigns its own. Sending does not select it; afterwards the page offers to.
-- **On GaggiMate → Edit** a machine profile (the list is refreshed first); *Save to GaggiMate* replaces it under its own id; *Save a copy here* keeps a copy in BenchMate.
+- **Edit** a profile on the machine (the list is refreshed first); *Save to GaggiMate* replaces it under its own id; *Save a copy here* keeps a copy in BenchMate, also of a profile the machine no longer has.
 - **Select** makes a profile the active one; it never starts a brew. (The Dashboard has the same button.)
 - **Delete** removes a machine profile, but never the selected one and never the built-in flush and descale profiles.
 

@@ -1,5 +1,6 @@
 // @ts-check
-// Profiles page logic (1.5, phase 5a): moved unchanged out of generator.html (it was the page's first inline classic script). Classic script, loaded after profile-engine.js.
+// Profiles page logic: the new profile (settings, taste, result), the editor, and every write to the server or the machine. Your profiles is profile-view.js. Classic script, loaded after
+// profile-engine.js and profile-library.js.
 'use strict';
 const {
   ROAST_LABELS, AGE_LABELS, BASE_PROCESSING, FERMENTATIONS,
@@ -8,6 +9,7 @@ const {
   rankedArchetypes, recommendedArchetype, buildProfile, buildCurveFromJsonPhases,
   applyHolisticTransitions
 } = globalThis.GaggiMateProfileEngine;
+const lib = globalThis.GaggiMateProfileLibrary;   // profile-library.js: the curves, the phases in words, the figures
 
 function applyBeanFlavourDefaults({ resetCup = false } = {}) {
   const previousBean = state.beanBp ?? neutral();
@@ -24,8 +26,7 @@ function applyBeanFlavourDefaults({ resetCup = false } = {}) {
 function applyRecommendedArchetype(showStatus = false) {
   const next = recommendedArchetype(state.rl, state.baseProcess, state.fermentation);
   state.arch = next;
-  if ($('archetype')) $('archetype').value = next;
-  if (showStatus) setStatus(`Recommended archetype: ${next}`);
+  if (showStatus) setStatus(`Best shape for this coffee: ${next}`);
   return next;
 }
 
@@ -102,37 +103,20 @@ const fmtRatioText=r=>Number.isFinite(+r)&&+r>0?`1:${(+r).toFixed(2)}`:'';
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function setStatus(msg){ $('status').textContent=msg; clearTimeout(setStatus.t); setStatus.t=setTimeout(()=>{ $('status').textContent=''; },Math.max(2200,String(msg).length*45)); }
 
-function renderArchetypeOptions(){
-  const select=$('archetype');
-  if(!select) return;
-  const ranked=rankedArchetypes(state.rl,state.baseProcess,state.fermentation);
-  const top3=ranked.slice(0,3);
-  const current=ranked.find(x=>x.id===state.arch);
-  const visible=[...top3];
-  if(current && !visible.some(x=>x.id===current.id)) visible.push(current);
-  select.innerHTML=visible.map((x,index)=>{
-    const rank=ranked.findIndex(r=>r.id===x.id)+1;
-    const suffix=rank===1?' — Recommended':rank>3?' — Selected from more':'';
-    return `<option value="${escapeHtml(x.id)}">${rank}. ${escapeHtml(x.id)}${suffix} · ${escapeHtml(x.tag)}</option>`;
-  }).join('');
-  select.value=state.arch;
-}
-
 function populateControls(){
   $('roast').innerHTML=ROAST_LABELS.map((x,i)=>`<option value="${i}">${x}</option>`).join('');
   $('age').innerHTML=AGE_LABELS.map((x,i)=>`<option value="${i}">${x}</option>`).join('');
-  renderArchetypeOptions();
-  $('baseProcess').innerHTML=BASE_PROCESSING.map(x=>`<option value="${escapeHtml(x.id)}">${escapeHtml(x.label)}</option>`).join('');
+  $('baseProcess').innerHTML=BASE_PROCESSING.map(x=>`<option value="${escapeHtml(x.id)}">${escapeHtml(x.id)}</option>`).join('');
   $('fermentation').innerHTML=FERMENTATIONS.map(x=>`<option value="${escapeHtml(x.id)}">${escapeHtml(x.label)}</option>`).join('');
   $('roast').value=state.rl; $('age').value=state.ra; $('dose').value=state.dose; $('ratio').value=fmtRatioText(state.ratioTarget); $('bluetoothScale').checked=!!state.hasBluetoothScale;
-  $('profileId').value=state.profileId; $('profileLabel').value=state.profileLabel; $('profileDescription').value=state.profileDescription;
+  $('profileDescription').value=state.profileDescription;
   $('baseProcess').value=state.baseProcess; $('fermentation').value=state.fermentation;
-  renderProcessTag();
+  $('genBean').value=state.bean?.id??'';
 }
 function pullControls(){
   state.rl=+$('roast').value; state.ra=+$('age').value; state.dose=Math.min(30,Math.max(5,+$('dose').value||18)); state.ratioTarget=parseRatioText($('ratio').value)??state.ratioTarget??2; state.hasBluetoothScale=$('bluetoothScale').checked;
   $('ratio').value=fmtRatioText(state.ratioTarget);
-  state.profileId=$('profileId').value.trim(); state.profileLabel=$('profileLabel').value.trim(); state.profileDescription=$('profileDescription').value.trim();
+  state.profileDescription=$('profileDescription').value.trim();
   state.baseProcess=$('baseProcess').value; state.fermentation=$('fermentation').value;
   renderAll();
 }
@@ -143,150 +127,83 @@ function syncIdentity(){
   state.profileId=identity.id;
   state.profileLabel=identity.label;
   if (state.profileDescriptionAuto !== false) state.profileDescription=identity.description;
-  if ($('profileId')) $('profileId').value=identity.id;
-  if ($('profileLabel')) $('profileLabel').value=identity.label;
-  if ($('profileDescription')) $('profileDescription').value=state.profileDescription;
+  $('profileDescription').value=state.profileDescription;
 }
 function renderAll(){
-  renderArchetypeOptions();
   syncIdentity();
   currentProfile=buildProfile(state);
-  renderMetrics(); renderRadar(); renderFlavourRows(); renderCurve(); renderPhases(); renderArchTag(); renderArchetypeComparison(); renderProcessTag(); renderRatioRecommendation();
+  renderAmounts(); renderShapes(); renderRadar(); renderFlavourRows(); renderResult();
   window.gmSuggestRender?.();
-  window.gmFoldSummaries?.();
 }
-function renderMetrics(){
-  const p=currentProfile;
-  const items=[['Base temp',fmt(p.baseTemp,1),'°C'],['Duration',fmt(p.total,0),'s'],['Peak pressure',fmt(p.peakP,2),'bar'],['Main flow',fmt(p.mainF,2),'ml/s'],['Yield',fmt(p.yv,1),'g']];
-  $('metrics').innerHTML=items.map(([k,v,u])=>`<div class="metric"><div class="k">${k}</div><div class="v">${v}<span class="u">${u}</span></div></div>`).join('');
+// what the dose and the ratio come to, and the ratio suggested for this coffee when it is another one
+function renderAmounts(){
+  const rec=recommendedRatio(state.rl,state.ra,state.baseProcess,state.fermentation);
+  $('amounts').innerHTML=`${fmt(state.dose)} g in, ${fmt(state.dose*state.ratioTarget)} g in the cup.${Math.abs(state.ratioTarget-rec)>=.005?` For this coffee ${fmtRatioText(rec)} is suggested.`:''}`
+    +(state.hasBluetoothScale?` The pump stops at ${fmt(currentProfile.scaleStopYield)} g and the rest drips.`:'');
+  $('amounts').title=ratioRecommendationReason(state.rl,state.ra,state.baseProcess,state.fermentation);
 }
-function renderRatioRecommendation(){
-  const rec = recommendedRatio(state.rl,state.ra,state.baseProcess,state.fermentation);
-  const yieldG = state.dose * rec;
-  const isCurrent = Math.abs(state.ratioTarget - rec) < 0.001;
-  const scaleLine = state.hasBluetoothScale && currentProfile
-    ? `<br><b>Scale pump stop: ${fmt(currentProfile.scaleStopYield,1)} g</b> · desired final yield ${fmt(currentProfile.yv,1)} g · ${fmt(currentProfile.scaleCoastCompensation,1)} g coast allowance`
-    : '';
-  const recTag='<span class="gm-tag" data-kind="recommended" title="Recommended for this roast and process">Recommended</span> ';
-  $('ratioRecommendation').innerHTML = recTag + (isCurrent
-    ? `<b>Recommended ratio applied: 1:${fmt(rec,2)}</b> · ${fmt(state.dose,1)} g → ${fmt(yieldG,1)} g${scaleLine}<br><span style="opacity:.82">${escapeHtml(ratioRecommendationReason(state.rl,state.ra,state.baseProcess,state.fermentation))}</span>`
-    : `<b>Manual ratio: 1:${fmt(state.ratioTarget,2)}</b> · Recommended: 1:${fmt(rec,2)}${scaleLine}<br><span style="opacity:.82">${escapeHtml(ratioRecommendationReason(state.rl,state.ra,state.baseProcess,state.fermentation))}</span>`);
-}
-
-function renderArchTag(){
-  if(!$('archTag')) return;  // the archetype cards say it now
-  const x=ARCHETYPES.find(x=>x.id===state.arch);
-  const rec=recommendedArchetype(state.rl,state.baseProcess,state.fermentation);
-  const suffix=state.arch===rec?' · Recommended for current roast + processing':' · Manual override · Recommended: '+rec;
-  $('archTag').textContent=x?x.tag+suffix:'';
-}
-
-function archetypeFocus(id){
-  const t=ARCHETYPE_TENDencies[id] ?? {};
-  return Object.entries(t)
-    .sort((a,b)=>b[1]-a[1])
-    .slice(0,4)
-    .map(([axis,value])=>`${axis} ${value}`)
-    .join(' · ');
-}
-
-function archetypeDeltaMarkup(id, referenceId){
-  if(id===referenceId) return '<span class="deltaNeutral">Reference profile for the current recommendation.</span>';
-  const t=ARCHETYPE_TENDencies[id] ?? {};
-  const r=ARCHETYPE_TENDencies[referenceId] ?? {};
-  const deltas=AXES.map(axis=>({axis,delta:(t[axis]??5)-(r[axis]??5)}))
-    .filter(x=>x.delta!==0)
-    .sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta))
-    .slice(0,5);
-  if(!deltas.length) return '<span class="deltaNeutral">Very similar sensory tendency.</span>';
-  return deltas.map(x=>{
-    const cls=x.delta>0?'deltaPlus':'deltaMinus';
-    const sign=x.delta>0?'+':'';
-    return `<span class="${cls}">${escapeHtml(x.axis)} ${sign}${x.delta}</span>`;
-  }).join(' · ');
-}
-
-// 1.5 phase 5b: a small pressure (solid) / flow (thin) curve on every archetype card, from the engine's own buildProfile with that archetype and the current inputs (nothing is written anywhere)
+// the shapes (archetypes): the three that fit the coffee best and the chosen one, or all of them; each with its own curve from the settings now
+let allShapes=false;
 const thumbCache=new Map();
-function archetypeThumb(id){
+function shapeCurve(id){
   const key=JSON.stringify([state,id]);
-  if(thumbCache.has(key)) return thumbCache.get(key);
-  let svg='';
-  try{
-    const pts=buildProfile({...state,arch:id}).curve||[];
-    if(pts.length>1){
-      const W=120,H=34,maxT=Math.max(...pts.map(p=>p.t),1);
-      const path=fn=>pts.map((p,i)=>`${i?'L':'M'}${(p.t/maxT*W).toFixed(1)},${(2+(1-clamp(fn(p),0,12)/12)*(H-4)).toFixed(1)}`).join(' ');
-      svg=`<svg class="archThumb" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="tp" d="${path(p=>p.p)}"/><path class="tf" d="${path(p=>p.fl*12/9)}"/></svg>`;
-    }
-  }catch{ svg=''; }
-  if(thumbCache.size>200) thumbCache.clear();
-  thumbCache.set(key,svg);
-  return svg;
+  if(!thumbCache.has(key)){
+    if(thumbCache.size>200) thumbCache.clear();
+    thumbCache.set(key,lib.miniSvg(buildProfile({...state,arch:id}).json.phases,200,72));
+  }
+  return thumbCache.get(key);
+}
+function renderShapes(){
+  const ranked=rankedArchetypes(state.rl,state.baseProcess,state.fermentation);
+  const show=ranked.filter((x,i)=>allShapes||i<3||x.id===state.arch);
+  const focus=document.activeElement?.closest?.('.pr-shape')?.dataset.arch;
+  $('shapes').innerHTML=show.map(x=>`<button type="button" class="pr-shape" data-arch="${escapeHtml(x.id)}" aria-pressed="${x.id===state.arch}">${shapeCurve(x.id)}<b>${escapeHtml(x.id)}</b>${x.id===ranked[0].id?'<small class="use">Fits this coffee best</small>':''}<small>${escapeHtml(x.tag.replaceAll(' · ',', '))}</small></button>`).join('');
+  $('shapesAll').textContent=allShapes?'Show the best three':`Show all ${ranked.length}`;
+  if(focus) $('shapes').querySelector(`[data-arch="${CSS.escape(focus)}"]`)?.focus({preventScroll:true});
+}
+$('shapes').addEventListener('click',e=>{ const b=e.target.closest('[data-arch]'); if(b){ state.arch=b.dataset.arch; renderAll(); } });
+$('shapesAll').addEventListener('click',()=>{ allShapes=!allShapes; renderShapes(); });
+function renderResult(){
+  const p=currentProfile,phases=p.json.phases;
+  $('genName').textContent=state.profileLabel;
+  $('genFacts').innerHTML=lib.factsHtml([['Water',fmt(p.baseTemp),'°C'],['Longest',fmt(p.total,0),'s'],['Peak',fmt(p.peakP),'bar'],['Main flow',fmt(p.mainF),'ml/s'],['In the cup',fmt(p.yv),'g']]);
+  if($('curve').clientWidth) $('curve').innerHTML=lib.planSvg($('curve').clientWidth,phases);
+  $('curveKeys').innerHTML=lib.keysHtml(phases);
+  $('genSteps').innerHTML=`<h3>${lib.count(phases.length,'phase')}</h3>${lib.stepsHtml(phases,p.baseTemp)}`;
 }
 
-function archetypeCardMarkup(x,index,rec){
-  const isRec=x.id===rec, isCurrent=x.id===state.arch;
-  return `<div class="archCard${isRec?' recommended':''}${isCurrent?' current':''}">
-    <div class="archTop"><div><div class="archName">${index+1}. ${escapeHtml(x.id)}</div><div class="archStyle">${escapeHtml(x.tag)}</div></div>
-    <div class="badges"><span class="badge">#${index+1}</span>${isRec?'<span class="badge rec">Recommended</span>':''}${isCurrent?'<span class="badge cur">Selected</span>':''}</div></div>
-    ${archetypeThumb(x.id)}
-    <div class="archFocus"><b>Focus:</b> ${escapeHtml(archetypeFocus(x.id))}</div>
-    <div class="archDelta"><b>vs ${escapeHtml(rec)}:</b> ${archetypeDeltaMarkup(x.id,rec)}</div>
-    ${isCurrent?'':`<div class="archActions"><button class="btn ghost archSelect" data-arch="${escapeHtml(x.id)}">Select</button></div>`}
-  </div>`;
-}
-
-function renderArchetypeComparison(){
-  const host=$('archetypeCompare');
-  if(!host) return;
-  const ordered=rankedArchetypes(state.rl,state.baseProcess,state.fermentation);
-  const rec=ordered[0]?.id ?? recommendedArchetype(state.rl,state.baseProcess,state.fermentation);
-  const top3=ordered.slice(0,3);
-  const rest=ordered.slice(3);
-  const topMarkup=top3.map((x,index)=>archetypeCardMarkup(x,index,rec)).join('');
-  const moreMarkup=rest.length ? `<details class="moreArchetypes"><summary>Show ${rest.length} more archetypes</summary><div class="detailsBody archCompare">${rest.map((x,index)=>archetypeCardMarkup(x,index+3,rec)).join('')}</div></details>` : '';
-  host.innerHTML=topMarkup+moreMarkup;
-  host.querySelectorAll('.archSelect').forEach(btn=>btn.addEventListener('click',()=>{
-    state.arch=btn.dataset.arch;
-    renderAll();
-    setStatus(`Archetype selected: ${state.arch}`);
-  }));
-}
-function renderProcessTag(){
-  const base=BASE_PROCESSING.find(x=>x.id===state.baseProcess);
-  const ferm=FERMENTATIONS.find(x=>x.id===state.fermentation);
-  const parts=[base?.note, ferm?.note].filter(Boolean);
-  $('processTag').textContent=parts.join(' ');
-}
-
-function polar(i,val,r=210,cx=300,cy=300){ const a=-Math.PI/2+i*Math.PI*2/AXES.length; const rr=r*clamp(val,0,10)/10; return [cx+Math.cos(a)*rr,cy+Math.sin(a)*rr]; }
-function polygon(vals){ return AXES.map((k,i)=>polar(i,vals[k]??5).map(x=>x.toFixed(1)).join(',')).join(' '); }
+// the taste: the bean as a filled shape, the cup you want as a line with points to drag, what the profile gives dashed
+const RADAR_C=170,RADAR_R=112;
+const axisAngle=i=>-Math.PI/2+i*Math.PI*2/AXES.length;
+const polar=(i,val)=>[RADAR_C+Math.cos(axisAngle(i))*RADAR_R*val/10,RADAR_C+Math.sin(axisAngle(i))*RADAR_R*val/10];
+const polygon=vals=>AXES.map((k,i)=>polar(i,clamp(vals[k]??5,0,10)).map(x=>x.toFixed(1)).join(',')).join(' ');
 function renderRadar(){
-  const svg=$('radar'); const css=getComputedStyle(document.documentElement);
-  const C={text:css.getPropertyValue('--text').trim(),muted:css.getPropertyValue('--muted').trim(),border:css.getPropertyValue('--border').trim(),accent:css.getPropertyValue('--accent').trim(),teal:css.getPropertyValue('--teal').trim(),gold:css.getPropertyValue('--gold').trim(),brown:css.getPropertyValue('--brown').trim(),surface:css.getPropertyValue('--surface').trim(),bean:css.getPropertyValue('--radar-bean').trim(),cup:css.getPropertyValue('--radar-cup').trim(),arch:css.getPropertyValue('--radar-arch').trim(),pred:css.getPropertyValue('--radar-pred').trim()};
-  let out='';
-  [2,4,6,8,10].forEach(v=>{out+=`<circle cx="300" cy="300" r="${210*v/10}" fill="none" stroke="${C.border}" stroke-width="1"/>`;});
-  AXES.forEach((k,i)=>{const [x,y]=polar(i,10);out+=`<line x1="300" y1="300" x2="${x}" y2="${y}" stroke="${C.border}" stroke-width="1"/>`; const a=-Math.PI/2+i*Math.PI*2/AXES.length; const lx=300+Math.cos(a)*268, ly=300+Math.sin(a)*268; const anchor=Math.cos(a)>.22?'start':Math.cos(a)<-.22?'end':'middle'; out+=`<text x="${lx}" y="${ly}" text-anchor="${anchor}" dominant-baseline="middle" fill="${C.text}" font-size="19" font-weight="700">${k}</text>`;});
-  out+=`<polygon points="${polygon(currentProfile.archTend)}" fill="none" stroke="${C.arch}" stroke-width="2.5" stroke-dasharray="8 7"/>`;
-  out+=`<polygon points="${polygon(currentProfile.predictedBp)}" fill="${C.pred}" fill-opacity=".12" stroke="${C.pred}" stroke-width="3"/>`;
-  out+=`<polygon points="${polygon(state.beanBp)}" fill="${C.bean}" fill-opacity=".10" stroke="${C.bean}" stroke-width="3"/>`;
-  out+=`<polygon points="${polygon(state.cupBp)}" fill="${C.cup}" fill-opacity=".12" stroke="${C.cup}" stroke-width="3"/>`;
-  [['beanBp',C.bean],['cupBp',C.cup]].forEach(([key,color])=>AXES.forEach((axis,i)=>{const [x,y]=polar(i,state[key][axis]);out+=`<circle data-dataset="${key}" data-index="${i}" cx="${x}" cy="${y}" r="9" fill="${C.surface}" stroke="${color}" stroke-width="4" style="cursor:grab"/><circle cx="${x}" cy="${y}" r="3" fill="${color}" pointer-events="none"/>`; }));
-  out+=`<text x="300" y="306" text-anchor="middle" fill="${C.muted}" font-size="12">0–10</text>`;
-  svg.innerHTML=out;
-  // only the handles take the finger; elsewhere a touch on the radar scrolls the page (iPad)
-  svg.querySelectorAll('circle[data-dataset]').forEach(el=>{el.addEventListener('pointerdown',e=>{drag={dataset:el.dataset.dataset,index:+el.dataset.index};e.preventDefault();}); el.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});});
+  $('radar').innerHTML=[2.5,5,7.5,10].map(v=>`<polygon class="ring" points="${polygon(Object.fromEntries(AXES.map(a=>[a,v])))}"/>`).join('')
+    +`<polygon class="bean" points="${polygon(state.beanBp)}"/><polygon class="pred" points="${polygon(currentProfile.predictedBp)}"/><polygon class="cup" points="${polygon(state.cupBp)}"/>`
+    +AXES.map((axis,i)=>{
+      const [x,y]=polar(i,12),[u,v]=polar(i,clamp(state.cupBp[axis]??5,0,10)),c=Math.cos(axisAngle(i));
+      return `<text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="${Math.abs(c)<.2?'middle':c>0?'start':'end'}">${axis}</text><circle class="pt" cx="${u.toFixed(1)}" cy="${v.toFixed(1)}" r="6"/><circle class="hit" data-index="${i}" cx="${u.toFixed(1)}" cy="${v.toFixed(1)}" r="20"/>`;
+    }).join('');
 }
-function updateDrag(e){
-  if(!drag)return; const rect=$('radar').getBoundingClientRect(); const x=-80+(e.clientX-rect.left)/rect.width*760, y=-10+(e.clientY-rect.top)/rect.height*620; const i=drag.index; const a=-Math.PI/2+i*Math.PI*2/AXES.length; const proj=(x-300)*Math.cos(a)+(y-300)*Math.sin(a); const val=Math.round(clamp(proj/210*10,0,10)*10)/10; state[drag.dataset][AXES[i]]=val; renderAll(); e.preventDefault();
-}
-document.addEventListener('pointermove',updateDrag,{passive:false}); document.addEventListener('pointerup',()=>drag=null); document.addEventListener('pointercancel',()=>drag=null);
+// only the points take the finger; elsewhere a touch on the radar scrolls the page (iPad)
+$('radar').addEventListener('pointerdown',e=>{ const i=e.target.dataset.index; if(i==null) return; drag=+i; $('radar').setPointerCapture(e.pointerId); e.preventDefault(); });
+$('radar').addEventListener('touchstart',e=>{ if(e.target.dataset.index!=null) e.preventDefault(); },{passive:false});
+$('radar').addEventListener('pointermove',e=>{
+  if(drag==null) return;
+  const rect=$('radar').getBoundingClientRect(),k=408/rect.width,a=axisAngle(drag);
+  const x=(e.clientX-rect.left)*k-34-RADAR_C,y=(e.clientY-rect.top)*k-RADAR_C;
+  state.cupBp[AXES[drag]]=r1(clamp((x*Math.cos(a)+y*Math.sin(a))/RADAR_R*10,0,10));
+  renderAll();
+});
+['pointerup','pointercancel'].forEach(t=>$('radar').addEventListener(t,()=>{ drag=null; }));
 
 function renderFlavourRows(){
-  $('flavourRows').innerHTML=AXES.map(axis=>`<tr><td class="axisName">${axis}</td><td data-label="Bean"><div style="display:flex;align-items:center;gap:6px"><input class="miniRange flavourRange" data-kind="beanBp" data-axis="${axis}" type="range" min="0" max="10" step="0.1" value="${escapeHtml(String(state.beanBp[axis]))}"><span class="num">${fmt(state.beanBp[axis],1)}</span></div></td><td data-label="Cup"><div style="display:flex;align-items:center;gap:6px"><input class="miniRange flavourRange" data-kind="cupBp" data-axis="${axis}" type="range" min="0" max="10" step="0.1" value="${state.cupBp[axis]}"><span class="num">${fmt(state.cupBp[axis],1)}</span></div></td><td class="mono" data-label="Predicted">${fmt(currentProfile.predictedBp[axis],1)}</td></tr>`).join('');
-  document.querySelectorAll('.flavourRange').forEach(el=>el.addEventListener('input',()=>{state[el.dataset.kind][el.dataset.axis]=+el.value;renderAll();}));
+  const host=$('flavourRows');
+  if(!host.children.length) host.innerHTML=AXES.map(axis=>`<div class="pr-num"><b>${axis}</b>${[['cupBp','Cup'],['beanBp','Bean']].map(([kind,name])=>`<label>${name}<input class="flavourRange" data-kind="${kind}" data-axis="${axis}" type="range" min="0" max="10" step="0.1" aria-label="${axis}, ${name.toLowerCase()}"><output></output></label>`).join('')}<span class="pred"></span></div>`).join('');
+  host.querySelectorAll('.flavourRange').forEach(el=>{ const v=state[el.dataset.kind][el.dataset.axis]; if(+el.value!==v) el.value=v; el.nextElementSibling.textContent=fmt(v); });
+  host.querySelectorAll('.pr-num').forEach((row,i)=>{ row.querySelector('.pred').textContent=`gives ${fmt(currentProfile.predictedBp[AXES[i]]??0)}`; });
 }
+$('flavourRows').addEventListener('input',e=>{ const el=e.target; if(!el.dataset.kind) return; state[el.dataset.kind][el.dataset.axis]=+el.value; renderAll(); });
 // Pressure/flow curve (from the engine's buildCurveFromJsonPhases). With `phases`, phase
 // boundaries are marked and labelled — used by the saved-profile editor preview.
 function drawCurveSvg(svg, pts, phases, ghost){
@@ -317,71 +234,33 @@ function drawCurveSvg(svg, pts, phases, ghost){
   out+=`<path d="${path(p=>YP(p.p))}" fill="none" stroke="${pressure}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="${path(p=>YF(p.fl))}" fill="none" stroke="${flow}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
   svg.innerHTML=out;
 }
-function renderCurve(){ drawCurveSvg($('curve'), currentProfile.curve||[]); }
-function renderPhases(){
-  $('phaseRows').innerHTML=currentProfile.json.phases.map(ph=>`<tr><td><b>${escapeHtml(ph.name)}</b></td><td>${escapeHtml(ph.phase)}</td><td class="mono">${ph.duration??''}</td><td class="mono">${fmt(ph.temperature??0,1)}</td><td>${escapeHtml(ph.pump?.target??'')}</td><td class="mono">${fmt(ph.pump?.pressure??0,2)}</td><td class="mono">${fmt(ph.pump?.flow??0,2)}</td><td>${escapeHtml(ph.transition?.type??'')}</td></tr>`).join('');
-}
-
-function resetAll(){const bp=beanFlavourDefaults(2,1,'Washed','None');Object.assign(state,{rl:2,ra:1,baseProcess:'Washed',fermentation:'None',ratioTarget:recommendedRatio(2,1,'Washed','None'),arch:recommendedArchetype(2,'Washed','None'),dose:18,hasBluetoothScale:false,profileLabel:'',profileDescription:'',profileDescriptionAuto:true,suggestedBy:'',bean:null,beanBp:bp,cupBp:{...bp}});$('beanTag').hidden=true;populateControls();renderAll();}
+function resetAll(){const bp=beanFlavourDefaults(2,1,'Washed','None');Object.assign(state,{rl:2,ra:1,baseProcess:'Washed',fermentation:'None',ratioTarget:recommendedRatio(2,1,'Washed','None'),arch:recommendedArchetype(2,'Washed','None'),dose:18,profileLabel:'',profileDescription:'',profileDescriptionAuto:true,suggestedBy:'',bean:null,beanBp:bp,cupBp:{...bp}});$('beanTag').hidden=true;$('genBean').value='';populateControls();renderAll();}
 
 let savedRows=[];
-// when a saved profile was last changed (its file's time): "17 Oct 2026, 09:42", in full with seconds for the tooltip
-function fmtModified(iso,full=false){
+// when a saved profile was last changed (its file's time): "17 Oct 2026, 09:42"
+function fmtModified(iso){
   const d=new Date(iso);
   if(isNaN(/** @type {any} */ (d)))return '';
-  return d.toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',...(full?{second:'2-digit',weekday:'short'}:{})});
+  return d.toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
 }
-const openVersions=new Set();   // the groups whose older versions are shown (by the newest file), kept across a redraw
-const PENCIL_SVG='<svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#edit"/></svg>';
-function savedRowHtml(r,name,cls,extra,toggle){
-  return `<li${cls?` class="${cls}"`:''}${extra||''}>
-    <span class="info"><span class="nameRow"><span class="f">${escapeHtml(name)}</span>${toggle||''}</span><span class="m" title="${escapeHtml(r.file)}${r.modified_utc?` · Last changed ${escapeHtml(fmtModified(r.modified_utc,true))}`:''}">${r.modified_utc?`<span class="when">${escapeHtml(fmtModified(r.modified_utc))}</span><span class="sep"> · </span>`:''}<span class="mono">${escapeHtml(r.file)}</span></span></span>
-    <span class="rowActions">
-      <button class="btn iconBtn savedEdit" type="button" data-file="${escapeHtml(r.file)}" aria-label="Edit ${escapeHtml(name)}" title="Edit, send, download, rename, delete">${PENCIL_SVG}</button>
-    </span>
-  </li>`;
-}
-function renderSavedList(rows){
-  // newest change first (a row without a time last), then by name
-  rows=(rows||[]).slice().sort((a,b)=>String(b.modified_utc||'').localeCompare(String(a.modified_utc||''))||String(a.label||a.file).localeCompare(String(b.label||b.file)));
-  savedRows=rows;
-  const host=$('savedList');
-  if(!rows || !rows.length){ host.innerHTML='<div class="savedEmpty">No generated profiles saved yet.</div>'; return; }
-  // by coffee (profile-groups.js): a heading per coffee, the same name once with its older versions folded; the flat list until that module has loaded
-  const groups=window.gmProfileGroups?window.gmProfileGroups.groupProfiles(rows):rows.map(r=>({coffee:null,items:[{label:r.label||r.file,versions:[r]}]}));
-  host.innerHTML=`<ul>${groups.map(g=>(g.coffee?`<li class="coffeeHead" role="presentation"><span>${escapeHtml(g.coffee)}</span><span class="n">${g.items.length} profile${g.items.length===1?'':'s'}</span></li>`:'')
-    +g.items.map(it=>{
-      const top=it.versions[0],many=it.versions.length>1,open=many&&openVersions.has(top.file);
-      const toggle=many?`<button type="button" class="verToggle" data-of="${escapeHtml(top.file)}" aria-expanded="${open}" title="Show or hide the older versions">${it.versions.length} versions ${open?'▴':'▾'}</button>`:'';
-      return savedRowHtml(top,it.label,g.coffee?'sub':'','',toggle)
-        +it.versions.slice(1).map(v=>savedRowHtml(v,`${it.label} (older)`,`older${g.coffee?' sub':''}`,` data-of="${escapeHtml(top.file)}"${open?'':' hidden'}`)).join('');
-    }).join('')).join('')}</ul>`;
-  host.querySelectorAll('.verToggle').forEach(btn=>btn.addEventListener('click',()=>{
-    const of=btn.dataset.of,open=btn.getAttribute('aria-expanded')!=='true';
-    if(open)openVersions.add(of);else openVersions.delete(of);
-    btn.setAttribute('aria-expanded',String(open));
-    btn.textContent=btn.textContent.replace(/[▴▾]/,open?'▴':'▾');
-    host.querySelectorAll('li.older').forEach(li=>{if(li.dataset.of===of)li.hidden=!open;});
-  }));
-  host.querySelectorAll('.savedEdit').forEach(btn=>btn.addEventListener('click',()=>openProfileEditor(btn.dataset.file)));
-}
-async function refreshSavedList(){
+async function refreshSavedList(file=''){
   try{
     const r=await fetch('/api/profiles/generated');
-    if(!r.ok) return;
-    renderSavedList(await r.json());
-  }catch(_err){ /* no local server reachable; leave list as-is */ }
+    if(r.ok) savedRows=await r.json();
+  }catch(_err){ /* no local server reachable; the list stays as it is */ }
+  await window.gmProfilesReload?.(file?`saved:${file}`:'');
 }
-async function saveGenerated(){
+async function saveGenerated(andSend=false){
   const identity=generatedProfileIdentity(state);
   const payload=profilePayload();
-  const btn=$('saveGenerated'); const old=btn.textContent; btn.disabled=true; btn.textContent='Saving…';
+  const btn=$(andSend?'saveSend':'saveGenerated'); const old=btn.textContent; btn.disabled=true; btn.textContent='Saving…';
   try{
     const r=await fetch('/api/profiles/generated',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({filename:identity.filename,profile:payload})});
     const body=await r.json().catch(()=>({}));
     if(!r.ok) throw new Error(body.error || `${r.status} ${r.statusText}`);
-    setStatus(`Saved as ${body.file} · see Profiles → Saved here`);
-    await refreshSavedList();
+    setStatus(`Saved in BenchMate: ${payload.label}`);
+    await refreshSavedList(body.file);
+    if(andSend) await sendProfile(payload,btn);
   }catch(err){
     setStatus(`Save failed: ${err.message}`);
   }finally{ btn.disabled=false; btn.textContent=old; }
@@ -467,26 +346,7 @@ async function uploadProfileFiles(files){
 }
 // Built-in utility profiles GaggiMate 1.9.0 refuses to delete.
 const SYSTEM_PROFILE_IDS=['flush','descale'];
-function renderMachineList(rows){
-  const host=$('machineList');
-  if(!rows || !rows.length){ host.innerHTML='<div class="savedEmpty">No cached machine profiles — press Refresh.</div>'; return; }
-  host.innerHTML=`<ul>${rows.map(r=>`<li>
-    <span class="info"><span class="f">${escapeHtml(r.label||r.id||r.file)}${r.selected?'<span class="badge cur">selected</span>':''}${r.utility?'<span class="badge">utility</span>':''}</span><br><span class="m mono">${escapeHtml(r.id||'')}</span></span>
-    <span class="rowActions">
-      ${!r.selected&&r.id&&SYSTEM_PROFILE_IDS.includes(r.id)?`<button class="btn machineSelect" type="button" data-id="${escapeHtml(r.id)}" data-label="${escapeHtml(r.label||r.id)}">Select</button>`:''}
-      <button class="btn iconBtn machineEdit" type="button" data-id="${escapeHtml(r.id||'')}" aria-label="Edit ${escapeHtml(r.label||r.id||'')}"${!r.id?' disabled':SYSTEM_PROFILE_IDS.includes(r.id)?' disabled title="Built-in GaggiMate profile, not edited here"':' title="Edit, select, delete from GaggiMate"'}>${PENCIL_SVG}</button>
-    </span>
-  </li>`).join('')}</ul>`;
-  host.querySelectorAll('.machineSelect').forEach(btn=>btn.addEventListener('click',()=>selectMachineProfile(btn.dataset.id,btn.dataset.label,btn)));
-  host.querySelectorAll('.machineEdit').forEach(btn=>btn.addEventListener('click',()=>openMachineProfileEditor(btn.dataset.id,btn)));
-}
-async function loadMachineProfiles(){
-  try{
-    const r=await fetch('/api/profiles');
-    if(!r.ok) return;
-    renderMachineList(await r.json());
-  }catch(_err){ /* no local server reachable; leave list as-is */ }
-}
+async function loadMachineProfiles(){ await window.gmProfilesReload?.(); }
 async function refreshMachineProfiles(){
   const btn=$('refreshMachineProfiles'); const old=btn.textContent; btn.disabled=true; btn.textContent='Refreshing…';
   try{
@@ -715,7 +575,7 @@ async function openMachineProfileEditor(id, btn){
     const sync=await r.json().catch(()=>({}));
     if(!r.ok) throw new Error(sync.error || `${r.status} ${r.statusText}`);
     const rows=await (await fetch('/api/profiles')).json();
-    renderMachineList(rows);
+    await loadMachineProfiles();
     const row=rows.find(x=>x.id===id);
     if(!row) throw new Error('the profile is no longer on the GaggiMate');
     const pr=await fetch(`/api/profiles/${encodeURIComponent(row.file)}`);
@@ -774,25 +634,31 @@ async function saveEditedMachineProfile(profile){
     setEditorError(`Save failed: ${err.message}`);
   }finally{ btn.disabled=false; btn.textContent=old; }
 }
-// A copy of the edited machine profile into Saved profiles (nothing is written to the machine).
-async function saveEditedCopy(){
-  let profile;
-  try{ profile=collectEditedProfile(); }catch(err){ setEditorError(err.message); return; }
+// A copy of a profile into Saved in BenchMate (nothing is written to the machine): its file name, or null when the user kept the file that is there.
+async function saveCopy(profile){
   const filename=`${slugify(profile.label)||'gaggimate-profile'}.json`;
   if(savedRows.some(r=>r.file===filename) && !await gmConfirm({title:`Overwrite ${filename}?`, confirm:'Overwrite', danger:true,
-    body:'A saved profile with this file name already exists in data/profiles/generated/.'})) return;
+    body:'A saved profile with this file name already exists in data/profiles/generated/.'})) return null;
   const copy={...profile}; delete copy.id; delete copy.selected; delete copy.favorite;
-  const btn=$('editorSaveCopy'); const old=btn.textContent; btn.disabled=true; btn.textContent='Saving…';
   try{
     const r=await fetch('/api/profiles/generated',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({filename,profile:copy})});
     const body=await r.json().catch(()=>({}));
     if(!r.ok) throw new Error(body.error || `${r.status} ${r.statusText}`);
-    setStatus(`Copy saved as ${body.file} · see Profiles → Saved here`);
-    setEditorError('');
+    setStatus(`Copy saved in BenchMate: ${profile.label}`);
     await refreshSavedList();
+    return body.file;
   }catch(err){
-    setEditorError(`Copy failed: ${err.message}`);
-  }finally{ btn.disabled=false; btn.textContent=old; }
+    setStatus(`Copy failed: ${err.message}`); setEditorError(`Copy failed: ${err.message}`);
+    return null;
+  }
+}
+async function saveEditedCopy(){
+  let profile;
+  try{ profile=collectEditedProfile(); }catch(err){ setEditorError(err.message); return; }
+  const btn=$('editorSaveCopy'); btn.disabled=true;
+  setEditorError('');
+  if(await saveCopy(profile)) setEditorError('Copy saved in BenchMate.');
+  btn.disabled=false;
 }
 function editPhaseAction(act, idx){
   try{ readEditorForm(); }catch(err){ setEditorError(err.message); return; }
@@ -881,7 +747,7 @@ $('baseProcess').addEventListener('change',()=>pullCoffeeCharacteristicsAndApply
 $('fermentation').addEventListener('change',()=>pullCoffeeCharacteristicsAndApplyDefaults('Fermentation'));
 $('neutralBean').addEventListener('click',()=>{state.beanBp=neutral();renderAll();});
 $('matchCup').addEventListener('click',()=>{state.cupBp={...state.beanBp};renderAll();});
-$('resetAll').addEventListener('click',resetAll); $('saveGenerated').addEventListener('click',saveGenerated);
+$('resetAll').addEventListener('click',resetAll); $('saveGenerated').addEventListener('click',()=>saveGenerated()); $('saveSend').addEventListener('click',()=>saveGenerated(true));
 $('uploadProfiles').addEventListener('click',()=>$('uploadProfilesInput').click());
 $('uploadProfilesInput').addEventListener('change',async e=>{ const files=[...e.target.files]; e.target.value=''; if(files.length) await uploadProfileFiles(files); });
 $('refreshMachineProfiles').addEventListener('click',refreshMachineProfiles);
@@ -918,50 +784,61 @@ $('editorSaveCopy').addEventListener('click',saveEditedCopy);
 // Coffee library (beans.html "Create profile"): generator.html?bean=<id> starts from that bean.
 // Only the values the generator understands are taken over; the rest stays as the user picked.
 const BEAN_AGE_DAYS = [14, 45]; // Fresh < 14 d <= Rested <= 45 d < Old (generator heuristic)
-async function applyBeanFromLibrary(id){
+let beanAsked = '';   // two picks in a row: only the last one is applied
+async function applyBeanFromLibrary(id,{quiet=false}={}){
+  beanAsked = id;
   let bean;
   try {
     const res = await fetch(`/api/beans/${encodeURIComponent(id)}`);
     bean = await res.json();
     if (!res.ok) throw new Error(bean.error || `HTTP ${res.status}`);
   } catch (e) {
+    if (beanAsked !== id) return;
     $('beanTag').hidden = false;
     $('beanTag').textContent = `Could not load the bean from the coffee library: ${e.message}`;
     return;
   }
-  const taken = [], missing = [];
-  if (bean.base_process) { state.baseProcess = bean.base_process; state.fermentation = bean.fermentation || 'None'; taken.push('process'); }
+  if (beanAsked !== id) return;
+  const missing = [];
+  Object.assign(state, { rl: 2, ra: 1, baseProcess: 'Washed', fermentation: 'None', dose: 18, suggestedBy: '', profileDescriptionAuto: true });   // nothing of the coffee before stays
+  if (bean.base_process) { state.baseProcess = bean.base_process; state.fermentation = bean.fermentation || 'None'; }
   else missing.push('base process');
-  if (Number.isInteger(bean.roast_level)) { state.rl = bean.roast_level; taken.push('roast'); } else missing.push('roast level');
+  if (Number.isInteger(bean.roast_level)) { state.rl = bean.roast_level; } else missing.push('roast level');
   const bags = (bean.bags || []).filter(b => b.status !== 'empty');
   const bag = bags.find(b => b.status === 'open') || bags[0];
   const roastDate = bag?.roast_date || bean.roast_date;  // the bag in use, else the coffee's own date
   if (roastDate) {
     const days = Math.floor((/** @type {any} */ (new Date(new Date().toDateString())) - /** @type {any} */ (new Date(roastDate + 'T00:00:00'))) / 86400000);
-    if (days >= 0) { state.ra = days < BEAN_AGE_DAYS[0] ? 0 : days <= BEAN_AGE_DAYS[1] ? 1 : 2; taken.push(`bean age (${days} d)`); }
+    if (days >= 0) { state.ra = days < BEAN_AGE_DAYS[0] ? 0 : days <= BEAN_AGE_DAYS[1] ? 1 : 2; }
   }
-  if (+bean.brew?.dose_g) { state.dose = +bean.brew.dose_g; taken.push('dose'); }
+  if (+bean.brew?.dose_g) { state.dose = +bean.brew.dose_g; }
   state.ratioTarget = +bean.brew?.ratio || recommendedRatio(state.rl, state.ra, state.baseProcess, state.fermentation);
-  if (+bean.brew?.ratio) taken.push('ratio');
   state.bean = { id: bean.id, name: bean.name, roaster: bean.roaster || '' };
   applyBeanFlavourDefaults({ resetCup: true });
   applyRecommendedArchetype(false);
   populateControls(); renderAll();
   const notes = (bean.tasting_notes || []).slice(0, 6).join(', ');
-  $('beanTag').hidden = false;
-  $('beanTag').innerHTML = `<b>${escapeHtml(bean.name)}</b>${bean.roaster ? ` · ${escapeHtml(bean.roaster)}` : ''}${notes ? `<br>Tasting notes: ${escapeHtml(notes)}` : ''}`
-    + `<br>From the coffee library: ${escapeHtml(taken.join(', ') || 'nothing usable')}.`
-    + (missing.length ? ` Not set on the bean: ${escapeHtml(missing.join(', '))} — pick below.` : '');
-  setStatus(`Bean ${bean.name} loaded`);
+  $('beanTag').hidden = !notes && !missing.length;
+  $('beanTag').textContent = [notes && `Tasting notes: ${notes}.`, missing.length && `Not set on the bean: ${missing.join(', ')}. Choose below.`].filter(Boolean).join(' ');
+  if(!quiet) setStatus(`Bean ${bean.name} loaded`);
 }
 
-loadMachineProfiles();
 state.beanBp=beanFlavourDefaults(state.rl,state.ra,state.baseProcess,state.fermentation); state.cupBp={...state.beanBp};
 state.arch=recommendedArchetype(state.rl,state.baseProcess,state.fermentation);
 populateControls();renderAll();
 refreshSavedList();
-const beanParam = new URLSearchParams(location.search).get('bean');
-if (beanParam) applyBeanFromLibrary(beanParam);
+// the coffees to start from: the one in the address (Beans -> Create profile), else the first with an open bag
+async function loadBeans() {
+  let beans = [];
+  try { const r = await fetch('/api/beans'), d = r.ok ? await r.json() : []; beans = Array.isArray(d) ? d : d.beans || []; } catch { /* the settings can be made by hand */ }
+  const asked = new URLSearchParams(location.search).get('bean');
+  beans = beans.filter(b => b.enabled !== false || b.id === asked).sort((a, b) => a.name.localeCompare(b.name));
+  $('genBean').innerHTML = '<option value="">None, set by hand</option>' + beans.map(b => `<option value="${escapeHtml(b.id)}">${escapeHtml(b.name)}</option>`).join('');
+  const first = asked || beans.find(b => (b.bags || []).some(g => g.status === 'open'))?.id;
+  if (first) await applyBeanFromLibrary(first, { quiet: !asked });
+}
+$('genBean').addEventListener('change', () => { const id = $('genBean').value; if (id) applyBeanFromLibrary(id); else { beanAsked = ''; resetAll(); } });
+loadBeans();
 
 document.addEventListener('gm-theme-changed', renderAll);
 // a ⋯ / JSON menu closes after a choice or a click elsewhere

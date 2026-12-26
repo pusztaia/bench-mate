@@ -36,10 +36,9 @@ with c.Rig() as rig, sync_playwright() as p:
         errors = []
         pg.on('pageerror', lambda e: errors.append(str(e)))
         pg.goto(rig.url('generator'))
-        pg.wait_for_selector('.savedEdit', state='attached')
-        if pg.locator('a[data-anchor="profiles"]').count():   # 1.5: on a wide screen the saved profiles are in a drawer
-            pg.locator('a[data-anchor="profiles"]').click(); pg.wait_for_timeout(400)
-        pg.locator('.savedEdit').first.click()
+        pg.wait_for_selector('#foldIdle', state='attached')
+        pg.evaluate("document.querySelector('#foldIdle .pr-item').click()")   # the saved one, not brewed yet
+        pg.locator('#one [data-act=edit]').click()
         pg.wait_for_selector('dialog.editor[open]')
         pg.wait_for_timeout(400)
         m = pg.evaluate("""() => { const d = document.getElementById('profileEditor'), b = d.querySelector('.editorBody'), f = d.querySelector('.editorFoot');
