@@ -213,7 +213,8 @@ def docs(out):
         browser = p.chromium.launch()
         for theme, file, page, h, full in (('light', 'dashboard', 'index', 900, False), ('dark', 'dashboard-dark', 'index', 900, False),
                                            ('light', 'diagnose', 'diagnose', 830, False), ('light', 'profiles', 'generator', 900, False),
-                                           ('light', 'shots', 'shot-viewer', 1150, False), ('light', 'insights', 'shot-insights', 1000, False), ('light', 'analysis', 'shot-analysis', 1150, False)):
+                                           ('light', 'shots', 'shot-viewer', 1150, False), ('light', 'insights', 'shot-insights', 1000, False), ('light', 'analysis', 'shot-analysis', 1150, False),
+                                           ('light', 'knowledge', 'knowledge', 1000, False), ('light', 'coffee-water', 'coffee-water', 1000, False)):
             ctx = browser.new_context(viewport={'width': 1400, 'height': h})
             ctx.add_init_script(theme_script(theme))
             pg = ctx.new_page()
