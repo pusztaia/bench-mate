@@ -47,10 +47,25 @@ def main(out):
             saved = post(rig.port, '/api/equipment/items', item)
             if saved.get('kind') != 'basket' or 'Precision basket 18 g' == saved.get('name'):
                 post(rig.port, '/api/equipment/active', {'kind': saved['kind'], 'id': saved['id']})
-        for name, n in (('Plant milk barista', 3), ('Whole milk 3.5 %', 1)):
-            post(rig.port, '/api/milk/cartons', {'name': name, 'volume_ml': 1000, 'price': 450, 'currency': 'HUF', **({'count': n} if n > 1 else {})})
-        for i in range(14):
+        for name, n, best in (('Plant milk barista', 6, 160), ('Whole milk 3.5 %', 3, 40)):
+            post(rig.port, '/api/milk/cartons', {'name': name, 'volume_ml': 1000, 'price': 450, 'currency': 'HUF', 'expires_on': day(-best), **({'count': n} if n > 1 else {})})
+        days = [11, 11, 10, 9, 9, 8, 6, 6, 5, 4, 3, 3, 3, 2, 1, 1, 0]   # one drink on each of these days ago
+        post(rig.port, '/api/milk/cartons/open', {'id': next(x['id'] for x in json.loads(urllib.request.urlopen(f'http://127.0.0.1:{rig.port}/api/milk').read())['cartons'] if x['name'].startswith('Plant'))})
+        for i in range(len(days)):
             post(rig.port, '/api/milk/consume', {'drink': 'cappuccino' if i % 3 else 'cortado'})
+        log = rig.copy / 'data' / 'milk-log.json'
+        rows, seen = json.loads(log.read_text(encoding='utf-8')), []
+        for r in rows:
+            if r['drink_id'] not in seen:
+                seen.append(r['drink_id'])
+            i = len(seen) - 1
+            r['at'] = f"{day(days[i])}T0{7 + (i > 0 and days[i] == days[i - 1])}:{(i * 13) % 60:02d}:00+01:00"
+        log.write_text(json.dumps(rows), encoding='utf-8')
+        for f in (rig.copy / 'data' / 'milk').glob('*.json'):   # opened and finished on the days of its drinks
+            carton, at = json.loads(f.read_text(encoding='utf-8')), [r['at'] for r in rows if r['carton_id'] == json.loads(f.read_text(encoding='utf-8'))['id']]
+            if at:
+                carton.update(opened_at=at[0][:10], **({'emptied_at': at[-1]} if carton['status'] == 'empty' else {}))
+                f.write_text(json.dumps(carton), encoding='utf-8')
         browser = p.chromium.launch()
         ctx = browser.new_context(viewport={'width': 1400, 'height': 900})
         ctx.add_init_script(c.theme_script('light'))
