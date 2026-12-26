@@ -12,7 +12,7 @@ from datetime import UTC, datetime
 
 # The app's version (the source directory is benchmate-v<major.minor>; the image tag in podman/benchmate.env
 # matches the deployed one).
-APP_VERSION = '1.6.27'
+APP_VERSION = '1.6.28'
 
 
 def image_tag():
