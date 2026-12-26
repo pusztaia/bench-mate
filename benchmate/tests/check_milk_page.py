@@ -116,6 +116,14 @@ with c.Rig() as rig, sync_playwright() as p:
         pg.reload()
         pg.wait_for_selector('#cartons .type.expired')
         check(pg.locator('#openCarton').inner_text() == '' and 'Only expired milk is left' in pg.locator('#nextNote').inner_text(), 'an expired carton is never opened by itself')
+        rows = json.loads(log.read_text(encoding='utf-8'))   # a pause: the last drink was weeks ago
+        for r in rows:
+            r['at'] = (datetime.now().astimezone() - timedelta(days=30)).isoformat(timespec='seconds')
+        log.write_text(json.dumps(rows), encoding='utf-8')
+        pg.reload()
+        pg.wait_for_selector('#consumption .hint')
+        text = pg.locator('#consumption').inner_text().strip()
+        check(text == 'No drinks in the last 14 days.', f'an empty period says so ({text!r})')
     browser.close()
 print('\n'.join(failures) if failures else 'the Milk page works on the phone, the iPad and the laptop')
 sys.exit(1 if failures else 0)
