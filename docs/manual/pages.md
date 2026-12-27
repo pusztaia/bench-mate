@@ -70,7 +70,7 @@ The machine, live. The page is kept up to date by a stream from the server; it w
 
 Every shot, synced from the machine (see *How shots are synced* in the app README).
 
-**The list.** Newest first, under the coffee and profile they share: each shot with its small curve (yield filled, pressure as a line), time, yield, date, grind, ratio, the technical score and your stars. The menu beside the search sorts by something else. Search by profile, coffee or `#id`; filters for profile and coffee (with their counts); *Unrated*; a *Tests* filter. On an iPad, a computer and a phone sideways the list stands beside the shot, and a click on a row changes the shot; on a phone upright a row opens the shot with *‹ List* and previous / next above it. On a keyboard ← → step through the shots. New shots arrive by themselves; the circular-arrows button (*Sync with GaggiMate*) fetches on demand and shows progress (percentage, current shot, new / existing / error counts). The **⋯ menu** opens shot files or a folder from your computer (parsed in your browser, never uploaded).
+**The list.** Newest first, under the coffee and profile they share: each shot with its small curve (yield filled, pressure as a line), time, yield, date, grind, ratio, the execution score and your stars. The menu beside the search sorts by something else. Search by profile, coffee or `#id`; filters for profile and coffee (with their counts); *Unrated*; a *Tests* filter. On an iPad, a computer and a phone sideways the list stands beside the shot, and a click on a row changes the shot; on a phone upright a row opens the shot with *‹ List* and previous / next above it. On a keyboard ← → step through the shots. New shots arrive by themselves; the circular-arrows button (*Sync with GaggiMate*) fetches on demand and shows progress (percentage, current shot, new / existing / error counts). The **⋯ menu** opens shot files or a folder from your computer (parsed in your browser, never uploaded).
 
 **The shot:** the coffee as the heading, the profile, number and date under it, then the score, time, yield, ratio and grind, the chart, and the change to try next. *Recipe and tools* unfolds the ground coffee, grinder RPM, basket, puck screen, taste, notes and how the shot stopped. The rating row:
 
@@ -89,7 +89,7 @@ Every shot, synced from the machine (see *How shots are synced* in the app READM
 
 **The phase table:** *Standard* and *System Info* views; *Start/End*, *Avg* or *Min/Max* columns.
 
-**Tabs under the chart:** *Phases*, *Diagnosis* (the technical score and its breakdown, the one change to try next, findings, the profile check, repeatability and trends), *PID* (the PID in force for the shot and how its heater and temperature held).
+**Tabs under the chart:** *Phases*, *Diagnosis* (the execution score and its breakdown, the one change to try next, findings, the profile check, repeatability and trends), *PID* (the PID in force for the shot and how its heater and temperature held).
 
 **Explain this shot** (optional AI): see [integrations.md](integrations.md).
 

@@ -53,7 +53,7 @@ node tests/run-coffee-picker.mjs        # the choice sheet (web/viewer/coffee-pi
 node tests/run-pid-figures.mjs        # per-shot holding figures; also run-pid-advice.mjs (the rules, Kff), run-pid-context.mjs (what the AI gets)
 python3 tests/test_live_stream.py     # GET /api/live/stream: one event per new evt:status, a failure sent as {error} and the stream ended (mock /ws)
 python3 tests/test_live_history.py    # LiveHistory: the Dashboard chart's 5 minutes kept on the server (/api/live/history)
-python3 tests/test_insights.py        # Shots -> Insights: rows (note overlay, no backflush/deleted), technical score cache and its key
+python3 tests/test_insights.py        # Shots -> Insights: rows (note overlay, no backflush/deleted), execution score cache and its key
 python3 tests/test_milk_logo.py      # Milk logos: stored by milk name (checked by the picture's first bytes, size, count), the AI finder against a mock Gemini and a mock shop, nothing leaves the computer
 python3 tests/test_milk_store.py     # Milk inventory rules: carton choice, spill-over, manual empty, undo, presets, sums and cost (with/without price, two currencies), concurrent taps
 python3 tests/test_milk.py           # the /api/milk routes against a temporary data folder (400 on bad input, 404 on an unknown id)

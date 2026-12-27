@@ -49,4 +49,4 @@ In `benchmate/` (`docs/ux-redesign/05-page-redesign.md` §4, roadmap phase 6); s
 - **The page's drop-downs are choice sheets (1.5.119, the owner's request).** `sheetSelects` (`viewer/coffee-picker.js`) turns every `<select>` of the page and of the coffee editor, also one drawn later (taste marks, a bag's status), into a button that opens the sheet; the hidden select keeps the value, follows a value set by a script and fires `input` and `change`.
 - **Bag weights in the sheet (1.5.120, the owner's request).** `sheetWeights` turns the pack size (`#fPack`) and each bag's weight into a button: 200 / 250 / 500 / 1000 g (`PACK_SIZES`), and a field for any other weight.
 
-- **My rating on a narrow card (after 1.6.28).** The ten buttons are one row where ten times 44 px fit (`.rate` is a container), else two rows of five.
+- **My rating on a narrow card (since 1.6.29).** The ten buttons are one row where ten times 44 px fit (`.rate` is a container), else two rows of five.

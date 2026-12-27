@@ -49,7 +49,7 @@ A shot that ends (new in the synced history, at least 10 seconds long, not a bac
 
 Good to know:
 
-- The message carries the shot's technical score and the one change to try next when Node.js is available (the container has it); without Node those lines say so.
+- The message carries the shot's execution score and the one change to try next when Node.js is available (the container has it); without Node those lines say so.
 - With *Open in BenchMate*: set `BENCHMATE_PUBLIC_URL` to the address your phone uses (for example `http://192.168.1.30:8765`) and the message gets a link to the shot.
 - Typed values are checked like the Viewer's. If you rated the same shot in the Viewer meanwhile, the bot asks *Overwrite* or *Keep BenchMate's* first.
 - After a poor shot (★1–2, sour or bitter) the reply adds a next step and an *Explain this shot* button; a coffee under 50 g gets one warning line.
