@@ -67,7 +67,7 @@ Node.js is optional: the image has it, and only the Telegram bot's score lines n
 
 1. Open `http://<computer>:8765`. The top bar's **GaggiMate lamp** is red until the machine is found.
 2. **Settings** (the gear, top right; on a phone in the menu) → *GaggiMate*: type the machine's address (`gaggimate.local` or its IP). The change is saved at once, and the lamp turns green when the machine answers.
-3. Optional, same place: *Coffee* (default currency for prices), *Location* (a country and a city, marked on the world map), *Appearance* (light, dark or follow the system), *AI* and *Telegram* (they need keys on the server, see [integrations.md](integrations.md)).
+3. Optional, same place: *BenchMate* (light, dark or like your device, the default currency for prices, your country and city for the world map), *AI* and *Telegram* (they need keys on the server, see [integrations.md](integrations.md)).
 4. Open **Shots**. The first sync downloads the whole history from the machine, gently, one shot at a time, with a progress bar; later syncs fetch only what is new. A brew that ends while BenchMate runs is picked up by itself.
 5. Take a first full backup: Settings → *BenchMate*. Do it before you ever restore or update anything.
 
@@ -85,7 +85,7 @@ Node.js is optional: the image has it, and only the Telegram bot's score lines n
 |---|---|
 | **Dashboard** | Watch the machine live (gauges, five-minute graphs); switch Standby / Brew / Steam / Hot water; *Start shot* / *Stop*; see the machine's profiles and select one. |
 | **Shots** | *Viewer:* every shot, its curves, phases, score, your rating and notes. *Analysis:* up to four shots side by side against the usual, averages per profile. *Insights:* scores over time, the recipe per coffee, the coffee year, a world map, the spend, the optional AI coach. |
-| **Profiles** | See every profile with its curve and the shots pulled with it, make a new one for a coffee, edit saved and machine profiles phase by phase, send one to the machine. |
+| **Profiles** | See every profile with its curve and the shots pulled with it, find where to set the grinder for a coffee and basket, make a new one for a coffee, edit saved and machine profiles phase by phase, send one to the machine. |
 | **Inventory** | *Beans:* the coffee library with bags, stock, rating, cost and a flavour wheel per coffee. *Milk:* cartons and drinks. *Gear:* grinders, baskets, puck screens, scales. |
 | **Knowledge** | *Flavour wheel:* your coffees on the coffee flavour wheel, searchable, English and Hungarian. *Coffee water:* a calculator for four recipes from distilled water and two salts. |
 | **Diagnose** | *Health:* the machine check, what is worth doing, the connection log. *Cleaning:* backflush. *PID:* heat-ups, advice, simulator, pump flow. *Update and backup:* the machine's own settings saved and put back, the firmware. |

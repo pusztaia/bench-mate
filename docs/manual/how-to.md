@@ -9,6 +9,7 @@ Contents
 - [Compare shots](#compare-shots)
 - [Add a coffee and track its stock](#add-a-coffee-and-track-its-stock)
 - [Make a profile for a coffee](#make-a-profile-for-a-coffee)
+- [Find the grinder setting for a coffee and a profile](#find-the-grinder-setting-for-a-coffee-and-a-profile)
 - [Send, select, edit and delete profiles on the machine](#send-select-edit-and-delete-profiles-on-the-machine)
 - [Start and stop a shot from the Dashboard](#start-and-stop-a-shot-from-the-dashboard)
 - [Log milk](#log-milk)
@@ -59,7 +60,7 @@ The coffee shows its freshness on a lane with the peak marked, the grams left an
 2. Check the process, fermentation, roast, age, dose and ratio, choose the shape, and drag the points of the radar to the cup you want.
 3. Watch the phases and the pressure/flow curve update.
 4. **Save** keeps it in BenchMate (`data/profiles/generated/`), nothing is on the machine yet; **Save and send to GaggiMate** also sends it, after a question.
-5. Optional: *AI suggestion* proposes the settings for the coffee; *Apply* loads them, *Undo* brings yours back.
+5. Optional: *Suggest with AI* proposes the settings for the coffee; *Apply* loads them, *Undo* brings yours back.
 
 ## Find the grinder setting for a coffee and a profile
 
@@ -97,7 +98,7 @@ Milk is never written to the machine. A carton can have a logo: *Choose a pictur
 
 ## Keep your gear in the app
 
-**Inventory → Gear**: add grinders, baskets, puck screens and scales with their properties and a note for the AI. One of each kind is *in use*; it goes into the profile suggestion and *Explain this shot*. A Bluetooth scale in use switches the generator's *Bluetooth scale available* on.
+**Inventory → Gear**: add grinders, baskets, puck screens and scales with their properties and a note for the AI. One of each kind is *in use*; it goes into the profile suggestion and *Explain this shot*. A Bluetooth scale in use switches the generator's *Stop by a Bluetooth scale* on.
 
 ## Check the machine and clean it
 

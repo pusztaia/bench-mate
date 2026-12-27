@@ -140,7 +140,7 @@ If you start a new container while the old one still runs, both connect to the m
 - **Plain Python on Linux:** a systemd service whose `ExecStart` is `/usr/bin/python3 /opt/bench-mate/benchmate/backend/server.py --bind 0.0.0.0`, with `WorkingDirectory=/opt/bench-mate/benchmate`, and the user that owns `benchmate/data/`.
 - **Windows:** Task Scheduler, a task at start-up running `python backend\server.py --bind 0.0.0.0` in the `benchmate` folder.
 
-The server keeps its connection to the machine open for as long as the machine answers, and reconnects by itself (first after 5 s, later waiting up to a minute). It does not need to be restarted when you switch the machine off and on.
+The server keeps its connection to the machine open for as long as the machine answers, and reconnects by itself (first after 5 s, then every 10 s). It does not need to be restarted when you switch the machine off and on.
 
 ## 6. Keys and secrets
 
@@ -217,7 +217,7 @@ If you lock yourself out (a wrong network list), restart the container once with
 ## 10. Update
 
 1. Take a full backup first (Settings → BenchMate).
-2. **Container:** pull the repository (`git pull`), rebuild (`podman build -t benchmate .`), remove the old container and start a new one with the same volume and options. Tag the image with the version (`-t benchmate:1.6.1`) if you want to keep an older one to go back to.
+2. **Container:** pull the new image (`podman pull ghcr.io/pusztaia/bench-mate:latest`), or pull the repository (`git pull`) and rebuild (`podman build -t benchmate .`), remove the old container and start a new one with the same volume and options. Tag the image with the version (`-t benchmate:1.6.1`) if you want to keep an older one to go back to.
 3. **Plain Python:** stop the program, `git pull`, start it again.
 4. Reload the page in the browser.
 5. The version is under the logo and at the foot of Settings.

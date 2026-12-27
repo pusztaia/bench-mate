@@ -1,6 +1,6 @@
 # Reference
 
-Lists, not explanations. The explanations are in [README.md](README.md) and [how-to.md](how-to.md). Checked against the code at 1.6.20.
+Lists, not explanations. The explanations are in [README.md](README.md) and [how-to.md](how-to.md). Checked against the code at 1.6.30.
 
 Contents
 

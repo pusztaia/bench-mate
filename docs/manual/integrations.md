@@ -137,15 +137,15 @@ Keys are only ever read from the environment or from files: never typed into Set
 
 ### 2.3 Settings → AI
 
-For each service, a row with:
+The services that are on stand in the order they are asked, each with:
 
-- its **number** in the order, and the **▲ ▼** buttons to move it;
+- its **number** and the **arrows** that move it earlier or later;
+- its model, and *searches the web* on Gemini; or why it is skipped (*no key on the server*, *it needs an address and a model*);
+- **Edit**: the **model** (empty uses the default: Gemini `gemini-3.8-flash`, Groq `openai/gpt-oss-120b`; OmniRoute has no default), and for OmniRoute the **address** and how long to wait for its answer (10–600 seconds, default 300);
 - **Test**: sends one small request and tells you whether it worked and which model answered;
-- an **on/off switch**;
-- a status line (for example *key file found · ready · web search*, or *needs address and model · key file found*);
-- the **model** (a field; empty uses the default: Gemini `gemini-3.8-flash`, Groq `openai/gpt-oss-120b`; OmniRoute has no default).
+- an **on/off switch**. Those that are off stand under *Not asked*.
 
-OmniRoute also has the **address** and the **wait** in seconds (10–600; default 300). A last setting is how many shots go with a profile suggestion.
+A last setting is how many shots go with a profile suggestion.
 
 Without any working service the panels say so and nothing is sent.
 

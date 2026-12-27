@@ -215,7 +215,7 @@ Grinders, baskets, puck screens and scales, and what your shots say about them.
 - **Scale:** for the shots that stopped by weight, how far the cup was from the weight the profile asked for (the version it had then).
 - A shot names its basket and puck screen in its rating, so a renamed item leaves its older shots behind. A shot does not say which grinder or scale it used: with two grinders the figures are from both.
 - **Import JSON** adds the items of a file; the same kind and name as one already here is skipped.
-- **Where it goes:** the setup in use, with its notes, is part of what *Explain this shot* and the generator's AI suggestion send to the AI, only when you ask for one. A Bluetooth scale in use switches the generator's *Bluetooth scale available* on. The basket and puck screen in use are what a new shot's rating row offers. Nothing is written to the machine.
+- **Where it goes:** the setup in use, with its notes, is part of what *Explain this shot* and the generator's AI suggestion send to the AI, only when you ask for one. A Bluetooth scale in use switches the generator's *Stop by a Bluetooth scale* on. The basket and puck screen in use are what a new shot's rating row offers. Nothing is written to the machine.
 
 ## Knowledge
 

@@ -102,7 +102,7 @@ def running_shot(rig, ctx, size):
         check('stop' in seen['stop'] and 'ready' not in seen['stop'], f'{size}: Stop looks like Start: {seen["stop"]}')
         shot(pg, f'{size}-running')
     finally:
-        rig.machine.state.pop('process', None)
+        rig.machine.state['process'] = None   # as the firmware does: the server merges, a left-out key would keep the shot running
     pg.close()
 
 

@@ -2,6 +2,9 @@
 # (also the coffee library: personal inventory, not source)
 benchmate/profile-gen/node_modules/
 benchmate/profile-gen/coverage/
+# everything in data/ is the owner's own (ratings, coffees, answers): only the sample shot below is source
+benchmate/data/*
+!benchmate/data/shots/
 benchmate/data/profiles/
 benchmate/data/shot-archive/
 benchmate/data/beans/

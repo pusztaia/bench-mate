@@ -135,16 +135,16 @@ The UI is used on an **iPhone 13 mini** (375x812 portrait, 812x375 landscape), a
 
 **Before a change, ask the code graph:** `python ~/.claude/skills/code-graph/ask.py "<what you change>"` (words, a file, a function, a route, a `req:` message or an env variable; from the repository or the app folder) lists the files the change touches with the reason for each, plus the tests, the `docs/claude/*.md` and the rules; read those, then what you find is needed, instead of searching the tree. It answers from `benchmate/.code-graph/graph.json`, which `project-map/build_map.py` writes (rebuilt by `ask.py` with `--graph-only` when a source file is newer, so a question never rewrites the committed page: refresh `project-map.html` by hand; gitignored; `.code-graph/config.json` points at the builder, and a changed build command must be trusted again with `ask.py --trust`). A new file needs its description in `build_map.py` first.
 
-**Keep them current:** read the detail file of the area before changing it, and with every change (a feature, a fix, a new setting, a removed module) update that file in the same commit, and this file when a rule, a command or an environment variable changes. **At every 10th release** (1.6.20, 1.6.30, …) review all of them, this file, the workspace's `CLAUDE.md` and the project map (`python project-map/build_map.py`) against the releases since the last review, by content, and fix what is wrong or missing (last full review: 1.6.20).
+**Keep them current:** read the detail file of the area before changing it, and with every change (a feature, a fix, a new setting, a removed module) update that file in the same commit, and this file when a rule, a command or an environment variable changes. **At every 10th release** (1.6.20, 1.6.30, …) review all of them, this file, the workspace's `CLAUDE.md` and the project map (`python project-map/build_map.py`) against the releases since the last review, by content, and fix what is wrong or missing (last full review: 1.6.30).
 
-Each file ends with a section "1.5 (BenchMate)" that says what changed since; the text above it is 1.3/1.4, and where two entries disagree the later one holds. `docs/ux-redesign/` in them means `benchmate/docs/ux-redesign/`; most `docs/superpowers/` specs they name are design notes kept on the developer's computer, not in this repository. `ui-system.md` is 1.5 only.
+The files grew release by release: the text above a section "1.5 (BenchMate)" is 1.3/1.4, the 1.5 and 1.6 entries follow it, and where two entries disagree the later one holds. `docs/ux-redesign/` in them means `benchmate/docs/ux-redesign/`; most `docs/superpowers/` specs they name are design notes kept on the developer's computer, not in this repository. `ui-system.md` starts at 1.5.
 
 - `docs/claude/layout.md` — repository history, pages, deployment, firmware notes
 - `docs/claude/backend.md` — server.py and its modules, JSON API, GaggiMate protocol client, MachineLink, profile & shot matching, machine writes
 - `docs/claude/frontend.md` — static ES modules: gauges, live-view, machine.js, analysis, logo, AI buttons/calls, Explain this shot, diagnosis, engines
 - `docs/claude/generator.md` — generator.html + profile-engine.js, AI suggestion
 - `docs/claude/viewer.md` — Shot Viewer (shot-viewer.html, web/viewer/)
-- `docs/claude/live-view.md` — Dashboard / live view, page names, phone view, lanes, flavour wheel, PID model fit, folding cards
+- `docs/claude/live-view.md` — Dashboard / live view, page names, phone view, lanes, flavour wheel, PID model fit, machine warnings
 - `docs/claude/insights.md` — Shots -> Insights, spend, AI coach
 - `docs/claude/milk.md` — Milk inventory (milk.html, milk_store.py)
 - `docs/claude/beans.md` — Coffee library, import, Read with AI, rating and advice
@@ -152,5 +152,5 @@ Each file ends with a section "1.5 (BenchMate)" that says what changed since; th
 - `docs/claude/telegram.md` — Telegram bot modules, confirmation rule, configuration, Node engines
 - `docs/claude/data-dirs.md` — data/ layout, machine writes list, MachineLink rules, mode buttons, Diagnose, Settings, lamps, notes sync
 - `docs/claude/pid.md` — PID tuning data and PID advice (1.4)
-- `docs/claude/ui-system.md` — 1.5 design foundations: foundation tokens, warm palette proposal, `ui.css` components, the specimen page, its tests
+- `docs/claude/ui-system.md` — 1.5 design foundations: foundation tokens, warm light palette, `ui.css` components, the specimen page, its tests
 - `docs/claude/publishable.md` — Publishable 1.4: licence and clean-room rules
