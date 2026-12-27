@@ -776,7 +776,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;min-height:1.3em}
 
 /* ---------- 1.6.14 polish: the small things that make it feel current ---------- */
 /* a drop-down shows its chevron in the app's own style, not the system's */
-select:not([multiple]):not([size]){-webkit-appearance:none;appearance:none;padding-right:34px;background-repeat:no-repeat;background-position:right 12px center;background-size:12px 8px;
+select:not([multiple]):not([size]),.cp-open{-webkit-appearance:none;appearance:none;padding-right:34px;background-repeat:no-repeat;background-position:right 12px center;background-size:12px 8px;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%238a7a6e' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 /* a press gives way a little, then springs back */
 @media (prefers-reduced-motion:no-preference){

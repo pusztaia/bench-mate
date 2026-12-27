@@ -68,6 +68,7 @@
   @media (max-width:760px){.vw-main{padding:16px;gap:18px}.vw-head-title h2{font-size:26px}#stBar .st-bar{margin:0}}
   @media (max-height:520px) and (orientation:landscape){.vw-main{padding:14px 16px;gap:14px}.vw-head-title h2{font-size:20px}.vw-main .gm-figs{margin-top:8px}}   /* .vw-main has one track no wider than the page: an auto track grew to a long facts row or title and the shot view ran off a phone (the old side layout gave .vw-main a minmax(0,1fr) track) */
   .vw-tools select,.vw-form select,.vw-form input,.vw-form textarea{min-height:38px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-control);background:var(--gm-surface);color:inherit;font:inherit;padding:4px 8px;min-width:0}
+  .vw-form :is(input,textarea,.cp-open){background-color:var(--gm-sunken);color:var(--gm-text)}   /* a window's fields look the same everywhere; what is filled in is not as grey as a hint */
   .vw-batch{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px;padding:8px;border:1px dashed var(--gm-line-strong);border-radius:var(--gm-radius-item)}
   .vw-head1{position:relative;display:flex;align-items:flex-start;gap:10px}
   .vw-head-title{min-width:0;flex:1}
@@ -142,7 +143,7 @@
   .nt-star .nt-star-ico{width:30px;height:30px;stroke-width:1.6}.nt-star[data-rated="true"] .nt-star-ico{fill:currentColor}
   .nt-star b{position:absolute;font-size:11px;line-height:1;color:var(--gm-on-accent);padding-top:2px}
   .nt-star:not([data-rated="true"]) b{display:none}
-  .star{min-width:36px;min-height:36px;border:0;background:transparent;color:var(--gm-line-strong);font-size:24px;line-height:1;cursor:pointer}
+  .star{min-width:44px;min-height:44px;border:0;background:transparent;color:var(--gm-line-strong);font-size:24px;line-height:1;cursor:pointer}
   .star[aria-pressed="true"]{color:var(--gm-warn)}
   .nt-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-left:auto}
   .nt-tools select{min-height:38px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-control);background:var(--gm-surface);color:inherit;font:inherit;padding:4px 8px}

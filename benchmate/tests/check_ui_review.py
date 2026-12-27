@@ -1,7 +1,8 @@
 """Developer script (not a test: run_all.py skips it): the faults a review of the whole interface found on 2026-12-27, so they do not come back: a failed save is seen, on a
-phone too; nothing is cut or wrapped on the phones. Against a temporary copy of the app with the sample data (see capture_pages.py; the real machine, the Pi and data/ are never touched).
+phone too; nothing is cut or wrapped on the phones; the wheel's names
+read on their wedges, a fold and a choice show an arrow, a thumb hits every button of a rating. Against a temporary copy of the app with the sample data (see capture_pages.py; the real machine, the Pi and data/ are never touched).
 
-    python tests/check_ui_review.py [OUT_DIR]        # pictures to OUT_DIR when given; exit code 1 on a failure"""
+    python tests/check_ui_review.py [OUT_DIR [PART]]   # PART: failed_saves, layout, ... ; pictures to OUT_DIR when given; exit code 1 on a failure"""
 import json
 import sys
 import urllib.request
@@ -104,7 +105,37 @@ def running_shot(rig, ctx, size):
     pg.close()
 
 
-PARTS = [failed_saves, layout, running_shot]
+def controls(rig, ctx, size):
+    """What opens shows it: a chevron on every fold of an open coffee and on every choice; the ratings are thumb targets; the wheel's names read."""
+    pg = ctx.new_page()
+    pg.goto(rig.url('beans'))
+    pg.wait_for_timeout(1200)
+    c.open_bean(pg)
+    pg.wait_for_timeout(500)
+    bare = pg.evaluate("""[...document.querySelectorAll('main summary')].filter(e => e.offsetHeight && getComputedStyle(e, '::before').content === 'none').map(e => e.textContent.trim())""")
+    check(not bare, f'{size}: fold lines without an arrow: {bare}')
+    small = pg.evaluate("[...document.querySelectorAll('.rate-dot')].map(e => e.getBoundingClientRect()).filter(r => r.width < 43.5 || r.height < 43.5).length")
+    check(small == 0, f'{size}: {small} of the ten rating buttons are too small for a thumb')
+    pg.goto(rig.url('shot-viewer') + '?shot=257')
+    pg.wait_for_timeout(1500)
+    pg.click('#ntEdit')
+    pg.wait_for_selector('#dialog[open]')
+    plain = pg.evaluate("[...document.querySelectorAll('.cp-open')].filter(e => e.offsetHeight && !e.matches('.drink-open') && getComputedStyle(e).backgroundImage === 'none').map(e => e.id || e.textContent.trim())")
+    check(not plain, f'{size}: choices without an arrow: {plain}')
+    stars = pg.evaluate("[...document.querySelectorAll('#dlgStars .star')].map(e => e.getBoundingClientRect()).filter(r => r.width < 43.5 || r.height < 43.5).length")
+    check(stars == 0, f'{size}: {stars} stars too small for a thumb')
+    pg.goto(rig.url('knowledge'))
+    pg.wait_for_timeout(1000)
+    worst = pg.evaluate("""() => { const P = s => (s.match(/[\\d.]+/g) || []).slice(0, 3).map(Number), L = c => { const v = c.map(x => (x /= 255) <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+      return [...document.querySelectorAll('.fw-label[data-for]')].map(t => { const w = document.querySelector(`path[data-id="${CSS.escape(t.dataset.for)}"]`), a = L(P(getComputedStyle(t).fill)), b = L(P(getComputedStyle(w).fill));
+        return [(Math.max(a, b) + .05) / (Math.min(a, b) + .05), t.textContent]; }).sort((x, y) => x[0] - y[0])[0]; }""")
+    check(worst and worst[0] >= 4, f'{size}: a name on the wheel reads at {worst}')
+    pg.close()
+
+
+PARTS = [failed_saves, layout, running_shot, controls]
+if len(sys.argv) > 2:   # only one part: its name
+    PARTS = [globals()[sys.argv[2]]]
 with c.Rig() as rig, sync_playwright() as p:
     base = f'http://127.0.0.1:{rig.port}'
     urllib.request.urlopen(urllib.request.Request(base + '/api/settings', method='POST', data=json.dumps({'gaggimate_host': rig.machine.host}).encode(), headers={'Content-Type': 'application/json'}), timeout=10).read()

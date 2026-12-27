@@ -51,6 +51,7 @@ for c, k in used:
     assert contrast(tokens[int(c)], ink[k]) >= contrast(tokens[int(c)], ink[best]) - 1e-9, f'{tokens[int(c)]}: the other ink reads better'
     worst = min(worst, contrast(tokens[int(c)], ink[k]))
 assert worst >= 4.0, f'a label reads at only {worst:.2f} : 1'
-for sel in ('.fw path.fw-c{', '.fw path.fw-c.fw-part{', '.fw path.fw-c.fw-idle{', '.fw-label.fw-il{', '.fw-label.fw-id{', '.fw .fw-label.on{fill:var(--gm-flavor-ink-light);stroke:var(--gm-flavor-ink-dark)', '.fw path:focus{outline:none}', '.fw path:focus-visible{outline:none;stroke:var(--gm-text)'):
+for sel in ('.fw path.fw-c{', '.fw path.fw-c.fw-part{', '.fw path.fw-c.fw-idle{', '.fw-label.fw-il{', '.fw-label.fw-id{', '.fw path:focus{outline:none}', '.fw path:focus-visible{outline:none;stroke:var(--gm-text)'):
     assert sel in css, sel
+assert '.fw-label.on{' not in css, 'no rule paints every name white: 82 of the 110 could not be read'
 print('Flavour contrast test passed.')

@@ -37,10 +37,10 @@
   .dg-plot text{font:500 12px var(--gm-font);fill:var(--gm-muted)}
   .dg-plot .grid{stroke:var(--gm-line)}
   .dg-plot .target{stroke:var(--gm-text);stroke-width:1.5;stroke-dasharray:4 4}
-  :is(.dg-fold,.pid-heat)>summary{display:flex;align-items:center;min-height:44px;font-size:15px;font-weight:600;cursor:pointer;list-style:none}
-  :is(.dg-fold,.pid-heat)>summary::-webkit-details-marker{display:none}
-  :is(.dg-fold,.pid-heat)>summary::before{content:"";flex:none;width:7px;height:7px;margin:0 13px 0 3px;border:solid var(--gm-muted);border-width:0 2px 2px 0;rotate:-45deg}
-  :is(.dg-fold,.pid-heat)[open]>summary::before{rotate:45deg}
+  :is(.dg-fold,.pid-heat,.pid-sim-more)>summary{display:flex;align-items:center;min-height:44px;font-size:15px;font-weight:600;cursor:pointer;list-style:none}
+  :is(.dg-fold,.pid-heat,.pid-sim-more)>summary::-webkit-details-marker{display:none}
+  :is(.dg-fold,.pid-heat,.pid-sim-more)>summary::before{content:"";flex:none;width:7px;height:7px;margin:0 13px 0 3px;border:solid var(--gm-muted);border-width:0 2px 2px 0;rotate:-45deg}
+  :is(.dg-fold,.pid-heat,.pid-sim-more)[open]>summary::before{rotate:45deg}
   .dg-fold>summary small{flex:0 1000 auto;margin-left:auto;padding-left:12px;font-size:14px;font-weight:500;color:var(--gm-muted);text-align:right}
   .dg-fold>:is(div,p){padding:2px 0 14px 23px}
   :is(.dg-fold>summary,.pid-heat>summary,.way-stop,.pid-row):focus-visible{outline:2px solid var(--gm-accent);outline-offset:2px}

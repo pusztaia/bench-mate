@@ -24,7 +24,8 @@
 .an-seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--gm-sunken)}
 .an-seg button{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:transparent;color:var(--gm-text);font:inherit;font-size:15px;font-weight:600;white-space:nowrap;cursor:pointer}
 .an-field{display:grid;gap:5px;min-width:0;font-size:13px;color:var(--gm-muted)}
-.an-field :is(.cp-open,input){box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:0 12px;overflow:hidden;border:1px solid var(--gm-line-strong);border-radius:var(--gm-radius-control);background:var(--gm-surface);color:var(--gm-text);font:inherit;font-size:16px;text-overflow:ellipsis;white-space:nowrap}
+.an-field :is(.cp-open,input){box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:0 12px;overflow:hidden;border:1px solid var(--gm-line-strong);border-radius:var(--gm-radius-control);background-color:var(--gm-surface);color:var(--gm-text);font:inherit;font-size:16px;text-overflow:ellipsis;white-space:nowrap}
+.an-field .cp-open{padding-right:34px}
 
 .an-A{--c:var(--gm-cat-1)}.an-B{--c:var(--gm-cat-2)}.an-C{--c:var(--gm-cat-3)}.an-D{--c:var(--gm-cat-7)}
 .an-let{display:inline-grid;place-items:center;flex:none;box-sizing:border-box;width:24px;height:24px;border:2.5px solid var(--c,var(--gm-line-strong));border-radius:50%;background:var(--gm-surface);color:var(--gm-text);font-size:12px;font-weight:700;line-height:1}

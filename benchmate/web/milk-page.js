@@ -44,7 +44,6 @@ function render() {
   $('shelfPanel').hidden = fresh;
   $('usePanel').hidden = fresh;
   $('drinksPanel').hidden = fresh;
-  $('newCartonBtn').classList.toggle('primary', !cartons.length);   // the drinks are the page's main action once there is milk
 }
 
 // ml a day over the last 14 days, or since the first drink when that is later; 0 = no drink in that time

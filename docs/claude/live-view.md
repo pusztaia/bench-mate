@@ -53,3 +53,5 @@ In `benchmate/` (`docs/ux-redesign/05-page-redesign.md` §1, roadmap phase 3 and
   - Tests: `run-dash-last.mjs`, `check_dashboard.py`, `check_dash_lanes.py`, `check_dash_charts.py`.
 
 - **Lane targets on a phone sideways (after 1.6.28).** The target stands after the number (`93.0 °C / 93.0`; the word `target` is the `<i>` of `.lane-note`, hidden there), not under it, where it ran over the next lane. `setHead` (`charts/timeseries.js`) therefore copies the note's markup, not its text. *Stop* drops the `ready` class: kept from before the shot, it painted Stop in Start's green.
+
+- **The wheel's names (after 1.6.28).** A name takes the ink that reads on its wedge (`fw-il` light, `fw-id` dark, `fw-iN` of a family; `test_flavour_contrast.py` proves each choice). The rule that painted them all white is gone: 82 of the 110 were under 4.5 : 1. On a wedge that steps back (`fw-dim`) the name is `--gm-text`.

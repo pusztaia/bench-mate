@@ -16,8 +16,8 @@
 /* the keyboard's place: the wedge's own outline, not the browser's box around it */
 .fw path:focus{outline:none}
 .fw path:focus-visible{outline:none;stroke:var(--gm-text);stroke-width:1.6}
-/* every name on a wedge is white, with a thin dark halo so it still reads on a pale or a faded wedge */
-.fw .fw-label.on{fill:var(--gm-flavor-ink-light);stroke:var(--gm-flavor-ink-dark);stroke-opacity:.45;stroke-width:.4px;paint-order:stroke;stroke-linejoin:round}
+/* a name is light or dark ink, the one that reads on its wedge (fw-il, fw-id, fw-iN below); on a wedge that steps back it is the page's text colour */
+.fw.fw-dim .fw-label.on:not(.fw-on){fill:var(--gm-text)}
 .fw-label.fw-il{fill:var(--gm-flavor-ink-light)}.fw-label.fw-id{fill:var(--gm-flavor-ink-dark)}
 .fw path.fw-idle{fill:var(--gm-wheel-idle)}
 .fw-part.fw-f1{fill:color-mix(in srgb,var(--gm-flavor-1) 34%,var(--gm-wheel-idle))}.fw-part.fw-f2{fill:color-mix(in srgb,var(--gm-flavor-2) 34%,var(--gm-wheel-idle))}
