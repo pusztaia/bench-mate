@@ -1,9 +1,9 @@
 """Where to set the grinder (Profiles): the AI's setting for a coffee, profile and gear, on request.
 
 The page builds the summary (grind-start.js) only when *Ask AI for a setting* is pressed: the coffee, the profile, the grinder, basket
-and puck screen, and the last setting of each other coffee, never the coffee's own shots. This module adds the instruction, asks the AI
-of Settings -> AI (gemini_client.py), checks the answer and keeps it in data/grind-starts.json, one per coffee, profile, grinder, basket
-and puck screen. The coffee's own last setting stands above it on the page. It never reaches the GaggiMate. Standard library only.
+and puck screen, the last setting of this coffee with each other profile and of each other coffee; never the coffee's shots with this
+very profile, which the page shows itself. This module adds the instruction, asks the AI of Settings -> AI (gemini_client.py), checks
+the answer and keeps it in data/grind-starts.json, one per coffee, profile, grinder, basket and puck screen. The coffee's own last setting stands above it on the page. It never reaches the GaggiMate. Standard library only.
 """
 from __future__ import annotations
 
@@ -27,19 +27,25 @@ INSTRUCTION = """You are an expert espresso barista. Give ONE grind setting to s
 
 Input (JSON): coffee (origin, process, roast, days since roast, the roaster's notes and recipe), profile (the brew profile it will be
 brewed with: temperature, phases with pressure or flow and when they stop), equipment (the user's own grinder, basket and puck screen
-with properties and "ai_notes"; facts about THIS setup), other_coffees (where the user's other coffees ended on the same grinder:
+with properties and "ai_notes"; facts about THIS setup), this_coffee (the last setting of
+THIS coffee with each of the user's other profiles, on the same grinder, the newest first: the profile, how many shots, grind_setting,
+rpm, dose_g, ratio, basket, puck_screen; empty when it was never brewed with another one), other_coffees (where the user's other coffees ended on the same grinder:
 grind_setting, rpm, dose_g, ratio, with the profile and the roast).
 
 Rules:
-- grind_setting is a number on THE USER'S OWN grinder scale. other_coffees shows that scale in use: go by the ones closest in roast,
-  process and profile, and stay inside or close to their range. Without any, go by grind_scale and espresso_range.
+- grind_setting is a number on THE USER'S OWN grinder scale.
+- this_coffee counts most: when it is not empty, start from its setting (the profile most like this one, the more shots the better) and
+  correct only for what differs between the two profiles (pressure, flow, pre-infusion, temperature, ratio), the basket and the dose:
+  usually a small step, not a jump. Name that profile in why. Then other_coffees only confirms.
+- other_coffees shows that scale in use: go by the ones closest in roast, process and profile, and stay inside or close to their range.
+  Without any, go by grind_scale and espresso_range.
 - Which way is finer: from grind_scale or ai_notes; when nothing says so, assume a lower number is finer and say it in caveat.
 - Lighter, younger or washed coffee: finer; darker or older: coarser. A long pre-infusion or a lower peak pressure allows a finer grind.
   A basket with many fine holes or a larger dose resists more: coarser. A puck screen has a small effect: a fine or thick one, a touch
   coarser; without puck_screen none is used.
-- rpm (a multiple of 50) only when the grinder has a variable speed or other_coffees name one; else null.
+- rpm (a multiple of 50) only when the grinder has a variable speed or this_coffee or other_coffees name one; else null.
 - dose_g: a number inside the basket's dose range.
-- why: one or two short sentences naming the coffees or facts you went by. caveat: one short sentence, or empty.
+- why: one or two short sentences naming the profiles, coffees or facts you went by. caveat: one short sentence, or empty.
 - Use only the data; never invent measurements. Plain words, no markdown, English.
 
 Answer with JSON only: grind_setting, rpm, dose_g, why, caveat."""

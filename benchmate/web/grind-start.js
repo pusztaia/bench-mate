@@ -21,7 +21,8 @@ export function longProfile(p) {
 }
 
 /** What the shots say: { from: 'pair' (this coffee with this profile) | 'coffee' (with another profile of its kind) | 'none', shot (the one to go by), rows, rpm, dose,
- *  unnamed (which of the chosen basket and puck screen that shot does not name; a shot naming both goes first, then the basket's, then the screen's), brewed (the coffee has shots of the other kind), others (the last shot of every other coffee, of this kind) }.
+ *  unnamed (which of the chosen basket and puck screen that shot does not name; a shot naming both goes first, then the basket's, then the screen's), brewed (the coffee has shots of the other kind), others (the last shot of every other coffee, of this kind),
+ *  elsewhere (this coffee with each other profile of the kind: its last shot and how many, the newest first) }.
  *  The last setting is the best guess: over 169 shots of one kitchen the next setting was within one step of it in 92 %, of a median or mean less often. */
 export function grindStart({ rows, beans, beanId, profile, basket = '', screen = '' }) {
   const long = longProfile(profile);
@@ -31,7 +32,13 @@ export function grindStart({ rows, beans, beanId, profile, basket = '', screen =
   const used = pair.length ? pair : kind, best = Math.max(0, ...used.map(fits)), shot = used.findLast(r => fits(r) === best) || null;
   const unnamed = shot ? [basket && !names(shot, 'basket', basket) && 'basket', screen && !names(shot, 'puckScreen', screen) && 'puck screen'].filter(Boolean) : [];
   const others = coffeeLanes(live.filter(r => isLong(r) === long && coffeeKey(r, beans)), beans).filter(l => l.key !== beanId).map(l => ({ name: l.name, shot: l.rows.at(-1) }));
-  return { from: pair.length ? 'pair' : kind.length ? 'coffee' : 'none', long, shot, rows: used, unnamed, brewed: of.length > 0, others,
+  const last = new Map();
+  for (const r of kind) {
+    if (r.profile_name === profile.label) continue;
+    const shots = (last.get(r.profile_name)?.shots || 0) + 1;
+    last.delete(r.profile_name); last.set(r.profile_name, { shot: r, shots });
+  }
+  return { from: pair.length ? 'pair' : kind.length ? 'coffee' : 'none', long, shot, rows: used, unnamed, brewed: of.length > 0, others, elsewhere: [...last.values()].reverse(),
     rpm: Number(used.findLast(r => Number(r.notes?.grindRpm) > 0)?.notes.grindRpm) || null, dose: shot && doseOf(shot) };
 }
 
@@ -44,16 +51,19 @@ export function tasteAdvice(shot) {
   return shot.rating >= 1 ? `You gave it ${count(shot.rating, 'star')}: see on Shots what to change.` : 'Start there.';
 }
 
-/** What the AI gets: the coffee's facts, the profile, the gear with its notes, and where the other coffees ended. No date, rating, price or address. */
-export function grindContext({ bean, beans, profile, gear, grinder = '', basket, screen, others }) {
+/** What the AI gets: the coffee's facts, the profile, the gear with its notes, where this coffee ended with other profiles (`profiles`: the page's list, for
+ *  their phases) and where the other coffees ended. No date, rating, price or address, and not this coffee's shots with this profile. */
+export function grindContext({ bean, beans, profile, gear, grinder = '', basket, screen, others, elsewhere = [], profiles = [] }) {
+  const ended = shot => { const dose = doseOf(shot); return { grind_setting: shotGrind(shot), rpm: Number(shot.notes?.grindRpm) || null, dose_g: dose, ratio: dose && shot.final_weight_g > 0 ? Math.round(shot.final_weight_g / dose * 10) / 10 : null }; };
   const equipment = /** @type {any} */ ({ ...equipmentBlock(gear, { grinder, basket, puckScreen: screen }) });
   delete equipment.scale;
   if (!screen) delete equipment.puck_screen;   // none chosen: not the one in use on Gear
   return { coffee: coffeeOf(bean, null), profile: profileOf(profile), equipment,
+    this_coffee: elsewhere.slice(0, 5).map(({ shot, shots }) => ({ profile: profileOf(profiles.find(x => x.label === shot.profile_name && x.phases?.length)) || { name: shot.profile_name || null }, shots, ...ended(shot),
+      basket: shot.notes?.basket || null, puck_screen: shot.notes?.puckScreen || null })),
     other_coffees: others.slice(0, 12).map(({ name, shot }) => {
-      const b = beanForShot(shot, beans), dose = doseOf(shot);
-      return { name, process: b?.process || b?.base_process || null, roast: b?.roast || null, roast_level_0_5: b?.roast_level ?? null, profile: shot.profile_name || null,
-        grind_setting: shotGrind(shot), rpm: Number(shot.notes?.grindRpm) || null, dose_g: dose, ratio: dose && shot.final_weight_g > 0 ? Math.round(shot.final_weight_g / dose * 10) / 10 : null };
+      const b = beanForShot(shot, beans);
+      return { name, process: b?.process || b?.base_process || null, roast: b?.roast || null, roast_level_0_5: b?.roast_level ?? null, profile: shot.profile_name || null, ...ended(shot) };
     }) };
 }
 
@@ -95,7 +105,7 @@ function resultHtml(p, rows) {
   const { beans, gear } = s.data, own = ownRows(rows) === rows, g = grindStart({ rows: ownRows(rows), beans, beanId: s.beanId, profile: p, basket: s.basket, screen: s.screen });
   const b = (gear?.items || []).find(i => i.kind === 'basket' && i.name === s.basket), lo = b?.dose_min_g, hi = b?.dose_max_g;
   const fit = dose => (dose && ((lo > 0 && dose < lo) || (hi > 0 && dose > hi)) ? `<p class="pr-dim">${n1(dose)} g is outside this basket's ${lo > 0 && hi > 0 ? `${n1(lo)} to ${n1(hi)}` : lo > 0 ? `smallest dose of ${n1(lo)}` : `largest dose of ${n1(hi)}`} g.</p>` : '');
-  // the AI's part: its kept estimate, else the button. Own shots stay above it; they are not sent.
+  // the AI's part: its kept estimate, else the button. Own shots stay above it; those with this very profile are not sent.
   const error = s.error ? `<p class="pr-dim err">${esc(s.error)}</p>` : '', asking = s.asking === answerKey(p), a = answerFor(p)?.answer;
   const ask = (label, cls) => `<div class="actions"><button type="button" class="btn${cls} ai-btn" data-act="grind"${s.asking ? ' aria-disabled="true"' : ''}>${asking ? 'Asking AI…' : label}</button></div>`;
   const ends = g.others.map(o => Number(shotGrind(o.shot))), tools = [s.grinder && 'grinder', s.basket && 'basket', s.screen && 'puck screen'].filter(Boolean);
@@ -105,7 +115,9 @@ function resultHtml(p, rows) {
     ai = figures(a.grind_setting, a.rpm, a.dose_g, '<span class="gm-tag" data-kind="ai">AI estimate</span>') + `<p class="pr-say">${esc(a.why)}</p>${a.caveat ? `<p class="pr-dim">${esc(a.caveat)}</p>` : ''}`
       + `<p class="pr-dim">From ${esc(answerFor(p).model)}, ${day(answerFor(p).created_at)}.${own && !g.shot ? ' After your first shot your own setting stands above it.' : ''}</p>${fit(a.dose_g)}${s.data.ai ? ask('Ask again', '') : ''}${error}`;
   } else if (s.data.ai && !blind) {
-    ai = `${ask('Ask AI for a setting', g.shot ? '' : ' primary')}<p class="pr-dim">Sends this coffee's facts, the profile${tools.length ? `, your ${new Intl.ListFormat('en-GB').format(tools)} with their notes` : ''}${ends.length ? ', and the last setting of each of your other coffees' : ''}. No dates, ratings or address${g.shot ? ', and not your shots of this coffee' : ''}.</p>${error}`;
+    const sends = ["this coffee's facts", 'the profile', tools.length && `your ${new Intl.ListFormat('en-GB').format(tools)} with their notes`, g.elsewhere.length && 'the last setting of this coffee with your other profiles',
+      ends.length && 'the last setting of each of your other coffees'].filter(Boolean);
+    ai = `${ask('Ask AI for a setting', g.shot ? '' : ' primary')}<p class="pr-dim">Sends ${new Intl.ListFormat('en').format(sends)}. No dates, ratings or address${g.from === 'pair' ? ', and not your shots with this profile' : ''}.</p>${error}`;
   }
   if (g.shot) {
     const grind = shotGrind(g.shot), pair = g.from === 'pair', on = `on ${day(shotTime(g.shot))}`;
@@ -141,14 +153,14 @@ export function mountGrind(host, p, rows) {
 }
 
 /** The button: asks the AI for profile `p` and keeps the answer; `redraw` is called when it starts and when it ends. */
-export async function askGrind(p, rows, redraw) {
+export async function askGrind(p, rows, redraw, profiles) {
   if (s.asking) return;
   const { beans, gear } = s.data, bean = beans.find(b => b.id === s.beanId), { grinder, basket, screen } = s, key = answerKey(p);
-  const { others } = grindStart({ rows: ownRows(rows), beans, beanId: bean.id, profile: p, basket, screen });
+  const { others, elsewhere } = grindStart({ rows: ownRows(rows), beans, beanId: bean.id, profile: p, basket, screen });
   Object.assign(s, { asking: key, error: '' }); redraw();
   let error = '';
   try {
-    const rec = await post('/api/grind-start', { bean_id: bean.id, profile: p.label, grinder, basket, screen, context: grindContext({ bean, beans, profile: p, gear, grinder, basket, screen, others }) });
+    const rec = await post('/api/grind-start', { bean_id: bean.id, profile: p.label, grinder, basket, screen, context: grindContext({ bean, beans, profile: p, gear, grinder, basket, screen, others, elsewhere, profiles }) });
     s.data.answers = [rec, ...s.data.answers.filter(a => !(a.bean_id === rec.bean_id && a.profile === rec.profile && a.grinder === rec.grinder && a.basket === rec.basket && a.screen === rec.screen))];
   } catch (e) { error = `The AI did not answer: ${e.message}`; }
   s.asking = '';

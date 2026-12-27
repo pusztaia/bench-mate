@@ -135,7 +135,7 @@ Tap one to see it (on a phone it opens as its own screen, *All profiles* or Back
 - *A coffee without a shot:* only the range of your other coffees.
 - *A grinder that is not in use on Gear:* no setting of your own. A shot does not record its grinder, so your shots count for the one in use.
 
-*Ask AI for a setting* gives an estimate for the same choice, for any coffee (see [integrations.md](integrations.md)). It stands under your own setting, marked *AI estimate*.
+*Ask AI for a setting* gives an estimate for the same choice, for any coffee (see [integrations.md](integrations.md)). If you have brewed the coffee with other profiles, it starts from those settings. It stands under your own setting, marked *AI estimate*.
 
 It is a starting point and promises no shot time. The basket and the puck screen change which of your shots it goes by, and the basket the dose it checks; your own number is not recalculated. After a new grinder the older shots still count, with the old one's numbers. Nothing is written to the machine.
 

@@ -10,7 +10,7 @@ const { esc, n1, count, day, total, power, yieldOf, matchShots, inOrder, sums, s
 const $ = id => /** @type {any} */ (document.getElementById(id));
 const main = $('main');
 /** @type {any} */
-const view = { lib: null, rows: [], all: [], id: history.state?.profile || '', error: '' };
+const view = { lib: null, rows: [], read: false, all: [], id: history.state?.profile || '', error: '' };
 const phone = matchMedia('(max-width:700px)');   // as generator.css: the chosen profile is a screen of its own
 const chosen = () => view.all.find(p => p.uid === view.id);
 const nice = l => esc(l).replaceAll(' · ', '\u00a0· ');   // no line starts with the dot
@@ -51,7 +51,7 @@ function renderOne() {
     + (q.n ? `<h3>What your shots say</h3><p class="pr-say">${esc(shotsSay(p))}</p>${factsHtml([['Rating', q.stars ? `${q.stars.toFixed(1)} ★` : '–'], ['Execution', q.tech == null ? '–' : String(Math.round(q.tech))], ['In the cup', q.cup == null ? '–' : n1(q.cup), q.cup == null ? '' : 'g'], p.versions > 1 && ['Versions kept', String(p.versions)]])}` : '')
     + (phases.length ? `<h3>${count(phases.length, 'phase')}</h3>${stepsHtml(phases, p.temperature)}` : '')
     + `<div class="actions pr-acts">${actions(p)}</div>`;
-  if ($('grind')) mountGrind($('grind'), p, view.rows);
+  if ($('grind') && view.read) mountGrind($('grind'), p, view.rows);   // not before the shots are read: it would say, and send, that there are none
   drawChart(last);
   if (held) (box.querySelector(`[data-act="${held}"], select#${held}`) || box).focus({ preventScroll: true });
 }
@@ -105,7 +105,7 @@ async function keepCopy(p) {
   if (file) await reload(`saved:${file}`);
 }
 const ACTS = {
-  grind: p => askGrind(p, view.rows, renderOne),
+  grind: p => askGrind(p, view.rows, renderOne, view.all),
   select: (p, b) => selectMachineProfile(p.id, p.label, b),
   edit: (p, b) => p.where === 'machine' ? openMachineProfileEditor(p.id, b) : openProfileEditor(p.file),
   copy: p => keepCopy(p),
@@ -138,7 +138,7 @@ new ResizeObserver(() => { if (main.clientWidth === width) return; width = main.
   await reload();
   if (view.id && history.state?.pushed && phone.matches) { setReading(true); drawChart(); }
   const grind = loadGrind().catch(() => {});   // no coffee list: the page goes without the grinder's section
-  try { view.rows = (await api('/api/insights')).shots || []; } catch (e) { setStatus(`The shots could not be read: ${e.message}`); return; }
+  try { view.rows = (await api('/api/insights')).shots || []; view.read = true; } catch (e) { setStatus(`The shots could not be read: ${e.message}`); return; }
   await grind;
   render();
   const byFile = new Map(view.rows.map(r => [r.file, r]));

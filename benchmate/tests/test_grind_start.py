@@ -69,7 +69,7 @@ with tempfile.TemporaryDirectory() as tmp:
     port = httpd.server_address[1]
     bean = bean_import.save_bean(httpd.beans_dir, {'name': 'New one', 'bags': []})
     body = {'bean_id': bean['id'], 'profile': 'Nine', 'grinder': 'Mill', 'basket': 'Wide', 'screen': 'Mesh',
-            'context': {'coffee': {'name': 'New one', 'price': 'PRIVATE'}, 'profile': {'name': 'Nine'}, 'equipment': {'grinder': {'name': 'Mill', 'ai_notes': 'fresh burrs'}}, 'other_coffees': []}}
+            'context': {'coffee': {'name': 'New one', 'price': 'PRIVATE'}, 'profile': {'name': 'Nine'}, 'equipment': {'grinder': {'name': 'Mill', 'ai_notes': 'fresh burrs'}}, 'this_coffee': [{'profile': {'name': 'Late bloom'}, 'grind_setting': 9}], 'other_coffees': []}}
     try:
         os.environ['BENCHMATE_GEMINI_KEY_FILE'] = str(Path(tmp) / 'none')
         os.environ['BENCHMATE_GEMINI_URL'] = f'http://127.0.0.1:{gemini.server_address[1]}'
@@ -78,7 +78,7 @@ with tempfile.TemporaryDirectory() as tmp:
         os.environ['GEMINI_API_KEY'] = 'test-key'
         status, rec = call(port, body)
         assert status == 200 and rec['answer']['grind_setting'] == 11.5 and (rec['profile'], rec['grinder'], rec['basket'], rec['screen']) == ('Nine', 'Mill', 'Wide', 'Mesh'), rec
-        assert 'fresh burrs' in MOCK['seen'][-1] and 'PRIVATE' not in MOCK['seen'][-1], 'the notes go, a price never'
+        assert 'fresh burrs' in MOCK['seen'][-1] and 'Late bloom' in MOCK['seen'][-1] and 'PRIVATE' not in MOCK['seen'][-1], 'the notes go, a price never'
         assert call(port, {**body, 'basket': 'Small'})[0] == 200 and call(port, {**body, 'screen': None})[0] == 200 and call(port, {**body, 'grinder': 'Hand'})[0] == 200
         MOCK['text'] = json.dumps({**GOOD, 'grind_setting': 14})
         assert call(port, body)[0] == 200

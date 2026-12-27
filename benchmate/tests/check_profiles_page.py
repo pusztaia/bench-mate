@@ -130,7 +130,7 @@ with c.Rig() as rig, sync_playwright() as p:
     for name in ('Mesh', 'Fine'):
         call('/api/equipment/items', {'kind': 'screen', 'name': name})
     said = lambda i, grind, profile=first['label'], **n: shot(40 + i, first['id'], profile, notes={'bean_id': bean_id, 'grindSetting': grind, 'doseIn': '18', 'basket': 'Wide', 'puckScreen': 'Mesh', **n})
-    GRIND = [*ROWS, said(0, '12'), said(1, '10', grindRpm='900'), said(2, '9.5', balanceTaste='sour')]
+    GRIND = [*ROWS, shot(39, 'away', 'Old one', notes={'bean_id': bean_id, 'grindSetting': '11', 'doseIn': '18', 'basket': 'Wide'}), said(0, '12'), said(1, '10', grindRpm='900'), said(2, '9.5', balanceTaste='sour')]
     ANSWER = {'bean_id': fresh_id, 'profile': first['label'], 'grinder': 'Mill', 'basket': 'Small', 'screen': 'Fine', 'model': 'mock', 'created_at': NOW.isoformat(), 'answer': {'grind_setting': 11.5, 'rpm': 800, 'dose_g': 18, 'why': 'Close to <b>Huila</b>.', 'caveat': ''}}
     for theme in THEMES:
         for dev, size in SIZES.items():
@@ -177,17 +177,29 @@ with c.Rig() as rig, sync_playwright() as p:
             pg.wait_for_function("!document.querySelector('#grind').innerText.includes('Asking')")
             check(len(asked) == 2 and asked[1]['context']['equipment']['grinder']['grind_scale'] == '0-90' and asked[1]['context']['other_coffees'] == [], f'{tag}: the other grinder is sent, without the settings of the first {asked[1:]}')
             pg.locator('#grindGrinder').select_option('Mill'); pg.locator('#grindCoffee').select_option(bean_id); pg.locator('#grindBasket').select_option('Wide')
-            check(button.count() == 1 and 'not your shots of this coffee' in box.inner_text(), f'{tag}: a brewed coffee has the button too')
+            check(button.count() == 1 and 'the last setting of this coffee with your other profiles' in box.inner_text() and 'not your shots with this profile' in box.inner_text(), f'{tag}: a brewed coffee has the button too')
             button.click()
             pg.wait_for_function("document.querySelector('#grind').innerText.includes('AI estimate')")
             both = box.inner_text()
             check(both.index('9.5') < both.index('11.5') and 'Your last setting' in both, f'{tag}: the own setting stays first {both!r}')
-            check(len(asked) == 3 and asked[2]['bean_id'] == bean_id and 'sour' not in str(asked[2]) and '9.5' not in str(asked[2]), f'{tag}: its own shots are not sent {asked[2:]}')
+            check(len(asked) == 3 and asked[2]['bean_id'] == bean_id and 'sour' not in str(asked[2]) and '9.5' not in str(asked[2]) and [(t['profile']['name'], t['shots'], t['grind_setting']) for t in asked[2]['context']['this_coffee']] == [('Old one', 1, 11)]
+                  and asked[0]['context']['this_coffee'] == [], f'{tag}: the coffee with another profile is sent, its shots with this one are not {asked[2:]}')
             bad = pg.evaluate(MEASURE)
             check(not bad, f'{tag}: both {bad}')
             shoot('both')
             check(not errors, f'{tag}: errors {errors[:2]}')
             ctx.close()
+
+    # the shots still on their way, or not read at all: no grinder section, so that nothing says or sends that there are none
+    ctx, pg, errors = page((375, 812), THEMES[0], '', GRIND)
+    pg.route('**/api/insights', lambda r: r.fulfill(status=500, json={'error': 'busy'}))
+    pg.reload()
+    pg.locator('#machineList .pr-item', has_text=first['label']).first.click()
+    pg.wait_for_timeout(1500)
+    pg.evaluate('window.gmProfilesReload()')
+    pg.wait_for_timeout(500)
+    check(pg.locator('#grind').count() == 1 and pg.locator('#grind').inner_html() == '', f'grinder without the shots: {pg.locator("#grind").inner_html()[:80]!r}')
+    ctx.close()
 
     # once: the AI failing, none set up, and no coffee in the library
     for enabled, coffees, want in ((True, True, 'The AI did not answer: busy'), (False, True, 'An AI set up in Settings'), (True, False, 'Add your coffee on')):
