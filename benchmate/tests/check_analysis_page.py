@@ -160,7 +160,7 @@ with c.Rig() as rig, sync_playwright() as p:
     check(pg.locator('.an-row').count() == 14, 'then all of them')
     pg.click('[data-quick=last]')
     pg.locator('.an-row[aria-pressed=false]').first.click()
-    check(pg.locator('.an-toast').is_visible() and pg.locator('.an-row[aria-pressed=true]').count() == 4, 'a fifth shot is refused, in words')
+    check(pg.locator('.gm-toast').is_visible() and pg.locator('.an-row[aria-pressed=true]').count() == 4, 'a fifth shot is refused, in words')
     # the table
     pg.click('[data-view=shots]')
     rows = pg.locator('#shotsTable tbody tr')

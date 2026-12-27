@@ -48,7 +48,7 @@ const table = createTableView({ view: $('tbView'), aggregation: $('tbAgg'), tabl
 
 // ---- the rating card, milk, PID, diagnosis and delete
 const confirm = o => window.gmConfirm(o);
-const report = (msg, isError = false) => sync.setStatus(msg, isError);
+const report = (msg, isError = false) => { sync.setStatus(msg, isError); if (isError) window.gmToast(msg, $('status')); };
 const milk = createMilk({ row: $('milkRow'), brand: $('milkBrand') }, {
   ask: async info => {
     const list = info.cartons || [];

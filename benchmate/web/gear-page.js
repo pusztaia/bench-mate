@@ -33,7 +33,7 @@ const KINDS = [
 // kind: the picked part; id: the item whose data is shown (the one in use, until another of its kind is picked)
 const state = { items: [], active: {}, rows: [], beans: [], shotsError: '', kind: 'basket', id: '' };
 let editing = null;   // { kind, id|null }
-const say = (text, cls) => { const n = $('gearNote'); n.className = 'note' + (cls ? ' ' + cls : ''); n.textContent = text || ''; };
+const say = (text, cls) => { const n = $('gearNote'); n.className = 'note' + (cls ? ' ' + cls : ''); n.textContent = text || ''; if (cls === 'error') window.gmToast(text, n); };
 const g = n => String(Number(n));
 const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const day = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });

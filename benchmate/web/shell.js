@@ -91,6 +91,18 @@
   };
 })();
 
+// A short message over the page (Shots, Inventory): what went wrong with a tap when the page's own message line cannot be seen. `line` is that line: while
+// it is on the screen it says the same, so nothing more is shown. In an open dialog the message stands inside it: the page behind is out of reach.
+window.gmToast=function(text,line){
+  var dlg=[].slice.call(document.querySelectorAll('dialog[open]')).pop(),r=line&&!dlg&&line.getBoundingClientRect();
+  if(r&&r.height&&r.top>=(document.querySelector('.gm-bar')||{offsetHeight:0}).offsetHeight&&r.bottom<=innerHeight)return;
+  var box=document.querySelector('.gm-toast')||document.createElement('div');
+  box.className='gm-toast'; box.setAttribute('role','alert');
+  (dlg||document.body).appendChild(box);
+  box.textContent=String(text).replace(/Failed to fetch|Load failed|NetworkError.*/,'BenchMate\'s server does not answer.');
+  clearTimeout(box.timer); box.timer=setTimeout(function(){box.remove();},Math.max(4000,box.textContent.length*70));
+};
+
 // The machine is away: an unplugged-plug icon instead of a sentence (Dashboard, Shot Viewer); `tip` is the whole message,
 // shown on hover, tap or keyboard focus and read by screen readers.
 window.gmOfflineIcon=function(tip){

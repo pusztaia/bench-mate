@@ -108,13 +108,7 @@ function toggle(file) {
   else return toast('Four shots at most. Take one off first.');
   render();
 }
-let toastTimer = 0;
-function toast(text) {
-  const box = document.querySelector('.an-toast') || document.body.appendChild(Object.assign(document.createElement('div'), { className: 'an-toast', role: 'status' }));
-  /** @type {any} */ (box).hidden = false; box.textContent = text;
-  clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => { /** @type {any} */ (box).hidden = true; }, 2500);
-}
+const toast = text => window.gmToast(text);
 
 /** The choices of a "Profile or coffee" sheet: the last used first. */
 function groupOptions() {
@@ -295,7 +289,7 @@ async function togglePin(file) {
   const want = !state.pins.has(file), set = on => { if (on) state.pins.add(file); else state.pins.delete(file); renderShots(); };
   set(want);
   try { state.pins = new Set((await post('/api/shots/pins', { file, pinned: want })).pins); renderShots(); }
-  catch (err) { set(!want); setStatus(`Pin not saved: ${err.message}`, true); }
+  catch (err) { set(!want); setStatus(`Pin not saved: ${err.message}`, true); window.gmToast(`Pin not saved: ${err.message}`, $('status')); }
 }
 
 // ---------------------------------------------------------------- Profiles

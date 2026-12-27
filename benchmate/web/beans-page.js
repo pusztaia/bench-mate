@@ -18,6 +18,7 @@ async function api(path, opts = {}) {
   return data;
 }
 const setStatus = text => { $('status').textContent = text || ''; };
+const failed = text => { setStatus(text); window.gmToast(text, $('status')); };
 
 // ---------------------------------------------------------------- stock maths
 const today = () => new Date(new Date().toDateString());
@@ -436,7 +437,7 @@ function patchBean(id, patchOf) {
   return serial(id, async () => {
     const bean = BEANS.find(b => b.id === id);
     if (!bean) return;
-    try { await saveBean({ ...bean, ...patchOf(bean) }); } catch (err) { setStatus(`Could not save: ${err.message}`); }
+    try { await saveBean({ ...bean, ...patchOf(bean) }); } catch (err) { failed(`Could not save: ${err.message}`); }
   });
 }
 // every save redraws the coffee: a keyboard user gets the focus back on the control they were using
@@ -475,7 +476,7 @@ $('beans').addEventListener('click', async e => {
       }
     });
   } catch (err) {
-    setStatus(`Could not save: ${err.message}`);
+    failed(`Could not save: ${err.message}`);
   }
 });
 $('rows').addEventListener('click', e => {
@@ -500,7 +501,7 @@ $('toastUndo').addEventListener('click', async () => {
   const before = undoState;
   $('toast').hidden = true;
   undoState = null;
-  if (before) { try { await saveBean({ ...before, updated_at: BEANS.find(b => b.id === before.id)?.updated_at }); setStatus('Undone.'); } catch (e) { setStatus(`Undo failed: ${e.message}`); } }
+  if (before) { try { await saveBean({ ...before, updated_at: BEANS.find(b => b.id === before.id)?.updated_at }); setStatus('Undone.'); } catch (e) { failed(`Undo failed: ${e.message}`); } }
 });
 
 // ---------------------------------------------------------------- editor

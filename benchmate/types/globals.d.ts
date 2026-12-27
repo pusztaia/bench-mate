@@ -1,6 +1,7 @@
 // What the classic scripts put on window, for `// @ts-check` (jsconfig.json). Types only: nothing here is served or run.
 declare var gmTheme: any;
 declare var gmConfirm: any;
+declare var gmToast: any;
 declare var gmOfflineIcon: any;
 declare var gmMachineCheck: any;
 declare var gmMachinePaint: any;

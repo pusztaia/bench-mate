@@ -65,7 +65,7 @@ export function createMilk(els, { ask, onChange, report }) {
       await load();
       render();
       onChange?.();
-    } catch (err) { report?.(`Milk: ${err.message}`); }
+    } catch (err) { report?.(`Milk: ${err.message}`, true); }
   }
   // the drink list: the same sheet as the milk brand, the milk of the two drinks at the right
   els.row.addEventListener('click', e => {

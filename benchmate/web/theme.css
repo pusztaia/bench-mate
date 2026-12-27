@@ -454,6 +454,7 @@ a.gm-confirm-btn{display:inline-flex;align-items:center;justify-content:center;t
 .gm-confirm-extra{padding:6px 8px 2px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-item);background:var(--gm-sunken)}
 .gm-confirm-extra[hidden]{display:none}
 .gm-confirm-extra svg{display:block;width:100%;height:auto}
+.gm-toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;width:max-content;max-width:min(560px,calc(100vw - 48px));padding:12px 18px;box-sizing:border-box;transform:translateX(-50%);border-radius:14px;background:var(--gm-text);color:var(--gm-surface);font-size:15px;line-height:1.4;overflow-wrap:anywhere}   /* gmToast (shell.js): over the dialogs' button row and the Dashboard's bar */
 .gm-confirm-btn.primary.wait{background:var(--gm-warn-fill);color:var(--gm-on-warn-fill)}  /* the Start shot question while the temperature is not stable yet: the gradient, as the button */
 .gm-confirm-btn.primary.wait:hover{filter:brightness(.92)}
 .gm-confirm-btn.primary.ready{background:var(--gm-good);color:#0f2318}  /* the machine is ready: as the Start shot button */

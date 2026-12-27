@@ -15,7 +15,7 @@ async function api(path, body, method) {
 const money = (v, cur) => `${Number(v).toLocaleString('en-GB', { maximumFractionDigits: 2, minimumFractionDigits: v % 1 ? 2 : 0 })}${cur ? ' ' + cur : ''}`;
 const dayLabel = iso => new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 
-function say(html, cls) { const n = $('logNote'); n.className = 'note' + (cls ? ' ' + cls : ''); n.innerHTML = html; }
+function say(html, cls) { const n = $('logNote'); n.className = 'note' + (cls ? ' ' + cls : ''); n.innerHTML = html; if (cls === 'error') window.gmToast(n.textContent, n); }
 let sayTimer = 0;
 
 let shotRows = new Map();   // shot id -> the shot's row with its rating note (the app's saved rating over the machine's), for the Drinks list
