@@ -104,7 +104,7 @@ The gear in the top bar (a menu entry on a phone). Four parts; saved as you chan
 | `shots/` | The parsed shots made from the archive; a rebuildable cache. |
 | `notes/<id>.json` | Your rating and notes per shot. |
 | `shot-favorites.json`, `shot-pins.json`, `shot-tests.json` | Favourites, pinned shots, test marks. |
-| `explanations/`, `coaching/`, `profile-suggestions/`, `coffee-advice/` | Kept AI answers, until asked again. |
+| `explanations/`, `coaching/`, `profile-suggestions/`, `grind-starts.json`, `coffee-advice/` | Kept AI answers, until asked again. |
 | `profiles/` | Cache of the machine's profiles (with `machine-profiles.json`, its list); `profiles/versions/<slug>/` every version a machine profile has had; `profiles/generated/` your saved and uploaded profiles. |
 | `beans/<id>.json` | The coffee library, one file per coffee. |
 | `milk/<id>.json`, `milk-log.json`, `milk-settings.json`, `milk-logos.json` | Milk cartons, drinks, drink presets, logos. |
@@ -160,8 +160,8 @@ The app's pages use it; it is not a public, stable interface, and it has no logi
 
 **AI**
 
-- `GET /api/explain/status`, `/api/shots/explain/<id>`, `/api/coach` (the kept answers, one line each), `/api/coach/<bean>`, `/api/profile-suggest/<bean>`, `/api/profile-suggest/prompt`, `/api/pid/advice`
-- `POST /api/shots/explain`, `/api/shots/explain/followup`, `/api/coach`, `/api/profile-suggest`, `/api/pid/advice`
+- `GET /api/explain/status`, `/api/shots/explain/<id>`, `/api/coach` (the kept answers, one line each), `/api/coach/<bean>`, `/api/profile-suggest/<bean>`, `/api/profile-suggest/prompt`, `/api/grind-start`, `/api/pid/advice`
+- `POST /api/shots/explain`, `/api/shots/explain/followup`, `/api/coach`, `/api/profile-suggest`, `/api/grind-start`, `/api/pid/advice`
 
 **PID**
 

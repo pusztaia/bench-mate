@@ -120,6 +120,65 @@ with c.Rig() as rig, sync_playwright() as p:
             check(not errors, f'{tag}: errors {errors[:2]}')
             ctx.close()
 
+    # where to set the grinder: the shots first, the AI (answered by the script) for a coffee without any
+    fresh = call('/api/beans', {'bean': {'name': 'A coffee <i>nobody</i> has brewed yet', 'roaster': 'Test Roaster', 'bags': []}})
+    fresh_id = fresh.get('id') or fresh['bean']['id']
+    call('/api/equipment/items', {'kind': 'grinder', 'name': 'Mill', 'grind_scale': '0-50'})
+    for name, lo, hi in (('Wide', 16, 22), ('Small', 7, 10)):
+        call('/api/equipment/items', {'kind': 'basket', 'name': name, 'dose_min_g': lo, 'dose_max_g': hi})
+    said = lambda i, grind, profile=first['label'], **n: shot(40 + i, first['id'], profile, notes={'bean_id': bean_id, 'grindSetting': grind, 'doseIn': '18', 'basket': 'Wide', **n})
+    GRIND = [*ROWS, said(0, '12'), said(1, '10', grindRpm='900'), said(2, '9.5', balanceTaste='sour')]
+    ANSWER = {'bean_id': fresh_id, 'profile': first['label'], 'basket': 'Small', 'model': 'mock', 'created_at': NOW.isoformat(), 'answer': {'grind_setting': 11.5, 'rpm': 800, 'dose_g': 18, 'why': 'Close to <b>Huila</b>.', 'caveat': ''}}
+    for theme in THEMES:
+        for dev, size in SIZES.items():
+            tag, asked = f'grinder {dev} {theme}', []
+            ctx, pg, errors = page(size, theme, '', GRIND)
+            pg.route('**/api/explain/status', lambda r: r.fulfill(json={'enabled': True}))
+            pg.route('**/api/grind-start', lambda r: (asked.append(r.request.post_data_json), r.fulfill(json=ANSWER)) if r.request.method == 'POST' else r.fulfill(json={'answers': []}))
+            pg.reload()
+            pg.wait_for_function("document.querySelector('#machineList').innerText.includes('17 shots')")
+            pg.locator('#machineList .pr-item', has_text=first['label']).first.click()
+            box = pg.locator('#grind')
+            text = box.inner_text()
+            check('9.5' in text and '900 rpm' in text and 'one small step finer' in text and 'From 3 shots' in text and box.locator('.lane i').count() == 3, f'{tag}: the last setting {text!r}')
+            bad = pg.evaluate(MEASURE)
+            check(not bad, f'{tag}: known {bad}')
+            shoot = lambda name: (box.scroll_into_view_if_needed(), pg.screenshot(path=str(OUT / f'grind-{dev}-{theme}-{name}.png'))) if OUT else None   # noqa: B023
+            shoot('known')
+            pg.locator('#grindBasket').select_option('Small')
+            check('None of them names this basket' in box.inner_text() and "outside this basket's 7 to 10 g" in box.inner_text(), f'{tag}: another basket')
+            pg.locator('#grindCoffee').select_option(fresh_id)
+            check('No shot of this coffee yet' in box.inner_text() and not asked and pg.evaluate("document.activeElement.id") in ('grindCoffee', 'grindBasket', '', 'one', 'grind') , f'{tag}: a new coffee asks nothing by itself')
+            shoot('new')
+            button = box.locator('[data-act=grind]')
+            button.focus(); pg.keyboard.press('Enter')
+            pg.wait_for_function("document.querySelector('#grind').innerText.includes('AI estimate')")
+            check('11.5' in box.inner_text() and 'Close to <b>Huila</b>.' in box.inner_text() and pg.evaluate("document.activeElement.dataset.act") == 'grind', f'{tag}: the estimate, the keyboard stays')
+            check(len(asked) == 1 and asked[0]['basket'] == 'Small' and [o['grind_setting'] for o in asked[0]['context']['other_coffees']] == [9.5], f'{tag}: one request {asked}')
+            bad = pg.evaluate(MEASURE)
+            check(not bad, f'{tag}: estimate {bad}')
+            shoot('ai')
+            check(not errors, f'{tag}: errors {errors[:2]}')
+            ctx.close()
+
+    # once: the AI failing, none set up, and no coffee in the library
+    for enabled, coffees, want in ((True, True, 'The AI did not answer: busy'), (False, True, 'An AI set up in Settings'), (True, False, 'Add your coffee on')):
+        ctx, pg, errors = page((375, 812), THEMES[0], '', GRIND)
+        pg.route('**/api/explain/status', lambda r: r.fulfill(json={'enabled': enabled}))   # noqa: B023
+        pg.route('**/api/grind-start', lambda r: r.fulfill(status=502, json={'error': 'busy'}) if r.request.method == 'POST' else r.fulfill(json={'answers': []}))
+        if not coffees:
+            pg.route('**/api/beans', lambda r: r.fulfill(body='[]', content_type='application/json'))
+        pg.reload()
+        pg.wait_for_function("document.querySelector('#machineList').innerText.includes('17 shots')")
+        pg.locator('#machineList .pr-item', has_text=first['label']).first.click()
+        if coffees:
+            pg.locator('#grindCoffee').select_option(fresh_id)
+        if enabled and coffees:
+            pg.locator('#grind [data-act=grind]').click()
+            pg.wait_for_function("document.querySelector('#grind').innerText.includes('did not answer')")
+        check(want in pg.locator('#grind').inner_text() and not pg.evaluate(MEASURE) and not errors, f'grinder, {want}: {pg.locator("#grind").inner_text()!r} {errors[:2]}')
+        ctx.close()
+
     # once: what the buttons do
     ctx, pg, errors = page((1440, 900), THEMES[0], f'?bean={bean_id}', ROWS)
     writes = []

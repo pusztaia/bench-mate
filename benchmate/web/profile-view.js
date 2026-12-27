@@ -1,9 +1,10 @@
 // @ts-check
 // Profiles -> Your profiles: every profile of the machine, saved here or used before, with its curve, and the chosen one beside it with the real pressure of its shots
-// (/api/profiles/library, /api/insights). Reads only; Select, Send, Delete and the editor are profile-page.js's own, which ask first. Also the two views' tabs.
+// (/api/profiles/library, /api/insights), and where to set the grinder for it (grind-start.js). Reads only; Select, Send, Delete and the editor are profile-page.js's own, which ask first. Also the two views' tabs.
 import { createTabs } from './viewer/tabs.js';
 import { scoreShots } from './tech-scores.js';
 import { api } from './util.js';
+import { askGrind, loadGrind, mountGrind } from './grind-start.js';
 
 const { esc, n1, count, day, total, power, yieldOf, matchShots, inOrder, sums, shotsSay, miniSvg, planSvg, keysHtml, stepsHtml, factsHtml } = globalThis.GaggiMateProfileLibrary;
 const $ = id => /** @type {any} */ (document.getElementById(id));
@@ -39,18 +40,20 @@ function renderOne() {
   const p = chosen(), box = $('one');
   if (!p) { box.innerHTML = `<p class="pr-dim">${view.lib ? 'No profile yet.' : view.error ? esc(view.error) : 'Reading the profiles…'}</p>`; return; }
   const q = sums(p), last = p.shots.filter(r => r.curve?.p?.length > 1).slice(-12), phases = p.phases, y = yieldOf(phases), silent = phases.length > 0 && phases.every(power) && !last.length;
-  const held = box.contains(document.activeElement) ? document.activeElement.dataset.act || 'box' : '';   // the keyboard's place, kept over a redraw
+  const held = box.contains(document.activeElement) ? document.activeElement.dataset.act || document.activeElement.id || 'box' : '';   // the keyboard's place, kept over a redraw
   const changed = p.where === 'saved' && p.modified_utc ? `, changed ${fmtModified(p.modified_utc)}` : '';
   box.innerHTML = `<button type="button" class="btn pr-back">All profiles</button><p class="pr-where${p.selected ? ' use' : ''}">${p.selected ? 'Selected on the GaggiMate' : WHERE[p.where]}${esc(changed)}</p><h2 class="pr-name">${nice(p.label)}</h2>`
     + (p.description ? `<p class="pr-say">${esc(p.description)}</p>` : '')
     + factsHtml([p.temperature > 0 && ['Water', n1(p.temperature), '°C'], p.dose > 0 && ['Coffee in', n1(p.dose), 'g'], y && ['Stops at', n1(y), 'g'], phases.length && ['Longest', n1(total(phases)), 's']])
+    + (p.utility || p.where === 'gone' ? '' : '<section class="pr-grind" id="grind" aria-label="Where to set the grinder"></section>')
     + (silent ? '<p class="pr-dim">This profile sets the power of the pump, not a pressure or a flow, so it has no curve.</p>' : phases.length || last.length ? `<div class="pr-chart"></div>${keysHtml(phases, last.length)}` : '')
     + (phases.length ? '' : '<p class="pr-dim">BenchMate has only the shots of this profile, not its phases.</p>')
     + (q.n ? `<h3>What your shots say</h3><p class="pr-say">${esc(shotsSay(p))}</p>${factsHtml([['Rating', q.stars ? `${q.stars.toFixed(1)} ★` : '–'], ['Execution', q.tech == null ? '–' : String(Math.round(q.tech))], ['In the cup', q.cup == null ? '–' : n1(q.cup), q.cup == null ? '' : 'g'], p.versions > 1 && ['Versions kept', String(p.versions)]])}` : '')
     + (phases.length ? `<h3>${count(phases.length, 'phase')}</h3>${stepsHtml(phases, p.temperature)}` : '')
     + `<div class="actions pr-acts">${actions(p)}</div>`;
+  if ($('grind')) mountGrind($('grind'), p, view.rows);
   drawChart(last);
-  if (held) (box.querySelector(`[data-act="${held}"]`) || box).focus({ preventScroll: true });
+  if (held) (box.querySelector(`[data-act="${held}"], select#${held}`) || box).focus({ preventScroll: true });
 }
 function drawChart(last) {
   const host = $('one').querySelector('.pr-chart'), p = chosen();
@@ -102,6 +105,7 @@ async function keepCopy(p) {
   if (file) await reload(`saved:${file}`);
 }
 const ACTS = {
+  grind: p => askGrind(p, view.rows, renderOne),
   select: (p, b) => selectMachineProfile(p.id, p.label, b),
   edit: (p, b) => p.where === 'machine' ? openMachineProfileEditor(p.id, b) : openProfileEditor(p.file),
   copy: p => keepCopy(p),
@@ -133,8 +137,10 @@ new ResizeObserver(() => { if (main.clientWidth === width) return; width = main.
 (async () => {
   await reload();
   if (view.id && history.state?.pushed && phone.matches) { setReading(true); drawChart(); }
+  const grind = loadGrind().catch(() => {});   // no coffee list: the page goes without the grinder's section
   try { view.rows = (await api('/api/insights')).shots || []; } catch (e) { setStatus(`The shots could not be read: ${e.message}`); return; }
+  await grind;
   render();
   const byFile = new Map(view.rows.map(r => [r.file, r]));
-  await scoreShots(view.rows, { onScore: (file, score) => { const r = byFile.get(file); if (r) r.tech_score = score; }, onBatch: renderOne });
+  await scoreShots(view.rows, { onScore: (file, score) => { const r = byFile.get(file); if (r) r.tech_score = score; }, onBatch: () => { if (document.activeElement?.tagName !== 'SELECT') renderOne(); } });   // an open list would close
 })();

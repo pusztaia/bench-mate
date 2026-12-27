@@ -503,6 +503,7 @@ _GET = (
     ('/api/coach/', 'get_coach'),
     ('/api/profile-suggest/prompt', 'get_profile_suggest_prompt'),   # before the prefix: it is not a coffee id
     ('/api/profile-suggest/', 'get_profile_suggestion'),
+    ('/api/grind-start', 'get_grind_start'),
     ('/api/shots/', 'get_shot'),
     ('/api/notes/', 'get_saved_rating'),
     ('/api/archive', 'get_archive'),
@@ -582,6 +583,7 @@ _POST = (
     ('/api/pid/advice', 'post_pid_advice'),
     ('/api/pid/settings', 'post_pid_settings'),
     ('/api/profile-suggest', 'post_profile_suggest'),
+    ('/api/grind-start', 'post_grind_start'),
     ('/api/settings', 'post_settings'),
     ('/api/proxy', 'post_proxy'),
     ('/api/ai/test', 'post_ai_test'),

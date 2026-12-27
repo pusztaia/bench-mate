@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import coffee_advice
 import gemini_client
+import grind_start
 import profile_suggest
 import shot_coach
 import shot_explain
@@ -43,6 +44,10 @@ class AiRoutes:
         if rec is None:
             raise NotFound('no suggestion kept for this coffee')
         return rec
+
+    def get_grind_start(self, _):
+        """The AI's first grinder settings kept so far (data/grind-starts.json)."""
+        return {'answers': grind_start.kept(self.server.data_dir)}
 
     def get_coffee_advice(self, _):
         """The roaster list and the last kept advice (data/coffee-advice/)."""
@@ -88,6 +93,12 @@ class AiRoutes:
         # settings to Google Gemini, the answer kept here. Nothing reaches the GaggiMate.
         return profile_suggest.suggest(self.server.suggest_dir, self.server.beans_dir, str(body.get('bean_id') or ''),
                                        gemini_client.strip_private(body.get('context')), body.get('context_key') or '')
+
+    def post_grind_start(self, body):
+        # Where to set the grinder (Profiles, on request): a coffee without a shot, the profile, the gear and the other coffees'
+        # last settings to the AI of Settings -> AI; the checked answer is kept here. Nothing reaches the GaggiMate.
+        return grind_start.ask(self.server.data_dir, self.server.beans_dir, str(body.get('bean_id') or ''), body.get('profile'), body.get('basket'),
+                               gemini_client.strip_private(body.get('context')))
 
     def post_coffee_advice_roasters(self, body):
         return {'roasters': coffee_advice.save_roasters(self.server.advice_dir, body.get('roasters'))}

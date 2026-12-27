@@ -126,7 +126,17 @@ Two views: **Your profiles** and **New profile**.
 - **Saved in BenchMate**: the ones kept here; those without a shot are folded under *Not brewed yet*.
 - **Used before, now gone**: profiles of older shots that the machine no longer has.
 
-Tap one to see it (on a phone it opens as its own screen, *All profiles* or Back returns). It shows the plan: a solid line is what the pump holds in a phase, a dotted one only a limit; and over it the real pressure of your last 12 shots with that profile, the newest strongest. Under it: what your shots say, their average rating and execution, and the phases in words. The buttons:
+Tap one to see it (on a phone it opens as its own screen, *All profiles* or Back returns). It shows the plan: a solid line is what the pump holds in a phase, a dotted one only a limit; and over it the real pressure of your last 12 shots with that profile, the newest strongest. Under it: what your shots say, their average rating and execution, and the phases in words.
+
+**Where to set the grinder** stands above the chart. Choose the coffee and the basket (the coffee brewed last and the basket in use are chosen for you):
+
+- *This coffee with this profile:* your last setting, the rpm and the dose, a shot with the same basket first, and a line of every setting used so far. When that shot tasted sour it says to go one small step finer, bitter one coarser.
+- *This coffee, only with other profiles:* its last setting with one of the same kind (an espresso never goes by a filter shot), so expect to move about a step.
+- *A coffee without a shot:* only the range of your other coffees, and *Ask AI for a start* (see [integrations.md](integrations.md)).
+
+It is a starting point and promises no shot time. The basket changes which shot it goes by and the dose it checks, not the number. A shot does not record its grinder: with two grinders the settings mix. Nothing is written to the machine.
+
+The buttons:
 
 - *Select on GaggiMate* makes it the active profile (asked first; nothing is brewed).
 - *Send to GaggiMate* (a saved one) asks first. If a profile of the same name is already on the machine it asks a second time before replacing it; a new profile is sent without an id so the firmware gives it one. Afterwards the page offers to select it.

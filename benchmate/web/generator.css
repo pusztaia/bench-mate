@@ -69,6 +69,30 @@
   .pr-facts dt{color:var(--gm-muted);font-size:13px}
   .pr-facts dd{margin:0;font-size:21px;font-weight:600;line-height:1.3;font-variant-numeric:tabular-nums}
   .pr-facts dd small{color:var(--gm-muted);font-size:14px;font-weight:500}
+  /* where to set the grinder, in the chosen profile (grind-start.js) */
+  .pr-grind{margin:22px 0;padding:18px 20px 20px;border-radius:var(--gm-radius-item);background:var(--gm-sunken);container-type:inline-size}
+  .pr-grind:empty{display:none}
+  #main .panel .pr-grind h3{margin:0 0 12px}
+  .pr-grind .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  #main .pr-grind select{background-color:var(--gm-surface)}
+  .pr-grind .num{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 28px;margin:18px 0 6px}
+  .pr-grind .num b{display:block;font:600 52px/1 var(--gm-font-display);font-variant-numeric:tabular-nums lining-nums}
+  .pr-grind .num>span>small{display:block;margin-bottom:5px}
+  .pr-grind .num .o b{font-size:26px;line-height:1.25}
+  .pr-grind .num small{color:var(--gm-muted);font-size:13px}
+  .pr-grind .num .gm-tag{margin-left:8px;vertical-align:middle}
+  .pr-grind .lane{position:relative;height:46px;margin:16px 14px 0}
+  .pr-grind .lane::before{content:"";position:absolute;left:-8px;right:-8px;top:13px;height:2px;background:var(--gm-line-strong)}
+  .pr-grind .lane i{position:absolute;top:14px;border-radius:50%;background:var(--gm-text);transform:translate(-50%,-50%)}
+  .pr-grind .lane i.on{background:var(--gm-accent);box-shadow:0 0 0 3px var(--gm-sunken),0 0 0 5px var(--gm-accent)}
+  .pr-grind .lane span{position:absolute;top:28px;transform:translateX(-50%);color:var(--gm-muted);font-size:12px;font-variant-numeric:tabular-nums}
+  .pr-grind .lane span.on{color:var(--gm-text);font-weight:600}
+  .pr-grind .actions{margin-top:14px}
+  @container(max-width:430px){.pr-grind .two{grid-template-columns:1fr}}
+  .pr-grind .pr-say{max-width:62ch}
+  .pr-grind :is(.pr-say,.actions)+.pr-dim,.pr-grind .lane+.pr-dim,.pr-grind .pr-dim+.pr-dim{margin-top:6px;font-size:13px}
+  .pr-grind .two+.res>.pr-say:first-child{margin-top:18px}
+  .pr-grind .err{color:var(--gm-warn)}
   .pr-steps{display:grid;gap:2px;margin:0;padding:0;list-style:none}
   .pr-steps li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1.5fr) 44px;gap:2px 16px;padding:9px 0;border-top:1px solid var(--gm-line);font-size:15px;line-height:1.4}
   .pr-steps li:first-child{border-top:0}
@@ -145,7 +169,7 @@
   .pr-status:empty{padding:0}
 
   @media(max-width:1240px){#main .pr-one .pr-name{font-size:28px}.pr-steps li{grid-template-columns:minmax(0,1fr) auto}.pr-steps .s{grid-row:1;grid-column:2}.pr-steps li span:not(.s){grid-column:1/-1}}
-  @media(max-width:1000px){#main .panel{padding:18px}.pr-mine{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}.pr-facts{gap:12px 24px}}
+  @media(max-width:1000px){#main .panel{padding:18px}.pr-grind{padding:16px}.pr-mine{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}.pr-facts{gap:12px 24px}}
   @media(max-width:1000px) and (min-width:701px){.pr-item{grid-template-columns:52px minmax(0,1fr);gap:4px 10px}.pr-item svg{width:52px;height:32px}.pr-shape{padding:10px}.pr-shape b{font-size:15px}}
   @media(min-width:701px){.pr-back{display:none!important}}
   /* a phone upright: the chosen profile is a screen of its own (profile-view.js: .reading); the new profile is one column */

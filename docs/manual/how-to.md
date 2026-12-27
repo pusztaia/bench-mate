@@ -61,6 +61,12 @@ The coffee shows its freshness on a lane with the peak marked, the grams left an
 4. **Save** keeps it in BenchMate (`data/profiles/generated/`), nothing is on the machine yet; **Save and send to GaggiMate** also sends it, after a question.
 5. Optional: *AI suggestion* proposes the settings for the coffee; *Apply* loads them, *Undo* brings yours back.
 
+## Find the grinder setting for a coffee and a profile
+
+1. **Profiles → Your profiles →** tap the profile.
+2. Under *Where to set the grinder* choose the coffee and the basket.
+3. Brewed before: set the grinder to the number shown (your last setting). Not brewed yet: *Ask AI for a start*, then save the grind with your first shot; from then on your own setting is shown.
+
 ## Send, select, edit and delete profiles on the machine
 
 All on **Profiles → Your profiles**: tap the profile, the buttons are under it. Every write to the machine asks first.

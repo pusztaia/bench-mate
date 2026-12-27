@@ -93,6 +93,7 @@ python3 tests/test_shot_coach.py    # AI coach: a coffee's summary to a mock Gem
 python3 tests/test_backup.py         # Full backup: the ZIP (every file under data/, no *.tmp), its download headers, the temp file removed, the summary
 python3 tests/test_bean_ai.py        # Re-read with Gemini (Beans): only the visible text (and a saved coffee's details, never notes or stock) sent with the schema, the answer checked (countries, enums, ranges) into a draft marked 'gemini', an unreadable page falls back to translating, no key nothing sent (mock Gemini)
 python3 tests/test_profile_suggest.py # profile suggestion: a coffee and the generator's settings to a mock Gemini, the answer checked (archetype, ranges, axes, ±2) and kept per coffee, errors
+python3 tests/test_grind_start.py # the first grinder setting for a coffee without shots: a mock Gemini, the answer checked and kept per coffee, profile and basket, no price sent
 python3 tests/test_js_engines.py     # Node engines for the server: diagnosis, score, explain summary and health on the fixture shot equal the browser's; Node missing / timeout -> EngineError in words
 python3 tests/test_telegram_api.py   # Telegram Bot API client against a local mock: requests, keyboards, 401 / 409 / network errors in words, net_guard in test mode
 python3 tests/test_bot_state.py      # the bot's state file (data/telegram/state.json): defaults, atomic save, a restart reads it back, a broken file starts fresh
