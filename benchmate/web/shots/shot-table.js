@@ -18,14 +18,14 @@ export function shotName(r) {
   return { title: coffee, sub: profile.startsWith(`${coffee} · `) ? profile.slice(coffee.length + 3) : profile };
 }
 
-/** A technical score that asks for attention. */
+/** An execution score that asks for attention. */
 export const lowScore = score => fin(score) && score < 80;
 
 /** The figures of a shot, the score first: [{ label, value, unit?, cls? }]; a figure that is not known is a dash. Shared with the Viewer's head. */
 export function shotFigures({ score, duration_s, yield_g, dose_g, grind }) {
   const g = Number(yield_g), dose = Number(dose_g), s = Number(duration_s);
   return [
-    { label: 'Score', value: score != null && fin(score) ? String(Math.round(score)) : '–', cls: `score${lowScore(score) ? ' low' : ''}`, title: 'Technical score, calculated by this app’s diagnosis' },
+    { label: 'Execution', value: score != null && fin(score) ? String(Math.round(score)) : '–', cls: `score${lowScore(score) ? ' low' : ''}`, title: 'Execution score, calculated by this app’s diagnosis' },
     { label: 'Time', value: s > 0 ? s.toFixed(1) : '–', unit: s > 0 ? 's' : '' },
     { label: 'Yield', value: g > 0 ? g.toFixed(1) : '–', unit: g > 0 ? 'g' : '' },
     { label: 'Ratio', value: g > 0 && dose > 0 ? `1:${(g / dose).toFixed(2)}` : '–' },
@@ -52,7 +52,7 @@ const KEYS = {
   yield: { get: r => (fin(r.final_weight_g) && r.final_weight_g > 0 ? r.final_weight_g : null), first: 'desc', label: 'Yield' },
   ratio: { get: ratio, first: 'desc', label: 'Ratio' },
   grind: { get: r => (r.grind != null && r.grind !== '' && Number.isFinite(Number(r.grind)) ? Number(r.grind) : null), first: 'asc', label: 'Grind' },
-  score: { get: r => (fin(r.tech_score) ? r.tech_score : null), first: 'desc', label: 'Score' },
+  score: { get: r => (fin(r.tech_score) ? r.tech_score : null), first: 'desc', label: 'Execution' },
   rating: { get: r => (r.rating > 0 ? r.rating : null), first: 'desc', label: 'Rating' },
 };
 /** [key, label] of every sort (the phone's #libSort, shots/navigator.js). */

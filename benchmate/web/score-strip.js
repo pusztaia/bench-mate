@@ -12,11 +12,11 @@ export const scoreLamp = score => (score == null ? 'var(--gm-line-strong)' : sco
  * opts.tags       provenance tags: the score is "calculated", the next change is "recommended" (the Viewer's result card)
  */
 export function scoreStripHtml(d, opts = {}) {
-  const title = d.tooShort ? 'Too short to evaluate' : d.notScored ? 'Not scored: a utility run' : 'Technical score: this app’s diagnosis, as in the Viewer';
+  const title = d.tooShort ? 'Too short to evaluate' : d.notScored ? 'Not scored: a utility run' : 'Execution score: this app’s diagnosis, as in the Viewer';
   const next = d.tooShort ? 'Too short to evaluate' : d.notScored ? 'Not scored: a utility run' : d.action;
   const calc = opts.tags && d.score != null ? '<span class="gm-tag" data-kind="calculated">calculated</span>' : '';
   const rec = opts.tags && next && !d.tooShort && !d.notScored ? '<span class="gm-tag" data-kind="recommended">recommended</span>' : '';
-  return `<span class="sc-shot"><span class="sc-label">Technical</span><span class="sc-score" title="${esc(title)}"><i style="--lamp:${scoreLamp(d.score)}"></i>${d.score == null ? '–' : d.score}</span>${calc}${d.sub ? `<span class="sc-sub">${esc(d.sub)}</span>` : ''}</span>`
+  return `<span class="sc-shot"><span class="sc-label">Execution</span><span class="sc-score" title="${esc(title)}"><i style="--lamp:${scoreLamp(d.score)}"></i>${d.score == null ? '–' : d.score}</span>${calc}${d.sub ? `<span class="sc-sub">${esc(d.sub)}</span>` : ''}</span>`
     + (next ? `<span class="sc-next" title="${esc(next)}">${rec}<b>Next:</b> ${esc(next)}</span>` : '<span class="sc-next"></span>')
     + (opts.details ? '<button type="button" class="gm-btn gm-btn--sm sc-details" data-act="details">Details</button>' : '');
 }

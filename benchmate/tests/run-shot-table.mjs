@@ -32,7 +32,7 @@ assert.deepEqual(neighbours(['a', 'b', 'c'], 'a'), { prev: null, next: 'b' });
 assert.deepEqual(neighbours(['a', 'b', 'c'], 'zz'), { prev: null, next: 'a' }, 'a shot outside the filter: next is the first listed');
 
 // every sort key has a readable label (the phone's menu)
-assert.deepEqual(SORTS, [['newest', 'Newest'], ['profile', 'Profile'], ['coffee', 'Coffee'], ['time', 'Time'], ['yield', 'Yield'], ['ratio', 'Ratio'], ['grind', 'Grind'], ['score', 'Score'], ['rating', 'Rating']]);
+assert.deepEqual(SORTS, [['newest', 'Newest'], ['profile', 'Profile'], ['coffee', 'Coffee'], ['time', 'Time'], ['yield', 'Yield'], ['ratio', 'Ratio'], ['grind', 'Grind'], ['score', 'Execution'], ['rating', 'Rating']]);
 for (const [k] of SORTS) assert.ok(sortRows(rows, k, nextSort('', 'desc', k).dir).length === 3, k);
 // a missing or invalid timestamp is missing in the newest sort: last both ways
 const undated = [...rows, R({ file: 'x', id: 9, ts: '', d: 30, w: 36 }), R({ file: 'y', id: 8, ts: 'not a date', d: 30, w: 36 })];

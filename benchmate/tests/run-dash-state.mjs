@@ -54,7 +54,7 @@ assert.equal(trackShot(t, running, 50000).ended, null, 'a new shot clears the ol
 const ended = { elapsed_s: 31.44, weight_g: 38.62, profile: 'Huila lever', startedAt: 0, endedAt: 1000 };
 assert.deepEqual(postShotModel(ended, null), { profile: 'Huila lever', figures: [{ label: 'Time', value: '31.4', unit: 's' }, { label: 'Yield', value: '38.6', unit: 'g' }], shotId: null });
 const withRow = postShotModel(ended, { id: 257, tech_score: 99.6, profile_name: 'x' });
-assert.equal(withRow.shotId, 257); assert.deepEqual(withRow.figures.at(-1), { label: 'Technical score', value: '100', unit: '', calculated: true });
+assert.equal(withRow.shotId, 257); assert.deepEqual(withRow.figures.at(-1), { label: 'Execution score', value: '100', unit: '', calculated: true });
 const noFigures = postShotModel({ elapsed_s: null, weight_g: null, profile: '' }, { id: 5, tech_score: null, profile_name: 'From the list' });
 assert.deepEqual(noFigures.figures, [{ label: 'Time', value: '–', unit: '' }, { label: 'Yield', value: '–', unit: '' }], 'missing is a dash, an unscored shot has no score');
 assert.equal(noFigures.profile, 'From the list');

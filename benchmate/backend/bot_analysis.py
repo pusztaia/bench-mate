@@ -44,7 +44,7 @@ def digest_text(rows, now):
         parts.append(f'Avg ★{avg_rating:.1f}')
     if avg_score is not None:
         trend = '' if prev is None else f' (prev. week {prev:.0f} {"↑" if avg_score > prev else "↓" if avg_score < prev else "="})'
-        parts.append(f'avg score {avg_score:.0f}{trend}')
+        parts.append(f'avg execution {avg_score:.0f}{trend}')
     if parts:
         lines.append(' · '.join(parts))
     if rated:

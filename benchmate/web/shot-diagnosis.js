@@ -239,7 +239,7 @@ export function createShotDiagnosis() {
     const dot = d.technicalScore == null ? 'var(--gm-line-strong)' : d.technicalScore >= 85 ? 'var(--gm-good)' : d.technicalScore >= 65 ? 'var(--gm-warn)' : 'var(--gm-crit)';
     const m = (k, v, sub, cls = '') => `<div class="dx-metric ${cls}"><div class="dx-k">${k}</div><div class="dx-v">${v}</div><div class="dx-s">${sub}</div></div>`;
     return `<div class="dx-readout">`
-      + m('Technical score', `${d.technicalScore ?? '–'}<span class="dx-score-dot" style="background:${dot}"></span>`,
+      + m('Execution score', `${d.technicalScore ?? '–'}<span class="dx-score-dot" style="background:${dot}"></span>`,
         // the machine against the profile, not the taste: the stars are the taste
         d.tooShort ? 'too short to evaluate' : d.notScored ? 'not scored · utility run' : `vs. the profile, not taste · ${esc(d.confidence)}`, 'dx-score')
       + m('Final weight', fmt(s.shot.final_weight_g, 1, ' g'), d.finalTarget != null ? `profile target ${d.finalTarget.toFixed(1)} g` : 'no profile target')
@@ -281,7 +281,7 @@ export function createShotDiagnosis() {
     return `<div class="dx-repeat-grid"><div class="dx-repeat-stat"><div class="dx-k">Shots</div><b>${r.count}</b></div>`
       + `<div class="dx-repeat-stat"><div class="dx-k">Final weight</div><b>${fmt(r.finalWeightMean, 1)} ± ${fmt(r.finalWeightStd, 1)} g</b></div>`
       + `<div class="dx-repeat-stat"><div class="dx-k">Duration</div><b>${fmt(r.durationMean, 1)} ± ${fmt(r.durationStd, 1)} s</b></div></div>`
-      + `<div class="dx-table-wrap"><table class="dx-table"><thead><tr><th>ID</th><th>Weight</th><th>Time</th><th>Score</th><th>Coast</th></tr></thead><tbody>`
+      + `<div class="dx-table-wrap"><table class="dx-table"><thead><tr><th>ID</th><th>Weight</th><th>Time</th><th>Execution</th><th>Coast</th></tr></thead><tbody>`
       + r.rows.map(x => `<tr><td>#${esc((globalThis.gmShotNo?.(x.id) ?? x.id))}</td><td>${fmt(x.finalWeight, 1, 'g')}</td><td>${fmt(x.duration, 1, 's')}</td><td>${x.score}</td><td>${fmt(x.coast, 1, 'g')}</td></tr>`).join('')
       + `</tbody></table></div>`;
   }
@@ -301,11 +301,11 @@ export function createShotDiagnosis() {
     const chart = (label, field, opts) => `<div class="dx-trend-box"><div class="dx-k">${label}</div><svg class="dx-trend-chart" viewBox="0 0 240 90" preserveAspectRatio="none">${trendSvg(points, field, opts)}</svg></div>`;
     return `${head}<div class="dx-trend-summary">${sum.count} shots · score ${esc(sum.scoreTrend)} (avg ${sum.scoreMean.toFixed(0)}/100) · thermal offset ${esc(sum.thermalTrend)} · flow tracking ${esc(sum.flowTrend)}${sum.channelingCount ? ` · ${sum.channelingCount} channeling risk flag${sum.channelingCount === 1 ? '' : 's'}` : ''}</div>`
       + `<div class="dx-trend-grid">`
-      + chart('Technical score', 'technicalScore', {min: 0, max: 100, color: cssVar('--gm-flow')})
+      + chart('Execution score', 'technicalScore', {min: 0, max: 100, color: cssVar('--gm-flow')})
       + chart('Temperature offset', 'thermalOffsetC', {color: cssVar('--gm-temp'), zeroLine: true})
       + chart('Flow tracking error', 'flowMae', {min: 0, color: cssVar('--gm-pressure')})
       + chart('Weight vs target', 'weightDeltaG', {color: cssVar('--gm-weight'), zeroLine: true})
-      + `</div><div class="dx-table-wrap"><table class="dx-table"><thead><tr><th>ID</th><th>Time</th><th>Profile</th><th>Score</th><th>Duration</th><th>Weight Δ</th><th>Channeling</th></tr></thead><tbody>`
+      + `</div><div class="dx-table-wrap"><table class="dx-table"><thead><tr><th>ID</th><th>Time</th><th>Profile</th><th>Execution</th><th>Duration</th><th>Weight Δ</th><th>Channeling</th></tr></thead><tbody>`
       + points.slice().reverse().map(p => `<tr><td>#${esc((globalThis.gmShotNo?.(p.id) ?? p.id))}</td><td>${esc(p.timestamp ? new Date(p.timestamp).toLocaleString('en-GB', {dateStyle: 'medium', timeStyle: 'short'}) : '–')}</td><td>${esc(p.profileName || '–')}</td><td>${p.technicalScore}</td><td>${fmt(p.durationS, 1, 's')}</td><td>${p.weightDeltaG != null ? fmt(p.weightDeltaG, 1, 'g') : '–'}</td><td>${p.channelingHigh ? '⚠' : '–'}</td></tr>`).join('')
       + `</tbody></table></div>`;
   }

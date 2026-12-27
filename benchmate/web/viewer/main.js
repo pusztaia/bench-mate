@@ -71,7 +71,7 @@ $('dxHost').addEventListener('dx:rendered', e => {
   if (row && score != null) { row.tech_score ??= score; $('shotFacts').querySelector('.score b').textContent = String(Math.round(row.tech_score)); }   // a file from the computer, or a shot scored after its head was drawn
   $('vwScore').innerHTML = scoreStripHtml(e.detail, { tags: true, details: true });   // the result under the chart
   $('resultCard').hidden = false;
-  $('tabBtnDiagnosis').title = `${score == null ? 'Not scored' : `Score ${score}`} · ${findings} ${findings === 1 ? 'finding' : 'findings'}`;
+  $('tabBtnDiagnosis').title = `${score == null ? 'Not scored' : `Execution ${score}`} · ${findings} ${findings === 1 ? 'finding' : 'findings'}`;
 });
 
 $('vwScore').addEventListener('click', e => {   // Details: the Diagnosis tab opens and comes into view

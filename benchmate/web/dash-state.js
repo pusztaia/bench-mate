@@ -70,7 +70,7 @@ export function postShotModel(ended, row) {
     { label: 'Time', value: finite(ended.elapsed_s) ? f1(ended.elapsed_s) : '–', unit: finite(ended.elapsed_s) ? 's' : '' },
     { label: 'Yield', value: finite(ended.weight_g) ? f1(ended.weight_g) : '–', unit: finite(ended.weight_g) ? 'g' : '' },
   ];
-  if (row && finite(num(row.tech_score))) figures.push({ label: 'Technical score', value: String(Math.round(num(row.tech_score))), unit: '', calculated: true });
+  if (row && finite(num(row.tech_score))) figures.push({ label: 'Execution score', value: String(Math.round(num(row.tech_score))), unit: '', calculated: true });
   return { profile: ended.profile || (row?.profile_name ?? ''), figures, shotId: row && Number.isInteger(row.id) ? row.id : null };
 }
 

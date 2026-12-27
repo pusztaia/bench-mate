@@ -32,7 +32,7 @@ rows = [row(240, 5, 3, 70, 'Brazil Cerrado', '18'),              # the week befo
         row(262, 16, 4, None, 'Ethiopia Guji', '18', 'bitter')]
 text = ba.digest_text(rows, NOW)
 assert text.startswith('📊 Last 7 days — 4 shots (1 not rated)'), text
-assert 'Avg ★4.0 · avg score 82 (prev. week 70 ↑)' in text, text
+assert 'Avg ★4.0 · avg execution 82 (prev. week 70 ↑)' in text, text
 assert 'Best: #259 ★5 · Ethiopia Guji · 28 s · 1:2.0' in text
 assert 'Coffee used: 72 g · Ethiopia Guji 54 g, Brazil Cerrado 18 g' in text
 assert 'Most common taste issue: sour (2×) → try a finer grind first' in text

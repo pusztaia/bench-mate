@@ -9,7 +9,7 @@
 - `data/backflush-profile.json` — `{pressurize_s, depressurize_s, cycles, temperature}`: the Backflush guide's values (`save_backflush_params`; none = the default 5 × 5 s / 10 s at 93 °C)
 - `data/cleaning.json` — `{backflush: {last_utc, source}}`: a backflush run or marked done here on firmware that keeps no cleaning record (`record_backflush`)
 - `data/settings.json` — `{gaggimate_host, home_location: {country, city, lat, lon}, currency}` saved in Settings (`save_machine_host`, `save_home_location`, `save_currency`; the host is loaded at start-up over `--gaggimate`)
-- `data/shots/.insights-scores.json` — Shots → Insights' technical scores, `{file: {key, score}}` (a cache: deleting it only means they are worked out again)
+- `data/shots/.insights-scores.json` — Shots → Insights' execution scores, `{file: {key, score}}` (a cache: deleting it only means they are worked out again)
 - `data/notes/<id>.json` — shot ratings saved from Shots → Analysis / Viewer (`shot_notes.save_local`); laid over the machine note by `shot_notes.overlay` in `GET /api/shots/<file>` and `GET /api/archive/<id>` (only when its `shot_ts` matches, since a wiped machine history reuses ids)
 - `data/explanations/<id>.json` — Explain this shot: the AI's answer for a shot (`shot_explain.py`; since rc47 with `options` [{goal, advice}], older ones with `try_next` only), kept until asked again
 - `data/coffee-advice/` — the coffee advice (`coffee_advice.py`, Beans → Coffee advice): `roasters.json` (the roaster list typed there) and `last.json` (the last checked answer with `ratings_key`), kept until asked again

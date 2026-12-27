@@ -63,7 +63,7 @@ with tempfile.TemporaryDirectory() as tmp:
     text = last()
     assert text.startswith('☕ Shot #262 · ') and 'Classic 9 bar' in text
     assert '28.4 s · 18 g → 36.6 g (1:2.03) · peak 9.1 bar · 93.0 °C' in text, text
-    assert 'Score 84 · Next: Grind 1 step finer' in text and 'http://tools.test/shot-viewer.html?shot=262' in text
+    assert 'Execution 84 · Next: Grind 1 step finer' in text and 'http://tools.test/shot-viewer.html?shot=262' in text
     assert buttons() == ['q:r:1', 'q:r:2', 'q:r:3', 'q:r:4', 'q:r:5', 'q:r:skip', 'q:r:test']
 
     # a second shot while nobody has answered the first: the newer one is asked now, the open one waits at the end of the queue

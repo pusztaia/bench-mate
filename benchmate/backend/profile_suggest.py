@@ -39,13 +39,13 @@ coffee and, when a grinder is listed, recommend how to run it.
 Input (JSON): basis ("bean" = the coffee alone; "shots" = also its newest shots, oldest first), coffee (origin,
 process, roast, days since roast, the roaster's notes and recipe), current settings (ratio, dose, archetype, bean
 flavour and intended cup on 10 axes, 0-10), choices (archetypes, the generator's ranking, axes), shots (dose, yield,
-grind, the user's stars 1-5, balance, tasting notes, technical score 0-100 = how well the machine followed the profile,
+grind, the user's stars 1-5, balance, tasting notes, execution score 0-100 = how well the machine followed the profile,
 not taste, phase figures, diagnosis), and optional equipment: the user's own grinder, basket, puck_screen and scale with
 properties and "ai_notes". Treat equipment as facts about THIS setup.
 
 Rules:
 - Use only the data; never invent measurements or equipment; say what is missing. Stars and tasting notes are the
-  taste; they outrank the technical score and any inference from equipment.
+  taste; they outrank the execution score and any inference from equipment.
 - Prefer the generator's top-ranked archetypes unless the data says otherwise. With shots keep the archetype unless
   they point to another shape. Change as little as the data supports.
 - bean_flavour_adjust: -2..2 per axis from the roaster's text; cup_flavour: the cup you want. Omit axes that stay.

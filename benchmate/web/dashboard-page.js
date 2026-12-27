@@ -443,7 +443,7 @@ function renderProfileList() {
   const list = $('profileList');
   const rows = [...state.profiles.values()].sort((a, b) => String(a.label || a.file).localeCompare(String(b.label || b.file)));
   if (!rows.length) {
-    list.innerHTML = '<div class="empty">No profiles cached yet. Press "Refresh from GaggiMate".</div>';
+    list.innerHTML = '<div class="empty">No profiles here yet. Press "Refresh from GaggiMate".</div>';
     return;
   }
   const shown = state.previewId ?? state.livePuid;

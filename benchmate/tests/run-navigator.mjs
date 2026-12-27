@@ -15,7 +15,7 @@ assert.ok(/id="libTests" class="chip" type="button" aria-pressed="false"/.test(n
 
 // the phone's sort menu offers every sort key of the table's headings (shots/shot-table.js), with readable labels
 assert.deepEqual(SORTS.map(s => s[0]), ['newest', 'profile', 'coffee', 'time', 'yield', 'ratio', 'grind', 'score', 'rating']);
-assert.deepEqual(SORTS.map(s => s[1]), ['Newest', 'Profile', 'Coffee', 'Time', 'Yield', 'Ratio', 'Grind', 'Score', 'Rating']);
+assert.deepEqual(SORTS.map(s => s[1]), ['Newest', 'Profile', 'Coffee', 'Time', 'Yield', 'Ratio', 'Grind', 'Execution', 'Rating']);
 const html = navigatorHtml({ select: true, help: true });
 for (const [v, l] of SORTS) assert.ok(html.includes(`<option value="${v}">${l}</option>`), v);
 assert.ok(html.includes('type="search"') && html.includes('aria-label="Search shots"') && html.includes('placeholder="Search profile, coffee, #id"'));

@@ -57,7 +57,7 @@ def summary_text(shot, diagnosis, link, dose_in=None):
     lines = [head, ' · '.join(parts)]
     if diagnosis and diagnosis.get('action'):
         score = diagnosis.get('score')
-        lines.append(f"Score {score if score is not None else '–'} · Next: {diagnosis['action']}")
+        lines.append(f"Execution {score if score is not None else '–'} · Next: {diagnosis['action']}")
     if link:
         lines.append(f'Open in BenchMate: {link}')
     return '\n'.join(line for line in lines if line)

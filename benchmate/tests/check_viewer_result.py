@@ -32,7 +32,7 @@ with c.Rig() as rig, sync_playwright() as p:
             pg.wait_for_selector('#resultCard:not([hidden])', timeout=15000)
             card = pg.locator('#resultCard')
             text = card.inner_text()
-            check('Technical' in text and 'Next' in text, f'{tag}: the card shows the score and the next change ({text[:60]!r})')
+            check('Execution' in text and 'Next' in text, f'{tag}: the card shows the score and the next change ({text[:60]!r})')
             check(card.locator('.gm-tag[data-kind="calculated"]').count() == 1, f'{tag}: the score is tagged calculated')
             check(card.locator('.gm-tag[data-kind="recommended"]').count() == 1, f'{tag}: the next change is tagged recommended')
             under = pg.evaluate("document.getElementById('chartCard').getBoundingClientRect().bottom <= document.getElementById('resultCard').getBoundingClientRect().top + 1")

@@ -49,7 +49,7 @@ Explain to the user, plainly and briefly, what happened in this shot and how it 
 next. Rules:
 - Ground every statement in the data given; do not invent measurements. Say so when something is missing (no rating, no
   tasting notes, no scale).
-- The technical score is about the machine following the profile, not about taste; the stars are the taste.
+- The execution score (technical_score_0_100) is about the machine following the profile, not about taste; the stars are the taste.
 - The equipment is what is in use now: an older shot may have been pulled with other gear, so use it for advice (grind on the
   grinder's own scale, the basket's dose range, RPM within the grinder's range) and do not blame it for the shot on weak evidence.
 - Give the advice by what the user may want from the cup, so they can pick: at most three options, each a goal and what to do

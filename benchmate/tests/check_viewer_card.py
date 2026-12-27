@@ -42,7 +42,7 @@ with c.Rig() as rig, sync_playwright() as p:
         text = card.inner_text() + pg.locator('#notesCard').inner_text()
         for gone in ('Final weight', 'Brew delay', 'Samples'):
             check(gone not in text, f'{dev}: {gone!r} is still on the card')
-        for want in ('Score', 'Time', 'Yield', 'Ratio', 'Grind', 'Recipe and tools', 'Ground coffee', 'Balance', 'Tasting notes', 'RPM 1400', 'Stop reason'):
+        for want in ('Execution', 'Time', 'Yield', 'Ratio', 'Grind', 'Recipe and tools', 'Ground coffee', 'Balance', 'Tasting notes', 'RPM 1400', 'Stop reason'):
             check(want in text, f'{dev}: {want!r} missing from the card')
         check(pg.locator('#shotTitle').inner_text() == 'Costa Rica Finca San Calletano' and '#257' in pg.locator('#shotMeta').inner_text(), f'{dev}: the coffee is the heading: {pg.locator("#shotTitle").inner_text()!r}')
         # order (1.6.17): the coffee, the line under it, the figures, the chart, the rating row with the PID and the pencil
