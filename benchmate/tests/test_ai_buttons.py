@@ -19,6 +19,7 @@ BUTTONS = [
     ('coffee-advice.js', 'id="caAsk"'),
     ('shot-diagnosis.js', 'data-dx="explain"'),
     ('pid-page.js', 'id="pidAsk"'),
+    ('grind-start.js', 'data-act="grind"'),
 ]
 for name, marker in BUTTONS:
     text = read(name)

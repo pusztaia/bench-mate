@@ -65,8 +65,8 @@ The coffee shows its freshness on a lane with the peak marked, the grams left an
 ## Find the grinder setting for a coffee and a profile
 
 1. **Profiles → Your profiles →** tap the profile.
-2. Under *Where to set the grinder* choose the coffee and the basket.
-3. Brewed before: set the grinder to the number shown (your last setting). Not brewed yet: *Ask AI for a start*, then save the grind with your first shot; from then on your own setting is shown.
+2. Under *Where to set the grinder* choose the coffee, the grinder, the basket and the puck screen.
+3. Brewed before: set the grinder to the number shown (your last setting). Not brewed yet, or you want a second opinion: *Ask AI for a setting*. Save the grind with your first shot; from then on your own setting stands on top.
 
 ## Send, select, edit and delete profiles on the machine
 

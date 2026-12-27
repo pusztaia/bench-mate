@@ -95,10 +95,9 @@ class AiRoutes:
                                        gemini_client.strip_private(body.get('context')), body.get('context_key') or '')
 
     def post_grind_start(self, body):
-        # Where to set the grinder (Profiles, on request): a coffee without a shot, the profile, the gear and the other coffees'
+        # Where to set the grinder (Profiles, on request): a coffee, the profile, the gear and the other coffees'
         # last settings to the AI of Settings -> AI; the checked answer is kept here. Nothing reaches the GaggiMate.
-        return grind_start.ask(self.server.data_dir, self.server.beans_dir, str(body.get('bean_id') or ''), body.get('profile'), body.get('basket'),
-                               gemini_client.strip_private(body.get('context')))
+        return grind_start.ask(self.server.data_dir, self.server.beans_dir, body, gemini_client.strip_private(body.get('context')))
 
     def post_coffee_advice_roasters(self, body):
         return {'roasters': coffee_advice.save_roasters(self.server.advice_dir, body.get('roasters'))}

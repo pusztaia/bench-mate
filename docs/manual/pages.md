@@ -128,13 +128,16 @@ Two views: **Your profiles** and **New profile**.
 
 Tap one to see it (on a phone it opens as its own screen, *All profiles* or Back returns). It shows the plan: a solid line is what the pump holds in a phase, a dotted one only a limit; and over it the real pressure of your last 12 shots with that profile, the newest strongest. Under it: what your shots say, their average rating and execution, and the phases in words.
 
-**Where to set the grinder** stands above the chart. Choose the coffee and the basket (the coffee brewed last and the basket in use are chosen for you):
+**Where to set the grinder** stands above the chart. Choose the coffee, the grinder, the basket and the puck screen (*None* for none); the coffee brewed last and the gear in use are chosen for you:
 
-- *This coffee with this profile:* your last setting, the rpm and the dose, a shot with the same basket first, and a line of every setting used so far. When that shot tasted sour it says to go one small step finer, bitter one coarser.
+- *This coffee with this profile:* your last setting, the rpm and the dose, a shot with the same basket and puck screen first, and a line of every setting used so far. When that shot tasted sour it says to go one small step finer, bitter one coarser.
 - *This coffee, only with other profiles:* its last setting with one of the same kind (an espresso never goes by a filter shot), so expect to move about a step.
-- *A coffee without a shot:* only the range of your other coffees, and *Ask AI for a start* (see [integrations.md](integrations.md)).
+- *A coffee without a shot:* only the range of your other coffees.
+- *A grinder that is not in use on Gear:* no setting of your own. A shot does not record its grinder, so your shots count for the one in use.
 
-It is a starting point and promises no shot time. The basket changes which shot it goes by and the dose it checks, not the number. A shot does not record its grinder: with two grinders the settings mix. Nothing is written to the machine.
+*Ask AI for a setting* gives an estimate for the same choice, for any coffee (see [integrations.md](integrations.md)). It stands under your own setting, marked *AI estimate*.
+
+It is a starting point and promises no shot time. The basket and the puck screen change which of your shots it goes by, and the basket the dose it checks; your own number is not recalculated. After a new grinder the older shots still count, with the old one's numbers. Nothing is written to the machine.
 
 The buttons:
 

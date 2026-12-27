@@ -41,7 +41,7 @@ for part, words in {'dashboard': ('Start shot / Stop', 'Select on GaggiMate'), '
 assert all(('after you confirm' in box(k, 'writes')) == (k != 'machine') for k in parts if 'data-kind="writes"' in parts[k]), 'every write asks first, only the original interface does not'
 # what leaves the home: one row per button, in the part that has the button
 assert [k for k in parts if 'data-kind="sends"' in parts[k]] == ['viewer', 'insights', 'profiles', 'beans', 'milk', 'diagnose', 'telegram']
-for part, buttons in {'viewer': ('Explain this shot',), 'insights': ('Ask AI',), 'profiles': ('Suggest with AI', 'Ask AI for a start'), 'beans': ('Read with AI', 'Suggest', 'Translate to English', "A roaster's page"),
+for part, buttons in {'viewer': ('Explain this shot',), 'insights': ('Ask AI',), 'profiles': ('Suggest with AI', 'Ask AI for a setting'), 'beans': ('Read with AI', 'Suggest', 'Translate to English', "A roaster's page"),
                       'milk': ('Find a picture',), 'diagnose': ('Ask AI about the PID',), 'telegram': ('Its messages', '/explain')}.items():
     assert re.findall(r'<div class="in-row"><b>([^<]+)</b>', box(part, 'sends')) == list(buttons), part
 assert 'never prices, bags, usage or shots' in box('beans', 'sends') and 'api.telegram.org' in box('telegram', 'sends')

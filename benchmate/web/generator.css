@@ -73,11 +73,14 @@
   .pr-grind{margin:22px 0;padding:18px 20px 20px;border-radius:var(--gm-radius-item);background:var(--gm-sunken);container-type:inline-size}
   .pr-grind:empty{display:none}
   #main .panel .pr-grind h3{margin:0 0 12px}
-  .pr-grind .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .pr-grind .picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .pr-grind .picks>:first-child:nth-last-child(odd){grid-column:1/-1}
   #main .pr-grind select{background-color:var(--gm-surface)}
   .pr-grind .num{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 28px;margin:18px 0 6px}
   .pr-grind .num b{display:block;font:600 52px/1 var(--gm-font-display);font-variant-numeric:tabular-nums lining-nums}
   .pr-grind .num>span>small{display:block;margin-bottom:5px}
+  .pr-grind .ai{margin-top:18px;border-top:1px solid var(--gm-line)}
+  .pr-grind .ai .num b{font-size:36px}
   .pr-grind .num .o b{font-size:26px;line-height:1.25}
   .pr-grind .num small{color:var(--gm-muted);font-size:13px}
   .pr-grind .num .gm-tag{margin-left:8px;vertical-align:middle}
@@ -88,10 +91,10 @@
   .pr-grind .lane span{position:absolute;top:28px;transform:translateX(-50%);color:var(--gm-muted);font-size:12px;font-variant-numeric:tabular-nums}
   .pr-grind .lane span.on{color:var(--gm-text);font-weight:600}
   .pr-grind .actions{margin-top:14px}
-  @container(max-width:430px){.pr-grind .two{grid-template-columns:1fr}}
+  @container(max-width:360px){.pr-grind .picks{grid-template-columns:minmax(0,1fr)}}
   .pr-grind .pr-say{max-width:62ch}
   .pr-grind :is(.pr-say,.actions)+.pr-dim,.pr-grind .lane+.pr-dim,.pr-grind .pr-dim+.pr-dim{margin-top:6px;font-size:13px}
-  .pr-grind .two+.res>.pr-say:first-child{margin-top:18px}
+  .pr-grind .picks+.res>.pr-say:first-child{margin-top:18px}
   .pr-grind .err{color:var(--gm-warn)}
   .pr-steps{display:grid;gap:2px;margin:0;padding:0;list-style:none}
   .pr-steps li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1.5fr) 44px;gap:2px 16px;padding:9px 0;border-top:1px solid var(--gm-line);font-size:15px;line-height:1.4}

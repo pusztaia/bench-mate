@@ -81,7 +81,7 @@ export function profileOf(profile) {
 }
 
 const EQUIPMENT_KEYS = { grinder: 'grinder', basket: 'basket', screen: 'puck_screen', scale: 'scale' };
-const SAVED_FIELD = { basket: 'basket', screen: 'puckScreen' };   // the note fields that hold the gear a shot was pulled with
+const SAVED_FIELD = { grinder: 'grinder', basket: 'basket', screen: 'puckScreen' };   // the note fields that hold the gear a shot was pulled with; `grinder` is only passed by grind-start.js, a shot does not name its own
 
 /** The equipment (GET /api/equipment), as Gemini reads it: only the kinds named, only their fields and notes; no id, no date. The basket and the puck screen are
  *  those the shot was saved with (`notes`: basket, puckScreen; a name that is not in Gear any more is passed as the name alone), otherwise those in use now; the grinder and the scale are those in use now. */

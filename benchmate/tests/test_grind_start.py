@@ -1,5 +1,5 @@
 """Where to set the grinder (Profiles): the AI's first setting for a coffee without shots, through this server, checked and kept
-per coffee, profile and basket; a local mock stands in for Gemini, nothing leaves this computer."""
+per coffee, profile, grinder, basket and puck screen; a local mock stands in for Gemini, nothing leaves this computer."""
 import testmode  # noqa: F401  (first: no connection off this computer)
 import json
 import os
@@ -68,7 +68,7 @@ with tempfile.TemporaryDirectory() as tmp:
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     port = httpd.server_address[1]
     bean = bean_import.save_bean(httpd.beans_dir, {'name': 'New one', 'bags': []})
-    body = {'bean_id': bean['id'], 'profile': 'Nine', 'basket': 'Wide',
+    body = {'bean_id': bean['id'], 'profile': 'Nine', 'grinder': 'Mill', 'basket': 'Wide', 'screen': 'Mesh',
             'context': {'coffee': {'name': 'New one', 'price': 'PRIVATE'}, 'profile': {'name': 'Nine'}, 'equipment': {'grinder': {'name': 'Mill', 'ai_notes': 'fresh burrs'}}, 'other_coffees': []}}
     try:
         os.environ['BENCHMATE_GEMINI_KEY_FILE'] = str(Path(tmp) / 'none')
@@ -77,13 +77,13 @@ with tempfile.TemporaryDirectory() as tmp:
         assert call(port, body)[0] == 503 and not MOCK['seen'], 'no key: nothing is sent'
         os.environ['GEMINI_API_KEY'] = 'test-key'
         status, rec = call(port, body)
-        assert status == 200 and rec['answer']['grind_setting'] == 11.5 and (rec['profile'], rec['basket']) == ('Nine', 'Wide'), rec
+        assert status == 200 and rec['answer']['grind_setting'] == 11.5 and (rec['profile'], rec['grinder'], rec['basket'], rec['screen']) == ('Nine', 'Mill', 'Wide', 'Mesh'), rec
         assert 'fresh burrs' in MOCK['seen'][-1] and 'PRIVATE' not in MOCK['seen'][-1], 'the notes go, a price never'
-        assert call(port, {**body, 'basket': 'Small'})[0] == 200
+        assert call(port, {**body, 'basket': 'Small'})[0] == 200 and call(port, {**body, 'screen': None})[0] == 200 and call(port, {**body, 'grinder': 'Hand'})[0] == 200
         MOCK['text'] = json.dumps({**GOOD, 'grind_setting': 14})
         assert call(port, body)[0] == 200
         kept = call(port)[1]['answers']
-        assert [(k['basket'], k['answer']['grind_setting']) for k in kept] == [('Wide', 14), ('Small', 11.5)], kept
+        assert [(k['grinder'], k['basket'], k['screen'], k['answer']['grind_setting']) for k in kept] == [('Mill', 'Wide', 'Mesh', 14), ('Hand', 'Wide', 'Mesh', 11.5), ('Mill', 'Wide', '', 11.5), ('Mill', 'Small', 'Mesh', 11.5)], kept
         MOCK['text'] = '{"why": "no idea"}'
         assert call(port, body)[0] == 502 and call(port)[1]['answers'] == kept, 'a bad answer keeps the old one'
         n = len(MOCK['seen'])
@@ -100,4 +100,4 @@ with tempfile.TemporaryDirectory() as tmp:
                 os.environ[k] = v
         httpd.shutdown()
         gemini.shutdown()
-print('grind start: checked, kept per coffee, profile and basket')
+print('grind start: checked, kept per coffee, profile, grinder, basket and puck screen')

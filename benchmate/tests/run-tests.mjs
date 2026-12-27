@@ -578,18 +578,21 @@ assert.equal(tempScale({}).min, 0);
   const beans = [{ id: 'a', name: 'Huila', roast: 'Light', process: 'washed', bags: [{ status: 'open', price: 9 }], price: 9 }, { id: 'b', name: 'Sidamo', roast: 'Medium' }, { id: 'c', name: 'New one' }];
   const row = (d, bean, prof, grind, more = {}, notes = {}) => ({ timestamp_iso_utc: `2026-11-${String(d).padStart(2, '0')}T07:00:00Z`, profile_name: prof, final_weight_g: 38, rating: 4, notes: { bean_id: bean, grindSetting: grind, doseIn: '19', ...notes }, ...more });
   const rows = [
-    row(5, 'a', 'Nine', '10', {}, { basket: 'Wide', grindRpm: '900' }), row(2, 'a', 'Nine', '12'), row(9, 'a', 'Nine', '9,5', {}, { basket: 'Small' }), row(20, 'a', 'Nine', '3', { deleted: true }),
+    row(5, 'a', 'Nine', '10', {}, { basket: 'Wide', grindRpm: '900' }), row(2, 'a', 'Nine', '12', {}, { basket: 'Wide', puckScreen: 'Mesh' }), row(9, 'a', 'Nine', '9,5', {}, { basket: 'Small' }), row(20, 'a', 'Nine', '3', { deleted: true }),
     row(21, 'a', 'Nine', ''), row(12, 'a', 'Pour', '35', { final_weight_g: 100 }), row(11, 'b', 'Other', '17'), row(13, 'b', 'Pour', '38', { final_weight_g: 95 }),
   ];
   const nine = { label: 'Nine', shots: rows.filter(r => r.profile_name === 'Nine') }, fresh = { label: 'Fresh', shots: [], dose: 18, phases: [{ targets: [{ type: 'volumetric', value: 36 }] }] };
   const pour = { label: 'Big', shots: [], phases: [{ targets: [{ type: 'pressure', value: 3 }, { type: 'volumetric', value: 90 }] }] };
-  const at = (beanId, profile, basket) => { const g = grindStart({ rows, beans, beanId, profile, basket }); return [g.from, g.shot && gear.shotGrind(g.shot), g.rows.length, g.named, g.rpm]; };
-  assert.deepEqual(at('a', nine), ['pair', 9.5, 3, false, 900], 'the newest shot with a grind, not the first in the list, a deleted one or one without a setting');
-  assert.deepEqual(at('a', nine, ' wide'), ['pair', 10, 3, true, 900], 'a shot with this basket goes first');
-  assert.deepEqual(at('a', nine, 'Third'), ['pair', 9.5, 3, false, 900], 'no shot with it: the newest of all');
-  assert.deepEqual(at('a', fresh), ['coffee', 9.5, 3, false, 900], 'another espresso profile, never the filter shot after it');
-  assert.deepEqual(at('a', pour), ['coffee', 35, 1, false, null], 'a long drink goes by long drinks');
-  assert.deepEqual(at('c', nine), ['none', null, 0, false, null]);
+  const at = (beanId, profile, basket, screen) => { const g = grindStart({ rows, beans, beanId, profile, basket, screen }); return [g.from, g.shot && gear.shotGrind(g.shot), g.rows.length, g.unnamed.join(), g.rpm]; };
+  assert.deepEqual(at('a', nine), ['pair', 9.5, 3, '', 900], 'the newest shot with a grind, not the first in the list, a deleted one or one without a setting');
+  assert.deepEqual(at('a', nine, ' wide'), ['pair', 10, 3, '', 900], 'a shot with this basket goes first');
+  assert.deepEqual(at('a', nine, 'Wide', ' mesh'), ['pair', 12, 3, '', 900], 'one with both the basket and the puck screen before a newer one');
+  assert.deepEqual(at('a', nine, 'Small', 'Mesh'), ['pair', 9.5, 3, 'puck screen', 900], 'the basket counts before the puck screen');
+  assert.deepEqual(at('a', nine, 'Third', 'Mesh'), ['pair', 12, 3, 'basket', 900], 'no shot with the basket: one with the puck screen');
+  assert.deepEqual(at('a', nine, 'Third'), ['pair', 9.5, 3, 'basket', 900], 'no shot with it: the newest of all');
+  assert.deepEqual(at('a', fresh), ['coffee', 9.5, 3, '', 900], 'another espresso profile, never the filter shot after it');
+  assert.deepEqual(at('a', pour), ['coffee', 35, 1, '', null], 'a long drink goes by long drinks');
+  assert.deepEqual(at('c', nine), ['none', null, 0, '', null]);
   const none = grindStart({ rows, beans, beanId: 'c', profile: nine });
   assert.deepEqual([none.brewed, none.others.map(o => [o.name, gear.shotGrind(o.shot)])], [false, [['Sidamo', 17], ['Huila', 9.5]]], 'the other coffees, each at its last espresso');
   assert.equal(grindStart({ rows: rows.filter(r => r.profile_name === 'Pour'), beans, beanId: 'a', profile: nine }).brewed, true, 'brewed, but only as filter');
@@ -598,8 +601,11 @@ assert.equal(tempScale({}).min, 0);
   assert.match(tasteAdvice(row(1, 'a', 'x', 1, {}, { balanceTaste: 'bitter' })), /coarser/);
   assert.match(tasteAdvice(row(1, 'a', 'x', 1, { rating: 2 })), /2 stars/);
   assert.equal(tasteAdvice(row(1, 'a', 'x', 1, { rating: 0 })), 'Start there.');
-  const gearList = { active: { grinder: 'g', basket: 'w', scale: 's' }, items: [{ id: 'g', kind: 'grinder', name: 'Mill', grind_scale: '0-50', created_at: '2026-01-01' }, { id: 'w', kind: 'basket', name: 'Wide' }, { id: 'm', kind: 'basket', name: 'Small', dose_max_g: 18 }, { id: 's', kind: 'scale', name: 'Scale' }] };
-  const ctx = grindContext({ bean: beans[0], beans, profile: { ...fresh, id: 'secret' }, gear: gearList, basket: 'Small', others: none.others });
+  const gearList = { active: { grinder: 'g', basket: 'w', screen: 'n', scale: 's' }, items: [{ id: 'g', kind: 'grinder', name: 'Mill', grind_scale: '0-50', created_at: '2026-01-01' }, { id: 'h', kind: 'grinder', name: 'Hand' }, { id: 'w', kind: 'basket', name: 'Wide' }, { id: 'm', kind: 'basket', name: 'Small', dose_max_g: 18 }, { id: 's', kind: 'scale', name: 'Scale' }, { id: 'n', kind: 'screen', name: 'Mesh' }, { id: 'o', kind: 'screen', name: 'Fine', thickness_mm: 1 }] };
+  const sent = screen => grindContext({ bean: beans[0], beans, profile: fresh, gear: gearList, basket: 'Small', screen, others: [] }).equipment.puck_screen;
+  assert.deepEqual([sent('Fine'), sent('')], [{ name: 'Fine', thickness_mm: 1 }, undefined], 'the chosen puck screen, and with None not the one in use');
+  assert.equal(grindContext({ bean: beans[0], beans, profile: fresh, gear: gearList, grinder: 'Hand', basket: '', screen: '', others: [] }).equipment.grinder.name, 'Hand', 'the chosen grinder');
+  const ctx = grindContext({ bean: beans[0], beans, profile: { ...fresh, id: 'secret' }, gear: gearList, basket: 'Small', screen: '', others: none.others });
   assert.deepEqual([ctx.equipment, ctx.profile.name], [{ grinder: { name: 'Mill', grind_scale: '0-50' }, basket: { name: 'Small', dose_max_g: 18 } }, 'Fresh'], 'the chosen basket, not the one in use; no scale');
   assert.deepEqual(ctx.other_coffees[0], { name: 'Sidamo', process: null, roast: 'Medium', roast_level_0_5: null, profile: 'Other', grind_setting: 17, rpm: null, dose_g: 19, ratio: 2 });
   assert.ok(!/2026|rating|stars|price|secret/.test(JSON.stringify(ctx)), 'no date, rating or price leaves');
