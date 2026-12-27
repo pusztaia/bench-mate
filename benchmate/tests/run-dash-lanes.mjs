@@ -82,8 +82,8 @@ assert.ok(head.includes('data-series="pr"') && head.includes('data-series="fl"')
 assert.ok(head.includes('>9.0<') && head.includes('>2.2<') && head.includes('bar') && head.includes('ml/s'));
 assert.ok(headHtml(LANES[0], vals, new Set(['fl'])).includes('aria-pressed="false"'), 'a hidden curve says so');
 const tHead = headHtml(LANES[1], vals, ALL);
-assert.ok(tHead.includes('target 93.0'), tHead);
-assert.ok(headHtml(LANES[2], vals, ALL).includes('target 36'));
+assert.ok(tHead.includes('<i>target </i>93.0'), tHead);
+assert.ok(headHtml(LANES[2], vals, ALL).includes('<i>target </i>36'));
 assert.ok(!headHtml(LANES[2], valuesAt([P(0)], 0), ALL).includes('target'), 'no target, no note');
 assert.ok(!headHtml(LANES[1], vals, new Set(['pr'])).includes('target'), 'a hidden curve has no target note');
 assert.ok(headHtml(LANES[0], valuesAt([P(0, { pr: NaN })], 0), ALL).includes('>–<'), 'no value: a dash');

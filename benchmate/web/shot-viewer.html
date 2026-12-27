@@ -57,7 +57,13 @@
     .st-listview .nv-count{font-size:12px}
     #stBar{display:none}
   }
-  @media (min-width:761px) and (max-height:520px){.st-listview{overflow-y:auto}.st-listview .st-wrap{flex:none;overflow:visible}}   /* a phone sideways: the search scrolls away with the list */
+  @media (min-width:761px) and (max-height:520px){   /* a phone sideways: the search, the filters and the chips are one row to swipe, so the list keeps the height */
+    .st-listview .nv-bar{display:flex;overflow-x:auto;scrollbar-width:none}
+    .st-listview .nv-tools,.st-listview .nv-filters,.st-listview .nv-meta{display:flex;flex:none;flex-wrap:nowrap}
+    .st-listview .nv-tools input{width:170px}
+    .st-listview .nv-filters .cp-open{max-width:150px}
+    .st-listview .nv-count{flex:none}
+  }
   @media (max-width:1279px){.vw-main{padding:20px;gap:20px}.vw-head-title h2{font-size:28px}}
   @media (max-width:760px){.vw-main{padding:16px;gap:18px}.vw-head-title h2{font-size:26px}#stBar .st-bar{margin:0}}
   @media (max-height:520px) and (orientation:landscape){.vw-main{padding:14px 16px;gap:14px}.vw-head-title h2{font-size:20px}.vw-main .gm-figs{margin-top:8px}}   /* .vw-main has one track no wider than the page: an auto track grew to a long facts row or title and the shot view ran off a phone (the old side layout gave .vw-main a minmax(0,1fr) track) */
@@ -87,6 +93,7 @@
   .vw-table th,.vw-table td{padding:6px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--gm-line);vertical-align:top}
   .vw-table th[scope=row]{text-align:left;font-weight:600}
   .vw-table thead th{color:var(--gm-muted);font-weight:600;vertical-align:bottom}
+  .vw-table thead th:nth-child(2){text-align:left}
   .vw-table td:first-child{text-align:left;color:var(--gm-faint)}
   .vw-table tr.total td,.vw-table tr.total th{font-weight:600;border-top:2px solid var(--gm-line-strong)}
   .vw-table small{display:block;font-weight:400;color:var(--gm-faint);font-size:12px}
@@ -171,7 +178,7 @@
   .vw-form label{display:grid;gap:3px;font-size:13px;color:var(--gm-muted)}
   .vw-form .cp-field{display:grid;gap:3px;font-size:13px;color:var(--gm-muted)}
   .vw-form .nt-row{display:flex;align-items:center;gap:10px}
-  .vw-dlg-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px 12px;margin:6px -16px -16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--gm-line);position:sticky;bottom:-16px;z-index:1;background:var(--gm-surface)}   /* every button at the right (after 1.5.62), the help sheet's Close too; stuck to the bottom of the dialog while the form scrolls (1.5.155: Save was out of sight on a phone) */
+  .vw-dlg-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px 12px;margin:6px -16px -16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--gm-line);position:sticky;bottom:0;z-index:1;background:var(--gm-surface)}   /* every button at the right (after 1.5.62), the help sheet's Close too; stuck to the bottom of the dialog while the form scrolls (1.5.155: Save was out of sight on a phone) */
   .vw-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-16px -16px 0;padding:10px 16px;background:var(--gm-surface)}   /* the ✕ stays in reach while the form scrolls */
   .vw-dlg-tools,.vw-dlg-main{display:flex;gap:8px}
   .vw-dlg-main{flex-wrap:wrap;justify-content:flex-end}
@@ -315,9 +322,9 @@
           <h2>Phase analysis</h2>
           <div class="vw-tools">
             <select id="tbView" aria-label="Table view"></select>
-            <span class="vw-seg" id="tbAgg" role="group" aria-label="Aggregation"></span>
             <button id="tbCompact" class="vw-icon" type="button" aria-label="Compact view" title="Compact view">–</button>
             <button id="tbComfort" class="vw-icon" type="button" aria-label="Comfortable view" title="Comfortable view">+</button>
+            <span class="vw-seg" id="tbAgg" role="group" aria-label="Aggregation"></span>
           </div>
         </div>
         <div class="vw-table-wrap" id="tbWrap"><table class="vw-table" id="tbTable"></table></div>

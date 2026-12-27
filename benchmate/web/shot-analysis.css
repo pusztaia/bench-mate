@@ -144,8 +144,6 @@ button.an-prof{cursor:pointer}
 .an-prof.head>.scale{display:flex;justify-content:space-between;gap:8px}
 .an-avg{stroke:var(--gm-text);stroke-width:2.4;stroke-linecap:round}
 
-.an-toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));z-index:30;max-width:calc(100vw - 32px);padding:12px 18px;transform:translateX(-50%);border-radius:14px;background:var(--gm-text);color:var(--gm-surface);font-size:15px}
-
 @media (max-width:1240px){
   .an-work{grid-template-columns:270px minmax(0,1fr)}
   .an-fig,.an-figs-head{grid-template-columns:120px minmax(90px,1fr) auto;column-gap:14px}
@@ -182,8 +180,8 @@ button.an-prof{cursor:pointer}
   .an-figs.four .an-vals{grid-template-columns:repeat(4,49px);font-size:14px}
   .an-figs.four :is(.an-fig,.an-figs-head){column-gap:6px}
   .an-bar i{padding:0 5px;font-size:12px}
-  #phaseFigure{flex-wrap:wrap}
-  #phaseFigure button{flex:1;padding:0 10px;font-size:14px}
+  #phaseFigure{width:100%;gap:2px}
+  #phaseFigure button{flex:1 1 auto;padding:0 5px;font-size:14px}
   .an-table :is(th,td){padding:0 5px}
   .an-wide{display:none}
   .an-shots td{height:48px}

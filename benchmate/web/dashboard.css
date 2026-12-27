@@ -49,6 +49,7 @@
   .lane-chip b{font-family:var(--gm-font-display);font-size:21px;font-weight:600;line-height:1;color:var(--c);font-variant-numeric:tabular-nums lining-nums}
   .lane-chip i{font-style:normal;font-size:12px}
   .lane-chip[aria-pressed="false"]{opacity:.4}
+  .lane-note i{font-style:normal}
   .lane-note{margin-left:auto;align-self:center;font-size:12px;color:var(--gm-faint);white-space:nowrap}
   .lane-plot{flex:1 1 0;min-height:0;width:100%;display:block;touch-action:pan-y;cursor:crosshair}
   .lane-plot *{pointer-events:none}  /* redrawn with every reading: a removed element under the pointer would swallow pointerleave and leave the crosshair */
@@ -495,8 +496,9 @@
     .history-chart{min-height:0}
     /* the lane headers stand left of their lane (no height to spare): the label, the number and its unit stacked */
     .lane{flex-direction:row;min-height:44px}.lane-pf{min-height:88px}
-    .lane-head{flex:none;flex-direction:column;flex-wrap:nowrap;align-items:flex-start;justify-content:center;gap:0;width:96px;min-height:0;padding:0}
+    .lane-head{flex:none;flex-direction:column;flex-wrap:nowrap;align-items:flex-start;justify-content:center;gap:0;width:112px;min-height:0;padding:0}
     .lane-chip{display:grid;grid-template-columns:auto auto;justify-content:start;column-gap:4px;row-gap:0;min-height:44px;padding:0 4px;align-items:baseline;align-content:center}
     .lane-chip .lab{grid-column:1/-1}
-    .lane-note{margin:0 0 0 4px}
+    .lane-temp .lane-head,.lane-w .lane-head{flex-direction:row;justify-content:flex-start;align-items:center}   /* the target after the number ("93.0 °C / 93.0"): under it, it ran over the next lane */
+    .lane-note{align-self:flex-end;margin:0 0 5px}.lane-note i{display:none}.lane-note::before{content:"/ "}
   }

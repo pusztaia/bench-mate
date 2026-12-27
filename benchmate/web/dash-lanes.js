@@ -102,6 +102,6 @@ export function headHtml(lane, values, shown) {
   let out = lane.series.map(s => `<button type="button" class="lane-chip" data-series="${s.key}" aria-pressed="${shown.has(s.key)}" style="--c:${s.color}">`
     + `<span class="lab">${s.label}</span><b>${fmtVal(values[s.key])}</b><i>${s.unit}</i></button>`).join('');
   const s = lane.series.find(q => shown.has(q.key));
-  if (lane.noteDigits != null && s && finite(values[s.target])) out += `<span class="lane-note">target ${values[s.target].toFixed(lane.noteDigits)}</span>`;
+  if (lane.noteDigits != null && s && finite(values[s.target])) out += `<span class="lane-note"><i>target </i>${values[s.target].toFixed(lane.noteDigits)}</span>`;
   return out;
 }

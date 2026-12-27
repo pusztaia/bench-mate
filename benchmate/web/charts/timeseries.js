@@ -49,7 +49,7 @@ function setHead(head, html) {
   if (!next || next.children.length !== head.children.length) { head.innerHTML = html; return; }
   [...next.children].forEach((now, i) => {
     const old = head.children[i], b = now.querySelector('b');
-    if (!b) { old.textContent = now.textContent; return; }   // the target's note
+    if (!b) { old.innerHTML = now.innerHTML; return; }   // the target's note
     old.setAttribute('aria-pressed', now.getAttribute('aria-pressed'));
     old.querySelector('b').textContent = b.textContent;
   });

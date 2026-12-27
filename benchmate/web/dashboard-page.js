@@ -205,6 +205,7 @@ function renderShotButton(s) {
   if (running) {
     const secs = Number(s.process.e) / 1000;
     b.disabled = false;
+    b.classList.remove('ready');   // kept from before the shot, it painted Stop in Start's green
     setText(b, `Stop${Number.isFinite(secs) && secs > 0 ? ` · ${secs.toFixed(1)} s` : ''}`);
     b.title = 'Stop what is running on the machine';
     return;
