@@ -122,9 +122,10 @@
   @media (max-width:760px){
     /* eight in one line: 44 px each, on a phone narrower than 420 px each takes an eighth of the card (68 px = its margins and padding) */
     .vw-rate .nt-head button:not(.drink-open),.vw-rate .nt-head .pid-wrap .vw-icon,.vw-rate #ntEdit{min-width:0;width:min(44px,calc((100vw - 68px) / 8))}
-    .vw-rate .nt-head .drink-open{width:auto;min-width:44px;max-width:150px;padding:4px 10px;overflow:hidden}   /* 1.6.15: the drink button carries its name, so it is as wide as the name (it was cut to 44 px and the name ran over the heart) */
+    .vw-rate .nt-head .drink-open{width:auto;min-width:44px;max-width:150px;padding:4px 10px;overflow:hidden;background-image:none}   /* no chevron: the row has no room for it, it stood on the name (1.6.32) */   /* 1.6.15: the drink button carries its name, so it is as wide as the name (it was cut to 44 px and the name ran over the heart) */
     .vw-rate .nt-head .drink-open span{overflow:hidden;text-overflow:ellipsis}
   }
+  @media (max-width:420px){.vw-rate .nt-head .drink-open{padding:4px 5px;gap:4px;font-size:14px}}   /* 375 and 393 px: Cappuccino and the five icons on one line, the pencil fell to a second one */
 
   .nt-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
   .nt-stars{display:inline-flex;gap:2px}

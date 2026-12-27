@@ -80,6 +80,14 @@ with c.Rig() as rig, sync_playwright() as p:
         pg.evaluate("document.querySelector('#milkRow .drink-open span').textContent = 'Flat white'")
         db_box, fav = db.bounding_box(), pg.locator('#ntFav').bounding_box()
         check(pg.evaluate("(e => e.scrollWidth <= e.clientWidth + 1)(document.querySelector('#milkRow .drink-open'))") and (db_box['x'] + db_box['width'] <= fav['x'] + 0.5 or fav['x'] + fav['width'] <= db_box['x'] + 0.5 or db_box['y'] + db_box['height'] <= fav['y'] + 1 or fav['y'] + fav['height'] <= db_box['y'] + 1), f'{dev}: the drink name runs over the heart')
+        # 1.6.32: the chevron, where there is one, stands beside the name, never on it
+        ARROW = "(e => getComputedStyle(e).backgroundImage === 'none' || e.querySelector('span').getBoundingClientRect().right <= e.getBoundingClientRect().right - 24)(document.querySelector('#milkRow .drink-open'))"
+        pg.evaluate("document.querySelector('#milkRow .drink-open span').textContent = 'Cappuccino'")
+        check(pg.evaluate(ARROW), f'{dev}: the chevron is on the drink name')
+        if size[0] <= 760:   # with its pictogram (24 px), as when it is chosen
+            pg.evaluate("document.querySelector('#milkRow .drink-open').insertAdjacentHTML('afterbegin', '<svg id=\"probe\" width=\"24\" height=\"24\"></svg>')")
+            check(pg.evaluate("Math.abs(document.querySelector('#ntEdit').getBoundingClientRect().y - document.querySelector('#milkRow .drink-open').getBoundingClientRect().y) < 8"), f'{dev}: the pencil fell to a second line')
+            pg.evaluate("document.getElementById('probe').remove()")
         pg.evaluate("document.querySelector('#milkRow .drink-open span').textContent = 'Drink'")
         db.click()
         rows = pg.locator('#cpSheet[open] .cp-row')
