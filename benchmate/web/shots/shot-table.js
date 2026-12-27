@@ -86,9 +86,9 @@ const tickBox = (r, o) => `<label class="st-tickhit"><input type="checkbox" clas
 const shown = r => (r.test ? { ...r, coffee: '', dose_g: null, grind: null, balance: null, taste: null } : r);
 
 /** The Viewer's list (every width): one row per shot with its shape, time and yield, date, grind and ratio, score and stars. Sorted by date the rows stand under the coffee and
- *  profile they share with their neighbours; in any other order each row names its own coffee. opts: { sort, current, ticks, ticked, favorites (Set of files) }. */
+ *  profile they share with their neighbours; in any other order each row names its own coffee. opts: { sort, current, ticks, ticked, favorites (Set of files), empty (there is no shot at all) }. */
 export function shotListHtml(rows, o) {
-  if (!rows.length) return '<p class="st-empty">No shot matches.</p>';
+  if (!rows.length) return `<p class="st-empty">${o.empty ? 'No shots yet. Sync with the GaggiMate (at the top right) brings them here.' : 'No shot matches.'}</p>`;
   const list = rows.map(shown), grouped = o.sort === 'newest';
   const group = r => `${shotName(r).title}|${shotName(r).sub}`;
   let out = '';

@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="theme-warm.css">
 <link rel="stylesheet" href="world-map.css">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="shots/shots.css">
 <link rel="stylesheet" href="shot-insights.css">
 </head>
 <body>
@@ -28,6 +29,9 @@
     <div class="gm-page-head compact">
       <h1 class="gm-page-title">Insights</h1>
       <nav class="gm-subnav" aria-label="Shots" data-subnav="shots" data-current="insights"></nav>
+      <details class="st-pages"><summary class="btn" aria-label="Shots pages: Insights">Insights ▾</summary><nav class="st-menu" aria-label="Shots pages">
+        <a href="shot-viewer.html">Viewer</a><a href="shot-analysis.html">Analysis</a><a href="shot-insights.html" aria-current="page">Insights</a>
+      </nav></details>
     </div>
     <input class="in-find" id="query" type="search" placeholder="Coffee, origin or profile" aria-label="Filter by coffee, origin or profile" autocomplete="off">
     <div class="in-ranges" id="ranges" role="group" aria-label="Time range"></div>

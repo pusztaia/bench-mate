@@ -6,23 +6,23 @@
 .st-more,.st-pages{position:relative}.st-more>summary,.st-pages>summary{list-style:none;cursor:pointer}.st-more>summary::-webkit-details-marker,.st-pages>summary::-webkit-details-marker{display:none}
 .st-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:20;display:grid;gap:4px;padding:6px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-item);background:var(--gm-surface);box-shadow:var(--gm-shadow-soft)}
 .st-wrap{overflow-x:clip;max-width:100%}   /* clip, not auto: a scroll box would hold the sticky heading inside it, over the first row */
-.gm-toprow .st-actions{order:3;margin-left:0}.gm-toprow:has(.st-actions) .gm-subnav{margin-left:auto}   /* the head row: title, switch, then Sync and ⋯ (theme.css orders the switch 2) */
+.gm-toprow .st-actions{order:3}   /* the head row: the switch (on a phone the page menu) first at the left on all three pages, what belongs to the page, then Sync and ⋯ at the right */
 /* the head row's Sync and ⋯ are as tall as the Viewer | Analysis | Insights switch beside them (theme.css: 32+10 px with a mouse, 44+10 on a finger, 48+10 from 1000 px) */
 .gm-page-head .st-actions>.btn,.gm-page-head .st-more>summary,.gm-page-head .st-pages>summary{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;height:42px;min-width:42px;min-height:0;padding:0 10px}
 @media (pointer:coarse){.gm-page-head .st-actions>.btn,.gm-page-head .st-more>summary,.gm-page-head .st-pages>summary{height:54px;min-width:54px}}
 @media (min-width:1000px){.gm-page-head .st-actions>.btn,.gm-page-head .st-more>summary,.gm-page-head .st-pages>summary{height:48px;min-width:48px}
-  .gm-toprow:has(.st-actions){min-height:0}.gm-toprow:has(.st-actions) .gm-subnav{margin-left:0}.gm-toprow .st-actions{margin-left:auto}}   /* the switch at the left over the list, Sync and ⋯ at the right */
+  .gm-toprow:has(.st-actions){min-height:0}}
 @media (min-width:1000px) and (pointer:coarse){.gm-page-head .st-actions>.btn,.gm-page-head .st-more>summary,.gm-page-head .st-pages>summary{height:54px;min-width:54px}}
 /* the head row of Viewer and Analysis (1.5.59-60): the title only for screen readers (the switch says the page); on a phone the Viewer | Analysis | Insights
    switch folds into the page's ▾ menu (details.st-pages), so the row stays one row */
 .gm-toprow .gm-page-head.compact{align-items:center}
 .gm-toprow .gm-page-title{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.gm-toprow .gm-subnav{order:2}.st-pages{display:none;order:2;margin-left:auto}
-.st-pages .st-menu{min-width:150px}.st-pages .st-menu a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:calc(var(--gm-radius-control) - 2px);color:var(--gm-text);font-weight:600;text-decoration:none}
+.gm-toprow .gm-subnav,.st-pages{order:0}.st-pages{display:none}
+.st-pages .st-menu{right:auto;left:0;min-width:150px}.st-pages .st-menu a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:calc(var(--gm-radius-control) - 2px);color:var(--gm-text);font-weight:600;text-decoration:none}
 .st-pages .st-menu a[aria-current="page"]{background:var(--gm-accent);color:var(--gm-on-accent)}
 @media (max-width:760px){.gm-page-head .gm-subnav[aria-label="Shots"]{display:none}.st-pages{display:block}}
 /* a phone: the page menu takes the free part of the head row (Sync and ⋯ stay at the right), no empty gap beside them */
-@media (max-width:700px){.gm-toprow .st-pages{flex:1 1 0;min-width:0;margin-left:0}.gm-toprow .st-pages>summary{display:flex;width:100%}}
+@media (max-width:700px){.gm-toprow .st-pages{flex:1 1 0;min-width:0}.gm-toprow .st-pages>summary{display:flex;width:100%}}
 .st-fav{color:var(--gm-accent-strong)}
 .st-test{display:inline-flex;vertical-align:-3px;color:var(--gm-accent-strong);--ico-part:currentColor}   /* the flask of a test shot (shot-table.js FLASK_SVG); --ico-part tints its lower part */
 .st-file{font-size:11px;color:var(--gm-faint);font-style:normal}

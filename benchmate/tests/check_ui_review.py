@@ -1,6 +1,7 @@
 """Developer script (not a test: run_all.py skips it): the faults a review of the whole interface found on 2026-12-27, so they do not come back: a failed save is seen, on a
 phone too; nothing is cut or wrapped on the phones; the wheel's names
-read on their wedges, a fold and a choice show an arrow, a thumb hits every button of a rating. Against a temporary copy of the app with the sample data (see capture_pages.py; the real machine, the Pi and data/ are never touched).
+read on their wedges, a fold and a choice show an arrow, a thumb hits every button of a rating; the Shots
+pages share one switch, a link to a tab opens the page at its top, an offline Dashboard says all of it. Against a temporary copy of the app with the sample data (see capture_pages.py; the real machine, the Pi and data/ are never touched).
 
     python tests/check_ui_review.py [OUT_DIR [PART]]   # PART: failed_saves, layout, ... ; pictures to OUT_DIR when given; exit code 1 on a failure"""
 import json
@@ -133,7 +134,31 @@ def controls(rig, ctx, size):
     pg.close()
 
 
-PARTS = [failed_saves, layout, running_shot, controls]
+def navigation(rig, ctx, size):
+    """The Shots switch stands at the same place on its three pages; a link to a tab does not scroll the page; the offline sentence is whole."""
+    pg = ctx.new_page()
+    places = {}
+    for page in ('shot-viewer', 'shot-analysis', 'shot-insights'):
+        pg.goto(rig.url(page))
+        pg.wait_for_timeout(1200)
+        places[page] = pg.evaluate("""() => { const e = [...document.querySelectorAll('.gm-page-head .gm-subnav, .st-pages > summary')].find(e => e.offsetHeight), r = e.getBoundingClientRect(); return [e.tagName, Math.round(r.left), Math.round(r.top)]; }""")
+        shot(pg, f'{size}-{page}')
+    check(len({tuple(v) for v in places.values()}) == 1, f'{size}: the Shots switch moves: {places}')
+    for link in ('diagnose.html#update', 'diagnose.html#cleaning', 'generator.html#new'):
+        pg.goto('about:blank')
+        pg.goto(rig.url('index').rsplit('/', 1)[0] + '/' + link)
+        pg.wait_for_timeout(1200)
+        check(pg.evaluate('scrollY') == 0, f'{size}: {link} opens {pg.evaluate("scrollY")} px down the page')
+    pg.route('**/api/live/**', lambda r: r.fulfill(status=200, content_type='text/event-stream', body='data: {"error": "not reachable", "error_kind": "offline"}\\n\\n'))
+    pg.goto(rig.url('index'))
+    pg.wait_for_timeout(1500)
+    cut = pg.evaluate("(() => { const e = document.getElementById('stateDetail'); return e.offsetHeight ? e.scrollWidth - e.clientWidth : -1; })()")
+    check(cut == 0, f'{size}: the offline sentence is cut by {cut} px (-1: not shown)')
+    shot(pg, f'{size}-offline')
+    pg.close()
+
+
+PARTS = [failed_saves, layout, running_shot, controls, navigation]
 if len(sys.argv) > 2:   # only one part: its name
     PARTS = [globals()[sys.argv[2]]]
 with c.Rig() as rig, sync_playwright() as p:

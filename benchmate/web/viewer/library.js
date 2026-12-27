@@ -83,7 +83,7 @@ export function createLibrary(root, store, { onOpen, onSelectionChange, favorite
     root.unrated.setAttribute('aria-pressed', String(view.unrated));
     if (root.tests) { root.tests.textContent = `Tests ${groups.tests}`; root.tests.setAttribute('aria-pressed', String(view.tests)); }
     root.selectBtn.setAttribute('aria-pressed', String(view.selecting));
-    keepFocus(root.list, () => { root.list.innerHTML = shotListHtml(list, { sort: view.sort, current: store.state.selected, ticks: view.selecting, ticked: view.ticked, favorites: favorites() }); });
+    keepFocus(root.list, () => { root.list.innerHTML = shotListHtml(list, { empty: !store.all().length, sort: view.sort, current: store.state.selected, ticks: view.selecting, ticked: view.ticked, favorites: favorites() }); });
   }
   const setSort = (sort, dir) => { view.sort = sort; view.dir = dir; render(); };
   const toggle = key => { view.ticked.has(key) ? view.ticked.delete(key) : view.ticked.add(key); };

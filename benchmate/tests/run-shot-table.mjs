@@ -48,6 +48,7 @@ assert.ok(byDate.includes('<b data-score class="low">60</b>') && (byDate.match(/
 const byScore = shotListHtml(same, { sort: 'score', ticks: true, ticked: new Set(['b']) });
 assert.ok(!byScore.includes('st-head') && byScore.includes('Kirinyaga, ') && (byScore.match(/st-tickhit/g) || []).length === 4, 'any other order: the coffee is in the row');
 assert.ok(shotListHtml([], { sort: 'newest' }).includes('No shot matches.'));
+assert.ok(shotListHtml([], { sort: 'newest', empty: true }).includes('Sync with the GaggiMate'), 'no shot at all: what to do');
 assert.ok(!shotListHtml([{ ...rows[0], test: true }], { sort: 'newest' }).includes('Kirinyaga'), 'a test shows no coffee');
 // a test shot (row.test): the flask mark (an SVG, no emoji) also unrated, none of its note's details, the measured yield stays, the row itself is not changed; a local file is marked
 const noted = { ...R({ file: 't', id: 8, ts: '2026-11-02T08:00:00Z', d: 30, w: 36, dose: 18, grind: '8.5', bal: 'sour', taste: 'jam', r: 0 }), test: true }, asTest = shotListHtml([noted], { sort: 'score' });

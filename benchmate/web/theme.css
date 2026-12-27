@@ -546,6 +546,8 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;min-height:1.3em}
 }
 @media (max-width:760px){.gm-page-head{margin:20px 0 16px}}
 
+[role="tabpanel"]{scroll-margin-top:999px}   /* an address like diagnose.html#update names the tab and its panel: the browser stays at the top of the page, it does not scroll the panel's head under the bar */
+
 /* Sub-pages of one section (Shots: Viewer / Analysis) */
 .gm-subnav{display:inline-flex;gap:4px;padding:4px;margin:0 0 18px;border:1px solid transparent;border-radius:var(--gm-radius-control);background:var(--gm-sunken)}
 .gm-subnav a{display:inline-flex;align-items:center;min-height:36px;padding:6px 16px;border-radius:calc(var(--gm-radius-control) - 2px);color:var(--gm-muted);font-weight:600;font-size:14px;text-decoration:none}
