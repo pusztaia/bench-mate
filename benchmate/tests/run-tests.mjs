@@ -42,6 +42,7 @@ let mh=assessMachineHealth({live,shots:[makeShot(true),makeShot(true)],profiles:
 // Name matching is sufficient for the test fixture; all measurable subsystems should be healthy.
 assert.ok(mh.score>=90);assert.equal(mh.items.find(x=>x.key==='pressure').severity,'good');assert.equal(mh.items.find(x=>x.key==='scale').severity,'good');
 const badLive={...live,status_samples:Array.from({length:10},()=>({ct:93,tt:93,pr:0.9,fl:0,pt:0,m:0,p:'Test'}))};
+{ const w=assessMachineHealth({live:{status_samples:[{warn:[{k:'scaleConnected',a:1,l:1},{k:'water',a:0,l:2}]}]},shots:[],profiles:[]}).items.find(x=>x.key==='warnings');assert.match(w.detail,/: Scale not connected\./,'the warning, not the key'); }
 mh=assessMachineHealth({live:badLive,shots:[makeShot(true)],profiles:[profile]});assert.equal(mh.items.find(x=>x.key==='pressure').severity,'warning');
 
 const withMeta=(shot,id,ts)=>{shot.shot.id=id;shot.shot.timestamp_iso_utc=ts;return shot;};

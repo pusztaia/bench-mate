@@ -158,7 +158,43 @@ def navigation(rig, ctx, size):
     pg.close()
 
 
-PARTS = [failed_saves, layout, running_shot, controls, navigation]
+def reload_top(rig, ctx, size):
+    """A reload of the Dashboard starts at the top, in every window: the header bar must not lie over the cards."""
+    pg = ctx.new_page()
+    for w, h in (SIZES[size], (2560, 1300), (1180, 820)):
+        pg.set_viewport_size({'width': w, 'height': h})
+        pg.goto(rig.url('index'))
+        pg.wait_for_timeout(900)
+        for y in (0, 150):
+            pg.evaluate(f'scrollTo(0, {y})')
+            pg.wait_for_timeout(150)
+            pg.reload()
+            pg.wait_for_timeout(1000)
+            check(pg.evaluate('scrollY') == 0, f'{size}: {w}x{h}: a reload at {y} px stands {pg.evaluate("scrollY")} px down')
+    pg.close()
+
+
+def machine_words(rig, ctx, size):
+    """The machine's warnings say what is wrong (the key `scaleConnected` means NOT connected), the scale's cell too; in standby a cooling machine is no warning."""
+    before = dict(rig.machine.state)
+    pg = ctx.new_page()
+    facts = lambda: pg.evaluate("[...document.querySelectorAll('.state-item')].map(e => e.innerText.replace(/\\s+/g, ' ')).join(' | ')")
+    for mode, temp in ((0, False), (1, True)):
+        rig.machine.state.update({'m': mode, 'scaleSource': 'bluetooth', 'bc': False, 'warn': [{'k': k, 'a': 1, 'l': 1} for k in ('flush', 'scaleConnected', 'temperature')]})
+        pg.goto(rig.url('index'))
+        pg.wait_for_timeout(1800)
+        text = facts()
+        check('Flush recommended Scale not connected' in text and 'scale connected' not in text, f'{size}: the warnings read: {text}')
+        check(('Temperature not stable' in text) == temp, f'{size}: mode {mode}: {text}')
+        check('Bluetooth scale Not connected' in text, f'{size}: the scale reads: {text}')
+        pg.locator('.state-item').last.scroll_into_view_if_needed()
+        shot(pg, f'{size}-warnings-{mode}')
+    rig.machine.state.clear()
+    rig.machine.state.update(before)
+    pg.close()
+
+
+PARTS = [failed_saves, layout, running_shot, controls, navigation, reload_top, machine_words]
 if len(sys.argv) > 2:   # only one part: its name
     PARTS = [globals()[sys.argv[2]]]
 with c.Rig() as rig, sync_playwright() as p:

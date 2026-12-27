@@ -6,9 +6,11 @@ import { num, shotRunning, historySample, trimHistory, mergeServerHistory, focus
 import { LANES } from './dash-lanes.js';  // the chart's three lanes, tested in tests/run-dash-lanes.mjs
 import { createTimeSeries } from './charts/timeseries.js';  // the chart kit's lane chart (1.5): state, the crosshair, the hidden curves, the redraw on a new size; tested in tests/run-timeseries.mjs
 import { validateProfile } from './profile-analyzer.js';
-import { esc, api } from './util.js';
+import { esc, api, machineWarning } from './util.js';
 import { dashState, trackShot, postShotModel, matchShotRow } from './dash-state.js';  // the state in one word, the last shot: tested in tests/run-dash-state.mjs
 
+// a reload starts at the top: the mode bar moves into the machine's panel while the page loads, and the browser, keeping its place, left the header over the cards (100 px further at every reload)
+history.scrollRestoration = 'manual';
 const $ = id => document.getElementById(id);
 const fmt = (v, d=1, unit='') => Number.isFinite(Number(v)) ? `${Number(v).toFixed(d)}${unit}` : '–';
 
@@ -46,7 +48,6 @@ const WARN_ICONS = {
   warn: '<svg class="gm-icon gm-icon-s" aria-hidden="true"><use href="icons/ui.svg#warn"/></svg>',
   bad: '<svg class="gm-icon gm-icon-s" aria-hidden="true"><use href="icons/ui.svg#octagon"/></svg>',
 };
-const warnLabel = k => String(k).replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase();  // scaleConnected -> scale connected
 
 // Firmware 1.9.0 reports the active scale source (`scaleSource`: hardware / bluetooth / estimation /
 // inactive) and the active weight `cw`; older firmware only has the Bluetooth fields `bc` / `bw`.
@@ -55,7 +56,8 @@ function scaleItem(s) {
   const weight = v => Number.isFinite(Number(v)) ? ' · ' + fmt(v, 1, ' g') : '';
   if (typeof s.scaleSource === 'string') {
     const src = s.scaleSource;
-    const connected = src === 'hardware' || (src === 'bluetooth' && s.bc);
+    if (src === 'bluetooth' && !s.bc) return { k: 'Bluetooth scale', v: 'Not connected', cls: '' };
+    const connected = src === 'hardware' || src === 'bluetooth';
     return { k: 'Scale', v: `${SCALE_SOURCE_LABELS[src] || src}${connected ? weight(s.cw) : ''}`, cls: connected ? 'good' : (src === 'estimation' ? 'warn' : '') };
   }
   return { k: 'Bluetooth scale', v: s.bc ? `Connected${weight(s.bw ?? s.cw)}` : 'Not connected', cls: s.bc ? 'good' : '' };
@@ -102,12 +104,12 @@ function renderState(status) {
     const errCode = Number(s.sys.c) ? ` (error ${s.sys.c})` : '';
     items.push({ k: 'System state', v: `${label}${msg}${errCode}`, cls: (s.sys.s === 'error' || s.sys.s === 'mismatch') ? 'warn' : '' });
   }
-  const activeWarnings = Array.isArray(s.warn) ? s.warn.filter(w => w && w.a && Number(w.l) >= 1) : [];
+  const activeWarnings = Array.isArray(s.warn) ? s.warn.filter(w => w && w.a && Number(w.l) >= 1 && !(w.k === 'temperature' && Number(s.m) === 0)) : [];   // in standby the machine cools: nothing to warn of
   if (activeWarnings.length) {
     items.push({
       k: 'Machine warnings', wide: true,
       html: `<div class="warn-chips">${activeWarnings.length
-        ? activeWarnings.map(w => { const lvl = Number(w.l) >= 2 ? 'bad' : 'warn'; return `<span class="warn-chip ${lvl}" title="${esc(`${w.k} (${WARNING_SEVERITY_LABELS[w.l] || w.l})`)}">${WARN_ICONS[lvl]}${esc(warnLabel(w.k))}</span>`; }).join('')
+        ? activeWarnings.map(w => { const lvl = Number(w.l) >= 2 ? 'bad' : 'warn'; return `<span class="warn-chip ${lvl}" title="${esc(`${machineWarning(w.k)} (${WARNING_SEVERITY_LABELS[w.l] || w.l})`)}">${WARN_ICONS[lvl]}${esc(machineWarning(w.k))}</span>`; }).join('')
         : `<span class="warn-chip good">${WARN_ICONS.good}None active</span>`}</div>`,
     });
   }

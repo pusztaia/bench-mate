@@ -10,6 +10,12 @@ export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;'
  *  chart: with a scale, the zero before the first drop is a real zero and the estimate must not fill it in. */
 export const weightIn = samples => (samples.some(s => s.scale_weight_g > 0) ? s => s.scale_weight_g : s => s.estimated_weight_g);
 
+const MACHINE_WARNINGS = { water: 'Water tank low', flush: 'Flush recommended', switch: 'Steam switch is on', scaleConnected: 'Scale not connected', scaleBattery: 'Scale battery low',
+  temperature: 'Temperature not stable', backflush: 'Backflush due', descaling: 'Descaling due' };
+/** A machine warning (`warn[].k` of evt:status) in the machine's own words (firmware, WarningManager.cpp; machine_control.py has the same list): the key names what is
+ *  watched, not what is wrong, so `scaleConnected` means that the scale is NOT connected. A key of a newer firmware is shown as it is. */
+export const machineWarning = key => MACHINE_WARNINGS[key] || String(key);
+
 /** A request to this server. JSON answers are parsed, anything else is returned as text. A failure throws an Error whose message is the server's
  *  `error` text (else the HTTP status line), with `status` (the HTTP status) and `kind` (the server's `error_kind`, 'unreachable' when the machine is away). */
 export async function api(path, options = {}) {

@@ -16,6 +16,14 @@ from machine_ws import _same_host, _ws_request
 from profile_cache import BACKFLUSH_PROFILE_ID, is_backflush_profile
 from shot_list import shot_list_rows
 
+# the machine's warnings (`warn[].k`) in its own words (firmware, WarningManager.cpp; web/util.js has the same list): `scaleConnected` means that the scale is NOT connected
+MACHINE_WARNINGS = {'water': 'Water tank low', 'flush': 'Flush recommended', 'switch': 'Steam switch is on', 'scaleConnected': 'Scale not connected',
+                    'scaleBattery': 'Scale battery low', 'temperature': 'Temperature not stable', 'backflush': 'Backflush due', 'descaling': 'Descaling due'}
+
+
+def _warning_words(warnings):
+    return ', '.join(MACHINE_WARNINGS.get(w.get('k'), str(w.get('k'))) for w in warnings)
+
 
 def fetch_machine_profiles(host, timeout=8):
     """Fetch the complete profile list through GaggiMate's documented /ws API."""
@@ -277,7 +285,7 @@ def control_shot(link, action, timeout=5.0):
         raise MachineBusy(f"the machine is not ready ({system.get('s')})")
     errors = [w for w in status.get('warn') or [] if isinstance(w, dict) and w.get('a') and int(w.get('l') or 0) >= 2]
     if errors:
-        raise MachineBusy('the machine reports ' + ', '.join(str(w.get('k')) for w in errors) + ': fix it on the machine first')
+        raise MachineBusy(f'the machine reports: {_warning_words(errors)}. Fix it on the machine first')
     link._send({'tp': 'req:process:activate', 'ignoreWarnings': False})
     status = _wait_status(link, _process_running, timeout)
     return {'ok': _process_running(status), 'running': _process_running(status), 'profile': status.get('p')}
@@ -415,7 +423,7 @@ def start_backflush(link, timeout=5.0, legacy=False, on_finished=None, profile_i
     errors = [w for w in status.get('warn') or []
               if isinstance(w, dict) and w.get('a') and int(w.get('l') or 0) >= 2 and w.get('k') != 'backflush']
     if errors:
-        raise MachineBusy('the machine reports ' + ', '.join(str(w.get('k')) for w in errors) + ': fix it on the machine first')
+        raise MachineBusy(f'the machine reports: {_warning_words(errors)}. Fix it on the machine first')
     profiles = link.request({'tp': 'req:profiles:list'}, 'res:profiles:list', timeout=timeout).get('profiles') or []
     selected = next((x for x in profiles if isinstance(x, dict) and x.get('selected')), None)
     previous = ({'id': selected.get('id'), 'label': selected.get('label')}

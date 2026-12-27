@@ -1,5 +1,6 @@
 // @ts-check
 import { identifyBrewSamples } from './shot-parser.js';
+import { machineWarning } from './util.js';
 
 export const MACHINE_HEALTH_CALIBRATION = Object.freeze({
   temperatureStabilityGoodStdC: 0.35,
@@ -205,7 +206,7 @@ function machineWarningsHealth(live){
   const latest=rows[rows.length-1].warn;
   const active=latest.filter(w=>w&&w.a&&Number(w.l)>=1);
   if(!active.length) return item('warnings','Machine warnings',100,'good','Clear','No active machine warnings reported.','live /ws evt:status',12);
-  const names=active.map(w=>w.k).join(', ');
+  const names=active.map(w=>machineWarning(w.k)).join(', ');
   const hasError=active.some(w=>Number(w.l)>=2);
   if(hasError) return item('warnings','Machine warnings',35,'critical','Error',`Active error-level warning(s): ${names}.`,'live /ws evt:status',12);
   return item('warnings','Machine warnings',65,'warning','Warning',`Active warning(s): ${names}.`,'live /ws evt:status',12);

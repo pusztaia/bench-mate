@@ -134,7 +134,9 @@ try:
     server.control_shot(link4, 'start')
     raise AssertionError('started with an error warning')
 except server.MachineBusy as e:
-    assert 'water' in str(e)
+    assert 'the machine reports: Water tank low. Fix it' in str(e), e
+_util = (Path(__file__).resolve().parents[1] / 'web' / 'util.js').read_text(encoding='utf-8')  # the pages use the same words
+assert all(f"{k}: '{v}'" in _util for k, v in machine_control.MACHINE_WARNINGS.items())
 machine.state['warn'] = [{'k': 'scale', 'a': 1, 'l': 1}]  # a plain warning does not block
 assert starts() == []
 result = server.control_shot(link4, 'start')
@@ -174,7 +176,7 @@ assert len(backflushes()) == 1
 machine.state['process'] = None
 assert server.start_backflush(link4)['previous_profile'] is None  # the backflush profile was still selected: nothing to go back to
 machine.state['process'] = None
-for state, word in (({'warn': [{'k': 'water', 'a': 1, 'l': 2}]}, 'water'), ({'warn': [], 'sys': {'s': 'waiting'}}, 'not ready')):
+for state, word in (({'warn': [{'k': 'water', 'a': 1, 'l': 2}]}, 'Water tank low'), ({'warn': [], 'sys': {'s': 'waiting'}}, 'not ready')):
     machine.state.update(state)
     try:
         server.start_backflush(link4)
