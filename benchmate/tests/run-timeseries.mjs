@@ -108,3 +108,21 @@ assert.equal(prevented, 1, 'the page does not scroll under the wheel');
 assert.match(range, /^zoomed · \d+ s$/, 'the range line says zoomed');
 listeners.dblclick(onPlot('pf', 300)); assert.match(range, /^last 20 s/, 'a double click shows the whole window again');
 listeners.wheel({ target: { closest: () => null }, clientX: 5, deltaY: -100, preventDefault() { prevented++; } }); assert.equal(prevented, 1, 'a wheel outside the lanes is left to the page');
+
+// ---- a zoomed chart goes on following the newest sample; dragged back in time it stays where it was put
+const live = points.slice(), newest = () => live.at(-1).t, more = () => { for (let i = 0; i < 40; i++) live.push({ ...live.at(-1), t: newest() + 500 }); };
+const lc = createTimeSeries({ host, lanes: LANES, getPoints: () => live, onRange: t => { range = t; }, storage, storageKey: 'hid4' });
+lc.render();
+wheel(-300, 100 + L + (W - L - R) / 2);   // in the middle of the plot
+more(); lc.render();
+assert.equal(lc.cursor(newest()), newest(), 'zoomed: the new samples are in the window');
+assert.match(range, /^zoomed/);
+lc.cursor(null);
+listeners.pointerdown({ ...onPlot('pf', 300), pointerType: 'mouse', button: 0 }); listeners.pointermove(onPlot('pf', 500)); listeners.pointerup();   // dragged back in time
+more(); lc.render();
+assert.equal(lc.cursor(newest()), null, 'dragged back: the window stays where it was put');
+listeners.pointerdown({ ...onPlot('pf', 500), pointerType: 'mouse', button: 0 }); listeners.pointermove(onPlot('pf', -5000)); listeners.pointerup();   // dragged to the end again
+more(); lc.render();
+assert.equal(lc.cursor(newest()), newest(), 'back at the end: it follows again');
+lc.destroy();
+console.log('timeseries follow: ok');

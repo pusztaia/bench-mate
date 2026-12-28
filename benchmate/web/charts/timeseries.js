@@ -75,10 +75,11 @@ export function createTimeSeries({ host, lanes, getPoints, getWindow = pts => ({
     const win = getWindow(points), focus = !!win.focus;
     points = win.points;
     const shown = shownSet();
+    const live = view && full && view.b >= full.b - 1;   // the zoomed range ends at the newest sample: it goes on doing so
     full = { a: points[0].t, b: points[points.length - 1].t };
     if (focus !== wasFocus) { view = null; wasFocus = focus; }   // a shot starting or ending shows its own window again
     if (view) {
-      view = view.b - view.a >= full.b - full.a - 1 ? null : panRange(view, full, 0);   // the old data trims away: the view moves with it
+      view = view.b - view.a >= full.b - full.a - 1 ? null : panRange(view, full, live ? full.b - view.b : 0);   // a live view follows new data; old data trims away: the view moves with it
       const inView = view ? points.filter(p => p.t >= view.a && p.t <= view.b) : points;
       if (inView.length < 2) view = null; else points = inView;
     }
@@ -138,7 +139,8 @@ export function createTimeSeries({ host, lanes, getPoints, getWindow = pts => ({
       if (t == null || !full) return;
       e.preventDefault?.();
       const dy = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
-      view = zoomRange(view || { a: geom.t0, b: geom.t1 }, full, Math.exp(Math.max(-300, Math.min(300, dy)) * 0.002), t);
+      const range = view || { a: geom.t0, b: geom.t1 };   // at the newest sample the zoom holds that end, not the pointer: else the chart would stand still
+      view = zoomRange(range, full, Math.exp(Math.max(-300, Math.min(300, dy)) * 0.002), range.b >= full.b - 1 ? full.b : t);
       render();
     }),
     on('dblclick', e => { if (view && cursorFrom(e) != null) { view = null; render(); } }),
