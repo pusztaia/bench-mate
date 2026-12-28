@@ -82,6 +82,51 @@ with c.Rig() as rig, sync_playwright() as p:
                 pg.screenshot(path=str(OUT / f'followup-{theme}-{size[0]}x{size[1]}.png'))
             check(not errors, f'{tag}: page errors {errors}')
             ctx.close()
+
+    # another coffee chosen while the AI is being asked: nothing of the first coffee goes with, or shows under, the second
+    req = urllib.request.Request(f'http://127.0.0.1:{rig.port}/api/beans', data=json.dumps({'bean': {'name': 'Kenya AA', 'bags': [{'weight_g': 250, 'status': 'open'}]}}).encode(),
+                                 headers={'Content-Type': 'application/json'}, method='POST')
+    other = json.loads(urllib.request.urlopen(req, timeout=10).read())
+    other_id = other.get('id') or other.get('bean', {}).get('id')
+    for act in ('followup', 'ask'):
+        for held_at in ('**/api/equipment', '**/api/profile-suggest' + ('/followup' if act == 'followup' else '')):
+            tag = f'{act}, switched while waiting on {held_at}'
+            ctx = b.new_context()
+            pg = ctx.new_page()
+            held, sent = [], []
+            pg.route('**/api/explain/status', lambda r: js(r, {'enabled': True, 'model': 'Gemini'}))
+            pg.route('**/api/profile-suggest/*', lambda r: js(r, record([], 2.1 if r.request.url.endswith(bean_id) else 2.5)))
+            pg.on('request', lambda r: sent.append(r.url) if r.method == 'POST' and '/api/profile-suggest' in r.url else None)
+            pg.goto(rig.url('generator') + f'?bean={bean_id}')
+            pg.wait_for_selector('#aiAnswer summary', timeout=8000)
+            pg.locator('#aiAnswer summary').click()
+
+            def hold(r):
+                if held:
+                    return r.fallback()
+                held.append(r)
+            pg.route(held_at, hold)
+            if act == 'followup':
+                pg.locator('#aiQuestion').fill('Why?')
+            pg.locator(f'[data-ai="{act}"]').click()
+            for _ in range(100):
+                if held:
+                    break
+                pg.wait_for_timeout(50)
+            pg.select_option('#genBean', other_id)
+            pg.wait_for_function("document.querySelector('.aiChanges')?.textContent.includes('1:2.50')")
+            if held_at.endswith('equipment'):
+                held[0].fallback()
+            elif act == 'followup':
+                js(held[0], {'error': 'busy'}, 502)
+            else:
+                js(held[0], record([]))
+            pg.wait_for_timeout(1500)
+            if held_at.endswith('equipment'):
+                check(not sent, f'{tag}: sent {sent}')
+            check(pg.locator('#aiAnswer [role="alert"]').count() == 0 and not pg.locator('#aiMeta').inner_text(), f'{tag}: the first coffee error shows under the second')
+            check('1:2.50' in pg.locator('.aiChanges').text_content(), f'{tag}: the first coffee suggestion shows under the second')
+            ctx.close()
     b.close()
 print('FAIL: ' + '; '.join(failures) if failures else 'generator follow-up ok')
 sys.exit(1 if failures else 0)

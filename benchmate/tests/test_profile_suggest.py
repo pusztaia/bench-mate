@@ -232,6 +232,7 @@ with tempfile.TemporaryDirectory() as tmp:
         sent = json.loads(MOCK['seen'][-1]['body']['contents'][0]['parts'][0]['text'])
         assert sent == {'summary': context, 'suggestion': kept['answer'], 'conversation': [], 'question': 'Why a lever?'}, 'private fields stripped'
         assert MOCK['seen'][-1]['body']['generationConfig']['responseSchema']['required'] == ['answer']
+        assert 'already in "current"' in json.dumps(MOCK['seen'][-1]['body']['systemInstruction']).replace('\\"', '"'), 'an applied change is not added twice'
         # a change asked for: the new suggestion (checked like the first) replaces the kept one, with the settings now
         now = {**current, 'ratio': 2.1}
         MOCK['text'] = json.dumps({'answer': 'Shorter then.', 'suggestion': {**ANSWER, 'ratio': 1.8}})

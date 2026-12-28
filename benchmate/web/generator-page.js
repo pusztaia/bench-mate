@@ -143,19 +143,23 @@ async function gatherContext(meta) {
 async function suggest() {
   if (ai.asking || !ai.bean) return;
   ai.asking = true; ai.error = ''; render();
-  const meta = $('aiMeta');
+  const meta = $('aiMeta'), id = ai.bean.id;
+  const left = () => state.bean?.id !== id;  // another coffee chosen meanwhile: nothing of this one goes with it or shows under it
   try {
     const { context, rows, unread } = await gatherContext(meta);
+    if (left()) return;
     meta.textContent = `${unread}Asking AI…`;
     const rec = await api('/api/profile-suggest', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ bean_id: ai.bean.id, context, context_key: ps.suggestKey(ai.bean, rows, ai.equipment) }) });
+      body: JSON.stringify({ bean_id: id, context, context_key: ps.suggestKey(ai.bean, rows, ai.equipment) }) });
+    if (left()) return;
     ai.rec = rec;  // Undo (if any) stays: it still brings back the settings from before the last Apply
     ai.followError = '';
     meta.textContent = '';
   } catch (e) {
-    ai.error = `The AI did not answer: ${e.message} Try again in a moment.`;
+    if (!left()) ai.error = `The AI did not answer: ${e.message} Try again in a moment.`;
     meta.textContent = '';
   } finally {
+    if (left()) meta.textContent = '';
     ai.asking = false; render();
   }
 }
@@ -165,14 +169,16 @@ async function followup() {
   if (ai.asking || !ai.bean || !question) return;
   ai.asking = true; ai.open = true; ai.followError = ''; ai.error = ''; render();
   const meta = $('aiMeta'), id = ai.bean.id;
+  const left = () => state.bean?.id !== id;
   try {
     const { context, rows } = await gatherContext(meta);
+    if (left()) return;
     meta.textContent = 'Asking AI…';
     const rec = await api('/api/profile-suggest/followup', { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ bean_id: id, context, question, context_key: ps.suggestKey(ai.bean, rows, ai.equipment) }) });
-    if (ai.beanId === id) { ai.rec = rec; ai.draft = ''; }
+    if (!left()) { ai.rec = rec; ai.draft = ''; }
   } catch (e) {
-    ai.followError = `The AI did not answer: ${e.message} Try again in a moment.`;
+    if (!left()) ai.followError = `The AI did not answer: ${e.message} Try again in a moment.`;
   } finally {
     meta.textContent = ''; ai.asking = false; render();
   }

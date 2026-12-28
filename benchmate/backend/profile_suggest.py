@@ -287,8 +287,6 @@ def _ask(context, instruction, schema, parse, wrap=lambda sent: sent):
             if smaller is None:
                 raise
             sent = smaller
-    else:
-        raise ValueError('the summary was still too large after shrinking it twice')
     raise ValueError('the summary was still too large after shrinking it twice')
 
 
@@ -317,7 +315,8 @@ and answers so far, oldest first) and "question" (the new one).
 Answer with JSON only: {"answer": "...", "suggestion": null or a complete suggestion}. "answer": at most about 120 words,
 plain text, no markdown, in the language of the question, never inventing figures. "suggestion": only when the user asks for
 a change or your advice changes; then every field as above, relative to the current settings, keeping the earlier changes
-you still recommend. Otherwise null. The suggestion's own texts stay in English."""
+you still recommend. A change already in "current" (the user applied it) is not repeated: bean_flavour_adjust is added on
+top of "current". Otherwise null. The suggestion's own texts stay in English."""
 
 FOLLOWUP_SCHEMA = {'type': 'OBJECT', 'properties': {'answer': {'type': 'STRING'}, 'suggestion': {**RESPONSE_SCHEMA, 'nullable': True}},
                    'required': ['answer']}
