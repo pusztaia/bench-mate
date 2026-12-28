@@ -2,6 +2,8 @@
 
 BenchMate, newest first: one paragraph per release, added in the release commit.
 
+Since 1.6.37, when you choose another coffee on *Profiles → New profile* while the AI is still being asked (*Suggest with AI*, *Ask again* or a follow-up question), nothing more is sent, and no answer or error of the first coffee shows under the second. Before, the second coffee's facts could be saved as the first one's suggestion. A follow-up answer is also told not to repeat a change you have already applied, so a flavour change should not be added twice.
+
 Since 1.6.36 you can ask back about the AI suggestion of the profile generator. Under the suggestion (*Profiles → New profile*, one of your beans), type a question or ask for a change in your own words, such as *less acidic* or *shorter ratio*. The answer stands there; when you asked for a change, the suggestion in the table is replaced, and it reaches the settings only with *Apply* (*Undo* stays). At most 8 questions; *Ask again* starts over. Each question sends the coffee's summary again, with the suggestion, the questions and answers so far and your question, to the AI of *Settings → AI*. Nothing is written to the machine.
 
 Since 1.6.35 the Google Drive backup has a part of its own in *Settings*, under *BenchMate*. The list says how it stands: the day of the last backup, *Not connected*, or *Last upload failed*.
