@@ -13,7 +13,7 @@
 
 It brings a live dashboard, a machine health check and backflush, a shot viewer with ratings and an execution score, a profile generator that also edits the machine's own profiles, a coffee library with a world map of where your beans come from, a milk and gear inventory, a flavour wheel, and a Telegram bot for the shot questionnaire, the machine's state and notifications.
 
-It runs next to the machine on your home network (for example on a Raspberry Pi, in a container). Nothing leaves your network except the coffee and milk pages you choose to read, what you send to an AI service with an *AI* button (Google Gemini, Groq, or an OmniRoute gateway on your own network; only with a service set up on the server), and, when the Telegram bot is on, its messages to your Telegram chat.
+It runs next to the machine on your home network (for example on a Raspberry Pi, in a container). Nothing leaves your network except the full backup to your own Google Drive (only once you connect it), the coffee and milk pages you choose to read, what you send to an AI service with an *AI* button (Google Gemini, Groq, or an OmniRoute gateway on your own network; only with a service set up on the server), and, when the Telegram bot is on, its messages to your Telegram chat.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dashboard-dark.png">

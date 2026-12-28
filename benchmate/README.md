@@ -2,7 +2,7 @@
 
 **New here? Start with the [user guide](../docs/manual/README.md)** (install, first start, how-to, reference).
 
-> **Version 1.6.33.** BenchMate is a local web app for a [GaggiMate](https://github.com/jniebuhr/gaggimate)-equipped espresso machine: a live dashboard, a machine health check, a shot viewer with ratings and an execution score, a profile generator and editor, a coffee and milk inventory, and a Telegram bot. This document describes everything it does. The notes for people working on the code are in [`../CLAUDE.md`](../CLAUDE.md) and `../docs/claude/`; what each release changed is in [CHANGELOG.md](CHANGELOG.md).
+> **Version 1.6.34.** BenchMate is a local web app for a [GaggiMate](https://github.com/jniebuhr/gaggimate)-equipped espresso machine: a live dashboard, a machine health check, a shot viewer with ratings and an execution score, a profile generator and editor, a coffee and milk inventory, and a Telegram bot. This document describes everything it does. The notes for people working on the code are in [`../CLAUDE.md`](../CLAUDE.md) and `../docs/claude/`; what each release changed is in [CHANGELOG.md](CHANGELOG.md).
 
 BenchMate runs next to your machine on the home network, for example as a container (Podman or Docker) on a Raspberry Pi, with its data in a mounted folder. There is no build step and no third-party package: a Python standard-library server and plain ES modules in the browser. It is made for the phone (iPhone 13 mini up to 16 Pro Max), the iPad and the computer, upright and sideways, in a light theme (**Porcelain**) and a dark one (**Espresso**).
 
@@ -108,6 +108,12 @@ What each part of BenchMate does, one at a time from a list with a search. Three
 ### Settings
 
 Four parts, saved as you change them (there is no Save button), and the list says how each one stands: *GaggiMate* (the machine's address and its own web interface through BenchMate), *AI* (the services in the order they are asked, on or off, models, a *Test*, and how many shots go with a profile suggestion), *Telegram* (the bot on or off, each message, quiet hours, a test message) and *BenchMate* (the look: light, dark or like your device; the default currency of coffee prices; your country and city, marked on the world map; the full backup). On a phone the list comes first. The top bar shows a **GaggiMate lamp** (green when reachable, red when not) and a **Telegram lamp** (green: the bot is reading Telegram; amber: connecting or Telegram unreachable; red: the token was refused or another program reads the bot; hidden while the bot is off).
+
+### Google Drive backup
+
+Settings → BenchMate → *Google Drive* uploads the full-backup ZIP to your own Drive (folder *BenchMate backups*) once a day when something changed, and on *Back up now*. The newest 10 are kept. The ZIP is not encrypted. To restore, download it from Drive and restore it by hand.
+
+Set up once in the Google Cloud console: a project, the *Google Drive API* enabled, the consent screen **published to production** (in testing the sign-in ends after 7 days), an OAuth client of the type *TVs and Limited Input devices*. Its two values are the Podman secrets `benchmate-gdrive-client-id` and `benchmate-gdrive-client-secret` (set `BENCHMATE_GDRIVE_CLIENT_ID_FILE` / `BENCHMATE_GDRIVE_CLIENT_SECRET_FILE` to where they are mounted), or `GDRIVE_CLIENT_ID` / `GDRIVE_CLIENT_SECRET` when started by hand. Then *Connect* and type the code at google.com/device. BenchMate sees only the files it made.
 
 ## How a shot is scored
 

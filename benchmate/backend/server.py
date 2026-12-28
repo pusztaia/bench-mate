@@ -23,6 +23,7 @@ import bean_ai
 import bean_import
 import bot_app
 import equipment_store
+import gdrive
 import gemini_client
 import history_sync
 import machine_ws
@@ -328,12 +329,7 @@ class Handler(MachineRoutes, ShotRoutes, PidRoutes, LibraryRoutes, AiRoutes, Bac
             fd, name = tempfile.mkstemp(prefix=backup.NAME_PREFIX, suffix='.zip')
             os.close(fd)
             tmp = Path(name)
-            held = history_sync._SYNC_LOCK.acquire(timeout=backup.SYNC_WAIT_S)
-            try:
-                packed = backup.make_zip(self.server.data_dir, tmp)
-            finally:
-                if held:
-                    history_sync._SYNC_LOCK.release()
+            packed = backup.pack(self.server.data_dir, tmp)
             size = tmp.stat().st_size
             self.send_response(200)
             self.send_header('Content-Type', 'application/zip')
@@ -470,6 +466,7 @@ _GET = (
     ('/api/equipment', 'get_equipment'),
     ('/api/live/history', 'get_live_history'),
     ('/api/backup/status', 'get_backup_status'),
+    ('/api/gdrive', 'get_gdrive'),
     ('/api/machine/notes/', 'get_machine_note'),
     ('/api/machine/state', 'get_machine_state'),
     ('/api/machine/cleaning', 'get_machine_cleaning'),
@@ -523,6 +520,9 @@ _GET = (
 )
 
 _POST = (
+    ('/api/gdrive/connect', 'post_gdrive_connect'),
+    ('/api/gdrive/backup', 'post_gdrive_backup'),
+    ('/api/gdrive/disconnect', 'post_gdrive_disconnect'),
     ('/api/machine-backup', 'post_machine_backup'),
     ('/api/machine-backup/plan', 'post_machine_backup_plan'),
     ('/api/machine-backup/restore', 'post_machine_backup_restore'),
@@ -677,6 +677,8 @@ def main():
     machine_ws._LINK.keep_open()  # the watchers see the machine whether or not a page uses the link
     server.gm_proxy = gm_proxy.ProxyServer(machine_ws._LINK, lambda: server.default_gaggimate, args.bind, args.proxy_port)   # the original interface through one shared socket (off until Settings)
     server.gm_proxy.set_enabled(proxy_enabled(server.data_dir))
+    server.gdrive = gdrive.Drive(server.data_dir)   # the daily backup to Google Drive (off until connected in Settings)
+    server.gdrive.start()
     server.telegram = None
     # after every successful sync (not only BrewEndSync's own): Notifier.on_synced is idempotent (last_shot_id)
     server.sync_listeners = [lambda result: server.pid_watch.refresh(), lambda result: server.pump_watch.refresh(), lambda result: server.telegram_notifier.on_synced(result) if getattr(server, 'telegram', None) else None]

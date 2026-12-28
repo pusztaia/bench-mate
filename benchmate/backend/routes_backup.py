@@ -14,6 +14,19 @@ from common import NotFound
 
 
 class BackupRoutes:
+    # Settings -> BenchMate -> Google Drive (gdrive.py): every route answers the card's status
+    def get_gdrive(self, _):
+        return self.server.gdrive.status()
+
+    def post_gdrive_connect(self, _body):
+        return self.server.gdrive.connect()
+
+    def post_gdrive_backup(self, _body):
+        return self.server.gdrive.backup_now()
+
+    def post_gdrive_disconnect(self, _body):
+        return self.server.gdrive.disconnect()
+
     def get_machine_backups(self, _):
         """The backups (newest first), the restore groups and what BenchMate's shot archive holds now."""
         archive = self.server.archive_dir

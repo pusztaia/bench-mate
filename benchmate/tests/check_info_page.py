@@ -81,10 +81,10 @@ with c.Rig() as rig, sync_playwright() as p:
         check(pg.evaluate(shown) == 'dashboard' and len(pg.evaluate(listed)) == 16, 'the page opens with every part and the Dashboard')
         check('all on this server' in pg.inner_text('#say') or 'kept on this server' in pg.inner_text('#say'), f'the sentence: {pg.inner_text("#say")}')
         check(pg.inner_text('#fMachine').startswith('Connected, in '), f'the machine: {pg.inner_text("#fMachine")}')
-        check(pg.inner_text('#fVersion').startswith('Version 1.') and pg.inner_text('#nWrites') == '6 parts write to it' and pg.inner_text('#nSends') == '7 parts send something', 'the version and the counts')
+        check(pg.inner_text('#fVersion').startswith('Version 1.') and pg.inner_text('#nWrites') == '6 parts write to it' and pg.inner_text('#nSends') == '8 parts send something', 'the version and the counts')
         # a place is a filter, and what was asked for stands first
         pg.click('[data-show="sends"].in-place')
-        check(len(pg.evaluate(listed)) == 7 and pg.inner_text('#foundSay') == '7 parts that send something out', f'sends: {pg.evaluate(listed)}')
+        check(len(pg.evaluate(listed)) == 8 and pg.inner_text('#foundSay') == '8 parts that send something out', f'sends: {pg.evaluate(listed)}')
         pg.click('.in-item[data-to="beans"]')
         first = pg.evaluate("(() => { const s = [...document.querySelectorAll('.in-part:not([hidden]) .in-sec')]; return s.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0].dataset.kind; })()")
         check(first == 'sends' and pg.evaluate('location.hash') == '#beans', f'sends stands first: {first}')

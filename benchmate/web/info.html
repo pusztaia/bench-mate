@@ -59,7 +59,7 @@
 </div>
       <div class="in-group"><h3>About BenchMate</h3>
         <a class="in-item" href="#how" data-to="how"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#how"/></svg><b>How it works</b></a>
-        <a class="in-item" href="#data" data-to="data"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#lock"/></svg><b>Your data</b></a>
+        <a class="in-item" href="#data" data-to="data"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#lock"/></svg><b>Your data</b><small>Sends out</small></a>
         <a class="in-item" href="#version" data-to="version"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#area-info"/></svg><b>Version and licence</b></a>
       </div>
     </nav>
@@ -248,9 +248,12 @@
         <div class="in-head"><div><h2 tabindex="-1">Your data</h2><p>Everything is in files on this server, and one ZIP holds it all.</p></div></div>
         <div class="in-sec">
           <div class="in-row"><b>Where it is</b><div><p>Shots, ratings, profiles (and the earlier versions of profiles you change or delete on the GaggiMate, so older shots keep the profile they were pulled with), beans and settings are files under <code>data/</code> on this server (the folder mounted as the container's data directory). Nothing is sent anywhere else, except what is listed next.</p></div></div>
-          <div class="in-row"><b>Backup</b><div><p><i>Download full backup</i> (Settings → <i>BenchMate</i>) packs every file under <code>data/</code> into one ZIP on this server and your browser saves it to this computer; nothing is sent anywhere else. Restoring is by hand: stop the app, unzip the backup next to the data folder (it holds <code>data/…</code>), give it back to the app's user (<code>chown -R 1000:1000 data</code>) and start the app.</p></div></div>
+          <div class="in-row"><b>Backup</b><div><p><i>Download full backup</i> (Settings → <i>BenchMate</i>) packs every file under <code>data/</code> into one ZIP on this server and your browser saves it to this computer; the download goes nowhere else. Restoring is by hand: stop the app, unzip the backup next to the data folder (it holds <code>data/…</code>), give it back to the app's user (<code>chown -R 1000:1000 data</code>) and start the app.</p></div></div>
           <div class="in-row"><b>What goes to an AI</b><div><p>Only what you send with a button, to the AI of Settings → AI. Each part says what, under <i>Leaves your home</i>.</p></div></div>
           <div class="in-row"><b>Which AI</b><div><p>The services are asked in the order set in Settings → <i>AI</i> (Google Gemini, Groq, OmniRoute, the AI gateway on the home network); when one cannot answer (busy, refused, unreachable, or an answer that does not pass the check) the next one gets the same request.</p><details><summary>More</summary><p>Only Gemini searches the web; the answer names the model that wrote it. The keys are Podman secrets on the server (<code>benchmate-gemini-api-key</code>, <code>benchmate-groq-api-key</code>, <code>benchmate-omniroute-api-key</code>), never typed into the app; without a service set up nothing is sent.</p></details></div></div>
+        </div>
+        <div class="in-sec in-box" data-kind="sends"><h3><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#send"/></svg>Leaves your home</h3>
+          <div class="in-row"><b>Google Drive backup</b><div><p>Only once connected (Settings → <i>BenchMate</i>): the full backup ZIP goes to your own Drive once a day when something changed, and on <i>Back up now</i>. The newest 10 are kept, not encrypted.</p></div></div>
         </div>
       </section>
       <section class="in-part" data-part="version">

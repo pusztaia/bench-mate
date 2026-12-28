@@ -664,7 +664,13 @@ window.gmOfflineIcon=function(tip){
         +'<p class="gm-set-sub">Shots, ratings, coffees, profiles and settings, never a key.</p>'
         +'<div class="gm-set-actions"><a class="gm-confirm-btn primary" id="gmBkBtn" href="/api/backup/download" download>Download full backup</a></div>'
         +'<p class="gm-settings-note" id="gmBkNote" role="status" aria-live="polite"></p>'
-        +help('gmBkHelp','How to restore it','By hand: stop the app, unzip the backup next to the data folder (it holds <code>data/…</code>), give it back to the app’s user (<code>chown -R 1000:1000 data</code>) and start the app. The ZIP is packed on this server and your browser saves it; nothing goes anywhere else.'))
+        +help('gmBkHelp','How to restore it','By hand: stop the app, unzip the backup next to the data folder (it holds <code>data/…</code>), give it back to the app’s user (<code>chown -R 1000:1000 data</code>) and start the app. The ZIP is packed on this server and your browser saves it; the download goes nowhere else.')
+        +'<h4>Google Drive</h4><p class="gm-set-sub">The same ZIP, uploaded once a day when something changed. The newest 10 are kept. Not encrypted.</p>'
+        +'<p class="gm-settings-note" id="gmGdState" role="status" aria-live="polite"></p><p class="gm-settings-note error" id="gmGdError" role="alert"></p>'
+        +'<div class="gm-set-actions"><button class="gm-confirm-btn" type="button" id="gmGdConnect" hidden>Connect</button>'
+        +'<button class="gm-confirm-btn" type="button" id="gmGdBackup" hidden>Back up now</button>'
+        +'<button class="gm-confirm-btn" type="button" id="gmGdDisconnect" hidden>Disconnect</button></div>'
+        +help('gmGdHelp','How to set it up','In the Google Cloud console: make a project, enable the <i>Google Drive API</i>, set up the consent screen and <b>publish it to production</b> (in testing the sign-in ends after 7 days), then make an OAuth client of the type <i>TVs and Limited Input devices</i>. Its two values are '+SECRETS+'<code>benchmate-gdrive-client-id</code> and <code>benchmate-gdrive-client-secret</code>. BenchMate sees only the files it put into your Drive.'))
       +'</div></div>';
     document.body.appendChild(dlg);
     q('[data-close]').addEventListener('click',function(){dlg.close();});
@@ -681,6 +687,7 @@ window.gmOfflineIcon=function(tip){
       });
     });
     bkWire();
+    gdWire();
     dlg.querySelectorAll('[data-theme-choice]').forEach(function(b){
       b.addEventListener('click',function(){if(window.gmTheme)gmTheme.set(b.dataset.themeChoice);renderTheme();status('saved');});
     });
@@ -731,6 +738,48 @@ window.gmOfflineIcon=function(tip){
       bkTimer=setTimeout(function(){b.removeAttribute('aria-disabled');setNote('#gmBkNote','','');bkLoad();},15000);
     });
   }
+  // BenchMate: the daily backup to Google Drive (gdrive.py); asked again every 3 s only while a sign-in or an upload is under way
+  var gdTimer=null,gdCode='';
+  function gdShow(st){
+    var state=q('#gmGdState'),busy=st.state==='waiting'||st.running;
+    if(!st.configured)state.textContent='Not set up.';
+    else if(st.state==='waiting'){
+      if(gdCode!==st.user_code){   // drawn once: a redraw would drop a selection or the focus
+      gdCode=st.user_code;
+      state.innerHTML='Enter the code <b>'+esc(st.user_code)+'</b> at<br><a class="gm-confirm-btn" target="_blank" rel="noopener noreferrer"></a>';
+      var a=state.querySelector('a');a.textContent=st.verification_url;
+      if(/^https:/.test(st.verification_url))a.href=st.verification_url;
+      }
+    }else if(st.state!=='connected')state.textContent='Not connected.';
+    else state.textContent=st.running?'Uploading…':st.last_ok?'Last backup: '+new Date(st.last_ok*1000).toLocaleString()+'.':'Connected. No backup yet.';
+    if(st.state!=='waiting')gdCode='';
+    setNote('#gmGdError',st.last_error||'','error');
+    q('#gmGdConnect').hidden=!st.configured||st.state!=='off';
+    q('#gmGdBackup').hidden=!st.configured||st.state!=='connected';
+    q('#gmGdBackup').disabled=st.running;
+    q('#gmGdDisconnect').hidden=st.state==='off';
+    q('#gmGdDisconnect').textContent=st.state==='waiting'?'Cancel':'Disconnect';
+    clearTimeout(gdTimer);
+    if(busy)gdTimer=setTimeout(function(){if(dlg.open)gdLoad();},3000);
+  }
+  function gdCall(path,body){
+    return (path?post('/api/gdrive/'+path,body||{}):fetch('/api/gdrive',{cache:'no-store'}).then(function(r){return r.ok?r.json():Promise.reject(new Error('Not available.'));}))
+      .then(gdShow).catch(function(e){
+        setNote('#gmGdError',e&&e.message&&e.message!=='Failed to fetch'?e.message:'The server did not answer.','error');
+        q('#gmGdBackup').disabled=false;
+        clearTimeout(gdTimer);gdTimer=setTimeout(function(){if(dlg.open)gdLoad();},5000);   // the true state again
+      });
+  }
+  function gdLoad(){return gdCall('');}
+  function gdWire(){
+    q('#gmGdConnect').addEventListener('click',function(){gdCall('connect');});
+    q('#gmGdBackup').addEventListener('click',function(){q('#gmGdBackup').disabled=true;gdCall('backup');});
+    q('#gmGdDisconnect').addEventListener('click',function(){
+      if(this.textContent.trim()==='Cancel'){gdCall('disconnect');return;}
+      gmConfirm({title:'Disconnect Google Drive?',body:'BenchMate forgets the sign-in and makes no more backups there. The files in your Drive stay.',confirm:'Disconnect'})
+        .then(function(yes){if(yes)gdCall('disconnect');});
+    });
+  }
   // the version under the list, only the number (a suffix such as -beta left out)
   function loadVersion(){
     var n=q('#gmSetVersion');
@@ -743,7 +792,7 @@ window.gmOfflineIcon=function(tip){
     if(!dlg)build();
     renderTheme();status('');
     delete q('#gmCountry').dataset.edited;delete q('#gmCurrency').dataset.edited;locNote('');curNote('');
-    load();proxyLoad();loadAi();tgLoad();loadVersion();bkLoad();
+    load();proxyLoad();loadAi();tgLoad();loadVersion();bkLoad();gdLoad();
     showTab({host:'gaggimate',location:'app',ai:'ai',telegram:'telegram'}[focus]||lastTab());
     dlg.showModal();setView(focus?'part':'list');
     if(!focus)q('.gm-set-tab[aria-selected="true"]').focus();

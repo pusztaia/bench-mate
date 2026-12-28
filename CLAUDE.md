@@ -91,6 +91,7 @@ python3 tests/test_ai_client_extras.py # gemini_client's extras (against an Omni
 python3 tests/test_ai_settings.py   # Settings -> AI: order, on/off, models, OmniRoute (mock), Test, never a key
 python3 tests/test_shot_coach.py    # AI coach: a coffee's summary to a mock Gemini, the answer checked (recipe ranges, only sent shot ids) and kept per coffee and mode, errors
 python3 tests/test_backup.py         # Full backup: the ZIP (every file under data/, no *.tmp), its download headers, the temp file removed, the summary
+python3 tests/test_gdrive.py         # Google Drive backup against a local mock: device sign-in, upload without the token, newest 10 kept, daily only on a change, failures, routes
 python3 tests/test_bean_ai.py        # Re-read with Gemini (Beans): only the visible text (and a saved coffee's details, never notes or stock) sent with the schema, the answer checked (countries, enums, ranges) into a draft marked 'gemini', an unreadable page falls back to translating, no key nothing sent (mock Gemini)
 python3 tests/test_profile_suggest.py # profile suggestion: a coffee and the generator's settings to a mock Gemini, the answer checked (archetype, ranges, axes, ±2) and kept per coffee, errors
 python3 tests/test_grind_start.py # the AI's grinder setting: a mock Gemini, the answer checked and kept per coffee, profile, grinder, basket and puck screen, no price sent

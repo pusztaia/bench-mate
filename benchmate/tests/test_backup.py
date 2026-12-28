@@ -27,6 +27,7 @@ with tempfile.TemporaryDirectory() as tmp:
     (data / 'shots' / 'shot-000001.json').write_bytes(os.urandom(300 * 1024))
     (data / 'shots' / '.shot-list-cache.json').write_text('{}', encoding='utf-8')
     (data / 'beans' / 'x.json.tmp').write_text('half', encoding='utf-8')
+    (data / 'gdrive.json').write_text('{"refresh_token": "secret"}', encoding='utf-8')   # never in a ZIP
     want = ['data/beans/kenya-abc123.json', 'data/settings.json', 'data/shots/.shot-list-cache.json', 'data/shots/shot-000001.json']
 
     # --- the ZIP: everything under data/ as data/..., caches included, half-written temp files left out
@@ -36,6 +37,16 @@ with tempfile.TemporaryDirectory() as tmp:
     s = backup.summary(data)
     assert s['files'] == 4 and s['bytes'] == sum((data / n[5:]).stat().st_size for n in want), s
     assert backup.backup_name().startswith(backup.NAME_PREFIX) and backup.backup_name().endswith('.zip')
+
+    # --- the fingerprint: what the daily Drive backup compares; its own state file does not count
+    mark = backup.fingerprint(data)
+    assert backup.fingerprint(data) == mark
+    (data / 'gdrive.json').write_text('{"refresh_token": "secret", "last_ok": 1}', encoding='utf-8')
+    assert backup.fingerprint(data) == mark
+    (data / 'settings.json').write_text('{"gaggimate_host": "127.0.0.1:10"}', encoding='utf-8')
+    assert backup.fingerprint(data) != mark
+    (data / 'settings.json').write_text('{"gaggimate_host": "127.0.0.1:9"}', encoding='utf-8')
+    s = backup.summary(data)
 
     # --- the routes: the summary, and the download
     httpd = ThreadingHTTPServer(('127.0.0.1', 0), server.Handler)
