@@ -1,4 +1,4 @@
-"""Developer script (not a test: run_all.py skips it): the Settings dialog (four parts, each with its state in the list) in a real browser at the eight phone / iPad sizes, a laptop and a
+"""Developer script (not a test: run_all.py skips it): the Settings dialog (five parts, each with its state in the list) in a real browser at the eight phone / iPad sizes, a laptop and a
 4K desktop, light and dark, against a temporary copy of the app (see capture_pages.py; the real machine, the Pi and data/ are never touched).
 
     python tests/check_settings_structure.py [OUT_DIR] [--light | --dark | --once]   # pictures to OUT_DIR when given; one theme, or the actions only; exit code 1 on a failure
@@ -20,7 +20,7 @@ SIZES = {**{k: v[:2] for k, v in c.DEVICES.items()}, 'laptop': (1440, 900), 'k4'
 THEMES = [] if '--once' in sys.argv else [t for t in ('light', 'dark') if f'--{t}' in sys.argv] or ['light', 'dark']
 ACTIONS = '--once' in sys.argv or len(THEMES) == 2   # one theme alone: only the round of sizes
 MOUSE = ('laptop', 'k4')
-PARTS = ['gaggimate', 'ai', 'telegram', 'app']
+PARTS = ['gaggimate', 'ai', 'telegram', 'app', 'gdrive']
 failures = []
 check = lambda cond, what: None if cond else failures.append(what)
 MEASURE = """() => {
@@ -111,7 +111,7 @@ with c.Rig() as rig, sync_playwright() as p:
             pg.keyboard.press('ArrowDown')
             check(pg.locator('#gmSetPanel-ai').is_visible(), f'{size}: ArrowDown opens the next part')
             pg.keyboard.press('End')
-            check(pg.locator('#gmSetPanel-app').is_visible(), f'{size}: End opens the last part')
+            check(pg.locator('#gmSetPanel-gdrive').is_visible(), f'{size}: End opens the last part')
         # AI: every service on, their order, a model, the shots
         part(pg, 'ai')
         for s in ('gemini', 'groq', 'omniroute'):

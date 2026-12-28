@@ -14,7 +14,7 @@ from common import NotFound
 
 
 class BackupRoutes:
-    # Settings -> BenchMate -> Google Drive (gdrive.py): every route answers the card's status
+    # Settings -> Google Drive (gdrive.py): every route answers the card's status
     def get_gdrive(self, _):
         return self.server.gdrive.status()
 

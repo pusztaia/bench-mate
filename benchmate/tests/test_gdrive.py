@@ -1,4 +1,4 @@
-"""Google Drive backup (gdrive.py, Settings -> BenchMate -> Google Drive) against a local mock of Google's sign-in and Drive:
+"""Google Drive backup (gdrive.py, Settings -> Google Drive) against a local mock of Google's sign-in and Drive:
 the device sign-in, the upload (a ZIP without the token), the newest 10 kept, once a day only when something changed, failures
 and the four routes; offline."""
 import testmode  # noqa: F401  (first: no connection off this computer)

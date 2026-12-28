@@ -168,7 +168,7 @@ window.gmOfflineIcon=function(tip){
   window.gmMachinePaint=paint;   // a page that adds a machine link later asks for it to be filled in
 })();
 
-// Settings (the gear in the top bar): four parts, each with its state in words under its name in the list — GaggiMate (the address every
+// Settings (the gear in the top bar): five parts, each with its state in words under its name in the list — GaggiMate (the address every
 // page uses, the machine's own interface), AI, Telegram, BenchMate (the look, currency, home, full backup). On a phone the list comes
 // first and a part fills the screen, with Back. Nothing has a Save button: a switch or a choice is saved at once, a text field when it is
 // left (or on Enter); the head says Saving… / Saved. Saved by the server (POST /api/settings, POST /api/telegram);
@@ -183,7 +183,8 @@ window.gmOfflineIcon=function(tip){
     ['gaggimate','GaggiMate','set-gaggimate'],
     ['ai','AI','set-ai'],
     ['telegram','Telegram','set-telegram'],
-    ['app','BenchMate','settings']];
+    ['app','BenchMate','settings'],
+    ['gdrive','Google Drive','upload']];
   var TAB_KEY='gm-settings-tab';
   var dlg=null;
   function q(sel){return dlg.querySelector(sel);}
@@ -665,8 +666,9 @@ window.gmOfflineIcon=function(tip){
         +'<div class="gm-set-actions"><a class="gm-confirm-btn primary" id="gmBkBtn" href="/api/backup/download" download>Download full backup</a></div>'
         +'<p class="gm-settings-note" id="gmBkNote" role="status" aria-live="polite"></p>'
         +help('gmBkHelp','How to restore it','By hand: stop the app, unzip the backup next to the data folder (it holds <code>data/…</code>), give it back to the app’s user (<code>chown -R 1000:1000 data</code>) and start the app. The ZIP is packed on this server and your browser saves it; the download goes nowhere else.')
-        +'<h4>Google Drive</h4><p class="gm-set-sub">The same ZIP, uploaded once a day when something changed. The newest 10 are kept. Not encrypted.</p>'
-        +'<p class="gm-settings-note" id="gmGdState" role="status" aria-live="polite"></p><p class="gm-settings-note error" id="gmGdError" role="alert"></p>'
+        )
+      +panel('gdrive','A copy of your data in your Google Drive.','',
+        '<p class="gm-settings-note" id="gmGdState" role="status" aria-live="polite"></p><p class="gm-settings-note error" id="gmGdError" role="alert"></p>'
         +'<div class="gm-set-actions"><button class="gm-confirm-btn" type="button" id="gmGdConnect" hidden>Connect</button>'
         +'<button class="gm-confirm-btn" type="button" id="gmGdBackup" hidden>Back up now</button>'
         +'<button class="gm-confirm-btn" type="button" id="gmGdDisconnect" hidden>Disconnect</button></div>'
@@ -742,6 +744,9 @@ window.gmOfflineIcon=function(tip){
   var gdTimer=null,gdCode='';
   function gdShow(st){
     var state=q('#gmGdState'),busy=st.state==='waiting'||st.running;
+    setHead('gdrive','A copy of your data in your Google Drive.','The full-backup ZIP, uploaded once a day when something changed. The newest 10 are kept. Not encrypted.');
+    setState('gdrive',!st.configured?'Not set up':st.state==='waiting'?'Waiting for you':st.state!=='connected'?'Not connected':st.running?'Uploading…':st.last_error?'Last upload failed':st.last_ok?'Backed up '+new Date(st.last_ok*1000).toLocaleDateString():'Connected',
+      st.state!=='connected'?'off':st.last_error?'bad':'ok');
     if(!st.configured)state.textContent='Not set up.';
     else if(st.state==='waiting'){
       if(gdCode!==st.user_code){   // drawn once: a redraw would drop a selection or the focus
@@ -793,7 +798,7 @@ window.gmOfflineIcon=function(tip){
     renderTheme();status('');
     delete q('#gmCountry').dataset.edited;delete q('#gmCurrency').dataset.edited;locNote('');curNote('');
     load();proxyLoad();loadAi();tgLoad();loadVersion();bkLoad();gdLoad();
-    showTab({host:'gaggimate',location:'app',ai:'ai',telegram:'telegram'}[focus]||lastTab());
+    showTab({host:'gaggimate',location:'app',ai:'ai',telegram:'telegram',gdrive:'gdrive'}[focus]||lastTab());
     dlg.showModal();setView(focus?'part':'list');
     if(!focus)q('.gm-set-tab[aria-selected="true"]').focus();
     if(focus==='host')q('#gmHost').focus();

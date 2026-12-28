@@ -1,4 +1,4 @@
-"""Full backup to the owner's Google Drive (Settings -> BenchMate -> Google Drive): the same ZIP as the download (backup.py),
+"""Full backup to the owner's Google Drive (Settings -> Google Drive): the same ZIP as the download (backup.py),
 once a day when something changed, or on *Back up now*; the newest KEEP stay, older ones go to Drive's trash.
 
 Sign-in is Google's device flow with the owner's own OAuth client (type "TVs and Limited Input devices"): the page shows a code,

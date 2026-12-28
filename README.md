@@ -33,7 +33,7 @@ It runs next to the machine on your home network (for example on a Raspberry Pi,
 | **Knowledge** | The flavour wheel with your own coffees on it, in English and Hungarian, and Coffee water: a calculator for four recipes from distilled water and two salts. |
 | **Telegram bot** | After each shot a short questionnaire (rating, taste, coffee, grind, dose, notes); `/status`, `/doctor`, `/profile`, `/profiles`, `/wake`, `/sleep`, `/explain`, `/digest`, `/bag`; notifications (ready after `/wake`, offline, backflush due, new firmware, the weekly digest) with quiet hours. Set up in Settings → Telegram. |
 
-**Settings**, the gear at the top right, has four parts, each with its state in the list: *GaggiMate* (its address and its own web interface through BenchMate), *AI* (which services are asked, in what order, their models, a *Test*, and how many shots go with a profile suggestion), *Telegram* (the bot on or off, each message, the quiet hours, a test message) and *BenchMate* (light or dark, the default currency, your country and city for the maps, the full backup). There is no Save button: every change is saved as you make it.
+**Settings**, the gear at the top right, has five parts, each with its state in the list: *GaggiMate* (its address and its own web interface through BenchMate), *AI* (which services are asked, in what order, their models, a *Test*, and how many shots go with a profile suggestion), *Telegram* (the bot on or off, each message, the quiet hours, a test message) and *BenchMate* (light or dark, the default currency, your country and city for the maps, the full backup) and *Google Drive* (the daily copy of the backup there). There is no Save button: every change is saved as you make it.
 
 | | |
 |---|---|

@@ -2,6 +2,8 @@
 
 BenchMate, newest first: one paragraph per release, added in the release commit.
 
+Since 1.6.35 the Google Drive backup has a part of its own in *Settings*, under *BenchMate*. The list says how it stands: the day of the last backup, *Not connected*, or *Last upload failed*.
+
 Since 1.6.34 BenchMate can keep a backup in your Google Drive. *Settings → BenchMate → Google Drive*: *Connect*, type the code at google.com/device, and the full backup ZIP goes to your own Drive once a day when something changed, or on *Back up now*. The newest 10 are kept; the ZIP is not encrypted, and it is restored by hand. It needs your own Google OAuth client, as two server secrets (the README says how).
 
 Since 1.6.33 a zoomed chart on the Dashboard goes on updating. The mouse wheel over the *Graphs* used to hold a fixed stretch of time around the pointer, so the new readings arrived outside it. Now the zoom keeps the newest reading at the right edge and moves with it. Drag it back in time to look at an earlier moment: it stays there, until you drag it to the end again or double-click to see the whole window. A phone or an iPad has no wheel and is unchanged.

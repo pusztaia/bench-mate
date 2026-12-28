@@ -1,4 +1,4 @@
-"""Settings dialog structure: four parts (GaggiMate, AI, Telegram, BenchMate), each with its state in the list; every part starts with a sentence and a line, help last; a phone shows
+"""Settings dialog structure: five parts (GaggiMate, AI, Telegram, BenchMate, Google Drive), each with its state in the list; every part starts with a sentence and a line, help last; a phone shows
 the list first, then one part with Back. The ids the saving code uses do not change. In a real browser: check_settings_structure.py."""
 import testmode  # noqa: F401  (first: no connection off this computer)
 import re
@@ -12,7 +12,7 @@ icons = (web / 'icons' / 'ui.svg').read_text(encoding='utf-8')
 # the parts: their order, their icons exist, and the panels come in the same order
 tabs = re.search(r"var TABS=\[(.*?)\];\s*var TAB_KEY", shell, re.S).group(1)
 ids = re.findall(r"\['(\w+)','([A-Za-z ]+)','([\w-]+)'\]", tabs)
-assert [(i, n) for i, n, _ in ids] == [('gaggimate', 'GaggiMate'), ('ai', 'AI'), ('telegram', 'Telegram'), ('app', 'BenchMate')], ids
+assert [(i, n) for i, n, _ in ids] == [('gaggimate', 'GaggiMate'), ('ai', 'AI'), ('telegram', 'Telegram'), ('app', 'BenchMate'), ('gdrive', 'Google Drive')], ids
 assert all(f'id="{icon}"' in icons for _, _, icon in ids)
 order = re.findall(r"\+panel\('(\w+)'", shell)
 assert order == [i for i, _, _ in ids], order
@@ -44,7 +44,9 @@ assert re.findall(r'--gm-switch-on:([^;]+);', css) == ['var(--gm-accent)'] * 2, 
 ios = re.findall(r'\.gm-switch\.gm-ios[^{]*\{[^}]*\}', css)
 assert any('width:51px' in r and 'height:31px' in r for r in ios) and any('--gm-switch-on' in r for r in ios) and any(':active' in r for r in ios), ios
 # BenchMate: the full backup (the link, what it holds, how to restore); the download is a plain link to the ZIP
-data = shell[shell.index("panel('app'"):shell.index('document.body.appendChild(dlg);\n    q(\'[data-close]')]
+data = shell[shell.index("panel('app'"):shell.index("panel('gdrive'")]
 assert 'href="/api/backup/download" download' in data and 'id="gmBkFiles"' in data and 'id="gmBkSize"' in data and 'How to restore' in data
 assert "'/api/backup/status'" in shell and 'bkWire();' in shell and 'bkLoad();' in shell
+# Google Drive: a part of its own
+assert 'gmGdConnect' not in data and 'gmGdConnect' in shell[shell.index("panel('gdrive'"):]
 print('settings structure ok')
