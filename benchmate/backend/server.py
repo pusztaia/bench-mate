@@ -583,6 +583,7 @@ _POST = (
     ('/api/pid/advice', 'post_pid_advice'),
     ('/api/pid/settings', 'post_pid_settings'),
     ('/api/profile-suggest', 'post_profile_suggest'),
+    ('/api/profile-suggest/followup', 'post_profile_suggest_followup'),
     ('/api/grind-start', 'post_grind_start'),
     ('/api/settings', 'post_settings'),
     ('/api/proxy', 'post_proxy'),

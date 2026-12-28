@@ -213,6 +213,48 @@ with tempfile.TemporaryDirectory() as tmp:
         assert call(port, '/api/profile-suggest/..%2Fx')[0] == 400
         other = bean_import.save_bean(httpd.beans_dir, {'name': 'Kenya'})
         assert call(port, f"/api/profile-suggest/{other['id']}")[0] == 404, 'none kept'
+
+        # --- follow-up questions: the same summary, the kept suggestion, the conversation and the question
+        FU = '/api/profile-suggest/followup'
+        fu = {**ask, 'question': '  Why\n a lever? '}
+        n = len(MOCK['seen'])
+        assert call(port, FU, {**fu, 'bean_id': other['id']})[0] == 404, 'no suggestion kept'
+        for q in ('', '   ', 'x' * 301, 5, None):
+            assert call(port, FU, {**fu, 'question': q})[0] == 400, q
+        assert call(port, FU, {**fu, 'context': {}})[0] == 400
+        assert len(MOCK['seen']) == n, 'nothing was sent for a refused question'
+        kept = call(port, f"/api/profile-suggest/{bean['id']}")[1]
+        # text only: the suggestion and what it was asked against stay
+        MOCK['text'] = json.dumps({'answer': 'Berries suit a long decline.', 'suggestion': None})
+        status, rec = call(port, FU, {**fu, 'context': {**context, 'coffee': {'name': 'Huila', 'price': 12}}, 'context_key': 'k2'})
+        assert status == 200 and rec['answer'] == kept['answer'] and rec['context_key'] == kept['context_key'], rec
+        assert rec['followups'][0]['question'] == 'Why a lever?' and rec['followups'][0]['changed'] is False, rec['followups']
+        sent = json.loads(MOCK['seen'][-1]['body']['contents'][0]['parts'][0]['text'])
+        assert sent == {'summary': context, 'suggestion': kept['answer'], 'conversation': [], 'question': 'Why a lever?'}, 'private fields stripped'
+        assert MOCK['seen'][-1]['body']['generationConfig']['responseSchema']['required'] == ['answer']
+        # a change asked for: the new suggestion (checked like the first) replaces the kept one, with the settings now
+        now = {**current, 'ratio': 2.1}
+        MOCK['text'] = json.dumps({'answer': 'Shorter then.', 'suggestion': {**ANSWER, 'ratio': 1.8}})
+        status, rec = call(port, FU, {**fu, 'question': 'Shorter', 'context': {**context, 'current': now}, 'context_key': 'k3'})
+        assert status == 200 and rec['answer']['ratio'] == 1.8 and rec['current'] == now and rec['context_key'] == 'k3', rec
+        assert rec['followups'][-1]['changed'] is True
+        assert json.loads(MOCK['seen'][-1]['body']['contents'][0]['parts'][0]['text'])['conversation'] == [{'question': 'Why a lever?', 'answer': 'Berries suit a long decline.'}]
+        # a broken new suggestion or an empty answer: 502, nothing kept
+        for bad in ({'answer': 'x', 'suggestion': {**ANSWER, 'archetype': 'Rocket Shot'}}, {'answer': ''}):
+            MOCK['text'] = json.dumps(bad)
+            assert call(port, FU, fu)[0] == 502, bad
+        assert len(call(port, f"/api/profile-suggest/{bean['id']}")[1]['followups']) == 2
+        # too large (413): asked again with fewer shots, the conversation goes along
+        MOCK['text'], MOCK['queue'][:] = json.dumps({'answer': 'ok'}), [413]
+        assert call(port, FU, {**fu, 'context': six})[0] == 200
+        sent = json.loads(MOCK['seen'][-1]['body']['contents'][0]['parts'][0]['text'])
+        assert [s['id'] for s in sent['summary']['shots']] == [4, 5, 6] and len(sent['conversation']) == 2
+        # the limit, and Ask again starts over
+        for _ in range(ps.FOLLOWUP_MAX - 3):
+            assert call(port, FU, fu)[0] == 200
+        assert call(port, FU, fu)[0] == 400, 'the limit'
+        MOCK['text'] = json.dumps(ANSWER)
+        assert 'followups' not in call(port, '/api/profile-suggest', ask)[1]
     finally:
         httpd.shutdown()
         gemini.shutdown()

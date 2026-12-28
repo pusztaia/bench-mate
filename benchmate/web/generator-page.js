@@ -12,8 +12,9 @@ import { shotDetail, profileCount } from './coach-context.js';
 import { normalizeShot } from './shot-parser.js';
 import { diagnoseShot } from './diagnostic-engine.js';
 
+const FOLLOWUP_MAX = 8;  // profile_suggest.FOLLOWUP_MAX: the server refuses the 9th
 const E = globalThis.GaggiMateProfileEngine;
-const ai = { beanId: '', ready: false, bean: null, beans: [], rows: [], status: null, rec: null, asking: false, error: '', undo: null, applied: null };
+const ai = { beanId: '', ready: false, bean: null, beans: [], rows: [], status: null, rec: null, asking: false, error: '', draft: '', followError: '', open: false, undo: null, applied: null };
 
 async function api(path, options) {
   const r = await fetch(path, options);
@@ -24,7 +25,7 @@ async function api(path, options) {
 const when = t => new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 async function load(id) {
-  Object.assign(ai, { beanId: id, ready: false, bean: null, rec: null, error: '', undo: null, applied: null });
+  Object.assign(ai, { beanId: id, ready: false, bean: null, rec: null, error: '', draft: '', followError: '', open: false, undo: null, applied: null });
   const [status, bean, beans, insights, rec, gear, aiOverview] = await Promise.all([
     api('/api/explain/status').catch(() => ({ enabled: false, reason: 'the server did not say whether Gemini is set up.' })),
     api(`/api/beans/${encodeURIComponent(id)}`).catch(() => null),
@@ -44,6 +45,18 @@ const noGrinderWhy = () => (ai.equipment?.grinder
   ? 'this suggestion was made without it or the AI left it out: press Ask again'
   : 'no grinder is in use on Inventory → Gear: choose one there, then press Ask again');
 
+// The questions about this suggestion and the field for the next one (POST /api/profile-suggest/followup)
+function followupHtml(rec) {
+  const list = Array.isArray(rec.followups) ? rec.followups : [];
+  const pairs = list.map(f => `<div class="aiPair"><p class="aiQ">${escapeHtml(f.question || '')}</p><p>${escapeHtml(f.answer || '')}</p>${f.changed ? '<div class="aiLine">The suggestion was changed; see it above.</div>' : ''}</div>`).join('');
+  if (list.length >= FOLLOWUP_MAX) return `${pairs}<div class="aiLine">${FOLLOWUP_MAX} questions asked: Ask again starts a fresh suggestion.</div>`;
+  const off = ai.asking || !ai.status?.enabled ? ' disabled' : '';
+  return `${pairs}<div class="aiOwn"><input type="text" id="aiQuestion" maxlength="300" aria-label="Question or change about this suggestion" placeholder="Ask, or ask for a change…" value="${escapeHtml(ai.draft)}"${off}>`
+    + `<button class="btn ai-btn" type="button" data-ai="followup"${off}>${ai.asking ? 'Asking AI…' : 'Ask'}</button></div>`
+    + `<div class="aiLine">Sends the summary again, this suggestion, the questions and answers so far and your question.</div>`
+    + (ai.followError ? `<div class="aiLine warn" role="alert">${escapeHtml(ai.followError)}</div>` : '');
+}
+
 function answerHtml(rec, picked) {
   const a = rec.answer;
   const next = ps.mergeSuggestion(state, a, E, rec.current?.bean_flavour);
@@ -52,7 +65,7 @@ function answerHtml(rec, picked) {
   const moved = JSON.stringify(rec.current) !== JSON.stringify(ps.currentSettings(state, E));
   const canUndo = ps.undoValid(ai.undo, ai.applied, state);
   const basis = rec.basis === 'shots' ? `from ${rec.shot_ids.length} shots` : 'from the coffee';
-  return `<h3>${escapeHtml(a.headline)}</h3>${rows.length || canUndo ? '' : '<div class="aiLine">The settings are as it suggests.</div>'}<details${canUndo ? ' open' : ''}><summary>Read ${rows.length ? 'and apply' : 'it'}</summary><p>${escapeHtml(a.reasoning)}</p>`
+  return `<h3>${escapeHtml(a.headline)}</h3>${rows.length || canUndo ? '' : '<div class="aiLine">The settings are as it suggests.</div>'}<details${canUndo || ai.open ? ' open' : ''}><summary>Read ${rows.length ? 'and apply' : 'it'}</summary><p>${escapeHtml(a.reasoning)}</p>`
     + `<div class="aiLine">${escapeHtml(rec.model)} · ${escapeHtml(when(rec.created_at))} · ${escapeHtml(basis)} · ${escapeHtml(a.confidence)} confidence</div>`
     + (stale ? '<div class="aiLine warn">Out of date: new shots, ratings or coffee details since this suggestion.</div>' : '')
     + (moved && !canUndo ? '<div class="aiLine">Your settings changed since this suggestion; the changes below are against the settings now.</div>' : '')
@@ -68,7 +81,8 @@ function answerHtml(rec, picked) {
     + (a.caveat ? `<div class="aiLine">${escapeHtml(a.caveat)}</div>` : '')
     + `<div class="actions">${rows.length ? '<button class="btn primary" type="button" data-ai="apply">Apply</button>' : ''}`
     + `${canUndo ? '<button class="btn" type="button" data-ai="undo">Undo</button>' : ''}`
-    + '<button class="btn ghost ai-btn" type="button" data-ai="ask">Ask again</button></div></details>';
+    + '<button class="btn ghost ai-btn" type="button" data-ai="ask">Ask again</button></div>'
+    + followupHtml(rec) + '</details>';
 }
 
 function render() {
@@ -136,12 +150,31 @@ async function suggest() {
     const rec = await api('/api/profile-suggest', { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ bean_id: ai.bean.id, context, context_key: ps.suggestKey(ai.bean, rows, ai.equipment) }) });
     ai.rec = rec;  // Undo (if any) stays: it still brings back the settings from before the last Apply
+    ai.followError = '';
     meta.textContent = '';
   } catch (e) {
     ai.error = `The AI did not answer: ${e.message} Try again in a moment.`;
     meta.textContent = '';
   } finally {
     ai.asking = false; render();
+  }
+}
+
+async function followup() {
+  const question = ai.draft.trim();
+  if (ai.asking || !ai.bean || !question) return;
+  ai.asking = true; ai.open = true; ai.followError = ''; ai.error = ''; render();
+  const meta = $('aiMeta'), id = ai.bean.id;
+  try {
+    const { context, rows } = await gatherContext(meta);
+    meta.textContent = 'Asking AI…';
+    const rec = await api('/api/profile-suggest/followup', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ bean_id: id, context, question, context_key: ps.suggestKey(ai.bean, rows, ai.equipment) }) });
+    if (ai.beanId === id) { ai.rec = rec; ai.draft = ''; }
+  } catch (e) {
+    ai.followError = `The AI did not answer: ${e.message} Try again in a moment.`;
+  } finally {
+    meta.textContent = ''; ai.asking = false; render();
   }
 }
 
@@ -206,6 +239,10 @@ $('aiAnswer').addEventListener('click', e => {
   if (act === 'apply') apply();
   else if (act === 'undo') undo();
   else if (act === 'ask') suggest();
+  else if (act === 'followup') followup();
 });
+$('aiAnswer').addEventListener('input', e => { if (e.target.id === 'aiQuestion') ai.draft = e.target.value; });
+$('aiAnswer').addEventListener('keydown', e => { if (e.target.id === 'aiQuestion' && e.key === 'Enter' && !e.isComposing) followup(); });
+$('aiAnswer').addEventListener('toggle', e => { if (e.target.isConnected) ai.open = e.target.open; }, true);
 window.gmSuggestRender = render;
 render();

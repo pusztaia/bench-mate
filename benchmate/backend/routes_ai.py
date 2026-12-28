@@ -94,6 +94,11 @@ class AiRoutes:
         return profile_suggest.suggest(self.server.suggest_dir, self.server.beans_dir, str(body.get('bean_id') or ''),
                                        gemini_client.strip_private(body.get('context')), body.get('context_key') or '')
 
+    def post_profile_suggest_followup(self, body):
+        # a follow-up question about the kept suggestion: the same summary, the suggestion, the conversation and the question
+        return profile_suggest.ask_followup(self.server.suggest_dir, self.server.beans_dir, str(body.get('bean_id') or ''),
+                                            gemini_client.strip_private(body.get('context')), body.get('question'), body.get('context_key') or '')
+
     def post_grind_start(self, body):
         # Where to set the grinder (Profiles, on request): a coffee, the profile, the gear and the other coffees'
         # last settings to the AI of Settings -> AI; the checked answer is kept here. Nothing reaches the GaggiMate.

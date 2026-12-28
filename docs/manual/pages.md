@@ -156,7 +156,7 @@ The buttons:
 3. **The taste:** drag a point of the radar to the cup you want, or use the sliders under *Set by number*; the profile follows.
 4. **Save**, or **Save and send to GaggiMate**, which asks before it sends.
 
-The figures, the curve and the phases update as you go; they are worked out from your settings, not measured. *Suggest with AI* and *Show the prompt* are described in [integrations.md](integrations.md).
+The figures, the curve and the phases update as you go; they are worked out from your settings, not measured. *Suggest with AI* (and the questions you can ask about its answer) and *Show the prompt* are described in [integrations.md](integrations.md).
 
 **Ratio stop targets** (stop at yield ÷ the profile's dose, for example `ratio 2`) are understood everywhere: the checker, the health check, the Dashboard table and the editor. Sending requires a profile `type`.
 

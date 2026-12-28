@@ -60,7 +60,7 @@ The coffee shows its freshness on a lane with the peak marked, the grams left an
 2. Check the process, fermentation, roast, age, dose and ratio, choose the shape, and drag the points of the radar to the cup you want.
 3. Watch the phases and the pressure/flow curve update.
 4. **Save** keeps it in BenchMate (`data/profiles/generated/`), nothing is on the machine yet; **Save and send to GaggiMate** also sends it, after a question.
-5. Optional: *Suggest with AI* proposes the settings for the coffee; *Apply* loads them, *Undo* brings yours back.
+5. Optional: *Suggest with AI* proposes the settings for the coffee; *Apply* loads them, *Undo* brings yours back. Under the suggestion you can ask about it or ask for a change in your own words; a changed suggestion also loads only on *Apply*.
 
 ## Find the grinder setting for a coffee and a profile
 

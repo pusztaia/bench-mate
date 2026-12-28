@@ -2,6 +2,8 @@
 
 BenchMate, newest first: one paragraph per release, added in the release commit.
 
+Since 1.6.36 you can ask back about the AI suggestion of the profile generator. Under the suggestion (*Profiles → New profile*, one of your beans), type a question or ask for a change in your own words, such as *less acidic* or *shorter ratio*. The answer stands there; when you asked for a change, the suggestion in the table is replaced, and it reaches the settings only with *Apply* (*Undo* stays). At most 8 questions; *Ask again* starts over. Each question sends the coffee's summary again, with the suggestion, the questions and answers so far and your question, to the AI of *Settings → AI*. Nothing is written to the machine.
+
 Since 1.6.35 the Google Drive backup has a part of its own in *Settings*, under *BenchMate*. The list says how it stands: the day of the last backup, *Not connected*, or *Last upload failed*.
 
 Since 1.6.34 BenchMate can keep a backup in your Google Drive. *Settings → BenchMate → Google Drive*: *Connect*, type the code at google.com/device, and the full backup ZIP goes to your own Drive once a day when something changed, or on *Back up now*. The newest 10 are kept; the ZIP is not encrypted, and it is restored by hand. It needs your own Google OAuth client, as two server secrets (the README says how).

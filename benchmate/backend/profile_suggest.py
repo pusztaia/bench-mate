@@ -3,20 +3,22 @@
 The generator builds the summary (profile-suggest.js) only when *Suggest with Gemini* is pressed: the coffee, the
 generator's current settings and choices, and with 3 or more shots of the coffee the newest 3-6 of them (phase figures,
 diagnosis). This module adds the instruction and a response schema, asks Gemini (gemini_client.py), checks the answer
-and keeps it in data/profile-suggestions/<bean_id>.json. The profile itself is built by profile-engine.js in the page
+and keeps it in data/profile-suggestions/<bean_id>.json. A follow-up question (ask_followup) goes with the same summary, the kept
+suggestion and the conversation; the answer is text and, when a change was asked for, a new checked suggestion. The profile itself is built by profile-engine.js in the page
 from the applied settings. It never reaches the GaggiMate. Standard library only.
 """
 from __future__ import annotations
 
 import json
 import re
+import threading
 from datetime import UTC, datetime
 from pathlib import Path
 
 import bean_import
 import gemini_client
 import shot_epoch
-from common import write_json
+from common import NotFound, write_json
 from gemini_client import GeminiError, clean, extract_json
 
 # profile-engine.js ARCHETYPES ids and AXES (tests/test_profile_suggest.py checks they match)
@@ -30,6 +32,10 @@ MAX_OUTPUT_TOKENS = 8192  # the model's thinking counts too
 MAX_BEAN_ADJUST = 2.0
 TEMPERATURE = 0.2  # a suggestion should repeat
 MAX_DROPPED = 8
+FOLLOWUP_MAX = 8      # follow-up questions per suggestion; Ask again starts a fresh conversation
+MAX_QUESTION = 300
+_lock = threading.Lock()  # one writer of the kept files: a follow-up and Ask again never lose each other's write
+# shortcut: one lock for all coffees, so a slow follow-up also holds up saving another coffee's answer; per coffee when two people use it
 RANGES = {'ratio': (1, 5), 'dose_g': (5, 30), 'rpm': (100, 3000), 'grind_setting': (0, 200)}
 
 INSTRUCTION = """You are an expert espresso barista and profile designer for the GaggiMate (a pressure/flow-profiling espresso
@@ -244,9 +250,7 @@ def _shot_ids(context):
     return [s.get('id') for s in shots if isinstance(s, dict) and isinstance(s.get('id'), int) and not isinstance(s.get('id'), bool)]
 
 
-def suggest(dir_, beans_dir, bean_id, context, context_key=''):
-    """Ask the AI for the generator's settings for one coffee (the page's summary) and keep the checked answer."""
-    bean_import.load_bean(Path(beans_dir), bean_id)  # ValueError bad id, FileNotFoundError not in the library
+def _check_context(context):
     if not isinstance(context, dict) or not context:
         raise ValueError('no summary to send')
     if not isinstance(context.get('current'), dict):
@@ -257,6 +261,11 @@ def suggest(dir_, beans_dir, bean_id, context, context_key=''):
         raise ValueError('equipment must be an object')
     if context['basis'] == 'shots' and len(_shot_ids(context)) < MIN_SHOTS:
         raise ValueError(f'at least {MIN_SHOTS} shots are needed, {len(_shot_ids(context))} given')
+
+
+def _ask(context, instruction, schema, parse, wrap=lambda sent: sent):
+    """Send `wrap(summary)` to the AI; `parse(text, shot_ids, basis, grinder, basket)` checks the answer. Returns
+    (checked answer, model, basis, shot_ids) of the summary that was answered."""
     equipment = _obj(context.get('equipment'))
     grinder = isinstance(equipment.get('grinder'), dict)  # the grinder advice only when a grinder goes along
     basket = equipment.get('basket') if isinstance(equipment.get('basket'), dict) else None
@@ -264,15 +273,15 @@ def suggest(dir_, beans_dir, bean_id, context, context_key=''):
     for _ in range(3):  # a request the service finds too large is asked again smaller, twice at most
         basis = sent['basis']
         ids = _shot_ids(sent) if basis == 'shots' else []
-        body = json.dumps(sent, ensure_ascii=False, separators=(',', ':'))
+        check = lambda t, ids=ids, basis=basis: parse(t, ids, basis, grinder, basket)
+        body = json.dumps(wrap(sent), ensure_ascii=False, separators=(',', ':'))
         size = len(body.encode('utf-8'))
         if size > MAX_CONTEXT:
             raise ValueError(f'the summary is too large ({size // 1024} KB, at most {MAX_CONTEXT // 1024} KB)')
         try:
-            text, model = gemini_client.generate(prompt_instruction(), body, max_output_tokens=MAX_OUTPUT_TOKENS,
-                                                 response_schema=RESPONSE_SCHEMA, temperature=TEMPERATURE,
-                                                 validate=lambda t: parse_answer(t, ids, basis, grinder, basket))  # noqa: B023 (used within this iteration)
-            break
+            text, model = gemini_client.generate(instruction, body, max_output_tokens=MAX_OUTPUT_TOKENS,
+                                                 response_schema=schema, temperature=TEMPERATURE, validate=check)
+            return check(text), model, basis, ids
         except GeminiError as e:
             smaller = _shrink(sent) if getattr(e, 'http', None) == 413 else None
             if smaller is None:
@@ -280,9 +289,80 @@ def suggest(dir_, beans_dir, bean_id, context, context_key=''):
             sent = smaller
     else:
         raise ValueError('the summary was still too large after shrinking it twice')
+    raise ValueError('the summary was still too large after shrinking it twice')
+
+
+def _now():
+    return datetime.now(UTC).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+
+def suggest(dir_, beans_dir, bean_id, context, context_key=''):
+    """Ask the AI for the generator's settings for one coffee (the page's summary) and keep the checked answer."""
+    bean_import.load_bean(Path(beans_dir), bean_id)  # ValueError bad id, FileNotFoundError not in the library
+    _check_context(context)
+    answer, model, basis, ids = _ask(context, prompt_instruction(), RESPONSE_SCHEMA, parse_answer)
     rec = {'bean_id': bean_id, 'basis': basis, 'shot_ids': ids, 'context_key': str(context_key or '')[:80],
-           'current': context['current'], 'model': model,
-           'created_at': datetime.now(UTC).strftime('%Y-%m-%dT%H:%M:%SZ'), 'answer': shot_epoch.shown_text(parse_answer(text, ids, basis, grinder, basket))}
-    path = _path(dir_, bean_id)
-    write_json(path, rec)
+           'current': context['current'], 'model': model, 'created_at': _now(), 'answer': shot_epoch.shown_text(answer)}
+    with _lock:  # after a follow-up that was waiting: the new suggestion (without its conversation) is written last
+        write_json(_path(dir_, bean_id), rec)
     return rec
+
+
+# --- follow-up questions about the kept suggestion (kept in the same file, `followups`) ----------------------------
+
+_FOLLOWUP_HELP = """
+This time you already made a suggestion and the user now asks a question about it or asks for a change. The input is JSON:
+"summary" (as above; "current" is the generator's settings now), "suggestion" (your latest one), "conversation" (the questions
+and answers so far, oldest first) and "question" (the new one).
+Answer with JSON only: {"answer": "...", "suggestion": null or a complete suggestion}. "answer": at most about 120 words,
+plain text, no markdown, in the language of the question, never inventing figures. "suggestion": only when the user asks for
+a change or your advice changes; then every field as above, relative to the current settings, keeping the earlier changes
+you still recommend. Otherwise null. The suggestion's own texts stay in English."""
+
+FOLLOWUP_SCHEMA = {'type': 'OBJECT', 'properties': {'answer': {'type': 'STRING'}, 'suggestion': {**RESPONSE_SCHEMA, 'nullable': True}},
+                   'required': ['answer']}
+
+
+def parse_followup(text, shot_ids, basis, grinder=False, basket=None):
+    """{"answer": plain text, "suggestion": a checked suggestion (parse_answer) or None}."""
+    try:
+        data = extract_json(text)
+    except ValueError:
+        raise GeminiError("The AI's answer was not the expected JSON.") from None
+    answer = clean(data.get('answer'), 1500)
+    if not answer:
+        raise GeminiError('The AI gave an empty answer.')
+    new = data.get('suggestion')
+    return {'answer': answer, 'suggestion': parse_answer(json.dumps(new), shot_ids, basis, grinder, basket) if isinstance(new, dict) and new else None}
+
+
+def ask_followup(dir_, beans_dir, bean_id, context, question, context_key=''):
+    """Ask one follow-up question about the kept suggestion; the whole record is returned. A new suggestion in the answer
+    replaces the kept one (with the settings it was asked against). Refused with nothing sent: a bad question or summary,
+    no suggestion kept, FOLLOWUP_MAX questions asked."""
+    bean_import.load_bean(Path(beans_dir), bean_id)
+    if not isinstance(question, str) or not question.strip():
+        raise ValueError('no question to ask')
+    question = ' '.join(question.split())
+    if len(question) > MAX_QUESTION:
+        raise ValueError(f'the question is too long (at most {MAX_QUESTION} characters)')
+    _check_context(context)
+    with _lock:  # held across the AI call: two tabs are answered one after the other, both pairs kept
+        rec = load(dir_, bean_id)
+        if rec is None:
+            raise NotFound('no suggestion kept for this coffee: Suggest with AI first')
+        followups = [f for f in rec['followups'] if isinstance(f, dict)] if isinstance(rec.get('followups'), list) else []
+        if len(followups) >= FOLLOWUP_MAX:
+            raise ValueError(f'{FOLLOWUP_MAX} questions asked: Ask again starts a fresh suggestion')
+        talk = [{'question': f.get('question', ''), 'answer': f.get('answer', '')} for f in followups]
+        result, model, basis, ids = _ask(context, INSTRUCTION + _FOLLOWUP_HELP, FOLLOWUP_SCHEMA, parse_followup,
+                                         wrap=lambda sent: {'summary': sent, 'suggestion': rec.get('answer'), 'conversation': talk, 'question': question})
+        new = result['suggestion']
+        if new:
+            rec.update(basis=basis, shot_ids=ids, context_key=str(context_key or '')[:80], current=context['current'],
+                       model=model, created_at=_now(), answer=shot_epoch.shown_text(new))
+        followups.append({'question': question, 'answer': shot_epoch.shown_text(result['answer']), 'changed': bool(new),
+                          'model': model, 'created_at': _now()})
+        rec['followups'] = followups
+        write_json(_path(dir_, bean_id), rec)
+        return rec
