@@ -65,6 +65,14 @@ None is required. Keys are only ever read from the environment or from files; th
 | `BENCHMATE_OMNIROUTE_MODEL` | none | Model name; with the address it switches the service on. |
 | `BENCHMATE_<SERVICE>_TIMEOUT` | Gemini and Groq 60 s, OmniRoute 300 s | Seconds to wait (10–600); `<SERVICE>` is `GEMINI`, `GROQ` or `OMNIROUTE`. Settings → AI also sets OmniRoute's. |
 
+**Google Drive backup**
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `GDRIVE_CLIENT_ID` / `BENCHMATE_GDRIVE_CLIENT_ID_FILE` | file `/app/secrets/gdrive-client-id` | The OAuth client's ID. |
+| `GDRIVE_CLIENT_SECRET` / `BENCHMATE_GDRIVE_CLIENT_SECRET_FILE` | file `/app/secrets/gdrive-client-secret` | The OAuth client's secret. |
+| `BENCHMATE_GDRIVE_URL` | Google's API | For tests. |
+
 **Telegram**
 
 | Variable | Default | Meaning |
@@ -84,7 +92,7 @@ None is required. Keys are only ever read from the environment or from files; th
 
 ## Settings, part by part
 
-The gear in the top bar (a menu entry on a phone). Four parts; saved as you change them.
+The gear in the top bar (a menu entry on a phone). Five parts; saved as you change them.
 
 | Part | What it holds |
 |---|---|
@@ -92,6 +100,7 @@ The gear in the top bar (a menu entry on a phone). Four parts; saved as you chan
 | **AI** | The order of asking (Gemini, Groq, OmniRoute by default), each service on or off, the models, OmniRoute's address, model and wait (10–600 s), *Test* per service, how many shots go with a profile suggestion. Shows whether a key file was found; never a key. |
 | **Telegram** | Bot on or off (off by default), each notification on or off (questionnaire, ready, offline, warnings such as low water or scale battery, backflush due, new firmware; the weekly digest, which is off by default and goes out on Sunday at 20:00 unless changed), quiet hours (default 22:00–07:00), *Send test message*. |
 | **BenchMate** | The look: light, dark or like your device, kept in this browser. The default currency of coffee prices. A country and a city, marked on the world map. The full backup (a ZIP of everything under `data/`, never a key). |
+| **Google Drive** | *Connect*, *Back up now*, *Disconnect*; the daily upload of the full backup (the newest 10 are kept, not encrypted). |
 
 ## The data folder
 
@@ -111,6 +120,7 @@ The gear in the top bar (a menu entry on a phone). Four parts; saved as you chan
 | `equipment.json` | Grinders, baskets, puck screens, scales and which is in use. |
 | `cleaning.json`, `backflush-profile.json` | Backflush records and the cycle's four values. |
 | `pid-history.json`, `pid-settings.json`, `heatups.json`, `flushes.json`, `shot-heater.json`, `pump-history.json`, `pid-curves/` | PID and pump data collected while the server runs. |
+| `gdrive.json` | The Google sign-in and the last upload's state. **Not** in the full backup. |
 | `link-events.json` | The connection log. |
 | `machine-backups/` | The ZIPs of Diagnose → Update and backup (`machine-backup-*.zip`). |
 | `shot-numbering.json` | Shot numbering state. |
@@ -169,7 +179,8 @@ The app's pages use it; it is not a public, stable interface, and it has no logi
 
 **Backup**
 
-- `GET /api/backup/status`, `/api/backup/download` (the ZIP), `/api/machine-backup`
+- `GET /api/backup/status`, `/api/backup/download` (the ZIP), `/api/machine-backup`, `/api/gdrive`
+- `POST /api/gdrive/connect`, `/api/gdrive/backup`, `/api/gdrive/disconnect`
 - `POST /api/machine-backup` (make), `/api/machine-backup/plan`, `/api/machine-backup/restore` (needs `confirm: true`); `DELETE /api/machine-backup/<name>`, `/api/machine/core-dumps/<name>`
 
 ## Tests

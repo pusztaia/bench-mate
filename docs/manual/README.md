@@ -30,7 +30,7 @@ BenchMate is a web app that runs on a computer in your home (a Raspberry Pi, a N
 It does **not**:
 
 - change anything on the machine unless you press a button and confirm (the full list is in the app README, *What writes to the machine*);
-- send anything off your network unless you press an AI, import or picture-search button, or switch the Telegram bot on;
+- send anything off your network unless you press an AI, import or picture-search button, switch the Telegram bot on or connect Google Drive for backups;
 - need an account, a cloud service or an internet connection to work. Fonts and map data are served by the app itself.
 
 ## 2. Install
@@ -90,7 +90,7 @@ Node.js is optional: the image has it, and only the Telegram bot's score lines n
 | **Knowledge** | *Flavour wheel:* your coffees on the coffee flavour wheel, searchable, English and Hungarian. *Coffee water:* a calculator for four recipes from distilled water and two salts. |
 | **Diagnose** | *Health:* the machine check, what is worth doing, the connection log. *Cleaning:* backflush. *PID:* heat-ups, advice, simulator, pump flow. *Update and backup:* the machine's own settings saved and put back, the firmware. |
 | **Info** | What each part does, what it writes to the machine and what leaves your home. |
-| **Settings** | The machine's address, the machine's own interface through BenchMate, currency, AI services, Telegram, theme, location, full backup. |
+| **Settings** | The machine's address, the machine's own interface through BenchMate, currency, AI services, Telegram, theme, location, full backup, the daily backup to your Google Drive. |
 
 More detail for each: the app README, *The pages*.
 

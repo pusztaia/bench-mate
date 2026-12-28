@@ -119,6 +119,10 @@ Diagnose → *PID*: the values the machine has, its last heat-up beside one unde
 ![Diagnose, Update and backup: the Back up now button](../screenshots/howto-backup.png)
 
 - **Full backup of BenchMate:** Settings → *BenchMate*: a ZIP of everything under `data/` (never a key). Keep one before every update.
+- **Daily backup to your Google Drive:** Settings → *Google Drive*. The same ZIP goes to the folder *BenchMate backups* in your own Drive once a day when something changed, and on *Back up now*. The newest 10 are kept, older ones go to Drive's trash. The ZIP is **not encrypted**. To restore, download it from Drive and follow [install.md](install.md), section 11.
+  1. Once, in the Google Cloud console: make a project, enable the *Google Drive API*, set up the consent screen and **publish it to production** (in testing the sign-in ends after 7 days), then make an OAuth client of the type *TVs and Limited Input devices*.
+  2. Give its ID and secret to the server ([install.md](install.md), section 6).
+  3. Press *Connect* and type the code shown at google.com/device. *Disconnect* makes BenchMate forget the sign-in; the files in your Drive stay.
 - **The machine's own settings:** Diagnose → *Update and backup* saves the machine's profiles, settings and machine profiles. *Restore* lets you tick items one by one, then confirms; the Wi-Fi and the passwords are never saved or restored.
 
 ## Update the machine's firmware

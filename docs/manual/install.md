@@ -157,6 +157,7 @@ AI services and the Telegram bot need keys. The rules:
 - With plain files: put the key in a file, mount it read-only (`-v /srv/benchmate/gemini-api-key:/app/secrets/gemini-api-key:ro`), and keep the file readable by uid 1000 only.
 - A key in an environment variable (`-e GEMINI_API_KEY=...`) works too, but it is visible in the engine's inspect output; a file is tidier.
 - Settings → AI shows whether a key was found for each service, never the key.
+- The Google Drive backup needs the ID and secret of your own OAuth client ([how-to.md](how-to.md), *Back up and restore*): the files `/app/secrets/gdrive-client-id` and `/app/secrets/gdrive-client-secret` (or the paths in `BENCHMATE_GDRIVE_CLIENT_ID_FILE` / `BENCHMATE_GDRIVE_CLIENT_SECRET_FILE`), or the variables `GDRIVE_CLIENT_ID` / `GDRIVE_CLIENT_SECRET`. The author's stack names its secrets `benchmate-gdrive-client-id` and `benchmate-gdrive-client-secret`.
 - The setup for each service is in [integrations.md](integrations.md).
 
 ## 7. Behind a reverse proxy
@@ -227,7 +228,7 @@ Releases are tagged `vX.Y.Z` on GitHub, with a short paragraph per release in `b
 
 ## 11. Back up and restore
 
-**Back up the data.** Settings → BenchMate → *Download full backup* makes a ZIP of everything under `data/` on the server, and the browser saves it. It never contains a key (keys are not in `data/`). Do it before an update and from time to time. A plain copy of the stopped `data/` folder is as good.
+**Back up the data.** Settings → BenchMate → *Download full backup* makes a ZIP of everything under `data/` on the server, and the browser saves it. It never contains a key (keys are not in `data/`). Do it before an update and from time to time. A plain copy of the stopped `data/` folder is as good. Settings → *Google Drive* can make the same ZIP daily in your own Drive ([how-to.md](how-to.md)); it does not hold `gdrive.json`, so connect again after a restore.
 
 **Restore the data** (by hand):
 

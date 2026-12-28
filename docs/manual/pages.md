@@ -265,7 +265,7 @@ Choose a part from the list: its texts stand beside it, with a button that opens
 
 ## Settings
 
-The gear (on a phone, in the menu). Four parts, saved as you change them (there is no Save button). The list says how each part stands, for example *In Brew mode* or *6 of 7 messages*; the last part you opened is remembered in this browser. On a phone the list comes first; press a part to open it, *Back* returns.
+The gear (on a phone, in the menu). Five parts, saved as you change them (there is no Save button). The list says how each part stands, for example *In Brew mode* or *6 of 7 messages*; the last part you opened is remembered in this browser. On a phone the list comes first; press a part to open it, *Back* returns.
 
 | Part | What you do |
 |---|---|
@@ -273,6 +273,7 @@ The gear (on a phone, in the menu). Four parts, saved as you change them (there 
 | **AI** | Switch each AI on or off and set the order they are asked in with the arrows; *Edit* opens the model, OmniRoute's address and how long to wait for it; *Test* sends one small request. An AI without a key or an address says that it is skipped. Choose how many shots go with a profile suggestion. Keys are never shown. |
 | **Telegram** | The bot on or off, the quiet hours (drawn on a line of the day), each message, the day of the weekly digest, *Send test message*, *Reconnect*. |
 | **BenchMate** | The look: light, dark, or like your device (kept in this browser). The currency for prices without one. Your country and city, marked on the world map. *Download full backup*: a ZIP of everything under `data/`, never a key. Restoring is by hand (see [install.md](install.md)). |
+| **Google Drive** | The daily copy of that ZIP in your own Drive: *Connect* (type the code at google.com/device), *Back up now*, *Disconnect*. The list says when the last backup was made, or that the upload failed. Setup: [how-to.md](how-to.md), *Back up and restore*. |
 
 ## What writes to the machine, in one table
 
