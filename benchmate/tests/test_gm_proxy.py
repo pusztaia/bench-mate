@@ -66,6 +66,20 @@ class Browser:
         return [m for m in self.got if m.get('tp') == tp]
 
 
+# a fragmented message is cut off at the limit, not collected without end
+_real_recv = machine_ws._ws_recv_frame
+_frames = [(False, 0x1, b'x' * 600), (False, 0x0, b'x' * 600)]
+machine_ws._ws_recv_frame = lambda s: _frames.pop(0)
+_state = {}
+assert machine_ws._frame_text(None, _state, limit=1000) == ''
+assert machine_ws._frame_text(None, _state, limit=1000) is None and not _state
+# a control frame is at most 125 bytes: a bigger ping is not echoed (and queued), the sender is cut off
+_frames = [(True, 0x9, b'x' * 126), (True, 0x9, b'x' * 125)]
+assert machine_ws._frame_text(None, {}, limit=1000) is None
+assert machine_ws._frame_text(None, {}, limit=1000) == ('ping', b'x' * 125)
+machine_ws._ws_recv_frame = _real_recv
+
+
 def http_get(port, path, method='GET', body=None, headers=None):
     c = http.client.HTTPConnection('127.0.0.1', port, timeout=10)
     c.request(method, path, body=body, headers=headers or {})
@@ -101,6 +115,17 @@ try:
     status, h, _ = http_get(port, '/redirect')
     assert status == 302 and h['location'] == f'http://127.0.0.1:{port}/api/settings', h   # a redirect to the machine's address stays on the proxy
     assert http_get(port, '/', method='HEAD')[2] == b''
+    # an https machine: the connection goes to the address that was checked, the certificate to the name
+    seen, saved_host = [], state['host']
+
+    def pinned(host, ip, hport, timeout):
+        seen.append((host, ip, hport))
+        raise OSError('stub')
+    real_pinned, gm_proxy._PinnedHTTPSConnection = getattr(gm_proxy, '_PinnedHTTPSConnection', None), pinned
+    state['host'] = 'https://localhost:9'
+    assert http_get(port, '/')[0] == 502
+    assert len(seen) == 1 and seen[0][0] == 'localhost' and seen[0][1] in ('127.0.0.1', '::1') and seen[0][2] == 9, seen
+    gm_proxy._PinnedHTTPSConnection, state['host'] = real_pinned, saved_host
     # an upload (a firmware update goes this way): the machine receives every byte, the chunked answer comes back whole
     blob = bytes(range(256)) * 6000   # 1.5 MB
     status, h, body = http_get(port, '/api/upload', method='POST', body=blob, headers={'Content-Type': 'application/octet-stream'})

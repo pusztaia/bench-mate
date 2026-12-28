@@ -757,6 +757,7 @@ window.gmOfflineIcon=function(tip){
       }
     }else if(st.state!=='connected')state.textContent='Not connected.';
     else state.textContent=st.running?'Uploading…':st.last_ok?'Last backup: '+new Date(st.last_ok*1000).toLocaleString()+'.':'Connected. No backup yet.';
+    if(st.state==='connected'&&st.account)state.textContent+=' Account: '+st.account+'.';
     if(st.state!=='waiting')gdCode='';
     setNote('#gmGdError',st.last_error||'','error');
     q('#gmGdConnect').hidden=!st.configured||st.state!=='off';

@@ -1,11 +1,14 @@
 """App settings in data/settings.json: the machine address, your location (places.json), the currency and the AI order."""
 from __future__ import annotations
 
+import ipaddress
 import json
 import re
+import socket
 import threading
 import unicodedata
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import gemini_client
 from common import write_json
@@ -37,11 +40,22 @@ def _save_setting(data_dir, key, value):
         return value
 
 
+def _on_the_internet(host):
+    """Does the address, or anything its name resolves to, lie on the public internet? A name that does not resolve now (the machine is off) does not."""
+    try:
+        infos = socket.getaddrinfo(urlsplit(host if '//' in host else '//' + host).hostname, None, type=socket.SOCK_STREAM)
+        return any(ipaddress.ip_address(info[4][0].split('%')[0]).is_global for info in infos)
+    except (OSError, ValueError):   # UnicodeError is a ValueError
+        return False
+
+
 def save_machine_host(data_dir, host):
     """Store the GaggiMate address every page uses (Settings)."""
     host = str(host or '').strip()
     if not _HOST_RE.match(host):
         raise ValueError('enter the GaggiMate address as an IP or host name, e.g. gaggimate.local or 192.168.1.50')
+    if _on_the_internet(host):
+        raise ValueError('the GaggiMate address must be on your own network')
     return _save_setting(data_dir, 'gaggimate_host', host.rstrip('/'))
 
 

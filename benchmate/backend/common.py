@@ -72,11 +72,15 @@ def base_url(host):
     return host + '/'
 
 
-def _atomic_write(path, data):
+def _atomic_write(path, data, mode=None):
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(f'{path.name}.{os.getpid()}.{threading.get_ident()}.part')   # its own temp file: two writers of one path must not share it
     try:
-        tmp.write_bytes(data)
+        if mode is None:
+            tmp.write_bytes(data)
+        else:   # a secret: the file has its mode from the first byte
+            with open(tmp, 'wb', opener=lambda p, flags: os.open(p, flags, mode)) as f:
+                f.write(data)
         os.replace(tmp, path)
     except BaseException:
         with contextlib.suppress(OSError):
@@ -95,9 +99,9 @@ def keep_aside(path):
         os.replace(path, bad)
 
 
-def write_json(path, obj, indent=2, ensure_ascii=False, separators=None):
+def write_json(path, obj, indent=2, ensure_ascii=False, separators=None, mode=None):
     """JSON to `path` in one step (temp file, then replace): a power cut leaves the old file, never half of a new one."""
-    _atomic_write(path, (json.dumps(obj, ensure_ascii=ensure_ascii, indent=indent, separators=separators) +'\n').encode('utf-8'))
+    _atomic_write(path, (json.dumps(obj, ensure_ascii=ensure_ascii, indent=indent, separators=separators) +'\n').encode('utf-8'), mode)
 
 
 class NotFound(Exception):

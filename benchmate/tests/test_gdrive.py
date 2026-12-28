@@ -35,6 +35,7 @@ class Google:
     uploads = []
     trashed = []
     folders = 0
+    account = 'me'
 
 
 class Mock(BaseHTTPRequestHandler):
@@ -73,6 +74,8 @@ class Mock(BaseHTTPRequestHandler):
                 return self.answer({'error': 'authorization_pending'}, 428)
             return self.answer({'access_token': 'access', 'refresh_token': 'REFRESH-TOKEN'})
         assert u.path == '/session' or self.headers['Authorization'] == 'Bearer access', self.headers
+        if u.path == '/drive/v3/about':
+            return self.answer({'user': {'permissionId': Google.account, 'emailAddress': f'{Google.account}@example.com'}})
         if u.path == '/upload/drive/v3/files':
             assert parse_qs(u.query) == {'uploadType': ['resumable']}
             self.server.meta = json.loads(raw)
@@ -142,6 +145,12 @@ with tempfile.TemporaryDirectory() as tmp:
     assert st['state'] == 'waiting' and st['user_code'] == 'ABCD-EFGH' and st['verification_url'] == 'https://www.google.com/device', st
     wait(lambda: drive.status()['state'] == 'connected')
     assert Google.pending == 0
+    assert drive.status()['account'] == 'me@example.com', drive.status()
+    try:   # connected: a second Connect is refused
+        drive.connect()
+        raise AssertionError('connect while connected')
+    except ValueError:
+        pass
 
     def state():
         return json.loads((data / 'gdrive.json').read_text(encoding='utf-8'))
@@ -232,11 +241,30 @@ with tempfile.TemporaryDirectory() as tmp:
     except urllib.error.HTTPError as e:
         assert e.code == 403
     kept = state()['folder_id']
-    assert post('/api/gdrive/disconnect')['state'] == 'off' and list(state()) == ['folder_id'], state()
+    assert post('/api/gdrive/disconnect')['state'] == 'off' and sorted(state()) == ['account', 'folder_id'], state()
+    Google.account = 'other'   # another account after Disconnect is refused, the pin stays
+    post('/api/gdrive/connect')
+    wait(lambda: drive.status()['state'] == 'off')
+    assert 'another Google account' in drive.status()['last_error'], drive.status()
+    assert 'refresh_token' not in state() and state()['account']['id'] == 'me', state()
+    Google.account = 'me'
     assert post('/api/gdrive/connect')['state'] == 'waiting'
     wait(lambda: drive.status()['state'] == 'connected')
     assert state()['folder_id'] == kept, 'the same folder after a new sign-in'
     httpd.shutdown()
+
+    # --- a connection from before the pin: another account cannot open its folder, so it cannot take the backups over
+    (data / 'gdrive.json').write_text(json.dumps({'refresh_token': 'OWNER', 'folder_id': kept}), encoding='utf-8')
+    drive.disconnect()
+    Google.account, Google.folder = 'other', 'gone'   # drive.file: a folder of someone else's answers 404
+    drive.connect()
+    wait(lambda: drive.status()['state'] != 'waiting')
+    assert drive.status()['state'] == 'off' and 'another Google account' in drive.status()['last_error'], drive.status()
+    assert state() == {'folder_id': kept}, state()
+    Google.account, Google.folder = 'me', ''
+    drive.connect()
+    wait(lambda: drive.status()['state'] == 'connected')
+    assert state()['account']['id'] == 'me' and state()['folder_id'] == kept, state()
 
     # --- access revoked: the token goes, the page is told to connect again
     Google.token_error = 'invalid_grant'

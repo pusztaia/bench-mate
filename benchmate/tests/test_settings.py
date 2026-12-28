@@ -2,6 +2,7 @@
 Beans world map (a country and a city from places.json, resolved to coordinates here)."""
 import testmode  # noqa: F401  (first: no connection off this computer)
 import json
+import socket
 import sys
 import tempfile
 import threading
@@ -36,6 +37,26 @@ with tempfile.TemporaryDirectory() as tmp:
             raise AssertionError(f'accepted {bad!r}')
         except ValueError:
             pass
+    assert server.load_settings(data) == {'gaggimate_host': 'http://10.0.0.5'}
+    # only the home network: a public address, or a name that resolves to one, is refused; a name that does not resolve (the machine is off) is saved
+    real_lookup = socket.getaddrinfo
+
+    def lookup(host, *a, **k):
+        if host == 'public.example':
+            return [(socket.AF_INET, socket.SOCK_STREAM, 6, '', ('93.184.216.34', 0))]
+        if host == 'off.local':
+            raise socket.gaierror('not found')
+        return real_lookup(host, *a, **k)
+    socket.getaddrinfo = lookup
+    for good in ('192.168.1.50', '100.64.0.5', 'off.local', 'http://10.0.0.5'):
+        assert server.save_machine_host(data, good) == good
+    for bad in ('8.8.8.8', 'public.example', 'https://public.example:443/'):
+        try:
+            server.save_machine_host(data, bad)
+            raise AssertionError(f'accepted {bad!r}')
+        except ValueError:
+            pass
+    socket.getaddrinfo = real_lookup
     assert server.load_settings(data) == {'gaggimate_host': 'http://10.0.0.5'}
     # the location: a country and a city of places.json (no city: the capital), any case and accents; empty removes it
     assert server.save_home_location(data, {'country': 'hungary'}) == {'country': 'Hungary', 'city': 'Budapest', 'lat': 47.5, 'lon': 19.08}

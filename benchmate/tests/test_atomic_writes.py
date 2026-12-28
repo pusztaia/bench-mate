@@ -59,4 +59,13 @@ with tempfile.TemporaryDirectory() as tmp:
     for name in reads:
         kept = {p.read_text(encoding='utf-8') for p in d.glob(name + '.bad*')}
         assert kept == {'{first', '{second'}, (name, kept)
+# a secret's file (the Drive token) is created with its mode, never readable in between
+import common
+with tempfile.TemporaryDirectory() as tmp:
+    path = Path(tmp) / 'gdrive.json'
+    path.write_text('{}', encoding='utf-8')   # an older, world-readable file gets the mode on the next write
+    common.write_json(path, {'a': 1}, mode=0o600)
+    assert json.loads(path.read_text(encoding='utf-8')) == {'a': 1} and len(list(Path(tmp).iterdir())) == 1
+    if os.name == 'posix':   # Windows has no such bits
+        assert path.stat().st_mode & 0o777 == 0o600, oct(path.stat().st_mode)
 print('atomic writes ok')

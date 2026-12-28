@@ -43,13 +43,14 @@ import net_guard
 import origin_guard
 from common import base_url
 from machine_ws import _frame_text, _ws_frame, wire_json
+from page_fetch import _PinnedHTTPSConnection
 
 GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11'
 RID_RE = re.compile(r'^px(\d+)\.(.*)$', re.S)
 HOP_BY_HOP = {'connection', 'keep-alive', 'proxy-authenticate', 'proxy-authorization', 'te', 'trailer', 'transfer-encoding', 'upgrade'}
 MAX_CLIENTS = 16
 QUEUE_MAX = 400            # frames waiting for one slow browser: past this it is closed, like the firmware does (setCloseClientOnQueueFull)
-MAX_MESSAGE = 1 << 20      # a browser's websocket message bigger than this is dropped
+MAX_MESSAGE = 1 << 20      # a browser whose websocket message grows past this is cut off
 CONNECT_S, READ_S, UPLOAD_S = 6.0, 30.0, 180.0
 DEFAULT_NETS = '192.168.0.0/16'
 ENV_NETS = 'BENCHMATE_PROXY_ALLOWED_NETS'
@@ -287,7 +288,7 @@ class ProxyHandler(BaseHTTPRequestHandler):
             if why:
                 return self._fail(403, why)
             if scheme == 'https':
-                conn = http.client.HTTPSConnection(mhost, port, timeout=CONNECT_S)   # the certificate is checked against the name
+                conn = _PinnedHTTPSConnection(mhost, ip, port, timeout=CONNECT_S)   # the checked address; the certificate is checked against the name
             else:
                 conn = http.client.HTTPConnection(ip, port, timeout=CONNECT_S)   # the address that was checked is the one connected to
             conn.putrequest(self.command, self.path, skip_host=True, skip_accept_encoding=True)
@@ -376,14 +377,14 @@ class ProxyHandler(BaseHTTPRequestHandler):
                 if not select.select([sock], [], [], 1.0)[0]:
                     continue
                 sock.settimeout(10)
-                text = _frame_text(sock, state)
+                text = _frame_text(sock, state, MAX_MESSAGE)
                 sock.settimeout(None)
                 if text is None:
                     break
                 if isinstance(text, tuple):
                     client.pong(text[1])
                     continue
-                if text and len(text) <= MAX_MESSAGE:
+                if text:
                     owner.forward(client, text)
         except Exception:
             pass

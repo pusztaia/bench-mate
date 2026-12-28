@@ -135,10 +135,12 @@ def _same_host(a, b):
         return False
 
 
-def _frame_text(sock, state):
+def _frame_text(sock, state, limit=None):
     """Read one frame; return a complete text message (str), ('ping', payload) for a ping,
-    '' for anything else (a fragment, binary, pong), None on close."""
+    '' for anything else (a fragment, binary, pong), None on close or when the message grows past `limit` bytes."""
     fin, opcode, payload = _ws_recv_frame(sock)
+    if limit is not None and opcode >= 0x8 and len(payload) > 125:   # RFC 6455: a control frame is never longer
+        return None
     if opcode == 0x9:
         return ('ping', payload)
     if opcode == 0x8:
@@ -149,6 +151,9 @@ def _frame_text(sock, state):
         state['buf'].extend(payload)
     else:
         return ''
+    if limit is not None and len(state['buf']) > limit:
+        state.clear()
+        return None
     if not fin:
         return ''
     opcode, buf = state.pop('opcode', None), state.pop('buf', b'')

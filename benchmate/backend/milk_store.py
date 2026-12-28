@@ -4,6 +4,7 @@ The log is the truth: what is left of a carton is its volume minus what the log 
 import base64
 import binascii
 import json
+import math
 import re
 import secrets
 import threading
@@ -78,7 +79,7 @@ def sanitise_carton(data):
         raise ValueError('the carton needs a name, e.g. "Mizo 2.8 %"')
     try:
         volume = int(round(float(data.get('volume_ml'))))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         raise ValueError('the volume must be a number of ml') from None
     if not VOLUME_ML[0] <= volume <= VOLUME_ML[1]:
         raise ValueError(f'the volume must be {VOLUME_ML[0]}-{VOLUME_ML[1]} ml')
@@ -88,8 +89,10 @@ def sanitise_carton(data):
     else:
         try:
             price = round(float(price), 2)
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             raise ValueError('the price must be a number') from None
+        if not math.isfinite(price):
+            raise ValueError('the price must be a number')
         if price < 0:
             raise ValueError('the price cannot be negative')
     expires = _text(data.get('expires_on'), 10)

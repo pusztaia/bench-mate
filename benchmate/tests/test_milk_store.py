@@ -344,4 +344,12 @@ with tempfile.TemporaryDirectory() as tmp:
     assert len(log) == 40 and sum(r['ml'] for r in log) == 2000, len(log)
     assert ms.overview(data, today=date(2026, 10, 27), tz=UTC)['cartons'][0]['left_ml'] == 3000
 
+# NaN and infinity are not a price or a volume (they would make the API answer invalid JSON)
+for bad in ({'price': float('nan')}, {'price': float('inf')}, {'volume_ml': float('inf')}, {'price': 10 ** 400}):
+    try:
+        ms.sanitise_carton({'name': 'x', 'volume_ml': 1000, **bad})
+        raise AssertionError(f'accepted {bad}')
+    except ValueError:
+        pass
+
 print('Milk store test passed.')

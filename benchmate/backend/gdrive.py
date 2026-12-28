@@ -21,6 +21,7 @@ import backup
 import net_guard
 from common import APP_VERSION, log_failure, write_json
 
+ANOTHER_ACCOUNT = 'This is another Google account. To change it, delete data/gdrive.json on the server, then Connect.'
 SCOPE = 'https://www.googleapis.com/auth/drive.file'
 FOLDER_NAME = 'BenchMate backups'
 FOLDER_MIME = 'application/vnd.google-apps.folder'
@@ -102,6 +103,35 @@ def _call(method, url, *, form=None, obj=None, stream=None, length=None, token=N
         raise DriveError('Google sent an answer that could not be read') from None
 
 
+def _account(access):
+    """Whose Drive the token opens: {id, email}."""
+    got, _ = _call('GET', _api_url('/drive/v3/about?fields=user(permissionId,emailAddress)'), token=access)
+    try:
+        return {'id': str(got['user']['permissionId']), 'email': str(got['user'].get('emailAddress') or '')}
+    except (KeyError, TypeError, AttributeError):
+        raise DriveError('Google sent an answer that could not be read') from None
+
+
+def _opens(access, folder):
+    """A folder from before the account pin: under drive.file only the account that owns it can open it."""
+    try:
+        _call('GET', _api_url(f'/drive/v3/files/{folder}?fields=id'), token=access)
+    except DriveError as e:
+        if e.status in (403, 404):
+            return False
+        raise
+    return True
+
+
+def _kept(state):
+    """What outlives a sign-in: the folder, and the account the backups are pinned to (anyone at home can Disconnect and Connect)."""
+    return {k: state[k] for k in ('folder_id', 'account') if state.get(k)}
+
+
+def _save(path, state):
+    write_json(path, state, mode=0o600)   # holds the refresh token: for this user only
+
+
 class Drive:
     def __init__(self, data_dir, now=time.time):
         self.data_dir = Path(data_dir)
@@ -126,12 +156,13 @@ class Drive:
         with self._lock:
             state = self._state()
             if state.get('refresh_token') == token:
-                write_json(self.data_dir / STATE_FILE, {**state, **fields})
+                _save(self.data_dir / STATE_FILE, {**state, **fields})
 
     def status(self):
         state, pending = self._state(), self._pending
         out = {'configured': all(client()), 'running': self._busy.locked(), 'user_code': None, 'verification_url': None,
                'state': 'waiting' if pending else 'connected' if state.get('refresh_token') else 'off',
+               'account': (state.get('account') or {}).get('email'),
                'last_ok': state.get('last_ok'), 'last_name': state.get('last_name'),
                'last_error': self._sign_in_error or state.get('last_error')}
         if pending:
@@ -143,6 +174,8 @@ class Drive:
         cid, secret = client()
         if not (cid and secret):
             raise ValueError('Google Drive is not set up: the client ID and secret are missing')
+        if self._state().get('refresh_token'):
+            raise ValueError('Google Drive is already connected: press Disconnect first')
         answer, _ = _call('POST', _auth_url('/device/code'), form={'client_id': cid, 'scope': SCOPE})
         pending = {'user_code': str(answer['user_code']), 'verification_url': str(answer['verification_url'])}
         self._pending, self._sign_in_error = pending, None
@@ -174,11 +207,22 @@ class Drive:
                     error = 'Access was not given.' if e.code == 'access_denied' else str(e)
                     break
                 continue
+            try:
+                account = _account(got['access_token'])
+                legacy = self._state()
+                foreign = not legacy.get('account') and legacy.get('folder_id') and not _opens(got['access_token'], legacy['folder_id'])
+            except DriveError:
+                error = 'The account could not be read. Connect again.'
+                break
             with self._lock:
                 if self._pending is not pending:
                     return
                 old = self._state()
-                write_json(self.data_dir / STATE_FILE, {'refresh_token': got['refresh_token'], 'folder_id': old.get('folder_id')})
+                pinned = (old.get('account') or {}).get('id')
+                if (pinned and pinned != account['id']) or (not pinned and foreign):
+                    self._pending, self._sign_in_error = None, ANOTHER_ACCOUNT
+                    return
+                _save(self.data_dir / STATE_FILE, {**_kept(old), 'refresh_token': got['refresh_token'], 'account': account})
                 self._pending, self._failed_at = None, None
             return
         if self._pending is pending:
@@ -187,9 +231,9 @@ class Drive:
     def disconnect(self):
         with self._lock:
             self._pending = self._sign_in_error = self._failed_at = None
-            folder = self._state().get('folder_id')
-            if folder:   # not a secret: the next sign-in goes on in the same folder, so the newest KEEP stay the newest KEEP
-                write_json(self.data_dir / STATE_FILE, {'folder_id': folder})
+            kept = _kept(self._state())
+            if kept:   # no secret: the next sign-in goes on in the same folder (the newest KEEP stay the newest KEEP), with the same account only
+                _save(self.data_dir / STATE_FILE, kept)
             else:
                 (self.data_dir / STATE_FILE).unlink(missing_ok=True)
         return self.status()
@@ -231,7 +275,7 @@ class Drive:
                 with self._lock:
                     state = self._state()
                     if state.get('refresh_token') == token:   # not a newer sign-in, not one removed meanwhile
-                        write_json(self.data_dir / STATE_FILE, {'folder_id': state.get('folder_id'), 'last_ok': state.get('last_ok'), 'last_error': SIGN_IN_AGAIN})
+                        _save(self.data_dir / STATE_FILE, {**_kept(state), 'last_ok': state.get('last_ok'), 'last_error': SIGN_IN_AGAIN})
             else:
                 log_failure('gdrive', e, once=False)
                 self._update(token, last_error=str(e) if isinstance(e, DriveError) else f'The backup failed ({type(e).__name__})')
@@ -242,6 +286,8 @@ class Drive:
         cid, secret = client()
         got, _ = _call('POST', _auth_url('/token'), form={'client_id': cid, 'client_secret': secret, 'refresh_token': token, 'grant_type': 'refresh_token'})
         access = got['access_token']
+        if not self._state().get('account'):   # signed in before the account was recorded
+            self._update(token, account=_account(access))
         folder = self._folder(token, access)
         mark, name = backup.fingerprint(self.data_dir), backup.backup_name()
         with tempfile.TemporaryDirectory() as tmp:
