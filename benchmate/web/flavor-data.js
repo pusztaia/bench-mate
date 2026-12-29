@@ -15,7 +15,7 @@ const RAW = [
       ["Chamomile", "Kamilla", [], 2, "d"],
       ["Rose", "Rózsa", ["rose hip", "rose hips", "rosehip"], 3, "d"],
       ["Jasmine", "Jázmin", ["jasmine honeysuckle"], 4, "d"],
-    ], ["flowers", "hibiscus", "honeysuckle", "lavender", "lemongrass", "magnolia", "orange blossom"], 5, "d"],
+    ], ["chrysanthemum", "coffee blossom", "flowers", "frangipani", "hibiscus", "honeysuckle", "krizantém", "kávévirág", "lavender", "lemongrass", "liliom", "lily", "magnolia", "orange blossom", "osmanthus", "oszmantusz", "pluméria"], 5, "d"],
   ], []],
   ["Fruity", "Gyümölcsös", [
     ["Berry", "Bogyósak", [
@@ -23,7 +23,7 @@ const RAW = [
       ["Raspberry", "Málna", [], 7, "d"],
       ["Blueberry", "Áfonya", ["blueberry jam"], 8, "l"],
       ["Strawberry", "Földieper", ["eper", "szamóca"], 9, "d"],
-    ], ["berries", "black currant", "blackcurrant", "cassis", "cranberry", "currant", "feketeribizli", "red currant", "redcurrant", "ribizli", "tőzegáfonya", "vörösribizli"], 10, "d"],
+    ], ["berries", "black currant", "blackcurrant", "cassis", "cranberry", "currant", "faeper", "feketeribizli", "goji berry", "gojibogyó", "mulberry", "red currant", "redcurrant", "ribizli", "tőzegáfonya", "vörösribizli"], 10, "d"],
     ["Dried Fruit", "Aszaltak", [
       ["Raisin", "Mazsola", ["golden raisin"], 11, "l"],
       ["Prune", "Aszalt szilva", [], 12, "l"],
@@ -37,7 +37,7 @@ const RAW = [
       ["Apple", "Alma", ["green apple", "red apple"], 19, "d"],
       ["Peach", "Őszibarack", [], 20, "d"],
       ["Pear", "Körte", [], 21, "d"],
-    ], ["apricot", "banana", "barack", "cantaloupe", "csonthéjas", "csonthéjas gyümölcs", "honeydew", "kajszi", "kiwi", "lychee", "mango", "mangó", "maracuja", "melon", "nectarine", "nektarin", "papaya", "passion fruit", "passionfruit", "plum", "star fruit", "stone fruit", "szilva", "sárgabarack", "tamarind", "tropical fruit", "watermelon"], 22, "d"],
+    ], ["annóna", "apricot", "avocado", "avokádó", "banana", "barack", "cantaloupe", "cempedak", "chico", "csonthéjas", "csonthéjas gyümölcs", "duku", "durian", "durián", "guava", "honeydew", "jákagyümölcs", "kajszi", "kiwi", "langsat", "langszat", "longan", "lychee", "mango", "mangosteen", "mangosztán", "mangó", "maracuja", "melon", "monk fruit", "nangka", "nectarine", "nektarin", "nona", "papaya", "passion fruit", "passionfruit", "pink guava", "plum", "rambutan", "rambután", "rózsaszín guava", "santol", "soursop", "star fruit", "starfruit", "stone fruit", "szapotilla", "szerzetesgyümölcs", "szilva", "sárgabarack", "tamarind", "tropical fruit", "tüskés annóna", "watermelon"], 22, "d"],
     ["Citrus Fruit", "Citrusfélék", [
       ["Grapefruit", "Grépfrút", [], 23, "d"],
       ["Orange", "Narancs", ["orange peel", "orange rind", "orange zest"], 24, "d"],
@@ -48,7 +48,7 @@ const RAW = [
   ["Sour / Fermented", "Savanyú / Erjedt", [
     ["Sour", "Savanyú", [
       ["Sour Aromatics", "Savanykás", [], 28, "d"],
-      ["Acetic Acid", "Ecetsav", [], 29, "d"],
+      ["Acetic Acid", "Ecetsav", ["ecet", "vinegar"], 29, "d"],
       ["Butyric Acid", "Vajsav", [], 30, "d"],
       ["Isovaleric Acid", "Izovaleriánsav", [], 31, "d"],
       ["Citric Acid", "Citromsav", [], 32, "d"],
@@ -59,7 +59,7 @@ const RAW = [
       ["Whiskey", "Whisky", [], 36, "l"],
       ["Fermented", "Erjedt", [], 37, "d"],
       ["Overripe", "Túlérett", [], 38, "l"],
-    ], [], 39, "d"],
+    ], ["almabor", "apple cider", "párlat", "spirits"], 39, "d"],
   ], []],
   ["Green / Vegetative", "Zöld / Növényi", [
     ["Olive Oil", "Olívaolaj", [
@@ -75,21 +75,21 @@ const RAW = [
       ["Dark Green", "Sötétzöld", ["leafy", "leafy green"], 45, "l"],
       ["Vegetative", "Vegetális", [], 46, "d"],
       ["Hay-like", "Szénaszerű", ["hay", "hay/straw", "straw", "szalma", "széna"], 47, "d"],
-      ["Herb-like", "Fűszernövény", ["dill", "mint", "sage"], 48, "d"],
-    ], ["green pepper", "green tea", "hops"], 49, "d"],
+      ["Herb-like", "Fűszernövény", ["basil", "bazsalikom", "dill", "fűzselé", "grass jelly", "kaffirlime levél", "kakukkfű", "lime leaf", "mint", "pandan", "pandán", "rosemary", "rozmaring", "sage", "thyme"], 48, "d"],
+    ], ["capsicum", "carrot", "cucumber", "green pepper", "green tea", "hops", "paprika", "paradicsom", "sárgarépa", "tomato", "uborka"], 49, "d"],
     ["Beany", "Babos", [
       ["Beany", "Babos", [], 50, "d"],
     ], [], 50, "d"],
   ], []],
   ["Other", "Egyéb", [
     ["Papery / Musty", "Papíros / Dohos", [
-      ["Stale", "Állott", [], 51, "d"],
+      ["Stale", "Állott", ["staled"], 51, "d"],
       ["Cardboard", "Kartonpapír", [], 52, "d"],
       ["Papery", "Papíros", [], 53, "d"],
-      ["Woody", "Fás", ["cedar", "fresh wood", "wood"], 54, "l"],
-      ["Moldy / Damp", "Penészes", [], 55, "d"],
-      ["Musty / Dusty", "Poros dohos", [], 56, "d"],
-      ["Musty / Earthy", "Földes dohos", ["earth", "earthy", "soil"], 57, "d"],
+      ["Woody", "Fás", ["cedar", "fenyő", "fresh wood", "oak", "pine", "tölgy", "wood"], 54, "l"],
+      ["Moldy / Damp", "Penészes", ["moldy"], 55, "d"],
+      ["Musty / Dusty", "Poros dohos", ["carpet", "szőnyeg"], 56, "d"],
+      ["Musty / Earthy", "Földes dohos", ["earth", "earthy", "iszapos", "muddy", "soil"], 57, "d"],
       ["Animalic", "Állati", ["leather", "leathery"], 58, "d"],
       ["Meaty / Brothy", "Húsleves", ["meat-like", "meaty"], 59, "d"],
       ["Phenolic", "Fenolos", [], 60, "d"],
@@ -108,39 +108,39 @@ const RAW = [
       ["Pipe Tobacco", "Pipadohány", [], 69, "d"],
     ], [], 69, "d"],
     ["Tobacco", "Dohány", [
-      ["Tobacco", "Dohány", [], 70, "d"],
+      ["Tobacco", "Dohány", ["dohánylevél", "tobacco leaf"], 70, "d"],
     ], [], 70, "d"],
     ["Burnt", "Égett", [
       ["Acrid", "Maró", [], 71, "d"],
       ["Ashy", "Hamus", ["ash", "carbon", "charred"], 72, "d"],
       ["Smoky", "Füstös", ["smoke", "smokey"], 73, "d"],
       ["Brown, Roast", "Pörkölt barna", ["toast"], 74, "l"],
-    ], ["burnt sugar"], 75, "d"],
+    ], ["baked", "burnt sugar", "sült"], 75, "d"],
     ["Cereal", "Gabona", [
-      ["Grain", "Gabona", ["barley", "rye", "wheat"], 76, "d"],
+      ["Grain", "Gabona", ["barley", "corn", "kukorica", "rice", "rizs", "rye", "sesame", "szezám", "wheat"], 76, "d"],
       ["Malt", "Maláta", [], 77, "d"],
     ], ["biscuit", "bread", "cookie", "fresh bread", "graham cracker", "granola", "pastry", "sweet bread pastry"], 78, "d"],
   ], ["roasty"]],
   ["Spices", "Fűszeres", [
     ["Pungent", "Csípős", [
       ["Pungent", "Csípős", [], 79, "l"],
-    ], [], 79, "l"],
+    ], ["chili", "csili", "red chili"], 79, "l"],
     ["Pepper", "Fekete bors", [
       ["Pepper", "Fekete bors", ["black pepper", "bors", "white pepper"], 80, "l"],
     ], [], 80, "l"],
     ["Brown Spice", "Barna fűszerek", [
-      ["Anise", "Ánizs", ["aniseed", "licorice", "licorice-anise", "liquorice"], 81, "d"],
+      ["Anise", "Ánizs", ["aniseed", "csillagánizs", "licorice", "licorice-anise", "liquorice", "star anise"], 81, "d"],
       ["Nutmeg", "Szerecsendió", [], 82, "l"],
       ["Cinnamon", "Fahéj", [], 83, "d"],
       ["Clove", "Szegfűszeg", [], 84, "l"],
-    ], ["ginger"], 85, "l"],
-  ], ["coriander", "curry"]],
+    ], ["cardamom", "ginger", "ginseng", "ginzeng", "kardamom"], 85, "l"],
+  ], ["coriander", "curry", "spicy"]],
   ["Nutty / Cocoa", "Diós / Kakaós", [
     ["Nutty", "Diófélék", [
       ["Peanuts", "Földimogyoró", ["peanut"], 86, "d"],
       ["Hazelnut", "Törökmogyoró", ["mogyoró"], 87, "l"],
       ["Almond", "Mandula", [], 88, "d"],
-    ], ["cashew", "dió", "nuts", "pecan", "walnut"], 89, "d"],
+    ], ["cashew", "dió", "macadamia", "makadámdió", "nuts", "pecan", "pistachio", "pisztácia", "walnut"], 89, "d"],
     ["Cocoa", "Kakaó", [
       ["Chocolate", "Csokoládé", ["baker's chocolate", "bakers chocolate", "milk chocolate", "tejcsokoládé"], 90, "l"],
       ["Dark Chocolate", "Étcsokoládé", ["bitter chocolate", "bittersweet chocolate", "dark choc"], 91, "l"],
@@ -150,9 +150,9 @@ const RAW = [
     ["Brown Sugar", "Barnacukor", [
       ["Molasses", "Melasz", [], 93, "l"],
       ["Maple Syrup", "Juharszirup", ["maple"], 94, "l"],
-      ["Caramelized", "Karamell", ["caramel", "caramelised", "toffee"], 95, "d"],
+      ["Caramelized", "Karamell", ["caramel", "caramelised", "salted caramel", "sós karamell", "toffee"], 95, "d"],
       ["Honey", "Méz", [], 96, "d"],
-    ], ["cane sugar", "muscovado", "panela", "sugar cane"], 97, "d"],
+    ], ["cane sugar", "muscovado", "palm sugar", "panela", "pálmacukor", "sugar cane", "sugarcane"], 97, "d"],
     ["Vanilla", "Vanília", [
       ["Vanilla", "Vanília", [], 98, "d"],
     ], [], 98, "d"],
@@ -164,7 +164,7 @@ const RAW = [
     ], [], 100, "d"],
     ["Sweet Aromatics", "Édes aromák", [
       ["Sweet Aromatics", "Édes aromák", [], 101, "d"],
-    ], ["candy", "marshmallow", "nougat"], 101, "d"],
+    ], ["butter", "candy", "marshmallow", "nougat", "vaj"], 101, "d"],
   ], []],
 ]
 

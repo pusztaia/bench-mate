@@ -572,14 +572,10 @@
   }
  ],
  "intentionally_unmatched": [
-  "Butter",
   "Cream",
   "Cola",
   "Squash",
-  "Soy sauce",
-  "Sundried tomato",
-  "sun dried tomato",
-  "Tomato"
+  "Soy sauce"
  ],
  "expected": {
   "Lemon & lemonade": "fruity/citrus-fruit/lemon",
@@ -664,7 +660,7 @@
   "Honey": "sweet/brown-sugar/honey",
   "Vanilla": "sweet/vanilla/vanilla",
   "Nougat": "sweet/sweet-aromatics",
-  "Butter": null,
+  "Butter": "sweet/sweet-aromatics",
   "Cream": null,
   "Marshmallow": "sweet/sweet-aromatics",
   "Cola": null,
@@ -753,8 +749,8 @@
   "Meat-like": "other/papery-musty/meaty-brothy",
   "meaty": "other/papery-musty/meaty-brothy",
   "Soy sauce": null,
-  "Sundried tomato": null,
-  "sun dried tomato": null,
-  "Tomato": null
+  "Sundried tomato": "green-vegetative/green-vegetative",
+  "sun dried tomato": "green-vegetative/green-vegetative",
+  "Tomato": "green-vegetative/green-vegetative"
  }
 }

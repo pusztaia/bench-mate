@@ -45,6 +45,34 @@ for (const [word, id] of [['mango', 'fruity/other-fruit'], ['passion fruit', 'fr
 }
 assert.equal(one('coriander').level, 1, 'with no spice group near, the family');
 
+// ---- the words of the ASEAN Coffee Flavour Sphere that the wheel lacked (1.6.40), English and Hungarian
+for (const [id, words] of [
+  ['fruity/other-fruit', 'Langsat|langszat|Rambutan|rambután|Mangosteen|mangosztán|Pink Guava|rózsaszín guava|Guava|Longan|Nona|annóna|Avocado|avokádó|Soursop|tüskés annóna|Santol|Duku|Durian|durián|Nangka|jákagyümölcs|Cempedak|Chico|szapotilla|Monk Fruit|szerzetesgyümölcs|Starfruit'],
+  ['fruity/berry', 'Goji Berry|gojibogyó|Mulberry|faeper'],
+  ['floral/floral', 'Coffee Blossom|kávévirág|Lily|liliom|Chrysanthemum|krizantém|Osmanthus|oszmantusz|Frangipani|pluméria'],
+  ['sweet/brown-sugar', 'Palm Sugar|pálmacukor|Sugarcane'],
+  ['sweet/brown-sugar/caramelized', 'Salted Caramel|sós karamell'],
+  ['sweet/sweet-aromatics', 'Butter|vaj'],
+  ['nutty-cocoa/nutty', 'Macadamia|makadámdió|Pistachio|pisztácia'],
+  ['spices', 'Spicy'],
+  ['spices/brown-spice/anise', 'Star Anise|csillagánizs'],
+  ['spices/brown-spice', 'Cardamom|kardamom|Ginseng|ginzeng'],
+  ['spices/pungent', 'Red Chili|chili|csili'],
+  ['green-vegetative/green-vegetative/herb-like', 'Rosemary|rozmaring|Thyme|kakukkfű|Lime Leaf|kaffirlime levél|Pandan|pandán|Basil|bazsalikom|Grass Jelly|fűzselé'],
+  ['green-vegetative/green-vegetative', 'Cucumber|uborka|Capsicum|paprika|Tomato|paradicsom|Carrot|sárgarépa'],
+  ['roasted/tobacco/tobacco', 'Tobacco Leaf|dohánylevél'],
+  ['roasted/cereal/grain', 'Rice|rizs|Sesame|szezám|Corn|kukorica'],
+  ['roasted/burnt', 'Baked|sült'],
+  ['sour-fermented/sour/acetic-acid', 'Vinegar|ecet'],
+  ['sour-fermented/alcohol-fermented', 'Spirits|párlat|Apple Cider|almabor'],
+  ['other/papery-musty/woody', 'Pine|fenyő|Oak|tölgy'],
+  ['other/papery-musty/musty-earthy', 'Muddy|iszapos'],
+  ['other/papery-musty/musty-dusty', 'Carpet|szőnyeg'],
+  ['other/papery-musty/stale', 'Staled'],
+  ['other/papery-musty/moldy-damp', 'Moldy'],
+]) for (const word of words.split('|')) assert.equal(one(word)?.id, id, word);
+assert.equal(one('baked pear').id, 'fruity/other-fruit/pear', 'baked is a modifier: a note beats it');
+
 // ---- the Hungarian names, with or without accents and in capitals
 assert.equal(one('málna').id, 'fruity/berry/raspberry');
 assert.equal(one('MALNA').id, 'fruity/berry/raspberry');

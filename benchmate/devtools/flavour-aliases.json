@@ -35,7 +35,11 @@
     "feketeribizli",
     "ribizli",
     "tőzegáfonya",
-    "vörösribizli"
+    "vörösribizli",
+    "goji berry",
+    "gojibogyó",
+    "mulberry",
+    "faeper"
   ],
   "fruity/berry/blueberry": [
     "blueberry jam"
@@ -83,7 +87,35 @@
     "sárgabarack",
     "nektarin",
     "csonthéjas gyümölcs",
-    "csonthéjas"
+    "csonthéjas",
+    "langsat",
+    "langszat",
+    "rambutan",
+    "rambután",
+    "mangosteen",
+    "mangosztán",
+    "pink guava",
+    "rózsaszín guava",
+    "guava",
+    "longan",
+    "nona",
+    "annóna",
+    "avocado",
+    "avokádó",
+    "soursop",
+    "tüskés annóna",
+    "santol",
+    "duku",
+    "durian",
+    "durián",
+    "nangka",
+    "jákagyümölcs",
+    "cempedak",
+    "chico",
+    "szapotilla",
+    "monk fruit",
+    "szerzetesgyümölcs",
+    "starfruit"
   ],
   "fruity/dried-fruit/raisin": [
     "golden raisin"
@@ -113,18 +145,33 @@
     "magnolia",
     "orange blossom",
     "lemongrass",
-    "honeysuckle"
+    "honeysuckle",
+    "coffee blossom",
+    "kávévirág",
+    "lily",
+    "liliom",
+    "chrysanthemum",
+    "krizantém",
+    "osmanthus",
+    "oszmantusz",
+    "frangipani",
+    "pluméria"
   ],
   "sweet/brown-sugar": [
     "sugar cane",
     "cane sugar",
     "panela",
-    "muscovado"
+    "muscovado",
+    "palm sugar",
+    "pálmacukor",
+    "sugarcane"
   ],
   "sweet/brown-sugar/caramelized": [
     "caramel",
     "caramelised",
-    "toffee"
+    "toffee",
+    "salted caramel",
+    "sós karamell"
   ],
   "sweet/brown-sugar/maple-syrup": [
     "maple"
@@ -132,7 +179,9 @@
   "sweet/sweet-aromatics": [
     "nougat",
     "marshmallow",
-    "candy"
+    "candy",
+    "butter",
+    "vaj"
   ],
   "green-vegetative/olive-oil/olive-oil": [
     "olive"
@@ -145,20 +194,31 @@
     "walnut",
     "cashew",
     "pecan",
-    "dió"
+    "dió",
+    "macadamia",
+    "makadámdió",
+    "pistachio",
+    "pisztácia"
   ],
   "spices/brown-spice/anise": [
     "licorice-anise",
     "licorice",
     "liquorice",
-    "aniseed"
+    "aniseed",
+    "star anise",
+    "csillagánizs"
   ],
   "spices/brown-spice": [
-    "ginger"
+    "ginger",
+    "cardamom",
+    "kardamom",
+    "ginseng",
+    "ginzeng"
   ],
   "spices": [
     "curry",
-    "coriander"
+    "coriander",
+    "spicy"
   ],
   "spices/pepper/pepper": [
     "black pepper",
@@ -195,13 +255,21 @@
   "roasted/cereal/grain": [
     "rye",
     "wheat",
-    "barley"
+    "barley",
+    "rice",
+    "rizs",
+    "sesame",
+    "szezám",
+    "corn",
+    "kukorica"
   ],
   "roasted": [
     "roasty"
   ],
   "roasted/burnt": [
-    "burnt sugar"
+    "burnt sugar",
+    "baked",
+    "sült"
   ],
   "roasted/burnt/smoky": [
     "smokey",
@@ -218,12 +286,32 @@
   "green-vegetative/green-vegetative": [
     "green tea",
     "hops",
-    "green pepper"
+    "green pepper",
+    "cucumber",
+    "uborka",
+    "capsicum",
+    "paprika",
+    "tomato",
+    "paradicsom",
+    "carrot",
+    "sárgarépa"
   ],
   "green-vegetative/green-vegetative/herb-like": [
     "mint",
     "sage",
-    "dill"
+    "dill",
+    "rosemary",
+    "rozmaring",
+    "thyme",
+    "kakukkfű",
+    "lime leaf",
+    "kaffirlime levél",
+    "pandan",
+    "pandán",
+    "basil",
+    "bazsalikom",
+    "grass jelly",
+    "fűzselé"
   ],
   "green-vegetative/green-vegetative/fresh": [
     "grassy",
@@ -247,7 +335,9 @@
   "other/papery-musty/musty-earthy": [
     "soil",
     "earth",
-    "earthy"
+    "earthy",
+    "muddy",
+    "iszapos"
   ],
   "other/papery-musty": [
     "mushroom"
@@ -255,7 +345,11 @@
   "other/papery-musty/woody": [
     "cedar",
     "fresh wood",
-    "wood"
+    "wood",
+    "pine",
+    "fenyő",
+    "oak",
+    "tölgy"
   ],
   "other/papery-musty/animalic": [
     "leathery",
@@ -271,5 +365,34 @@
   ],
   "nutty-cocoa/nutty/hazelnut": [
     "mogyoró"
+  ],
+  "spices/pungent": [
+    "red chili",
+    "chili",
+    "csili"
+  ],
+  "roasted/tobacco/tobacco": [
+    "tobacco leaf",
+    "dohánylevél"
+  ],
+  "sour-fermented/sour/acetic-acid": [
+    "vinegar",
+    "ecet"
+  ],
+  "sour-fermented/alcohol-fermented": [
+    "spirits",
+    "párlat",
+    "apple cider",
+    "almabor"
+  ],
+  "other/papery-musty/musty-dusty": [
+    "carpet",
+    "szőnyeg"
+  ],
+  "other/papery-musty/stale": [
+    "staled"
+  ],
+  "other/papery-musty/moldy-damp": [
+    "moldy"
   ]
 }
