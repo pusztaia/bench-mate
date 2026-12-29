@@ -879,13 +879,17 @@ function applyHolisticTransitions(phases, flavour) {
   }));
 }
 
+  // The machine's display font has no accented letters, "·" or curly punctuation: they show as empty boxes.
+  const machineName = (/** @type {string} */ text) => text.normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/·/g, '•').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-');
+
   return {
     ENGINE_VERSION,
     ROAST_LABELS, AGE_LABELS, BASE_PROCESSING, FERMENTATIONS,
     PROCESS_FLAVOUR_DEFAULTS, FERMENTATION_FLAVOUR_BIASES,
     ROAST_FLAVOUR_BIASES, AGE_FLAVOUR_BIASES,
     AXES, ARCHETYPE_TENDencies, ARCHETYPES,
-    clamp, r1, r2,
+    clamp, r1, r2, machineName,
     beanFlavourDefaults,
     recommendedRatio, ratioRecommendationReason,
     archetypeScores, rankedArchetypes, recommendedArchetype,

@@ -76,7 +76,7 @@ function generatedProfileIdentity(s){
   // Keep the visible profile name short; Description is one compact line with only the values actually selected in the
   // controls (no recommendations or ranking commentary): the bean, process (and fermentation), roast, age, dose and ratio,
   // the archetype, and what is not the default: a Bluetooth scale, an AI suggestion.
-  const label = s.bean ? `${s.bean.name} · ${s.arch}` : `${roast} · ${process} · ${s.arch}`;
+  const label = globalThis.GaggiMateProfileEngine.machineName(s.bean ? `${s.bean.name} • ${s.arch}` : `${roast} • ${process} • ${s.arch}`);
   const descriptionParts = [
     ...(s.bean ? [`${s.bean.name}${s.bean.roaster ? ` (${s.bean.roaster})` : ''}`] : []),
     s.fermentation && s.fermentation !== 'None' ? `${s.baseProcess}, ${s.fermentation}` : s.baseProcess,

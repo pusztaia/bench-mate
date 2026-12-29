@@ -2,6 +2,8 @@
 
 BenchMate, newest first: one paragraph per release, added in the release commit.
 
+Since 1.6.41 the names the profile generator gives are readable on the machine's screen. The dot between the parts and the accented letters of a coffee's name showed as empty boxes there; a generated name now uses “•” and plain letters. A profile already on the machine keeps its name: rename it under *Profiles*, or generate it again.
+
 Since 1.6.40 the flavour wheel knows more of the words roasters write. Fruits such as *rambutan*, *durian*, *guava* or *goji*, flowers such as *chrysanthemum*, spices and herbs such as *cardamom*, *rosemary* or *pandan*, and words such as *pistachio*, *rice*, *vinegar* or *tobacco leaf* now light their place on the wheel, in English and in Hungarian. *Butter* and *tomato*, which matched nothing before, match too. The wheel itself looks the same.
 
 Since 1.6.39 small things are easier to use. On *Inventory → Beans* the *Countries* and tasting note boxes show a frame when you are in them. Number fields ask the phone for a number keypad. Scrolling in a dialog no longer carries on into the page behind it once the dialog's end is reached. A screen reader now says the names of the profile editor's phase fields and buttons, and of the box for pasted page text.

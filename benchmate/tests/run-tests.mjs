@@ -1446,3 +1446,6 @@ assert.equal(lv.heaterDuty({ hp: 12 }), 12, 'a status without a mode is shown as
 }
 
 console.log('All diagnostics tests passed.');
+
+// a generated name uses only what the machine's display can draw
+assert.equal(globalThis.GaggiMateProfileEngine.machineName('Kávé Főzde’s Chelchele · Modern – 1'), "Kave Fozde's Chelchele • Modern - 1");
