@@ -2,7 +2,7 @@
 .cp-sheet{padding:0;border:1px solid var(--gm-line-strong);background:var(--gm-surface);color:var(--gm-text)}
 .cp-sheet::backdrop{background:rgba(0,0,0,.45)}
 .cp-open{min-height:44px;text-align:left;border:1px solid var(--gm-line);border-radius:var(--gm-radius-control);background-color:var(--gm-surface);color:var(--gm-text);font:inherit;font-size:16px;padding:4px 34px 4px 8px;cursor:pointer}   /* the chevron is theme.css's, the one of a select */
-.cp-sheet{width:min(440px,calc(100% - 16px));box-sizing:border-box;max-height:min(80vh,720px);padding:16px;border-radius:24px;overflow-y:auto}
+.cp-sheet{width:min(440px,calc(100% - 16px));box-sizing:border-box;max-height:min(80vh,720px);padding:16px;border-radius:24px;overflow-y:auto;overscroll-behavior:contain}
 @media (max-width:760px){.cp-sheet{margin:auto auto 8px}}   /* a phone: from the bottom, under the thumb */
 .cp-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .cp-head h3{margin:0;font-family:var(--gm-font-display);font-size:22px}

@@ -167,7 +167,7 @@
   .logo-cands button{border:1px solid var(--gm-line);border-radius:var(--gm-radius-control);background:#fff;padding:6px;cursor:pointer;height:64px;min-width:64px}
   .logo-cands button:hover,.logo-cands button:focus-visible{border-color:var(--gm-accent);outline:2px solid var(--gm-accent)}
   .logo-cands img{height:100%;width:auto;max-width:120px;object-fit:contain;display:block}
-  dialog.form{width:min(480px,calc(100vw - 32px));padding:0;border:1px solid var(--gm-line);border-radius:var(--gm-radius-panel);background:var(--gm-surface);color:var(--gm-text);box-shadow:var(--gm-shadow)}
+  dialog.form{overscroll-behavior:contain;width:min(480px,calc(100vw - 32px));padding:0;border:1px solid var(--gm-line);border-radius:var(--gm-radius-panel);background:var(--gm-surface);color:var(--gm-text);box-shadow:var(--gm-shadow)}
   dialog.form::backdrop{background:rgba(0,0,0,.5)}
   dialog.form form{display:grid;gap:12px;padding:20px 22px 18px}
   dialog.form h2{margin:0;font-family:var(--gm-font-display);font-size:19px}

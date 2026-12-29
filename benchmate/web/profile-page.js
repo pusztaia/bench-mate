@@ -421,31 +421,31 @@ function renderEditorPhases(){
   const phases=editor.profile.phases;
   const simplePump=ph=>typeof ph.pump==='number';
   $('editPhaseRows').innerHTML=phases.map((ph,i)=>simplePump(ph)?simplePumpRow(ph,i,phases.length):`<tr data-idx="${i}">
-    <td data-l="Name"><input class="wName" data-k="name" type="text" value="${escapeHtml(ph.name??'')}"></td>
-    <td data-l="Phase"><select data-k="phase">${optionList(PHASE_TYPES,ph.phase)}</select></td>
-    <td data-l="s"><input data-k="duration" type="number" min="0" step="1" value="${escapeHtml(String(ph.duration??0))}"></td>
-    <td data-l="°C"><input data-k="temperature" type="number" min="0" max="110" step="0.1" value="${escapeHtml(String(ph.temperature??0))}"></td>
-    <td data-l="Pump"><select data-k="pump.target">${optionList(PUMP_TARGETS,ph.pump?.target)}</select></td>
-    <td data-l="P (bar)"><input data-k="pump.pressure" type="number" min="0" max="15" step="0.1" value="${escapeHtml(String(ph.pump?.pressure??0))}"></td>
-    <td data-l="Flow (ml/s)"><input data-k="pump.flow" type="number" min="0" max="15" step="0.1" value="${escapeHtml(String(ph.pump?.flow??0))}"></td>
-    <td data-l="Transition"><select data-k="transition.type">${optionList(TRANSITION_TYPES,ph.transition?.type)}</select></td>
-    <td data-l="Tr. s"><input data-k="transition.duration" type="number" min="0" step="0.5" value="${escapeHtml(String(ph.transition?.duration??0))}"></td>
-    <td class="tdTargets" data-l="Stop targets"><input class="wTargets" data-k="targets" type="text" value="${escapeHtml(targetsToText(ph.targets))}"></td>
-    <td class="tdBtns"><span class="rowBtns"><button class="btn" type="button" data-act="up" title="Move up"${i===0?' disabled':''}>↑</button><button class="btn" type="button" data-act="down" title="Move down"${i===phases.length-1?' disabled':''}>↓</button><button class="btn danger" type="button" data-act="del" title="Remove phase">✕</button></span></td>
+    <td data-l="Name"><input class="wName" data-k="name" aria-label="Phase ${i+1} name" type="text" value="${escapeHtml(ph.name??'')}"></td>
+    <td data-l="Phase"><select data-k="phase" aria-label="Phase ${i+1} type">${optionList(PHASE_TYPES,ph.phase)}</select></td>
+    <td data-l="s"><input data-k="duration" aria-label="Phase ${i+1} duration in seconds" type="number" inputmode="numeric" min="0" step="1" value="${escapeHtml(String(ph.duration??0))}"></td>
+    <td data-l="°C"><input data-k="temperature" aria-label="Phase ${i+1} temperature in °C" type="number" inputmode="decimal" min="0" max="110" step="0.1" value="${escapeHtml(String(ph.temperature??0))}"></td>
+    <td data-l="Pump"><select data-k="pump.target" aria-label="Phase ${i+1} pump target">${optionList(PUMP_TARGETS,ph.pump?.target)}</select></td>
+    <td data-l="P (bar)"><input data-k="pump.pressure" aria-label="Phase ${i+1} pressure in bar" type="number" inputmode="decimal" min="0" max="15" step="0.1" value="${escapeHtml(String(ph.pump?.pressure??0))}"></td>
+    <td data-l="Flow (ml/s)"><input data-k="pump.flow" aria-label="Phase ${i+1} flow in ml/s" type="number" inputmode="decimal" min="0" max="15" step="0.1" value="${escapeHtml(String(ph.pump?.flow??0))}"></td>
+    <td data-l="Transition"><select data-k="transition.type" aria-label="Phase ${i+1} transition">${optionList(TRANSITION_TYPES,ph.transition?.type)}</select></td>
+    <td data-l="Tr. s"><input data-k="transition.duration" aria-label="Phase ${i+1} transition seconds" type="number" inputmode="decimal" min="0" step="0.5" value="${escapeHtml(String(ph.transition?.duration??0))}"></td>
+    <td class="tdTargets" data-l="Stop targets"><input class="wTargets" data-k="targets" aria-label="Phase ${i+1} stop targets" type="text" value="${escapeHtml(targetsToText(ph.targets))}"></td>
+    <td class="tdBtns"><span class="rowBtns"><button class="btn" type="button" data-act="up" title="Move up" aria-label="Move up"${i===0?' disabled':''}>↑</button><button class="btn" type="button" data-act="down" title="Move down" aria-label="Move down"${i===phases.length-1?' disabled':''}>↓</button><button class="btn danger" type="button" data-act="del" title="Remove phase" aria-label="Remove phase">✕</button></span></td>
   </tr>`).join('');
 }
 // GaggiMate "simple" pump phases store pump power as a plain number; pressure/flow don't apply.
 function simplePumpRow(ph,i,count){
   return `<tr data-idx="${i}">
-    <td data-l="Name"><input class="wName" data-k="name" type="text" value="${escapeHtml(ph.name??'')}"></td>
-    <td data-l="Phase"><select data-k="phase">${optionList(PHASE_TYPES,ph.phase)}</select></td>
-    <td data-l="s"><input data-k="duration" type="number" min="0" step="1" value="${escapeHtml(String(ph.duration??0))}"></td>
-    <td data-l="°C"><input data-k="temperature" type="number" min="0" max="110" step="0.1" value="${escapeHtml(String(ph.temperature??0))}"></td>
-    <td class="tdPower" colspan="3" data-l="Pump power (%)"><input data-k="pump" type="number" min="0" max="100" step="1" value="${escapeHtml(String(ph.pump))}" title="Simple pump power (%)" aria-label="Pump power %"> <span class="m">% pump power</span></td>
-    <td data-l="Transition"><select data-k="transition.type">${optionList(TRANSITION_TYPES,ph.transition?.type)}</select></td>
-    <td data-l="Tr. s"><input data-k="transition.duration" type="number" min="0" step="0.5" value="${escapeHtml(String(ph.transition?.duration??0))}"></td>
-    <td class="tdTargets" data-l="Stop targets"><input class="wTargets" data-k="targets" type="text" value="${escapeHtml(targetsToText(ph.targets))}"></td>
-    <td class="tdBtns"><span class="rowBtns"><button class="btn" type="button" data-act="up" title="Move up"${i===0?' disabled':''}>↑</button><button class="btn" type="button" data-act="down" title="Move down"${i===count-1?' disabled':''}>↓</button><button class="btn danger" type="button" data-act="del" title="Remove phase">✕</button></span></td>
+    <td data-l="Name"><input class="wName" data-k="name" aria-label="Phase ${i+1} name" type="text" value="${escapeHtml(ph.name??'')}"></td>
+    <td data-l="Phase"><select data-k="phase" aria-label="Phase ${i+1} type">${optionList(PHASE_TYPES,ph.phase)}</select></td>
+    <td data-l="s"><input data-k="duration" aria-label="Phase ${i+1} duration in seconds" type="number" inputmode="numeric" min="0" step="1" value="${escapeHtml(String(ph.duration??0))}"></td>
+    <td data-l="°C"><input data-k="temperature" aria-label="Phase ${i+1} temperature in °C" type="number" inputmode="decimal" min="0" max="110" step="0.1" value="${escapeHtml(String(ph.temperature??0))}"></td>
+    <td class="tdPower" colspan="3" data-l="Pump power (%)"><input data-k="pump" type="number" inputmode="numeric" min="0" max="100" step="1" value="${escapeHtml(String(ph.pump))}" title="Simple pump power (%)" aria-label="Pump power %"> <span class="m">% pump power</span></td>
+    <td data-l="Transition"><select data-k="transition.type" aria-label="Phase ${i+1} transition">${optionList(TRANSITION_TYPES,ph.transition?.type)}</select></td>
+    <td data-l="Tr. s"><input data-k="transition.duration" aria-label="Phase ${i+1} transition seconds" type="number" inputmode="decimal" min="0" step="0.5" value="${escapeHtml(String(ph.transition?.duration??0))}"></td>
+    <td class="tdTargets" data-l="Stop targets"><input class="wTargets" data-k="targets" aria-label="Phase ${i+1} stop targets" type="text" value="${escapeHtml(targetsToText(ph.targets))}"></td>
+    <td class="tdBtns"><span class="rowBtns"><button class="btn" type="button" data-act="up" title="Move up" aria-label="Move up"${i===0?' disabled':''}>↑</button><button class="btn" type="button" data-act="down" title="Move down" aria-label="Move down"${i===count-1?' disabled':''}>↓</button><button class="btn danger" type="button" data-act="del" title="Remove phase" aria-label="Remove phase">✕</button></span></td>
   </tr>`;
 }
 function fillEditorForm(){

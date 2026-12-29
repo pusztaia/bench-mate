@@ -59,3 +59,5 @@ V1.4.0's frontend shares one design system: `theme.css` (the only place colours 
 - **A link to a tab opens the page at its top (since 1.6.29).** `diagnose.html#update` (Telegram's firmware message) names the tab and, by the same id, its panel, so the browser scrolled the panel's head under the bar. `[role="tabpanel"]{scroll-margin-top:999px}` (`theme.css`) keeps it at the top.
 
 - **The score has one name: Execution (since 1.6.29).** The 0-100 figure of the diagnosis reads *Execution* (in a sentence *execution score*) on every page, in Telegram and in the AI prompts; until then the Viewer said *Score* and *Technical*. The names in the data stay (`tech_score`, `technicalScore`, `technical_score_0_100`).
+
+- **Small accessibility and touch rules (unreleased, after 1.6.38).** A scrolling window body has `overscroll-behavior:contain`; a number field says its keypad (`inputmode` `decimal` or `numeric`); a field without a visible label (the profile editor's phase rows, the pasted page text) has an `aria-label`; a box that hides its field's outline shows the ring itself (`.chips:focus-within`).

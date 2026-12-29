@@ -68,7 +68,7 @@
     <div class="import-box" id="importBox" hidden>   <!-- a new bean only: the roaster's page fills the empty fields (after 1.5.65; was the Import dialog) -->
       <div class="field"><label for="importUrl">Read from the roaster's page</label><div class="import-row"><input id="importUrl" type="url" inputmode="url" placeholder="https://roaster.example/products/ethiopia-guji" autocomplete="off" spellcheck="false"><button class="btn" id="importRun" type="button">Read page</button></div></div>
       <details class="paste" id="pasteBox"><summary>The shop blocks the import, or builds the page with JavaScript? Paste the page text instead</summary>
-        <div class="field"><textarea id="importText" placeholder="Select everything on the product page (Ctrl+A), copy and paste it here."></textarea></div>
+        <div class="field"><textarea id="importText" aria-label="Product page text" placeholder="Select everything on the product page (Ctrl+A), copy and paste it here."></textarea></div>
       </details>
       <p class="hint">The page is read once by the BenchMate server (only public web addresses). It fills the fields you left empty; nothing is saved until you press <b>Save</b>.</p>
       <div class="import-preview" id="importPreview" hidden></div>
@@ -135,21 +135,21 @@
     </fieldset>
     <fieldset><legend>Brew recommendation</legend>
       <div class="grid g5">
-        <div class="field"><label for="bDose">Dose (g)</label><input id="bDose" type="number" min="1" max="40" step="0.1"></div>
+        <div class="field"><label for="bDose">Dose (g)</label><input id="bDose" type="number" inputmode="decimal" min="1" max="40" step="0.1"></div>
         <div class="field"><label for="bRatio">Ratio</label><input id="bRatio" type="text" inputmode="decimal" placeholder="1:2.25" autocomplete="off" spellcheck="false"></div>
-        <div class="field"><label for="bYield">Yield (g)</label><input id="bYield" type="number" min="5" max="200" step="0.1"></div>
-        <div class="field"><label for="bTemp">Temperature (°C)</label><input id="bTemp" type="number" min="60" max="110" step="0.5"></div>
-        <div class="field"><label for="bTime">Time (s)</label><input id="bTime" type="number" min="1" max="600" step="1"></div>
+        <div class="field"><label for="bYield">Yield (g)</label><input id="bYield" type="number" inputmode="decimal" min="5" max="200" step="0.1"></div>
+        <div class="field"><label for="bTemp">Temperature (°C)</label><input id="bTemp" type="number" inputmode="decimal" min="60" max="110" step="0.5"></div>
+        <div class="field"><label for="bTime">Time (s)</label><input id="bTime" type="number" inputmode="numeric" min="1" max="600" step="1"></div>
       </div>
       <div class="field"><label for="bNote">Brew note</label><input id="bNote" type="text" maxlength="300"></div>
       <p class="hint">Give the ratio or the yield: the other one is worked out from the dose.</p>
     </fieldset>
     <fieldset><legend>Purchase &amp; details</legend>
       <div class="grid g4">
-        <div class="field"><label for="fPrice">Price</label><input id="fPrice" type="number" min="0" step="0.01"></div>
+        <div class="field"><label for="fPrice">Price</label><input id="fPrice" type="number" inputmode="decimal" min="0" step="0.01"></div>
         <div class="field"><label for="fCurrency">Currency</label><input id="fCurrency" type="text" maxlength="8" placeholder="HUF"></div>
-        <div class="field"><label for="fPack">Pack size (g)</label><input id="fPack" type="number" min="1" step="1"></div>
-        <div class="field"><label for="fScore">Cupping score</label><input id="fScore" type="number" min="0" max="100" step="0.25"></div>
+        <div class="field"><label for="fPack">Pack size (g)</label><input id="fPack" type="number" inputmode="numeric" min="1" step="1"></div>
+        <div class="field"><label for="fScore">Cupping score</label><input id="fScore" type="number" inputmode="decimal" min="0" max="100" step="0.25"></div>
       </div>
       <div class="grid g3">
         <div class="field"><label for="fHarvest">Harvest</label><input id="fHarvest" type="text"></div>

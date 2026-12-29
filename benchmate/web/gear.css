@@ -69,7 +69,7 @@
   .note.error{color:var(--gm-crit)}
   .note.ok{color:var(--gm-good)}
   .hint{font-size:13px;color:var(--gm-faint);line-height:1.45}
-  dialog.form{width:min(480px,calc(100vw - 32px));padding:0;border:1px solid var(--gm-line);border-radius:var(--gm-radius-panel);background:var(--gm-surface);color:var(--gm-text);box-shadow:var(--gm-shadow)}
+  dialog.form{overscroll-behavior:contain;width:min(480px,calc(100vw - 32px));padding:0;border:1px solid var(--gm-line);border-radius:var(--gm-radius-panel);background:var(--gm-surface);color:var(--gm-text);box-shadow:var(--gm-shadow)}
   dialog.form::backdrop{background:rgba(0,0,0,.5)}
   dialog.form form{display:grid;gap:12px;padding:20px 22px 18px}
   dialog.form h2{margin:0;font-family:var(--gm-font-display);font-size:19px}

@@ -71,10 +71,10 @@
       <div class="gm-head"><h2 id="cartonTitle">New carton</h2><button type="button" class="gm-close" id="cartonCancel" aria-label="Close" title="Close">✕</button></div>
       <div class="field"><label for="cName">Name</label><input id="cName" maxlength="60" placeholder="e.g. Mizo 2.8 %" required></div>
       <div class="two-f">
-        <div class="field"><label for="cVolume">Volume (ml)</label><input id="cVolume" type="number" min="50" max="5000" step="1" value="1000" required></div>
+        <div class="field"><label for="cVolume">Volume (ml)</label><input id="cVolume" type="number" inputmode="numeric" min="50" max="5000" step="1" value="1000" required></div>
         <div class="field"><label for="cExpires">Best before</label><input id="cExpires" type="date"></div>
-        <div class="field" id="cCountField"><label for="cCount">How many</label><input id="cCount" type="number" min="1" max="24" step="1" value="1"></div>
-        <div class="field"><label for="cPrice">Price per carton</label><input id="cPrice" type="number" min="0" step="any" placeholder="optional"></div>
+        <div class="field" id="cCountField"><label for="cCount">How many</label><input id="cCount" type="number" inputmode="numeric" min="1" max="24" step="1" value="1"></div>
+        <div class="field"><label for="cPrice">Price per carton</label><input id="cPrice" type="number" inputmode="decimal" min="0" step="any" placeholder="optional"></div>
         <div class="field"><label for="cCurrency">Currency</label><input id="cCurrency" maxlength="8" placeholder="HUF"></div>
       </div>
       <p class="hint">The price is the unit price of one carton: with <b>How many</b> above 1, each carton gets it.</p>

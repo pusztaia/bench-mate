@@ -53,7 +53,7 @@
         <label class="field"><span>Fermentation</span><select id="fermentation"></select></label>
         <label class="field"><span>Roast</span><select id="roast"></select></label>
         <label class="field"><span>Bean age</span><select id="age"></select></label>
-        <label class="field"><span>Coffee in, g</span><input id="dose" type="number" min="5" max="30" step="0.1"></label>
+        <label class="field"><span>Coffee in, g</span><input id="dose" type="number" inputmode="decimal" min="5" max="30" step="0.1"></label>
         <label class="field"><span>Ratio</span><input id="ratio" type="text" inputmode="decimal" placeholder="1:2.30" autocomplete="off" spellcheck="false"></label>
       </div>
       <p class="pr-say" id="amounts"></p>
@@ -114,7 +114,7 @@
       <div class="editorCurveNote" id="editorCurveNote"></div>
     </div>
     <div id="editorForm" class="stack">
-      <div class="grid2"><label class="field"><span>Profile name</span><input id="editLabel" type="text"></label><label class="field"><span>Base temperature (°C)</span><input id="editTemperature" type="number" min="60" max="110" step="0.1"></label></div>
+      <div class="grid2"><label class="field"><span>Profile name</span><input id="editLabel" type="text"></label><label class="field"><span>Base temperature (°C)</span><input id="editTemperature" type="number" inputmode="decimal" min="60" max="110" step="0.1"></label></div>
       <label class="field"><span>Description</span><textarea id="editDescription" rows="2"></textarea></label>
       <div class="editTable"><table><thead><tr><th>Name</th><th>Phase</th><th>s</th><th>°C</th><th>Pump</th><th>P (bar)</th><th>Flow (ml/s)</th><th>Transition</th><th>Tr. s</th><th title="Comma separated, e.g. volumetric>=36, pressure>=1.5">Stop targets</th><th></th></tr></thead><tbody id="editPhaseRows"></tbody></table></div>
       <div class="actions"><button class="btn" id="editAddPhase" type="button">+ Add phase</button></div>
