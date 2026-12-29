@@ -2,6 +2,8 @@
 
 BenchMate, newest first: one paragraph per release, added in the release commit.
 
+Since 1.6.39 small things are easier to use. On *Inventory → Beans* the *Countries* and tasting note boxes show a frame when you are in them. Number fields ask the phone for a number keypad. Scrolling in a dialog no longer carries on into the page behind it once the dialog's end is reached. A screen reader now says the names of the profile editor's phase fields and buttons, and of the box for pasted page text.
+
 Since 1.6.38 a few things are safer. The Google Drive backup stays with the Google account that connected first: the card shows its address, and after *Disconnect* only the same account can connect again (to change accounts, delete `data/gdrive.json` on the server). If you had Drive connected already, press *Back up now* once and check the address on the card. *Settings* no longer saves a public internet address for the machine. A milk carton's price must be a real number. Through the machine's own interface, a browser that sends oversized messages is cut off, and an `https` machine address is reached only at the address that was checked.
 
 Since 1.6.37, when you choose another coffee on *Profiles → New profile* while the AI is still being asked (*Suggest with AI*, *Ask again* or a follow-up question), nothing more is sent, and no answer or error of the first coffee shows under the second. Before, the second coffee's facts could be saved as the first one's suggestion. A follow-up answer is also told not to repeat a change you have already applied, so a flavour change should not be added twice.
