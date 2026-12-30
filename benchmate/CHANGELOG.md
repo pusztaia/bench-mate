@@ -2,6 +2,8 @@
 
 BenchMate, newest first: one paragraph per release, added in the release commit.
 
+Since 1.6.43 the *Display uptime* panel of *Diagnose -> Health* sits right under *Machine health*.
+
 Since 1.6.42 BenchMate keeps how long the machine's display was powered on. *Diagnose -> Health* has a new *Display uptime* panel with the hours per day, week or month; standby counts. Counting starts with this version, while BenchMate is connected to the machine; with a firmware that reports the display's uptime, the time BenchMate was away is filled in while the machine stayed on.
 
 Since 1.6.41 the names the profile generator gives are readable on the machine's screen. The dot between the parts and the accented letters of a coffee's name showed as empty boxes there; a generated name now uses “•” and plain letters. A profile already on the machine keeps its name: rename it under *Profiles*, or generate it again.
