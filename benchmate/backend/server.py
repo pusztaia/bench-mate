@@ -51,6 +51,7 @@ from live_watch import FlushWatch, HeatupWatch, LiveHistory, ShotHeaterWatch
 import pid_advice
 import gm_proxy
 import link_events
+import uptime_log
 import shot_epoch
 import origin_guard
 import pid_curves
@@ -473,6 +474,7 @@ _GET = (
     ('/api/machine/pump-model', 'get_machine_pump_model'),
     ('/api/pump/history', 'get_pump_history'),
     ('/api/link/events', 'get_link_events'),
+    ('/api/uptime', 'get_uptime'),
     ('/api/machine-backup', 'get_machine_backups'),
     ('/api/shot-numbering', 'get_shot_numbering'),
     ('/api/machine/core-dumps', 'get_core_dumps'),
@@ -675,6 +677,8 @@ def main():
     server.flush_watch.on_flush = lambda rec: pid_log.record_flush(server.data_dir, rec)
     server.live_history = LiveHistory(machine_ws._LINK)  # the chart's last 5 minutes, also while no page polls (Dashboard)
     machine_ws._LINK.watchers.append(server.live_history)
+    server.uptime = uptime_log.UptimeLog(server.data_dir / 'uptime.json', ask=uptime_log.asker(machine_ws._LINK))   # when the display was powered on
+    machine_ws._LINK.watchers.append(server.uptime)
     machine_ws._LINK.keep_open()  # the watchers see the machine whether or not a page uses the link
     server.gm_proxy = gm_proxy.ProxyServer(machine_ws._LINK, lambda: server.default_gaggimate, args.bind, args.proxy_port)   # the original interface through one shared socket (off until Settings)
     server.gm_proxy.set_enabled(proxy_enabled(server.data_dir))

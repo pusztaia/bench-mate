@@ -85,9 +85,9 @@
   .hv-todo b{font-weight:600}
   .hv-todo p{margin:2px 0 0;font-size:14px;line-height:1.45;color:var(--gm-muted)}
   .le-days{display:flex;align-items:flex-end;gap:5px;margin-top:14px}
-  .le-days div{flex:1;min-width:0;display:grid;align-content:end;font-size:12px;text-align:center;color:var(--gm-muted)}
+  .le-days div{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;white-space:nowrap;align-content:end;font-size:12px;text-align:center;color:var(--gm-muted)}
   .le-days em{font-style:normal;margin-bottom:3px}
-  .le-days i{min-height:2px;border-radius:5px 5px 2px 2px;background:color-mix(in srgb,var(--gm-text) 30%,var(--gm-surface))}
+  .le-days i{justify-self:stretch;min-height:2px;border-radius:5px 5px 2px 2px;background:color-mix(in srgb,var(--gm-text) 30%,var(--gm-surface))}
   .le-days div:last-child i{background:var(--gm-text)}
   .le-days span{margin-top:6px}
 
@@ -180,7 +180,9 @@
     .hv-rest{grid-template-columns:minmax(0,1fr);gap:12px}
     .hv-todo li{grid-template-columns:28px minmax(0,1fr)}
     .hv-todo .btn{grid-column:2;justify-self:start;margin-top:4px}
-    .le-days div:nth-child(even) span{visibility:hidden}
+    .le-days div:nth-last-child(even) span{visibility:hidden}
+    .le-days{gap:3px}
+    .le-days em{font-size:11px}
     .up-steps>li{padding-left:46px}
   }
   /* PID: the current value, a table per value, the rule-based suggestion and the AI opinion (pid-page.js) */

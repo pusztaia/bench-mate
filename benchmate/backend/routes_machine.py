@@ -66,6 +66,11 @@ class MachineRoutes:
     def get_pump_history(self, _):
         return pump_model.history(self.server.data_dir)
 
+    def get_uptime(self, _):
+        """When the display was powered on (uptime_log.py): [[start_s, end_s], ...], oldest first. Read only."""
+        log = getattr(self.server, 'uptime', None)
+        return {'sessions': log.sessions() if log else []}
+
     def get_link_events(self, _):
         """The connection log (link_events.py): the newest events first, and the counts of the last 24 hours. Read only."""
         query = parse_qs(urlparse(self.path).query)
