@@ -138,6 +138,7 @@ def sanitise_bean(data):
     bean['my_aspects'] = {k: _score10(aspects.get(k)) for k in ASPECTS}
     bean['price'] = _num(data.get('price'), 0, 1_000_000, 2)
     bean['pack_weight_g'] = _num(data.get('pack_weight_g'), 1, 100_000, 0)
+    bean['my_dose_g'] = _num(data.get('my_dose_g'), 1, 40)   # what the owner uses per shot; brew.dose_g is the roaster's
     brew = data.get('brew') if isinstance(data.get('brew'), dict) else {}
     bean['brew'] = _complete_brew({
         'temperature_c': _num(brew.get('temperature_c'), 60, 110),

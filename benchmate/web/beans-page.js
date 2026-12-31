@@ -4,6 +4,8 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DAY = 86400000;
 const DEFAULT_DOSE = 18;
+// the grams one shot of this coffee takes: the owner's own dose, else the last one logged; never the roaster's recipe
+const myDose = b => +b.my_dose_g || lastDoseG(b) || DEFAULT_DOSE;
 let CURRENCY = '';  // Settings -> BenchMate: the currency of a price that has none
 let META = { countries: [], species: [], roast_labels: [], base_processes: [], fermentations: [], process_suggestions: [], variety_suggestions: [] };
 let BEANS = [];
@@ -73,7 +75,7 @@ function renderSummary() {
   const peak = stocked.filter(b => freshness(roastAgeDays(b))?.cls === 'good').length;
   // with nothing in stock it says so instead of showing zeros
   $('sumLine').innerHTML = !stocked.length ? (active.some(b => !hasBags(b)) ? 'No bagged coffee in stock.' : 'No coffee in stock.')
-    : `<b>${esc(grams(total))}</b> of coffee, about <b title="Counted with ${DEFAULT_DOSE} g">${Math.floor(total / DEFAULT_DOSE)}</b> double shots. ${peak ? `<b>${peak}</b> of ${stocked.length} at peak.` : 'None at peak.'}`;
+    : `<b>${esc(grams(total))}</b> of coffee, about <b title="Counted with each coffee's own dose">${stocked.reduce((s, b) => s + Math.floor(stockLeft(b) / myDose(b)), 0)}</b> double shots. ${peak ? `<b>${peak}</b> of ${stocked.length} at peak.` : 'None at peak.'}`;
 }
 
 // Shown values in one form: an altitude as "2100–2300 m", the process as the generator's base process with the
@@ -93,6 +95,12 @@ function lastDose(b) {
   let last = null;
   for (const bag of b.bags || []) for (const u of bag.usage || []) if (+u.g > 0 && !u.adj && (!last || String(u.at) > String(last.at))) last = u;
   return last;
+}
+
+// a dose that ran over into the next bag is two rows of one shot: together they are the dose
+function lastDoseG(b) {
+  const last = lastDose(b);
+  return last && (b.bags || []).flatMap(bag => bag.usage || []).filter(u => !u.adj && u.at === last.at && u.shot === last.shot).reduce((s, u) => s + +u.g, 0);
 }
 
 const ASPECTS = ['acidity', 'body', 'sweetness', 'bitterness', 'aftertaste', 'balance'];
@@ -209,7 +217,7 @@ function lastShots(b) {
 const tile = (label, value, unit = '', note = '') => `<div class="fig"><span>${label}</span><b>${value}${unit ? `<small>${unit}</small>` : ''}</b>${note ? `<em>${note}</em>` : ''}</div>`;
 function beanCard(b) {
   const origins = (b.origins || []).map(o => `<span>${flag(o.country)} ${esc(o.country)}${o.percent != null ? ` ${esc(o.percent)}%` : ''}</span>`).join('');
-  const l = stockLeft(b), days = laneDays(b), live = liveBags(b), dose = +b.brew?.dose_g || DEFAULT_DOSE;
+  const l = stockLeft(b), days = laneDays(b), live = liveBags(b), dose = myDose(b);
   const last = lastDose(b);
   const bagText = bag => `${grams(left(bag))} of ${grams(+bag.weight_g || 0)}, ${bag.status === 'open' ? `opened${bag.opened_at ? ` ${shortDay(bag.opened_at)}` : ''}` : 'unopened'}`;
   const facts = [
@@ -564,7 +572,7 @@ function fillEditor(bean, title) {
   $('fFerm').value = editing.fermentation || '';
   $('fRoastLevel').value = editing.roast_level ?? '';
   $('fRoastProfile').value = editing.roast_profile || '';
-  $('fPrice').value = editing.price ?? ''; $('fPack').value = editing.pack_weight_g ?? ''; $('fScore').value = editing.score ?? '';
+  $('fPrice').value = editing.price ?? ''; $('fPack').value = editing.pack_weight_g ?? ''; $('fScore').value = editing.score ?? ''; $('fMyDose').value = editing.my_dose_g ?? '';
   if (!editing.id && !editing.currency && CURRENCY) $('fCurrency').value = CURRENCY;  // a new coffee: the currency in Settings
   const brew = editing.brew || {};
   $('bDose').value = brew.dose_g ?? ''; $('bRatio').value = fmtRatio(brew.ratio); $('bTemp').value = brew.temperature_c ?? '';
@@ -767,7 +775,7 @@ function readEditor() {
   bean.base_process = $('fBase').value || null; bean.fermentation = $('fFerm').value || null;
   bean.roast_level = $('fRoastLevel').value === '' ? null : +$('fRoastLevel').value;
   bean.roast_profile = $('fRoastProfile').value;
-  bean.price = numOrNull($('fPrice').value); bean.pack_weight_g = numOrNull($('fPack').value); bean.score = numOrNull($('fScore').value);
+  bean.price = numOrNull($('fPrice').value); bean.pack_weight_g = numOrNull($('fPack').value); bean.score = numOrNull($('fScore').value); bean.my_dose_g = numOrNull($('fMyDose').value);
   bean.brew = { dose_g: numOrNull($('bDose').value), ratio: parseRatio($('bRatio').value), yield_g: numOrNull($('bYield').value),
     temperature_c: numOrNull($('bTemp').value), time_s: numOrNull($('bTime').value), note: $('bNote').value.trim() };
   return bean;

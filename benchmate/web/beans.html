@@ -129,6 +129,10 @@
       </div>
     </fieldset>
     <fieldset><legend>Bags</legend>
+      <div class="grid g4">
+        <div class="field"><label for="fMyDose">My dose (g)</label><input id="fMyDose" type="number" inputmode="decimal" min="1" max="40" step="0.1" aria-describedby="myDoseHint"></div>
+        <p class="hint" id="myDoseHint" style="grid-column:span 3;align-self:end;margin:0 0 10px">What you use per shot: <b>One double shot</b> and <b>Enough for</b> count with it. Empty: the last logged dose, else 18 g.</p>
+      </div>
       <div class="bags-table"><table><thead><tr><th>Roast date</th><th>Weight (g)</th><th title="This bag's price; empty: the coffee's">Price</th><th>Batch / lot</th><th>Opened</th><th>Status</th><th>Used (g)</th><th>Left</th><th></th></tr></thead><tbody id="bagRows"></tbody></table></div>
       <div><button class="btn" id="addBag" type="button">+ Add bag</button></div>
       <p class="hint">The first open bag is the one in use; <b>Log dose</b> on the card takes from it and opens the next bag when it runs out. Reorder the waiting bags with the arrows. A bag's <b>Price</b> is only needed when it differs from the coffee's.</p>

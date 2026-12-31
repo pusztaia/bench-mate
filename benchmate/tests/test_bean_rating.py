@@ -22,6 +22,7 @@ def clean(**kw):
 assert clean()['my_rating'] is None, 'an old record has none'
 assert clean(my_rating=8)['my_rating'] == 8
 assert clean(my_rating=8.0)['my_rating'] == 8, 'a whole float is fine'
+assert clean(my_dose_g=17.5)['my_dose_g'] == 17.5 and clean(my_dose_g=90)['my_dose_g'] is None, 'the own dose, 1-40 g'
 for bad in (0, 11, -1, 7.5, '8', True, None, [], {}):
     assert clean(my_rating=bad)['my_rating'] is None, bad
 a = clean(my_aspects={'acidity': 9, 'body': 11, 'sweetness': '5', 'bitterness': 3.0, 'nonsense': 4, 'balance': True})['my_aspects']

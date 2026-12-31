@@ -731,6 +731,7 @@ assert.equal(tempScale({}).min, 0);
   assert.equal(ins.pricePerGram({ price: 10 }), null); assert.equal(ins.pricePerGram(null), null);
   assert.equal(ins.shotDose({ notes: { doseIn: '18,5' } }, priced[0]), 18.5);
   assert.equal(ins.shotDose({ notes: {} }, priced[0]), 20, 'the recipe dose');
+  assert.equal(ins.shotDose({ notes: {} }, { ...priced[0], my_dose_g: 17 }), 17, 'the own dose before the recipe');
   assert.equal(ins.shotDose({ notes: {} }, priced[1]), 18, 'else 18 g');
   const spendRows = [
     row(21, 15, 4, { notes: { bean_id: 'p1', doseIn: 18 } }),  // 18 g × 18 = 324

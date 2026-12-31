@@ -184,9 +184,9 @@ export function yearWeeks(rows, { now = Date.now(), max = 53, min = 9 } = {}) {
 // --- What the coffee cost: per shot, per week -------------------------------------
 export const DEFAULT_DOSE_G = 18;  // as the Beans page's stock (a shot without a dose and a coffee without a recipe)
 
-// A shot's coffee in grams: the dose in its note, else its coffee's recipe dose, else 18 g.
+// A shot's coffee in grams: the dose in its note, else the owner's dose for its coffee, else the recipe's, else 18 g.
 export function shotDose(row, bean) {
-  return [num(row?.notes?.doseIn), num(bean?.brew?.dose_g)].find(v => v != null && v > 0) ?? DEFAULT_DOSE_G;
+  return [num(row?.notes?.doseIn), num(bean?.my_dose_g), num(bean?.brew?.dose_g)].find(v => v != null && v > 0) ?? DEFAULT_DOSE_G;
 }
 // What one gram of a coffee costs: its price over its pack size (else the weight of its first bag); null without both.
 export function pricePerGram(bean) {

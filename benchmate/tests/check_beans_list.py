@@ -29,7 +29,7 @@ def bag(roast, weight, used=0, status='open'):
 
 BEANS = [
     {'name': 'Kenya Kirinyaga PB', 'roaster': 'Test Roasters', 'base_process': 'Washed', 'roast_level': 1, 'origins': [{'country': 'Kenya', 'percent': 100}], 'tasting_notes': ['Hibiscus', 'Rosehip', 'Black tea'],
-     'image': 'https://img.test/label.svg', 'bags': [bag(day(9), 250, 40), bag(day(2), 250, 0, 'unopened')], 'price': 5200, 'pack_weight_g': 250, 'currency': 'HUF', 'brew': {'dose_g': 18, 'yield_g': 40, 'time_s': 28}, 'my_rating': 8},
+     'image': 'https://img.test/label.svg', 'bags': [bag(day(9), 250, 40), bag(day(2), 250, 0, 'unopened')], 'price': 5200, 'pack_weight_g': 250, 'currency': 'HUF', 'brew': {'dose_g': 18, 'yield_g': 40, 'time_s': 28}, 'my_dose_g': 18, 'my_rating': 8},
     {'name': 'Colombia Manos Juntas', 'roaster': 'Test Roasters', 'base_process': 'Natural', 'fermentation': 'Anaerobic', 'origins': [{'country': 'Colombia', 'percent': 100}], 'tasting_notes': ['Blueberry jam', 'Mango'],
      'bags': [bag(day(30), 250, 225)], 'category': 'specialty', 'score': 87, 'brew': {'dose_g': 18}},
     {'name': 'Ethiopia Guji', 'roaster': 'Other Roasters', 'base_process': 'Natural', 'origins': [{'country': 'Ethiopia', 'percent': 100}], 'bags': [bag(day(4), 1000, 0, 'unopened')]},
