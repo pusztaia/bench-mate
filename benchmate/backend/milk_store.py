@@ -471,6 +471,24 @@ def shot_drinks(data_dir):
     return found
 
 
+def shot_costs(data_dir):
+    """What the milk of each tagged shot cost: {'<id>|<time>': {'cost': {currency: amount}, 'unpriced': bool}}. Milk without a priced carton
+    is flagged, never counted as free."""
+    cartons = {c['id']: c for c in _list_cartons(data_dir)[0]}
+    found = {}
+    for row in load_log(data_dir):
+        if not row.get('shot_id'):
+            continue
+        slot = found.setdefault(f"{row['shot_id']}|{row.get('shot_ts') or ''}", {'cost': {}, 'unpriced': False})
+        carton = cartons.get(row.get('carton_id'))
+        if carton and carton.get('price') is not None:
+            currency = carton.get('currency') or ''
+            slot['cost'][currency] = round(slot['cost'].get(currency, 0) + carton['price'] / carton['volume_ml'] * float(row['ml']), 2)
+        else:
+            slot['unpriced'] = True
+    return found
+
+
 def brands(data_dir):
     """The milk names that still have a carton to take from (sealed or open), for the Shot viewer's Milk choice."""
     cartons, _ = _list_cartons(data_dir)

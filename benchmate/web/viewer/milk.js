@@ -82,9 +82,11 @@ export function createMilk(els, { ask, onChange, report }) {
       state.entry = entry;
       if (!entry || entry.row.local) { render(); return; }
       try { await load(); } catch { state.data = null; }
-      if (state.entry === entry) render();
+      if (state.entry === entry) { render(); onChange?.(); }
     },
     current,
+    /** what the milk of the shown shot cost (null without a drink) */
+    cost: () => state.entry && state.data ? state.data.costs?.[keyOf(state.entry)] ?? null : null,
     /** the milk typed in the Edit dialog: the shot's whole milk in ml (needs a drink on the shot) */
     setAmount: ml => choose(current()?.drink ?? null, ml),
   };

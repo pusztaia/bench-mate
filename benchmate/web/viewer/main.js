@@ -20,7 +20,8 @@ import { scoreStripHtml } from '../score-strip.js';
 import { createTabs } from './tabs.js';
 import { mountNavigator, headActionsHtml, wireHeadActions } from '../shots/navigator.js';
 import { shotBarHtml, neighbours, shotName, shotFigures, figuresHtml, lowScore } from '../shots/shot-table.js';
-import { esc } from '../util.js';
+import { esc, api } from '../util.js';
+import { brewCost, beanForShot } from '../insights-engine.js';
 
 const $ = id => document.getElementById(id);
 const remembered = key => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
@@ -58,6 +59,7 @@ const milk = createMilk({ row: $('milkRow'), brand: $('milkBrand') }, {
     return ok ? (document.getElementById('newCartonPick')?.value || true) : false;
   },
   report,
+  onChange: () => drawHead(),
 });
 notes = createNotes({ card: $('notesCard'), saved: $('shotSaved'), stars: $('ntStars'), fav: $('ntFav'), test: $('ntTest'), edit: $('ntEdit'), body: $('ntBody'), hint: $('ntHint'), state: $('ntState'), dialog: $('dialog'), picker: $('coffeePick') }, { store, milk, confirm, report, download: downloadJson, remove: removeShot, onFavoritesChange: () => { if (store.all().length) library.render(); }, onNote: form => drawHead(form) });
 notes.loadFavorites();
@@ -81,14 +83,40 @@ $('vwScore').addEventListener('click', e => {   // Details: the Diagnosis tab op
 });
 
 // ---- one shot
+const sayCost = e => { const f = e.target.closest('.gm-fig.cost'); if (f && (e.type === 'click' || e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); window.gmToast(f.title); } };
+$('shotFacts').addEventListener('click', sayCost);
+$('shotFacts').addEventListener('keydown', sayCost);
 const when = iso => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '–' : d.toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); };
+// the library and the currency the brew's cost is counted with, read again for each shot
+let prices = { beans: [], currency: '' }, noteNow = null;
+async function loadPrices() {
+  const [beans, settings] = await Promise.all([api('/api/beans').catch(() => []), api('/api/settings').catch(() => ({}))]);
+  prices = { beans, currency: settings.currency || '' };
+  drawHead();
+}
+const money = v => v.toLocaleString('en-GB', { maximumFractionDigits: v >= 100 ? 0 : 2 });
+const amounts = sums => Object.entries(sums).map(([c, v]) => `${money(v)} ${c}`.trim()).join(' + ');
+// The Cost figure: the total only; the parts are in its title and on a press.
+function costFigure(s, form) {
+  const row = { id: Number(s.id), timestamp_iso_utc: s.timestamp_iso_utc, notes: form };
+  const { sums, parts, missing } = brewCost(row, beanForShot(row, prices.beans), milk.cost(), prices.currency);
+  const all = Object.entries(sums), [one] = all;
+  return { label: missing.length ? `Cost, no ${missing.join(' or ')} price` : 'Cost', cls: 'cost',
+    value: !all.length ? '–' : all.length === 1 ? money(one[1]) : amounts(sums), unit: all.length === 1 ? one[0] : '',
+    title: [...parts.map(([name, part]) => `${name} ${amounts(part)}`), ...missing.map(name => `${name}: no price`)].join(' · ') };
+}
 // The heading (the coffee, else the profile), the line under it and the figures; `form` is the shot's note as notes.js reads it (empty for a test), so an edit shows at once
-function drawHead(form) {
+function drawHead(form = noteNow) {
+  if (!store.state.shot || !form) return;
+  noteNow = form;
   const { norm: { shot: s }, row } = store.state.shot;
   const { title, sub } = shotName({ profile_name: s.profile_name, coffee: form.beanType, test: row.test });
   $('shotTitle').textContent = title;
   $('shotMeta').innerHTML = [sub, `#${globalThis.gmShotNo?.(s.id) ?? s.id}`, when(s.timestamp_iso_utc)].filter(Boolean).map(t => `<span>${esc(t)}</span>`).join('');
-  $('shotFacts').innerHTML = figuresHtml(shotFigures({ score: row.tech_score, duration_s: s.duration_s, yield_g: form.doseOut !== '' ? form.doseOut : s.final_weight_g, dose_g: form.doseIn, grind: form.grindSetting }));
+  const figs = shotFigures({ score: row.tech_score, duration_s: s.duration_s, yield_g: form.doseOut !== '' ? form.doseOut : s.final_weight_g, dose_g: form.doseIn, grind: form.grindSetting });
+  $('shotFacts').innerHTML = figuresHtml(row.test ? figs : [...figs, costFigure(s, form)]);
+  const cost = $('shotFacts').querySelector('.cost');
+  if (cost) { cost.tabIndex = 0; cost.setAttribute('role', 'button'); }
   $('shotStop').innerHTML = `<span>Stop reason</span><b>${stopReason(s.final_exit_reason_name) || '–'}</b>`;
 }
 // Shots without a technical score yet (a new one after a sync, for instance): worked out in the background, once, newest first
@@ -116,7 +144,9 @@ store.subscribe((what, state) => {
     charts.show(state.shot.norm);
     table.show(state.shot.norm);
     $('detailCard').hidden = false;
+    noteNow = null;
     notes.show(state.shot);
+    loadPrices();
     milk.show(state.shot);
     mountPid($('pidIcon'), $('pidPop'), state.shot.raw.pid, { local: !!state.shot.row.local });
     mountPidPanel($('pidBody'), state.shot.raw.pid, { local: !!state.shot.row.local });

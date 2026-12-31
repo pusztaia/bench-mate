@@ -40,7 +40,8 @@ class LibraryRoutes:
 
     def get_milk_shots(self, _):
         return {'shots': milk_store.shot_drinks(self.server.data_dir), 'presets': milk_store.load_presets(self.server.data_dir),
-                'brands': milk_store.brands(self.server.data_dir)}
+                'brands': milk_store.brands(self.server.data_dir),
+                'costs': milk_store.shot_costs(self.server.data_dir)}
 
     def get_beans_meta(self, _):
         return bean_import.library_meta()

@@ -34,7 +34,17 @@
   .vw-main>.panel:not(:fullscreen){padding:0;border:0;border-radius:0;background:none}
   .vw-head-title h2{margin:0;font-family:var(--gm-font-display);font-size:34px;font-weight:600;line-height:1.1;text-wrap:balance;overflow-wrap:anywhere}
   .vw-meta{display:flex;flex-wrap:wrap;gap:0 14px;margin:6px 0 0;font-size:14px;color:var(--gm-muted)}
-  .vw-main .gm-figs{margin-top:18px}
+  /* the figures, the rating row beside them where there is room, under them else */
+  .vw-headrow{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 32px;margin-top:18px}
+  .vw-headrow .gm-figs{flex-wrap:wrap}
+  .vw-headrow .vw-rate{flex:1 1 430px;min-width:0}
+  .gm-fig.cost{cursor:pointer}
+  .vw-headrow .gm-fig.score>b{font-size:36px}   /* a step above the other figures, not twice their size */
+  @media (max-width:1279px){.vw-headrow .gm-fig.score>b{font-size:30px}}
+  @media (max-width:760px){.vw-headrow .gm-fig.score>b{font-size:28px}}
+  @media (orientation:landscape) and (max-height:520px){.vw-headrow .gm-fig.score>b{font-size:22px}}
+  @media (max-width:420px){.vw-headrow .gm-figs{column-gap:4px}.vw-headrow .gm-fig>b{font-size:19px}.vw-headrow .gm-fig.score>b{font-size:24px}.vw-headrow .gm-fig i{margin-left:1px;font-size:11px}}   /* six figures on one line at 375 and 393 px */
+  @media (max-width:760px){.vw-headrow .gm-figs{flex:1 1 100%}.vw-headrow .vw-rate{flex-basis:100%}}
   .vw-recipe{margin-top:12px;border-top:1px solid var(--gm-line)}
   .vw-recipe>summary{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:600;cursor:pointer;list-style:none}
   .vw-recipe>summary::-webkit-details-marker{display:none}
@@ -66,7 +76,7 @@
   }
   @media (max-width:1279px){.vw-main{padding:20px;gap:20px}.vw-head-title h2{font-size:28px}}
   @media (max-width:760px){.vw-main{padding:16px;gap:18px}.vw-head-title h2{font-size:26px}#stBar .st-bar{margin:0}}
-  @media (max-height:520px) and (orientation:landscape){.vw-main{padding:14px 16px;gap:14px}.vw-head-title h2{font-size:20px}.vw-main .gm-figs{margin-top:8px}}   /* .vw-main has one track no wider than the page: an auto track grew to a long facts row or title and the shot view ran off a phone (the old side layout gave .vw-main a minmax(0,1fr) track) */
+  @media (max-height:520px) and (orientation:landscape){.vw-main{padding:14px 16px;gap:14px}.vw-head-title h2{font-size:20px}.vw-headrow{margin-top:8px}}   /* .vw-main has one track no wider than the page: an auto track grew to a long facts row or title and the shot view ran off a phone (the old side layout gave .vw-main a minmax(0,1fr) track) */
   .vw-tools select,.vw-form select,.vw-form input,.vw-form textarea{min-height:38px;border:1px solid var(--gm-line);border-radius:var(--gm-radius-control);background:var(--gm-surface);color:inherit;font:inherit;padding:4px 8px;min-width:0}
   .vw-form :is(input,textarea,.cp-open){background-color:var(--gm-sunken);color:var(--gm-text)}   /* a window's fields look the same everywhere; what is filled in is not as grey as a hint */
   .vw-batch{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px;padding:8px;border:1px dashed var(--gm-line-strong);border-radius:var(--gm-radius-item)}
@@ -267,7 +277,21 @@
           <div class="vw-head-title"><h2 id="shotTitle"></h2><p class="vw-meta" id="shotMeta"></p></div>
           <div class="vw-saved" id="shotSaved" hidden></div>
         </div>
-        <div class="gm-figs" id="shotFacts"></div>
+        <div class="vw-headrow">
+          <div class="gm-figs" id="shotFacts"></div>
+          <div class="vw-rate" id="rateRow" role="group" aria-label="Rating and drink">
+        <div class="nt-head">
+          <span class="nt-stars" id="ntStars" role="group" aria-label="Rating"></span>
+          <span class="nt-marks"><button type="button" class="nt-fav" id="ntFav" aria-pressed="false" aria-label="Favourite" title="Mark as a favourite: a shot you liked (BenchMate keeps it, nothing is written to the machine)" hidden><svg class="gm-icon gm-icon-l" aria-hidden="true"><use href="icons/ui.svg#heart"/></svg></button><button type="button" class="nt-fav nt-test" id="ntTest" aria-pressed="false" aria-label="Mark as a test" title="Mark as a test shot (a blind basket, a trial): left out of Insights, no coffee or rating needed (BenchMate keeps it, nothing is written to the machine)" hidden><svg class="gm-icon gm-icon-l" aria-hidden="true"><use href="icons/ui.svg#flask"/></svg></button></span>
+          <div class="nt-tools">
+            <span class="nt-drinks" id="milkRow" hidden></span>
+            <select id="milkBrand" aria-label="Milk brand for the drink"></select>
+            <span class="pid-wrap"><button id="pidIcon" class="vw-icon" type="button" aria-expanded="false"></button><div id="pidPop" class="pid-pop" role="tooltip" hidden></div></span>
+            <button id="ntEdit" class="btn iconBtn" type="button" aria-label="Edit shot" title="Edit the details, download as JSON, delete"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#edit"/></svg></button>
+          </div>
+        </div>
+          </div>
+        </div>
       </section>
 
       <section class="panel vw-card vw-chart-card" id="chartCard" aria-label="Shot chart">
@@ -298,16 +322,6 @@
       <section class="panel vw-card vw-result" id="resultCard" aria-label="Result of this shot" hidden><div class="shot-score" id="vwScore" role="status" aria-live="polite"></div></section>
 
       <section class="panel vw-card vw-rate" id="notesCard" aria-label="Rating and notes" hidden>
-        <div class="nt-head">
-          <span class="nt-stars" id="ntStars" role="group" aria-label="Rating"></span>
-          <span class="nt-marks"><button type="button" class="nt-fav" id="ntFav" aria-pressed="false" aria-label="Favourite" title="Mark as a favourite: a shot you liked (BenchMate keeps it, nothing is written to the machine)" hidden><svg class="gm-icon gm-icon-l" aria-hidden="true"><use href="icons/ui.svg#heart"/></svg></button><button type="button" class="nt-fav nt-test" id="ntTest" aria-pressed="false" aria-label="Mark as a test" title="Mark as a test shot (a blind basket, a trial): left out of Insights, no coffee or rating needed (BenchMate keeps it, nothing is written to the machine)" hidden><svg class="gm-icon gm-icon-l" aria-hidden="true"><use href="icons/ui.svg#flask"/></svg></button></span>
-          <div class="nt-tools">
-            <span class="nt-drinks" id="milkRow" hidden></span>
-            <select id="milkBrand" aria-label="Milk brand for the drink"></select>
-            <span class="pid-wrap"><button id="pidIcon" class="vw-icon" type="button" aria-expanded="false"></button><div id="pidPop" class="pid-pop" role="tooltip" hidden></div></span>
-            <button id="ntEdit" class="btn iconBtn" type="button" aria-label="Edit shot" title="Edit the details, download as JSON, delete"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#edit"/></svg></button>
-          </div>
-        </div>
         <div class="nt-state" id="ntState" hidden></div>
       <p class="nt-hint" id="ntHint" hidden></p>
       <details class="vw-recipe"><summary>Recipe and tools</summary><div class="vw-recipe-body"><div class="nt-body" id="ntBody"></div><div class="nt-fact" id="shotStop"></div></div></details>

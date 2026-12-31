@@ -42,19 +42,19 @@ with c.Rig() as rig, sync_playwright() as p:
         text = card.inner_text() + pg.locator('#notesCard').inner_text()
         for gone in ('Final weight', 'Brew delay', 'Samples'):
             check(gone not in text, f'{dev}: {gone!r} is still on the card')
-        for want in ('Execution', 'Time', 'Yield', 'Ratio', 'Grind', 'Recipe and tools', 'Ground coffee', 'Balance', 'Tasting notes', 'RPM 1400', 'Stop reason'):
+        for want in ('Execution', 'Time', 'Yield', 'Ratio', 'Grind', 'Cost', 'Recipe and tools', 'Ground coffee', 'Balance', 'Tasting notes', 'RPM 1400', 'Stop reason'):
             check(want in text, f'{dev}: {want!r} missing from the card')
         check(pg.locator('#shotTitle').inner_text() == 'Costa Rica Finca San Calletano' and '#257' in pg.locator('#shotMeta').inner_text(), f'{dev}: the coffee is the heading: {pg.locator("#shotTitle").inner_text()!r}')
-        # order (1.6.17): the coffee, the line under it, the figures, the chart, the rating row with the PID and the pencil
+        # order: the coffee, the line under it, the figures and the rating row (PID, pencil) beside or under them, the chart
         m = pg.evaluate("""() => { const r = id => document.getElementById(id).getBoundingClientRect(), card = r('headCard');
           return { title: r('shotTitle'), coffee: r('shotMeta'), pid: r('pidIcon'), facts: r('shotFacts'), stars: r('ntStars'), edit: r('ntEdit'),
                    chart: r('chartCard'), card, titleSize: parseFloat(getComputedStyle(document.getElementById('shotTitle')).fontSize),
                    noteFold: !!document.querySelector('#notesCard.gm-fold'), notesLink: !!document.querySelector('.gm-anchors a[data-anchor=notes]') }; }""")
         check(m['coffee']['top'] >= m['title']['bottom'] - 1 and m['facts']['top'] >= m['coffee']['bottom'], f'{dev}: the name, the line under it and the figures are out of order')
         check(m['pid']['top'] > m['coffee']['bottom'] and abs(m['pid']['top'] - m['edit']['top']) < 12 and m['pid']['right'] <= m['edit']['left'], f'{dev}: the PID is not beside the edit pencil {m["pid"]}')
-        check(m['stars']['top'] > m['chart']['bottom'] and m['chart']['top'] >= m['card']['bottom'] - 1, f'{dev}: the rating row or the chart is out of place')
+        check(m['stars']['top'] > m['coffee']['bottom'] and m['chart']['top'] >= m['card']['bottom'] - 1, f'{dev}: the rating row or the chart is out of place')
         # the rating row (1.5.84): five icons without a frame; on a phone one line, none over another
-        row = pg.evaluate(r"""() => [...document.querySelectorAll('#notesCard .nt-head button:not(.cp-open)')].filter(e => e.offsetWidth).map(e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e);
+        row = pg.evaluate(r"""() => [...document.querySelectorAll('#rateRow .nt-head button:not(.cp-open)')].filter(e => e.offsetWidth).map(e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e);
           return { id: e.id || e.dataset.drink || e.className, x: r.x, y: r.y + r.height / 2, w: r.width, h: r.height,
                    framed: parseFloat(s.borderTopWidth) > 0 && !/rgba\(.*, 0\)|transparent/.test(s.borderTopColor) && e.getAttribute('aria-pressed') !== 'true' }; })""")
         check(len(row) == 5, f'{dev}: {len(row)} buttons in the rating row, want 5')   # (the drink and the milk brand are list buttons, .cp-open)

@@ -155,6 +155,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert r['drink'] == 'cortado' and left(data, box['id']) == 900, r
     K1 = '259|2026-10-27T06:22:00Z'
     assert ms.shot_drinks(data) == {K1: {'drink': 'cortado', 'name': 'Cortado', 'ml': 100.0, 'servings': 2, 'drink_id': r['drink_id'], 'milk': ''}}
+    assert set(ms.shot_costs(data)[K1]) == {'cost', 'unpriced'}, ms.shot_costs(data)
     assert ms.load_log(data)[0]['shot_id'] == '259' and ms.load_log(data)[0]['servings'] == 2
     assert ms.overview(data, today=date(2026, 10, 27), tz=UTC)['summary']['drink_count'] == 2   # a shot is two drinks
     again = ms.set_shot_drink(data, '259', '2026-10-27T06:22:00Z', 'cortado')    # the same tag again: nothing is taken twice

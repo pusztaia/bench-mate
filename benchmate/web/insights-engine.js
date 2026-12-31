@@ -214,6 +214,20 @@ export function shotPricePerGram(row, bean) {
   const t = shotTime(row);
   return bagPricePerGram(bean, t == null ? null : bagOpenOn(bean, dayKey(t)));
 }
+// What one brew cost: its coffee's grams × the price of a gram, plus its milk (`milk`: the server's {cost, unpriced} of the shot, null without a drink).
+// `parts` are [name, {currency: amount}]; a part without a price is named in `missing`, never counted as 0.
+export function brewCost(row, bean, milk, currency = '') {
+  const parts = [], missing = [], sums = {};
+  const per = bean ? shotPricePerGram(row, bean) : null;
+  if (per == null) missing.push('coffee'); else parts.push(['Coffee', { [String(bean.currency || currency).trim()]: per * shotDose(row, bean) }]);
+  if (milk) {
+    const own = Object.entries(milk.cost || {}).map(([c, v]) => [c || currency, v]);
+    if (own.length) parts.push(['Milk', Object.fromEntries(own)]);
+    if (milk.unpriced) missing.push('milk');
+  }
+  for (const [, amounts] of parts) for (const [c, v] of Object.entries(amounts)) sums[c] = (sums[c] || 0) + v;
+  return { sums, parts, missing };
+}
 const mondayOf = t => { const d = startOfDay(t); return addDays(d, -((new Date(d).getDay() + 6) % 7)); };
 
 // The coffee bought for the shots, week by week (Monday first, local time): only shots whose coffee is in the
