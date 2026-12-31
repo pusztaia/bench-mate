@@ -2,6 +2,8 @@
 
 BenchMate, newest first: one paragraph per release, added in the release commit.
 
+Since 1.6.44 a coffee has your own dose. *My dose (g)* in the coffee editor is what you use per shot: *One double shot*, *Enough for* and the number of double shots in stock count with it, not with the roaster's recommendation; left empty, they take the last logged dose, else 18 g. The editor windows (coffee, gear, milk, drinks, profile, shot note) also use one set of text sizes, a little smaller with a mouse.
+
 Since 1.6.43 the *Display uptime* panel of *Diagnose -> Health* sits right under *Machine health*.
 
 Since 1.6.42 BenchMate keeps how long the machine's display was powered on. *Diagnose -> Health* has a new *Display uptime* panel with the hours per day, week or month; standby counts. Counting starts with this version, while BenchMate is connected to the machine; with a firmware that reports the display's uptime, the time BenchMate was away is filled in while the machine stayed on.

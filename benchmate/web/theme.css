@@ -793,6 +793,7 @@ select:not([multiple]):not([size]),.cp-open{-webkit-appearance:none;appearance:n
 :is(#editor,#itemDialog,#cartonDialog,#presetsDialog,#profileEditor,#aiPromptDialog,#dialog){--ed-ctl:16px;--ed-note:14px}
 @media (pointer:fine){:is(#editor,#itemDialog,#cartonDialog,#presetsDialog,#profileEditor,#aiPromptDialog,#dialog){--ed-ctl:14px;--ed-note:13px} #editor .bags-table :is(th,td){padding-inline:4px}}   /* the nine columns still fit with the 14 px fields (check_bag_table.py) */
 :is(#editor,#itemDialog,#cartonDialog,#presetsDialog,#profileEditor,#aiPromptDialog,#dialog) :is(input,select,textarea:not(.mono),.btn,.cp-open,.chip,.check,td,.import-preview,.nt-row){font-size:var(--ed-ctl)}
-:is(#editor,#itemDialog,#cartonDialog,#presetsDialog,#profileEditor,#aiPromptDialog,#dialog) :is(label:not(.check),.field>span,.cp-field,th,td::before,.hint,.nt-hint,.note,summary:not(.btn),.form-error,.editorError,.editorCurveNote,.curveLegend,.editorProposal,.m){font-size:var(--ed-note)}
+:is(#editor,#itemDialog,#cartonDialog,#presetsDialog,#profileEditor,#aiPromptDialog,#dialog) :is(label:not(.check),.field>span,.cp-field,th,.hint,.nt-hint,.note,summary:not(.btn),.form-error,.editorError,.editorCurveNote,.curveLegend,.editorProposal,.m){font-size:var(--ed-note)}
+:is(#editor,#itemDialog,#cartonDialog,#presetsDialog,#profileEditor,#aiPromptDialog,#dialog) td::before{font-size:var(--ed-note)}   /* a pseudo-element cannot stand inside :is() */
 :is(#editor,#itemDialog,#cartonDialog,#presetsDialog,#profileEditor,#aiPromptDialog,#dialog) legend{font-size:16px}
 :is(#editor,#itemDialog,#cartonDialog,#presetsDialog,#profileEditor,#aiPromptDialog,#dialog) :is(h2,h3){font-size:var(--gm-fs-heading)}
