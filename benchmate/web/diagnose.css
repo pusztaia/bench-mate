@@ -304,11 +304,20 @@
   .machine-status.good{color:var(--gm-good)}.machine-status.bad{color:var(--gm-crit)}
   @media (pointer:coarse),(max-width:760px){.mb-row input[type=checkbox]{width:24px;height:24px}.mb-item .btn,.mb-acts .btn{min-height:44px}}
   /* Diagnose -> Firmware (firmware-page.js): the versions, the channel and the update */
-  .fw-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:10px 18px;margin:4px 0 22px}
+  .fw-facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 18px;margin:4px 0 22px}
   .fw-facts dt{color:var(--gm-muted);font-size:13px}
   .fw-facts dd{margin:2px 0 0;font-family:var(--gm-font-display);font-size:20px;font-variant-numeric:tabular-nums}
   .fw-channel{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--gm-muted)}
   .fw-channel select{min-height:44px;padding:0 12px;border:1px solid var(--gm-line-strong);border-radius:var(--gm-radius-control);background:var(--gm-surface);color:var(--gm-text);font-size:16px}
+  /* a phone: a version or the address does not fit a third of the card, so one fact a line; the channel and the buttons take the width */
+  @media (max-width:520px){
+    .fw-facts{grid-template-columns:minmax(0,1fr);gap:0}
+    .fw-facts>div{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px;padding:8px 0;border-bottom:1px solid var(--gm-line)}
+    .fw-facts dd{margin:0 0 0 auto;font-size:17px;text-align:right;overflow-wrap:anywhere}
+    .fw-channel{display:flex;width:100%}.fw-channel select{flex:1;min-width:0}
+    .fw-channel~.btn{flex:1 1 100%;justify-content:center}
+    .fw-channel~.btn[hidden]{display:none}
+  }
   .fw-progress{display:flex;align-items:center;gap:12px;margin:6px 0 10px}
   .fw-progress[hidden]{display:none}
   .fw-progress progress{flex:1;max-width:420px;height:10px;accent-color:var(--gm-accent)}

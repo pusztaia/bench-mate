@@ -2,6 +2,8 @@
 
 BenchMate, newest first: one paragraph per release, added in the release commit.
 
+Since 1.6.46 the *Update safely* card of *Diagnose -> Update and backup* reads well on a phone: one fact a line (a long version or the address no longer breaks or runs off the card), and the channel and the buttons take the width.
+
 Since 1.6.45 the Viewer shows what a brew cost. *Cost*, beside a shot's figures, is its coffee (your dose × the price of the bag or coffee) plus the milk of its drink; press it to see the two parts. A part without a price is named, never counted as free. The rating, favourite, drink and edit buttons have moved up beside the figures (under them on a narrow screen), and the execution score is smaller.
 
 Since 1.6.44 a coffee has your own dose. *My dose (g)* in the coffee editor is what you use per shot: *One double shot*, *Enough for* and the number of double shots in stock count with it, not with the roaster's recommendation; left empty, they take the last logged dose, else 18 g. The editor windows (coffee, gear, milk, drinks, profile, shot note) also use one set of text sizes, a little smaller with a mouse.
