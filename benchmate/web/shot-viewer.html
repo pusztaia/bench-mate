@@ -91,6 +91,7 @@
   .vw-rate .nt-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 4px}
   .vw-rate .nt-tools{display:contents}
   .vw-rate #ntEdit{margin-left:auto}
+  @media (min-width:1001px){.vw-rate #milkBrand + .cp-open{max-width:240px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}   /* a long milk name never pushes the pencil to a second line */
   @media (min-width:761px) and (max-width:1000px){.vw-rate #milkBrand + .cp-open{order:9;flex:1 0 100%;min-width:0}   /* beside the list the card is narrow: the milk brand has its own row, the PID and the pencil end the first */
     .st-listview .nv-count{flex:1 0 100%}}
   .iconBtn{display:inline-flex;align-items:center;justify-content:center;width:40px;min-height:40px;padding:0}

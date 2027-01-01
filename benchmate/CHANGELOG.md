@@ -2,6 +2,8 @@
 
 BenchMate, newest first: one paragraph per release, added in the release commit.
 
+Since 1.6.48 the Viewer shows the milk of the shot you are looking at: the milk button no longer keeps the choice of the shot seen before. With a drink on the shot it names the milk really taken (marked *auto* when you chose none).
+
 Since 1.6.47 the Viewer's *Milk* list shows at the right what is left in the open carton, in ml, no longer the total of all cartons; the open and sealed cartons are still counted under the name. On a 375 px phone the pencil and the other icons of the rating row are a little wider.
 
 Since 1.6.46 the *Update safely* card of *Diagnose -> Update and backup* reads well on a phone: one fact a line (a long version or the address no longer breaks or runs off the card), and the channel and the buttons take the width.

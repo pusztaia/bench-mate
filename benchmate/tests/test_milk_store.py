@@ -154,7 +154,7 @@ with tempfile.TemporaryDirectory() as tmp:
     r = ms.set_shot_drink(data, '259', '2026-10-27T06:22:00Z', 'cortado')
     assert r['drink'] == 'cortado' and left(data, box['id']) == 900, r
     K1 = '259|2026-10-27T06:22:00Z'
-    assert ms.shot_drinks(data) == {K1: {'drink': 'cortado', 'name': 'Cortado', 'ml': 100.0, 'servings': 2, 'drink_id': r['drink_id'], 'milk': ''}}
+    assert ms.shot_drinks(data) == {K1: {'drink': 'cortado', 'name': 'Cortado', 'ml': 100.0, 'servings': 2, 'drink_id': r['drink_id'], 'milk': '', 'used': 'Mizo'}}
     assert set(ms.shot_costs(data)[K1]) == {'cost', 'unpriced'}, ms.shot_costs(data)
     assert ms.load_log(data)[0]['shot_id'] == '259' and ms.load_log(data)[0]['servings'] == 2
     assert ms.overview(data, today=date(2026, 10, 27), tz=UTC)['summary']['drink_count'] == 2   # a shot is two drinks
@@ -178,7 +178,7 @@ with tempfile.TemporaryDirectory() as tmp:
     T = '2026-10-27T06:22:00Z'
     r = ms.set_shot_drink(data, '300', T, 'cortado', 'Oat')
     assert r['milk'] == 'Oat' and left(data, oat['id']) == 50 and left(data, mizo['id']) == 1000, r
-    assert ms.shot_drinks(data)['300|' + T]['milk'] == 'Oat'
+    assert ms.shot_drinks(data)['300|' + T]['milk'] == 'Oat' and ms.shot_drinks(data)['300|' + T]['used'] == 'Oat'
     ms.set_shot_drink(data, '300', T, 'cortado', 'Oat')                      # same drink and brand: nothing taken twice
     assert left(data, oat['id']) == 50
     ms.set_shot_drink(data, '300', T, 'cortado', 'Mizo')                     # another brand: the Oat comes back, Mizo is used

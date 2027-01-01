@@ -27,7 +27,7 @@ export async function setDrink(body, ask) {
 
 /** els: { row, brand }; ask(info) -> Promise<boolean>; onChange() after a change. Returns { show(entry), current() }. @param {any} els @param {any} opts */
 export function createMilk(els, { ask, onChange, report }) {
-  const state = { entry: null, data: null, types: [] };
+  const state = { entry: null, data: null, types: [], picked: '' };
   const load = async () => {
     const [shots, stock] = await Promise.all([api('/api/milk/shots'), api('/api/milk').catch(() => null)]);   // no stock: the rows are just names
     state.data = shots;
@@ -51,9 +51,11 @@ export function createMilk(els, { ask, onChange, report }) {
     const now = current();
     const chosen = data.presets.find(p => p.id === now?.drink);   // one button that opens the list (a shot is two drinks: the list says so)
     els.row.innerHTML = `<button type="button" class="cp-open drink-open" data-noicon aria-haspopup="dialog" aria-label="Drink: ${esc(chosen?.name ?? 'none')}" title="${esc(chosen ? TITLE(chosen) : 'Choose the drink made from this shot: its milk is taken from the inventory (a shot is two drinks). Kept here only, not written to the GaggiMate.')}">${chosen ? drinkIcon(chosen) : ''}<span>${esc(chosen?.name ?? 'Drink')}</span></button>`;
-    const keep = els.brand.value || now?.milk || '';
-    els.brand.replaceChildren(new Option('Automatic', ''), ...data.brands.map(b => new Option(b, b)));
-    els.brand.value = [...els.brand.options].some(o => o.value === keep) ? keep : '';
+    // the shot's own milk, never the one left over from the shot shown before; a pick made before the drink is kept for that shot only
+    const keep = now ? (now.milk && (now.used || now.milk)) : state.picked === keyOf(entry) ? els.brand.value : '';
+    const names = keep && !data.brands.includes(keep) ? [keep, ...data.brands] : data.brands;   // also a brand with no carton left
+    els.brand.replaceChildren(new Option(now?.used && !keep ? `${now.used} · auto` : 'Automatic', ''), ...names.map(b => new Option(b, b)));
+    els.brand.value = keep;
   }
 
   async function choose(drink, ml) {
@@ -76,7 +78,7 @@ export function createMilk(els, { ask, onChange, report }) {
       ...state.data.presets.map(p => ({ value: p.id, label: p.name, line: `2 × ${p.ml} ml of milk`, right: `${p.ml * 2} ml`, icon: drinkIcon(p) }))];
     pickOption(sheetDialog(), 'Drink', rows, have, id => { if (id !== have) choose(id || null); });
   });
-  els.brand.addEventListener('change', () => { const now = current(); if (now?.drink) choose(now.drink); });
+  els.brand.addEventListener('change', () => { const now = current(); state.picked = state.entry && keyOf(state.entry); if (now?.drink) choose(now.drink); });
 
   return {
     async show(entry) {

@@ -113,6 +113,17 @@ with c.Rig() as rig, sync_playwright() as p:
         check(pg.locator('#milkBrand + .cp-open').inner_text() == 'Barista oat drink', f'{dev}: the picked milk is not on the button')
         pg.click('#milkBrand + .cp-open')
         pg.click('#cpSheet[open] .cp-row[data-id=""]')
+        pg.click('#milkBrand + .cp-open')   # a pick made on one shot does not follow to another one
+        pg.click('#cpSheet[open] .cp-row[data-id="Barista oat drink"]')
+        other = pg.evaluate("""async () => { const { createMilk } = await import('./viewer/milk.js');
+          const row = document.createElement('div'), brand = document.createElement('select');
+          const m = createMilk({ row, brand }, { ask: async () => false });
+          const at = (id, ts) => ({ row: {}, norm: { shot: { id, timestamp_iso_utc: ts } } });
+          await m.show(at('1', '2026-12-01T08:00:00Z')); const first = brand.value;
+          await m.show(at('2', '2026-12-02T08:00:00Z')); return [first, brand.value]; }""")
+        check(other == ['Opened milk', ''], f'{dev}: the milk of one shot is shown on another {other}')
+        pg.click('#milkBrand + .cp-open')
+        pg.click('#cpSheet[open] .cp-row[data-id=""]')
         # a long profile name in the diagnosis' select does not widen the page (1.5.113 did, on a phone)
         pg.click('#tabBtnDiagnosis')
         pg.wait_for_selector('[data-dx="profile"] + .cp-open')

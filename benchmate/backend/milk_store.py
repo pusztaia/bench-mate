@@ -460,13 +460,18 @@ _SHOT_ID_RE = re.compile(r'^[0-9A-Za-z_-]{1,40}$')
 
 
 def shot_drinks(data_dir):
-    """The drink tagged on each shot: {'<id>|<time>': {drink, name, ml, drink_id}} (the Shot viewer's chips). A shot is its id and its time:
+    """The drink tagged on each shot: {'<id>|<time>': {drink, name, ml, drink_id, milk, used}} (the Shot viewer's chips; milk = the brand chosen
+    ('' = automatic), used = the cartons the milk really came from). A shot is its id and its time:
     a wiped machine reuses ids, and the older shot of that id is another shot."""
+    names = {c['id']: c['name'] for c in _list_cartons(data_dir)[0]}
     found = {}
     for row in load_log(data_dir):
         if row.get('shot_id'):
             slot = found.setdefault(f"{row['shot_id']}|{row.get('shot_ts') or ''}", {'drink': row.get('drink'), 'name': row.get('name'), 'ml': 0.0,
-                                                                                    'servings': row.get('servings', 1), 'drink_id': row.get('drink_id'), 'milk': row.get('milk') or ''})
+                                                                                    'servings': row.get('servings', 1), 'drink_id': row.get('drink_id'), 'milk': row.get('milk') or '', 'used': ''})
+            used = names.get(row.get('carton_id'))
+            if used and used not in slot['used'].split(' + '):
+                slot['used'] = f"{slot['used']} + {used}" if slot['used'] else used
             slot['ml'] = round(slot['ml'] + float(row['ml']), 1)
     return found
 
