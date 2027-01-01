@@ -139,6 +139,14 @@ _util = (Path(__file__).resolve().parents[1] / 'web' / 'util.js').read_text(enco
 assert all(f"{k}: '{v}'" in _util for k, v in machine_control.MACHINE_WARNINGS.items())
 machine.state['warn'] = [{'k': 'scale', 'a': 1, 'l': 1}]  # a plain warning does not block
 assert starts() == []
+machine.state['puid'] = 'manual'
+try:
+    server.control_shot(link4, 'start')
+    raise AssertionError('started a Manual Shot')
+except server.MachineBusy as e:
+    assert 'only on the machine' in str(e), e
+assert starts() == []
+machine.state['puid'] = 'p9bar'
 result = server.control_shot(link4, 'start')
 assert result['ok'] and result['running'], result
 assert starts()[-1].get('ignoreWarnings') is False

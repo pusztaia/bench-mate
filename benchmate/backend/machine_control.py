@@ -278,6 +278,8 @@ def control_shot(link, action, timeout=5.0):
         return {'ok': not _process_running(status), 'running': _process_running(status)}
     if status.get('m') != 1:
         raise MachineBusy('switch the machine to Brew first')
+    if status.get('puid') == 'manual':  # the firmware silently ignores a remote start of its Manual Shot
+        raise MachineBusy('Manual Shot is selected: it starts only on the machine')
     if _process_running(status):
         raise MachineBusy('something is already running on the machine')
     system = status.get('sys') if isinstance(status.get('sys'), dict) else {}

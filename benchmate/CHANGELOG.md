@@ -2,6 +2,8 @@
 
 BenchMate, newest first: one paragraph per release, added in the release commit.
 
+Since 1.6.49 *Start shot* says why it cannot start when the machine has its *Manual Shot* selected (firmware nightly v1.10.0-53 or newer): that shot starts only on the machine, and the machine ignored the request without a word.
+
 Since 1.6.48 the Viewer shows the milk of the shot you are looking at: the milk button no longer keeps the choice of the shot seen before. With a drink on the shot it names the milk really taken (marked *auto* when you chose none).
 
 Since 1.6.47 the Viewer's *Milk* list shows at the right what is left in the open carton, in ml, no longer the total of all cartons; the open and sealed cartons are still counted under the name. On a 375 px phone the pencil and the other icons of the rating row are a little wider.
