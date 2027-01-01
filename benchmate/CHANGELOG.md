@@ -2,6 +2,8 @@
 
 BenchMate, newest first: one paragraph per release, added in the release commit.
 
+Since 1.6.47 the Viewer's *Milk* list shows at the right what is left in the open carton, in ml, no longer the total of all cartons; the open and sealed cartons are still counted under the name. On a 375 px phone the pencil and the other icons of the rating row are a little wider.
+
 Since 1.6.46 the *Update safely* card of *Diagnose -> Update and backup* reads well on a phone: one fact a line (a long version or the address no longer breaks or runs off the card), and the channel and the buttons take the width.
 
 Since 1.6.45 the Viewer shows what a brew cost. *Cost*, beside a shot's figures, is its coffee (your dose × the price of the bag or coffee) plus the milk of its drink; press it to see the two parts. A part without a price is named, never counted as free. The rating, favourite, drink and edit buttons have moved up beside the figures (under them on a narrow screen), and the execution score is smaller.

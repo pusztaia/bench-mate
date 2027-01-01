@@ -20,3 +20,4 @@ In `benchmate/` (`docs/ux-redesign/05-page-redesign.md` §5, roadmap phase 6); t
 - **The Viewer's drink is a list (1.6.9).** The three drink chips on the Shot Viewer's rating row became one button that opens a list (*No drink*, then each drink with its milk of two, same sheet as the milk brand); see `viewer.md`. The Milk page's *Log a drink* buttons are unchanged.
 
 - **New carton is filled (since 1.6.29, from the UI review),** as New bean and New on Gear are; until then it was outlined once there was milk.
+- **The Viewer's milk sheet (1.6.47).** At the right of a milk is only what is left in its open carton(s), in ml (nothing when none is open); the line under the name counts the open and the sealed ones.

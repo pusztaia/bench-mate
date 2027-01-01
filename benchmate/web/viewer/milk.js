@@ -33,12 +33,13 @@ export function createMilk(els, { ask, onChange, report }) {
     state.data = shots;
     state.types = stock?.types ?? [];
   };
-  // the brand choice as the sheet: the cartons under each name, the milk left at the right
+  // the brand choice as the sheet: the cartons under each name, the milk left in the open one at the right
   sheetSelect(els.brand, 'Milk', () => [...els.brand.options].map(o => {
     const t = state.types.find(x => x.name === o.value);
+    const open = t?.cartons.filter(c => c.status === 'open') ?? [];
     return { value: o.value, label: o.textContent,
       line: !o.value ? 'The open carton first' : t ? [t.started && `${t.started} open`, t.full && `${t.full} sealed`].filter(Boolean).join(' · ') || 'No carton left' : '',
-      right: t ? `${Math.round(t.left_ml)} ml` : '' };
+      right: open.length ? `${Math.round(open.reduce((sum, c) => sum + c.left_ml, 0))} ml` : '' };
   }));
   const keyOf = entry => `${entry.norm.shot.id}|${entry.norm.shot.timestamp_iso_utc || ''}`;
   const current = () => state.entry && state.data ? state.data.shots[keyOf(state.entry)] ?? null : null;

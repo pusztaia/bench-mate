@@ -27,8 +27,10 @@ with c.Rig() as rig, sync_playwright() as p:
                  {'name': 'Costa Rica Finca San Calletano', 'roaster': 'Casino Mocca', 'process': 'honey', 'bags': [{'weight_g': 30, 'status': 'open'}]}):
         urllib.request.urlopen(urllib.request.Request(f'http://127.0.0.1:{rig.port}/api/beans', data=json.dumps({'bean': bean}).encode(), headers={'Content-Type': 'application/json'}, method='POST'), timeout=10).read()
     urllib.request.urlopen(urllib.request.Request(f'http://127.0.0.1:{rig.port}/api/milk/cartons', data=json.dumps({'name': 'Barista oat drink', 'volume_ml': 1000, 'count': 2}).encode(), headers={'Content-Type': 'application/json'}, method='POST'), timeout=10).read()
+    for path, body in (('cartons', {'name': 'Opened milk', 'volume_ml': 1000, 'count': 2}), ('shot', {'shot_id': '1', 'shot_ts': '2026-12-01T08:00:00Z', 'drink': 'cortado', 'milk': 'Opened milk', 'open_new': True})):
+        urllib.request.urlopen(urllib.request.Request(f'http://127.0.0.1:{rig.port}/api/milk/{path}', data=json.dumps(body).encode(), headers={'Content-Type': 'application/json'}, method='POST'), timeout=10).read()
     b = p.chromium.launch()
-    for dev, size in (('laptop', (1280, 900)), ('ipad', (820, 1180)), ('upright', (440, 956)), ('narrow', (390, 844)), ('sideways', (956, 440))):
+    for dev, size in (('laptop', (1280, 900)), ('ipad', (820, 1180)), ('upright', (440, 956)), ('narrow', (390, 844)), ('mini', (375, 812)), ('sideways', (956, 440))):
         ctx = b.new_context(viewport={'width': size[0], 'height': size[1]}, device_scale_factor=1, is_mobile=size[0] < 1000, has_touch=size[0] < 1000)
         ctx.add_init_script(c.theme_script('light'))
         pg = ctx.new_page()
@@ -98,10 +100,12 @@ with c.Rig() as rig, sync_playwright() as p:
             OUT.mkdir(parents=True, exist_ok=True)
             pg.screenshot(path=str(OUT / f'viewer-drink-{dev}.png'))
         pg.locator('#cpSheet .cp-close').click()
-        # the milk brand is chosen in the same sheet, with the milk left at the right
+        # the milk brand is chosen in the same sheet, with the open carton's milk at the right
         pg.click('#milkBrand + .cp-open')
         milk = pg.locator('#cpSheet[open] .cp-row[data-id="Barista oat drink"]')
-        check(milk.count() == 1 and '2 sealed' in milk.inner_text() and '2000 ml' in milk.inner_text(), f'{dev}: the milk sheet does not show the cartons')
+        check(milk.count() == 1 and '2 sealed' in milk.inner_text() and ' ml' not in milk.inner_text(), f'{dev}: the milk sheet does not show the cartons')
+        opened = pg.locator('#cpSheet[open] .cp-row[data-id="Opened milk"]').inner_text()
+        check('1 open' in opened and '1 sealed' in opened and '880 ml' in opened, f'{dev}: the open carton is not shown {opened!r}')
         if OUT:
             OUT.mkdir(parents=True, exist_ok=True)
             pg.screenshot(path=str(OUT / f'viewer-milk-{dev}.png'))
