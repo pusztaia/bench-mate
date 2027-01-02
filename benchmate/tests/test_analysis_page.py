@@ -29,7 +29,7 @@ assert 'machine/' not in js and 'WebSocket' not in js
 # the head row: the views in it, and on a phone Viewer | Analysis | Insights fold into one menu
 head = html.split('class="gm-page-head compact"', 1)[1].split('id="compareView"', 1)[0]
 assert 'id="viewSwitch"' in head and 'headActionsHtml({ files: false })' in js and 'href="shots/shots.css"' in html
-assert 'class="st-pages"' in head and all(f'href="{h}"' in head for h in ('shot-viewer.html', 'shot-analysis.html', 'shot-insights.html'))
+assert 'class="st-pages"' in head and all(f'href="{h}"' in head for h in ('shot-viewer.html', 'shot-analysis.html', 'shot-insights.html', 'shot-usage.html'))
 assert '.gm-page-head .gm-subnav[aria-label="Shots"]{display:none}.st-pages{display:block}' in (WEB / 'shots' / 'shots.css').read_text(encoding='utf-8')
 # colours only through tokens (the pre-paint theme-color meta is the one allowed literal); a picked shot's colour is a data colour, never the accent
 assert not re.findall(r'#[0-9a-fA-F]{6}\b', re.sub(r'<meta name="theme-color"[^>]*>', '', html) + js + css + engine + chart)

@@ -3,8 +3,8 @@ script's answer to /api/insights (four coffees, one shot without a coffee) on a 
 
     python tests/check_insights_page.py [OUT_DIR] [--light | --dark]   # pictures to OUT_DIR when given; one theme only (two runs side by side are faster); exit code 1 on a failure
 
-Checks: a lane per coffee on the chart's own time axis, a picked coffee applies to the recipe, the spend and the coach (and off again), a pressed dot names its shot with a link, the weeks and days say
-what they hold, money / grams, 44 px targets, no horizontal overflow, no console error; then, once, an empty app and a kept coach answer that opens its coffee."""
+Checks: a lane per coffee on the chart's own time axis, a picked coffee applies to the recipe and the coach (and off again), a pressed dot names its shot with a link, the weeks and days say
+what they hold, 44 px targets, no horizontal overflow, no console error; then, once, an empty app and a kept coach answer that opens its coffee."""
 import json
 import sys
 import urllib.request
@@ -85,15 +85,11 @@ with c.Rig() as rig, sync_playwright() as p:
             pg.locator('.in-lane').nth(1).click()
             check(pg.locator('#heroWord').inner_text() == NAMES[1] and pg.locator('.in-lane[aria-pressed="true"]').count() == 1, f'{tag}: a lane picks the coffee')
             check(pg.locator('#recipe .rc-vals').count() == 1 and pg.locator('#recipe svg circle').count() == 16, f'{tag}: its recipe and its grind, shot by shot')
-            check(NAMES[1] in pg.locator('#weekSay').inner_text() and NAMES[2] not in pg.locator('#spendTable').inner_text(), f'{tag}: its spend')
             check(pg.locator('#coachModes').is_visible() and pg.locator('.co-kept').count() == 0, f'{tag}: the coach is about it')
             wide = "document.documentElement.scrollWidth - document.documentElement.clientWidth"
             check(pg.evaluate(wide) <= 1, f'{tag}: horizontal overflow with a coffee picked')
             pg.locator('#allCoffees').click()
             check(pg.locator('#recipe .rc:not(.head)').count() == 4 and pg.locator('#allCoffees').is_hidden(), f'{tag}: all coffees again')
-            pg.locator('#spendUnits [data-unit="grams"]').click()
-            pg.locator('#spendChart .in-hit').last.click()
-            check(' g' in pg.locator('#weekSay').inner_text() and 'HUF' not in pg.locator('#weekSay').inner_text(), f'{tag}: the week in grams')
             pg.locator(f'#heat [data-day="{NOW:%Y-%m-%d}"]').click()
             check(NAMES[2] in pg.locator('#daySay').inner_text(), f'{tag}: a day says what was brewed')
             small = pg.evaluate("[...document.querySelectorAll('#main :is(button,summary,input)')].filter(e => e.offsetWidth && e.getBoundingClientRect().height < 43.5).map(e => e.id || e.className || e.textContent)")

@@ -17,7 +17,7 @@ export const EXECUTION_CALIBRATION = deepFreeze({
   g5: { max: 6, lowC: 1.0, highC: 3.0 },                                         // offset: the median of (temperature − target) over the brew
   g3: { max: 15, lowG: 0.5, highG: 3.0 },
   g4: { max: 10, connectedHigh: 0.98, connectedLow: 0.90 },
-  p1: { max: 18, minSamples: 8, minFlow: 0.15, flowLow: 1.10, flowHigh: 1.50, resistLow: 0.90, resistHigh: 0.60, ratioCap: 3 },
+  p1: { max: 18, minSamples: 8, minFlow: 0.15, settled: 0.8, share: 1 / 3, flowLow: 1.10, flowHigh: 1.50, resistLow: 0.90, resistHigh: 0.60, ratioCap: 3 },
   p2: { max: 12, minSamples: 10, minFlow: 0.15, windowS: 2, settled: 0.8, low: 0.04, high: 0.12 },
 });
 
@@ -119,20 +119,36 @@ function trackingComponent(shot, cal) {
   return done('G1', 'machine', label, cal.max, ramp(share, cal.low, cal.high), `${out} of ${judged} samples out of band, ${(share * 100).toFixed(1)} % when weighted by how far`);
 }
 
-// P1: channeling signs in the main extraction, the late third against the early third: the scale flow rises and the
-// puck resistance falls. Two continuous signals, averaged: one alone can take at most half.
-function channelingComponent(shot, profile, cal) {
-  const label = 'Channeling';
-  const main = identifyMainExtractionSamples(shot, profile);
-  if (main.length < cal.minSamples) return skipped('P1', 'puck', label, cal.max, `fewer than ${cal.minSamples} main-extraction samples`);
+// The main extraction's samples with scale flow that can be judged: from the first one that reaches `settled` of the usual flow (the
+// median of its first `share`), so the first drips still climbing from nothing are left out, up to the pump stop: the scale's flow falls
+// away after it (a 1-2 s tail), which is the end of the shot, not the puck.
+// (a stop found before the weight is two thirds of the final one is a flag flipping early, as on filter profiles: not the end)
+function settledFlow(shot, profile, { minFlow, settled, share = 1 }) {
+  const found = findPumpStop(shot), lastW = numberOr(shot.shot.final_weight_g, shot.samples.at(-1)?.scale_weight_g);
+  const stop = found && found.weight_g >= 0.65 * lastW ? found.time_s : Infinity;
+  const flowing = identifyMainExtractionSamples(shot, profile).filter(s => Number.isFinite(s.scale_flow_ml_s) && s.scale_flow_ml_s > minFlow && s.time_s <= stop);
+  const usual = median(flowing.slice(0, Math.ceil(flowing.length * share)).map(s => s.scale_flow_ml_s));
+  return flowing.slice(Math.max(0, flowing.findIndex(s => s.scale_flow_ml_s >= settled * usual)));
+}
+
+// The late third of the settled extraction against its early third: {flowRatio, resistRatio}, or {reason} when it cannot be told.
+// The start is measured on the first third: a median of the whole shot would start after a jump in its first half and hide it.
+export function puckChange(shot, profile, cal = EXECUTION_CALIBRATION.p1) {
+  const main = settledFlow(shot, profile, cal);
+  if (main.length < cal.minSamples) return { reason: `fewer than ${cal.minSamples} main-extraction samples with scale flow` };
   const cut = Math.max(2, Math.floor(main.length / 3));
   const early = main.slice(0, cut), late = main.slice(-cut);
-  const flowOf = part => mean(part.map(s => s.scale_flow_ml_s).filter(v => v > cal.minFlow));
-  const earlyFlow = flowOf(early), lateFlow = flowOf(late);
   const earlyR = median(early.map(s => s.puck_resistance)), lateR = median(late.map(s => s.puck_resistance));
-  if (!(earlyFlow > 0) || !(lateFlow > 0)) return skipped('P1', 'puck', label, cal.max, 'no scale flow in the early or late part of the extraction');
-  if (!(earlyR > 0) || !Number.isFinite(lateR)) return skipped('P1', 'puck', label, cal.max, 'no puck resistance in the early or late part of the extraction');
-  const flowRatio = lateFlow / earlyFlow, resistRatio = Math.min(cal.ratioCap, lateR / earlyR);
+  if (!(earlyR > 0) || !Number.isFinite(lateR)) return { reason: 'no puck resistance in the early or late part of the extraction' };
+  return { flowRatio: mean(late.map(s => s.scale_flow_ml_s)) / mean(early.map(s => s.scale_flow_ml_s)), resistRatio: Math.min(cal.ratioCap, lateR / earlyR) };
+}
+
+// P1: channeling signs in the settled extraction: the scale flow rises and the puck resistance falls. Two continuous signals,
+// averaged: one alone can take at most half.
+function channelingComponent(shot, profile, cal) {
+  const label = 'Channeling';
+  const { flowRatio, resistRatio, reason } = puckChange(shot, profile, cal);
+  if (reason) return skipped('P1', 'puck', label, cal.max, reason);
   const fraction = (ramp(flowRatio, cal.flowLow, cal.flowHigh) + ramp(resistRatio, cal.resistLow, cal.resistHigh)) / 2;
   return done('P1', 'puck', label, cal.max, fraction, `late/early flow ×${flowRatio.toFixed(2)}, resistance ×${resistRatio.toFixed(2)}`);
 }
@@ -144,13 +160,7 @@ function channelingComponent(shot, profile, cal) {
 // not judged: it starts at the first sample that reaches `settled` of the extraction's median flow.
 function evennessComponent(shot, profile, cal) {
   const label = 'Flow evenness';
-  // only up to the pump stop: the scale's flow falls away after it (a 1-2 s tail), which is the end of the shot, not an uneven puck
-  // (a stop found before the weight is two thirds of the final one is a flag flipping early, as on filter profiles: not the end)
-  const found = findPumpStop(shot), lastW = numberOr(shot.shot.final_weight_g, shot.samples.at(-1)?.scale_weight_g);
-  const stop = found && found.weight_g >= 0.65 * lastW ? found.time_s : Infinity;
-  const flowing = identifyMainExtractionSamples(shot, profile).filter(s => Number.isFinite(s.scale_flow_ml_s) && s.scale_flow_ml_s > cal.minFlow && s.time_s <= stop);
-  const usual = median(flowing.map(s => s.scale_flow_ml_s));
-  const main = flowing.slice(Math.max(0, flowing.findIndex(s => s.scale_flow_ml_s >= cal.settled * usual)));
+  const main = settledFlow(shot, profile, cal);
   if (main.length < cal.minSamples) return skipped('P2', 'puck', label, cal.max, `fewer than ${cal.minSamples} main-extraction samples with scale flow`);
   const half = cal.windowS / 2;
   let lo = 0, hi = 0, sum = 0, n = 0;

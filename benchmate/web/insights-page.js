@@ -1,5 +1,5 @@
 // @ts-check
-import { RANGES, beanForShot, coffeeKey, coffeeLanes, coffeeSlots, coffeeName, filterShots, headline, trendPoints, movingAverage, recipe, recipesByCoffee, recipeSpread, usualGrind, grindSteps, linkedCount, weeklySpend, coffeeYear, yearWeeks, dayCoffees, streaks, shotTime, dayKey, dayLabel, scoreRange } from './insights-engine.js';
+import { RANGES, beanForShot, coffeeKey, coffeeLanes, coffeeSlots, coffeeName, filterShots, headline, trendPoints, movingAverage, recipe, recipesByCoffee, recipeSpread, usualGrind, grindSteps, linkedCount, coffeeYear, yearWeeks, dayCoffees, streaks, shotTime, dayKey, dayLabel, scoreRange } from './insights-engine.js';
 import { scoreShots } from './tech-scores.js';
 import { niceTicks } from './charts/core.js';
 import { pickShots, shotDetail, coachContext, coachKey, sentLine, profileCount } from './coach-context.js';
@@ -9,9 +9,8 @@ import { esc, api } from './util.js';
 
 const $ = id => document.getElementById(id);
 // coffee: the picked lane (coffeeKey), it applies to the whole page; shot: the file of the shot picked in the chart
-const state = { rows: [], beans: [], countries: [], home: null, currency: '', query: '', coffee: '', shot: '', range: '30', unit: 'cost', allLanes: false, mapKey: null };
+const state = { rows: [], beans: [], countries: [], home: null, query: '', coffee: '', shot: '', range: '30', allLanes: false, mapKey: null };
 try { const saved = localStorage.getItem('gm-insights-range'); if (RANGES.some(r => r[0] === saved)) state.range = saved; } catch {}
-try { if (localStorage.getItem('gm-insights-unit') === 'grams') state.unit = 'grams'; } catch {}
 const days = () => /** @type {any} */ (RANGES.find(r => r[0] === state.range)[2]);
 const pickedBean = () => state.beans.find(b => b.id === state.coffee);
 
@@ -328,90 +327,6 @@ async function renderMap(rows) {
   } catch (e) { $('worldMap').querySelector('.wm-hint').textContent = `The map could not be drawn: ${e.message}`; }
 }
 
-// --- Coffee spend: what the coffee of the shots cost, or how many grams it was, week by week, stacked by coffee ---
-function money(v, cur) {
-  const n = Math.abs(v) >= 100 ? Math.round(v).toLocaleString('en-US') : v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  return cur ? `${n} ${cur}` : n;
-}
-const grams = v => `${Math.round(v).toLocaleString('en-US')} g`;
-// Four round steps from 0 that cover the biggest week closely (1, 1.5, 2, 2.5, 3, 4, 5, 6, 8 × 10ⁿ).
-function moneyTicks(max) {
-  if (!(max > 0)) return [0, 1, 2, 3, 4];
-  const raw = max / 4, mag = 10 ** Math.floor(Math.log10(raw));
-  const step = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].map(m => m * mag).find(s => s * 4 >= max);
-  return [0, 1, 2, 3, 4].map(k => k * step);
-}
-$('spendUnits').addEventListener('click', e => {
-  const b = e.target.closest('[data-unit]');
-  if (!b) return;
-  state.unit = b.dataset.unit;
-  try { localStorage.setItem('gm-insights-unit', state.unit); } catch {}
-  drawSpend();
-});
-function renderSpend(rows) {
-  const sp = weeklySpend(rows, state.beans, { now: Date.now(), days: days(), currency: state.currency });
-  const cur = sp.currency;
-  // the weekly average runs from the first week with a priced shot (one coffee: to its last one, it may be finished)
-  const first = sp.weeks.findIndex(w => w.shots), last = state.coffee ? sp.weeks.map(w => w.shots > 0).lastIndexOf(true) : sp.weeks.length - 1;
-  const pricedWeeks = sp.shots ? last - first + 1 : 0, avg = pricedWeeks ? sp.total / pricedWeeks : 0;
-  state.spend = { ...sp, avg, first };
-  const fig = (label, value, u) => `<div><span>${label}</span><b>${esc(value)} <small>${esc(u)}</small></b></div>`;
-  const allGrams = sp.grams + sp.unpricedGrams;
-  $('spendStats').innerHTML = fig(pricedWeeks ? `Spent in ${count(pricedWeeks, 'week')}` : 'Spent', sp.shots ? money(sp.total, '') : '–', cur) + fig('A week', sp.shots ? money(avg, '') : '–', cur) + fig('A shot', sp.shots ? money(sp.total / sp.shots, '') : '–', cur)
-    + fig('Coffee used', allGrams >= 1000 ? (allGrams / 1000).toFixed(2) : String(Math.round(allGrams)), allGrams >= 1000 ? 'kg' : 'g');
-  const all = sp.shots + sp.unpriced + sp.otherCurrency;
-  $('spendNote').innerHTML = [sp.unpriced ? `<em>${sp.shots} of ${count(all, 'shot')} priced.</em> ${count(sp.unpriced, 'shot')} without a priced coffee ${sp.unpriced === 1 ? 'is' : 'are'} only in Grams: pick the coffee in the <a href="shot-viewer.html">Viewer</a> and give it a price on <a href="beans.html">Beans</a>.` : '',
-    sp.otherCurrency ? `${count(sp.otherCurrency, 'shot')} priced in another currency than ${esc(cur || 'the most used one')} ${sp.otherCurrency === 1 ? 'is' : 'are'} not added.` : '',
-    sp.assumedCurrency ? `${count(sp.assumedCurrency, 'shot')} of a coffee whose price has no currency ${sp.assumedCurrency === 1 ? 'is' : 'are'} counted in ${esc(cur)} (set it on Beans, or a default in Settings → BenchMate).` : ''].filter(Boolean).join(' ');
-  $('spendTable').innerHTML = !sp.shots && !sp.unpriced ? '' : `<table><thead><tr><th>Week of</th><th>Shots</th>${sp.coffees.map(c => `<th>${esc(c)}</th>`).join('')}<th>Coffee (all)</th><th>Total</th></tr></thead><tbody>`
-    + [...sp.weeks].reverse().map(w => `<tr><td>${esc(shortDate(w.t))}</td><td>${w.shots + w.unpricedShots}</td>${sp.coffees.map(c => `<td>${w.byCoffee[c] ? esc(money(w.byCoffee[c].cost, '')) : '–'}</td>`).join('')}<td>${w.grams + w.unpricedGrams ? grams(w.grams + w.unpricedGrams) : '–'}</td><td>${w.total ? esc(money(w.total, cur)) : '–'}</td></tr>`).join('')
-    + '</tbody></table>';
-  drawSpend();
-}
-function drawSpend() {
-  const sp = state.spend, box = $('spendChart'), cost = state.unit === 'cost';
-  $('spendUnits').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.unit === state.unit)));
-  const total = w => (cost ? w.total : w.grams + w.unpricedGrams), used = sp.weeks.map(w => total(w) > 0).lastIndexOf(true);
-  if (used < 0) {
-    box.innerHTML = `<p class="in-empty">${sp.unpriced ? 'No shot in these weeks has a coffee with a price.' : 'No shots in these weeks.'}</p>`;
-    $('weekSay').textContent = '';
-    return;
-  }
-  const n = sp.weeks.length, W = widthOf(box), H = 210, ticks = moneyTicks(Math.max(...sp.weeks.map(total))), top = ticks.at(-1);
-  // the axis in whole numbers unless its step is below one (a price in euros)
-  const tick = v => v.toLocaleString('en-US', { maximumFractionDigits: ticks[1] >= 1 ? 0 : 2 });
-  const L = 14 + 7 * Math.max(...ticks.map(v => tick(v).length)), y = v => 10 + (1 - v / top) * (H - 38), band = (W - L) / n, bw = Math.max(2, Math.min(40, band * 0.72));
-  let out = ticks.map(v => `<line x1="${L}" x2="${W}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--gm-line)"/><text x="${L - 8}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${tick(v)}</text>`).join('');
-  const every = Math.ceil(52 / band);
-  sp.weeks.forEach((w, i) => {
-    const x = L + band * i + (band - bw) / 2;
-    const parts = sp.coffees.filter(c => w.byCoffee[c]).map(c => ({ fill: coffeeColor(c), v: cost ? w.byCoffee[c].cost : w.byCoffee[c].grams }));
-    if (!cost && w.unpricedGrams) parts.push({ fill: 'var(--gm-cat-other)', v: w.unpricedGrams });
-    let base = 0;
-    for (const p of parts) {   // from the baseline up, a 2 px gap between two coffees
-      const yTop = y(base + p.v), h = y(base) - yTop;
-      base += p.v;
-      out += `<rect x="${x.toFixed(1)}" y="${yTop.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1, h - 2).toFixed(1)}" rx="${Math.min(3, bw / 3).toFixed(1)}" fill="${p.fill}"/>`;
-    }
-    const end = i === n - 1 && band < 44;   // the last label must not run out of the chart
-    if ((n - 1 - i) % every === 0) out += `<text x="${(end ? W : x + bw / 2).toFixed(1)}" y="${H - 6}" text-anchor="${end ? 'end' : 'middle'}">${shortDate(w.t)}</text>`;
-    out += `<rect class="in-hit" data-week="${i}" x="${(L + band * i).toFixed(1)}" y="0" width="${band.toFixed(1)}" height="${H - 24}"><title>${esc(`Week of ${shortDate(w.t)}: ${cost ? money(w.total, sp.currency) : grams(total(w))}`)}</title></rect>`;
-  });
-  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${cost ? 'Coffee spend' : 'Coffee used'} per week, ${n} weeks. The numbers are in the table below.">${out}</svg>`;
-  sayWeek(Math.min(used, Math.max(0, n - 2)));   // the last full week, or the last one with a shot
-}
-function sayWeek(i) {
-  const sp = state.spend, w = sp.weeks[i], cost = state.unit === 'cost';
-  $('spendChart').querySelectorAll('.in-hit').forEach(r => r.classList.toggle('on', Number(r.dataset.week) === i));
-  const names = sp.coffees.filter(c => w.byCoffee[c]).map(c => `${c} ${cost ? money(w.byCoffee[c].cost, sp.currency) : grams(w.byCoffee[c].grams)} (${count(w.byCoffee[c].shots, 'shot')})`);
-  if (w.unpricedShots) names.push(`${count(w.unpricedShots, 'shot')} without a price${cost ? '' : ` ${grams(w.unpricedGrams)}`}`);
-  const pct = sp.avg > 0 ? Math.round(100 * (w.total - sp.avg) / sp.avg) : 0;
-  // the newest week is still running: not compared with the average
-  const than = cost && w.shots && i >= sp.first && i < sp.weeks.length - 1 ? (pct ? `, ${Math.abs(pct)}% ${pct > 0 ? 'over' : 'under'} your average` : ', your average') : '';
-  $('weekSay').innerHTML = `<b>Week of ${esc(new Date(w.t).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }))}:</b> ${names.length ? `${esc(cost ? money(w.total, sp.currency) : grams(w.grams + w.unpricedGrams))}${than}. ${esc(names.join(', '))}.` : 'no shot.'}`;
-}
-$('spendChart').addEventListener('click', e => { const hit = e.target.closest('.in-hit'); if (hit) sayWeek(Number(hit.dataset.week)); });
-
 // The coffee year: a square a day, bigger with more shots, in the colour of the coffee brewed most that day.
 function renderYear(rows, everything) {
   const now = Date.now(), box = $('heat'), brewed = dayCoffees(rows, state.beans);
@@ -465,7 +380,6 @@ function render() {
   renderShot();
   renderRecipe(rows);
   renderMap(rows);
-  renderSpend(all);  // the range as its weeks (at least 4, so a short range has something to compare)
   renderYear(all, filtered);
   renderCoach();
 }
@@ -497,7 +411,6 @@ async function load() {
     state.beans = Array.isArray(beans) ? beans : beans.beans || [];
     state.countries = meta.countries || [];
     state.home = settings.home_location || null;
-    state.currency = settings.currency || '';  // a coffee's price without a currency of its own (Settings -> BenchMate)
     coach.list = kept.answers || [];
     state.loaded = true;
     render();
@@ -508,5 +421,4 @@ async function load() {
   }
 }
 document.addEventListener('gm-location-saved', e => { state.home = e.detail?.location || null; render(); });
-document.addEventListener('gm-currency-saved', e => { state.currency = e.detail?.currency || ''; render(); });
 load();

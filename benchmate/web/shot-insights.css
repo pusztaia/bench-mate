@@ -73,22 +73,16 @@
   .in-figs b{font:560 25px/1.25 var(--gm-font);font-variant-numeric:tabular-nums;white-space:nowrap}
   .in-figs small{font-size:14px;font-weight:500;color:var(--gm-muted)}
 
-  .in-spend svg,.in-recipe svg{display:block;width:100%}
+  .in-recipe svg{display:block;width:100%}
   .in-recipe .in-note{margin-top:8px}
   .in-hit{fill:transparent;cursor:pointer}
   .in-hit.on{fill:color-mix(in srgb,var(--gm-text) 6%,transparent)}
   @media (hover:hover){.in-hit:hover{fill:color-mix(in srgb,var(--gm-text) 6%,transparent)}}
   .in-read{min-height:42px;margin-top:8px}
-  #spendNote{margin-top:6px}
   .in-fold summary{display:flex;align-items:center;min-height:44px;font-size:15px;font-weight:600;cursor:pointer;list-style:none}
   .in-fold summary::-webkit-details-marker{display:none}
   .in-fold summary::before{content:"";width:7px;height:7px;margin:0 12px 0 3px;border:solid var(--gm-muted);border-width:0 2px 2px 0;rotate:-45deg}
   .in-fold[open]>summary::before{rotate:45deg}
-  .sp-scroll{overflow-x:auto}
-  .sp-scroll table{width:100%;border-collapse:collapse;font-size:13px}
-  .sp-scroll :is(th,td){padding:6px 10px;border-bottom:1px solid var(--gm-line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-  .sp-scroll :is(th,td):first-child{text-align:left}
-  .sp-scroll th{font-weight:500;color:var(--gm-muted)}
 
   /* AI coach: one coffee's shots, only on request (coach-context.js, POST /api/coach) */
   #coachTitle{display:inline-flex;align-items:center;gap:10px}
@@ -145,7 +139,7 @@
     .in-grid{grid-template-columns:minmax(0,1fr)}
     .in-col{display:contents}
     .in-coach{order:1}
-    .in-col>:is(.in-spend,.in-year){order:2}
+    .in-year{order:2}
     .rc{grid-template-columns:minmax(0,1fr) repeat(5,minmax(0,72px))}
     .in-figs{grid-template-columns:repeat(4,minmax(0,1fr))}
   }

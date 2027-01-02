@@ -117,13 +117,17 @@ with tempfile.TemporaryDirectory() as tmp:
     s = ms.overview(data, today=date(2026, 10, 27), tz=UTC)['summary']
     day = {d['day']: d['ml'] for d in s['days']}
     assert day['2026-10-27'] == 85 + 50 + 85 + 85 and day['2026-10-26'] == 50 and day['2026-10-19'] == 200, day
-    assert len(s['days']) == 14 and len(s['weeks']) == 12
-    week = {w['week']: w['ml'] for w in s['weeks']}
-    assert week['2026-10-26'] == 355 and week['2026-10-19'] == 200, week     # Monday 26th starts this week
+    assert len(s['days']) == 14
+    last, this = s['weeks']                                                  # only the weeks with milk, the oldest first
+    assert (last['week'], last['ml'], last['count'], last['drinks']) == ('2026-10-19', 200, 1, {'Other': {'count': 1, 'ml': 200}}), last
+    assert (this['week'], this['ml'], this['count']) == ('2026-10-26', 355, 5), this     # Monday 26th starts this week
+    assert this['drinks'] == {'Cappuccino': {'count': 3, 'ml': 255}, 'Cortado': {'count': 2, 'ml': 100}}, this
     assert s['drink_count'] == 6 and {d['name']: d['count'] for d in s['drinks']} == {'Cappuccino': 3, 'Cortado': 2, 'Other': 1}
-    cost = {c['currency']: c for c in s['cost']}
-    assert cost['HUF']['total'] == 192.5 and cost['HUF']['week'] == 42.5 + 25 + 25 and cost['EUR']['total'] == 0.17, cost   # 85+50+50+200 ml of a 500 HUF litre
-    assert s['unpriced_drinks'] == 1, s                                      # the drink from the carton without a price
+    assert last['cost'] == {'HUF': {'amount': 100, 'drinks': 1}} and last['unpriced'] == 0, last          # 200 ml of a 500 HUF litre
+    assert this['cost'] == {'HUF': {'amount': 92.5, 'drinks': 3}, 'EUR': {'amount': 0.17, 'drinks': 1}}, this   # two currencies apart
+    assert this['unpriced'] == 1, this                                       # the drink from the carton without a price
+    later = ms.overview(data, today=date(2027, 10, 27), tz=UTC)['summary']   # a year later the old weeks are still there
+    assert [w['week'] for w in later['weeks']] == ['2026-10-19', '2026-10-26'] and not any(d['ml'] for d in later['days']), later
 
 # several cartons at once, and the stock by milk type: how many are full (sealed) and how many started
 with tempfile.TemporaryDirectory() as tmp:

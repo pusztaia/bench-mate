@@ -573,43 +573,44 @@ def _monday(day):
 
 
 def summarise(log, cartons, today, tz=None):
-    """Consumption (ml a day for 14 days, a week for 12 weeks, drinks by name) and the cost of the milk (per currency:
-    this week, this month, everything, the average per drink). A carton without a price costs nothing here and is counted
-    in `unpriced_drinks`, never shown as free."""
+    """Consumption: ml a day for 14 days, the drinks by name, and every week (from its Monday) with milk, the oldest first: its ml, drinks
+    and cost per currency (`drinks` there: how many drinks took priced milk). A carton without a price costs nothing here and its drinks
+    are counted in `unpriced`, never shown as free."""
     by_id = {c['id']: c for c in cartons}
     days = {today - timedelta(days=i): 0.0 for i in range(13, -1, -1)}
-    this_monday = _monday(today)
-    weeks = {this_monday - timedelta(weeks=i): 0.0 for i in range(11, -1, -1)}
-    drinks, cost, unpriced, serv = {}, {}, set(), {}   # serv: drink_id -> how many drinks it was (a shot: 2)
+    weeks, drinks, seen = {}, {}, set()   # seen: a drink from two cartons is two rows, counted once
     for row in log:
-        day = _local_day(row['at'], tz)
-        ml = float(row['ml'])
+        day, ml, drink, name = _local_day(row['at'], tz), float(row['ml']), row.get('drink_id'), row.get('name') or 'Other'
+        servings = row.get('servings', 1)   # how many drinks it was (a shot: 2)
         if day in days:
             days[day] += ml
-        if _monday(day) in weeks:
-            weeks[_monday(day)] += ml
-        if row.get('drink_id') not in serv:
-            serv[row.get('drink_id')] = row.get('servings', 1)
-            drinks[row.get('name') or 'Other'] = drinks.get(row.get('name') or 'Other', 0) + serv[row.get('drink_id')]
+        week = weeks.setdefault(_monday(day), {'ml': 0.0, 'count': 0, 'unpriced': 0, 'drinks': {}, 'cost': {}})
+        kind = week['drinks'].setdefault(name, {'count': 0, 'ml': 0.0})
+        week['ml'] += ml
+        kind['ml'] += ml
+        if drink not in seen:
+            seen.add(drink)
+            drinks[name] = drinks.get(name, 0) + servings
+            week['count'] += servings
+            kind['count'] += servings
         carton = by_id.get(row.get('carton_id'))
-        if carton and carton.get('price') is not None:
-            currency = carton.get('currency') or ''
-            amount = carton['price'] / carton['volume_ml'] * ml
-            slot = cost.setdefault(currency, {'week': 0.0, 'month': 0.0, 'total': 0.0})
-            slot['total'] += amount
-            if day >= this_monday:
-                slot['week'] += amount
-            if (day.year, day.month) == (today.year, today.month):
-                slot['month'] += amount
-        else:
-            unpriced.add(row.get('drink_id'))
-    count = sum(serv.values())
-    money = [{'currency': cur, 'week': round(v['week'], 2), 'month': round(v['month'], 2), 'total': round(v['total'], 2),
-              'per_drink': round(v['total'] / count, 2) if count else 0} for cur, v in sorted(cost.items())]
+        priced = carton and carton.get('price') is not None
+        key = (drink, (carton.get('currency') or '') if priced else None)
+        if priced:
+            slot = week['cost'].setdefault(key[1], {'amount': 0.0, 'drinks': 0})
+            slot['amount'] += carton['price'] / carton['volume_ml'] * ml
+        if key not in seen:
+            seen.add(key)
+            if priced:
+                slot['drinks'] += servings
+            else:
+                week['unpriced'] += servings
     return {'days': [{'day': d.isoformat(), 'ml': round(v)} for d, v in days.items()],
-            'weeks': [{'week': d.isoformat(), 'ml': round(v)} for d, v in weeks.items()],
+            'weeks': [{'week': d.isoformat(), 'ml': round(w['ml']), 'count': w['count'], 'unpriced': w['unpriced'],
+                       'drinks': {n: {'count': k['count'], 'ml': round(k['ml'])} for n, k in w['drinks'].items()},
+                       'cost': {c: {'amount': round(v['amount'], 2), 'drinks': v['drinks']} for c, v in w['cost'].items()}} for d, w in sorted(weeks.items())],
             'drinks': [{'name': n, 'count': c} for n, c in sorted(drinks.items(), key=lambda kv: (-kv[1], kv[0]))],
-            'drink_count': count, 'cost': money, 'unpriced_drinks': sum(serv.get(d, 1) for d in unpriced - {None})}
+            'drink_count': sum(drinks.values())}
 
 
 def overview(data_dir, today=None, tz=None):

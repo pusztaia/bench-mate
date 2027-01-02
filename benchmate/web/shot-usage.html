@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>Usage · Shots · BenchMate</title>
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="BenchMate">
+<meta name="description" content="How much coffee and milk you used, week by week, and what they cost.">
+<meta name="theme-color" content="#17110d">
+<script>(function(){document.documentElement.dataset.palette='warm';try{var t=localStorage.getItem('gm-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='dark';}})();</script>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="theme-warm.css">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="shots/shots.css">
+<link rel="stylesheet" href="shot-insights.css">
+<link rel="stylesheet" href="shot-usage.css">
+</head>
+<body>
+<header class="gm-bar" data-area="shots"></header>
+<script src="ui/shell-bar.js"></script>
+<script src="shot-offsets.js"></script>
+<main class="shell" id="main">
+  <div class="gm-toprow">
+    <div class="gm-page-head compact">
+      <h1 class="gm-page-title">Usage</h1>
+      <nav class="gm-subnav" aria-label="Shots" data-subnav="shots" data-current="usage"></nav>
+      <details class="st-pages"><summary class="btn" aria-label="Shots pages: Usage">Usage ▾</summary><nav class="st-menu" aria-label="Shots pages">
+        <a href="shot-viewer.html">Viewer</a><a href="shot-analysis.html">Analysis</a><a href="shot-insights.html">Insights</a><a href="shot-usage.html" aria-current="page">Usage</a>
+      </nav></details>
+    </div>
+    <div class="in-ranges" id="ranges" role="group" aria-label="Time range"></div>
+  </div>
+
+  <!-- the range applies to both panels, over the same weeks -->
+  <div class="us-grid" id="usage">
+    <section class="panel" aria-labelledby="spendTitle">
+      <div class="in-head"><h2 id="spendTitle">Coffee spend</h2><div class="in-ranges" id="spendUnits" role="group" aria-label="Unit"><button type="button" data-unit="cost" aria-pressed="true">Money</button><button type="button" data-unit="grams" aria-pressed="false">Grams</button></div></div>
+      <div class="in-figs" id="spendStats"></div>
+      <div id="spendChart"></div>
+      <p class="in-note in-read" id="weekSay" aria-live="polite"></p>
+      <div id="spendList"></div>
+      <p class="in-note us-note" id="spendNote"></p>
+      <details class="in-fold" id="spendFold" hidden><summary>Show as a table</summary><div class="sp-scroll" id="spendTable" tabindex="0" role="region" aria-label="Coffee spend per week"></div></details>
+      <details class="in-fold"><summary>How it is counted</summary><p class="in-note">A shot costs its dose (the one in its note, else your dose for the coffee, else its recipe's, else 18 g) × the price of a gram: the bag it came from, else the coffee's price ÷ its pack size. Shots without a priced coffee are only in <i>Grams</i>, in grey. <i>A week</i> averages the weeks from the first one with a priced shot.</p></details>
+    </section>
+    <section class="panel" aria-labelledby="milkTitle">
+      <div class="in-head"><h2 id="milkTitle">Milk and cost</h2><span class="in-note">ml a week</span></div>
+      <div class="in-figs" id="milkStats"></div>
+      <div id="milkChart"></div>
+      <p class="in-note in-read" id="milkSay" aria-live="polite"></p>
+      <ul class="us-list us-plain" id="milkList"></ul>
+      <p class="in-note us-note" id="milkNote"></p>
+    </section>
+  </div>
+</main>
+
+<script type="module" src="usage-page.js"></script>
+<script src="shell.js"></script>
+</body>
+</html>

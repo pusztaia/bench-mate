@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="BenchMate">
-<meta name="description" content="Your milk inventory: cartons, the drinks made from them, how much milk is used and what it costs.">
+<meta name="description" content="Your milk inventory: cartons, the drinks made from them and how long the milk lasts.">
 <meta name="theme-color" content="#17110d">
 <script>(function(){document.documentElement.dataset.palette='warm';try{var t=localStorage.getItem('gm-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='dark';}})();</script>
 <link rel="stylesheet" href="theme.css">
@@ -46,19 +46,13 @@
     </div>
   </section>
 
-  <section class="panel" id="usePanel" aria-label="Milk and cost">
-    <div class="panel-head"><h2>Milk and cost</h2><div class="seg" id="rangeSeg" role="group" aria-label="Period"><button type="button" data-range="days" aria-pressed="true">14 days</button><button type="button" data-range="weeks" aria-pressed="false">12 weeks</button></div></div>
-    <div id="consumption"></div>
-    <div id="cost"></div>
-  </section>
-  </div>
-
-  <div class="milk-col">
   <section class="panel" id="shelfPanel" aria-label="On the shelf">
     <div class="panel-head"><h2>On the shelf</h2><span class="hint" id="shelfSum"></span></div>
     <div id="cartons"></div>
   </section>
+  </div>
 
+  <div class="milk-col">
   <section class="panel" id="drinksPanel" aria-label="Drinks">
     <div class="panel-head"><h2>Drinks</h2><button class="btn" id="presetsBtn" type="button">Edit drinks</button></div>
     <div id="drinks"></div>

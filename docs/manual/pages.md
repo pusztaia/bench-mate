@@ -9,6 +9,7 @@ Contents
 - [Shots → Viewer](#shots--viewer)
 - [Shots → Analysis](#shots--analysis)
 - [Shots → Insights](#shots--insights)
+- [Shots → Usage](#shots--usage)
 - [Profiles](#profiles)
 - [Inventory → Beans](#inventory--beans)
 - [Inventory → Milk](#inventory--milk)
@@ -22,7 +23,7 @@ Contents
 ## Everywhere: the top bar, lamps and common controls
 
 - **Tabs:** Dashboard, Shots, Profiles, Inventory, Knowledge, Diagnose, Info. The tab you are in is marked. On a phone the tabs, *Settings* and the pages' own switches are behind the menu button at the top right (it works upright and sideways; Esc or a tap outside closes it).
-- **Sub-switches** next to a page's title: Shots (*Viewer | Analysis | Insights*), Inventory (*Beans | Milk | Gear*), Knowledge (*Flavour wheel | Coffee water*).
+- **Sub-switches** next to a page's title: Shots (*Viewer | Analysis | Insights | Usage*), Inventory (*Beans | Milk | Gear*), Knowledge (*Flavour wheel | Coffee water*).
 - **GaggiMate lamp:** green with the machine's mode (for example *GaggiMate · Brew*) when it answers, red when it cannot be reached. A tooltip says why (switched off, not on the network). **A click on it opens the machine's own web interface** (BenchMate's proxy port when *Open it through BenchMate* is on, else the machine's own address). The same GaggiMate icon with a lamp dot is the link to the machine on Diagnose (Update and backup) and in Settings, so each of them shows whether the machine can be reached.
 - **Telegram lamp:** only while the bot is on; see [integrations.md](integrations.md).
 - **Gear icon:** Settings (see below).
@@ -110,11 +111,17 @@ How your shots go over time.
 - **Your shots over time:** every shot is a dot by its execution score, in its coffee's colour, with the 7-day average as a line. The weakest shots are named; press a dot to see its shot and open it in the Viewer. Beside the chart: the average of your stars and of the execution score, and your last week against the rest (*Improving*, *Steady*, *Holding high*, *Dipping*).
 - **A lane per coffee** under the chart, on the same time axis: when you brewed it, how many shots, its rating and execution. Pick a lane and the whole page is about that coffee; pick it again, or *All coffees*, to go back. A coffee has the same colour everywhere on the page.
 - **Your recipes:** time, grind (the setting used most), dose, yield and ratio on average, one row per coffee. For a picked coffee also their range and its grind shot by shot (a filled dot is a five-star shot).
-- **Coffee spend:** what the coffee of your shots cost (*Money*) or how many grams it was (*Grams*), week by week, stacked by coffee; press a week for its details, against your weekly average. Cost = dose × the price of a gram (the bag's own price over its weight when it has one, else the coffee's price ÷ pack size; a rated shot by the bags it was taken from, an unrated one by the bag open on its day). Shots without a priced coffee are counted under the chart and shown grey in *Grams*. The numbers are also in a table.
 - **Coffee year** from your first shot: a square a day, bigger with more shots, in the colour of the coffee you brewed most; press a day for its coffees. Streaks, the busiest day, the 5-star shots.
 - **Where they come from:** a world map of the coffees of your shots (it says how many have a coffee from the library); press a country to filter by it.
 - **AI coach** (optional): see [integrations.md](integrations.md).
 - The execution score is worked out once per shot in your browser and kept here.
+
+## Shots → Usage
+
+How much coffee and milk you used, and what they cost. The range (7 d, 30 d, 90 d, All) applies to both panels, in whole weeks from Monday (at least four) and the same weeks for both.
+
+- **Coffee spend:** what the coffee of your shots cost (*Money*) or how many grams it was (*Grams*), week by week, stacked by coffee; press a week for its details, against your weekly average. Cost = dose × the price of a gram (the bag's own price over its weight when it has one, else the coffee's price ÷ pack size; a rated shot by the bags it was taken from, an unrated one by the bag open on its day). Shots without a priced coffee are counted under the chart and shown grey in *Grams*. The numbers are also in a table.
+- **Milk and cost:** the milk of the drinks you logged, week by week in ml; what it cost in all, a week and a drink, how much milk it was, and the drinks by kind. Press a week for its details. Milk from a carton without a price is counted apart, never as free; two currencies are not added up.
 
 ## Profiles
 
@@ -201,7 +208,6 @@ For the milk of cappuccinos and cortados.
 - **Undo** takes a drink back. **Out of milk** closes a carton by hand. **Seal again** closes a carton opened by mistake (only while unused).
 - **On the shelf:** one row per milk with a small carton for each one. Tap a row for its buttons (*Open one*, *Out of milk*, *Edit*, *Delete one*, *Delete all*). An expired milk is first, in red, with *Throw it out* (marks it empty; its milk is not counted as used). *Used up* holds the finished cartons.
 - **Drinks:** day by day, with the shot each was made from; the last five days in view.
-- **Milk and cost:** milk a day (14 days, with your average) or a week (12 weeks), drinks by kind, and cost this week, this month, per drink and in all. A carton without a price is counted as *no price*, never as free; two currencies are shown apart.
 - **What a brew cost:** the Viewer shows *Cost* beside a shot's figures: its coffee (the dose × the price of the bag or coffee) plus the milk of its drink; press it for the two parts. A part without a price is named, never counted as free.
 - **A drink on a shot:** the Viewer's *Drink* button tags the shot (a shot is a double, so it takes the milk of two drinks); changing it or choosing *No drink* gives the milk back. A *Milk* choice takes the milk from one milk name only. Nothing is written to the machine.
 - **Logos:** *Choose a picture…*, or *Find a picture* (see [integrations.md](integrations.md)).
@@ -297,4 +303,4 @@ BenchMate reads freely and writes only on a clear press, almost always with a co
 | The machine's own interface (port 8764) | Whatever you do there | Your own clicks; nothing is filtered |
 | Telegram bot | Wake / Sleep, select a profile, a shot's note | After *Yes* in the chat |
 
-Everything else only reads: Analysis, Insights, Beans, Milk, Gear, Knowledge, Info, the PID pages, the health check.
+Everything else only reads: Analysis, Insights, Usage, Beans, Milk, Gear, Knowledge, Info, the PID pages, the health check.

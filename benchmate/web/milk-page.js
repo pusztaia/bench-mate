@@ -40,9 +40,8 @@ const many = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 function render() {
   const cartons = state.cartons, fresh = !cartons.length && !(state.summary && state.summary.drink_count);   // nothing yet: one card says what to do, not four that say "nothing"
   $('drinkButtons').innerHTML = state.presets.map(p => `<span class="drink-split"><button class="drink-tile" type="button" data-drink="${esc(p.id)}">${drinkIcon(p)}<b>${esc(p.name)}</b><small>${p.ml} ml</small></button><button class="adj" type="button" data-adjust="${esc(p.id)}" title="Another amount, just this once" aria-label="${esc(p.name)}: another amount, just this once">${icon('edit')}</button></span>`).join('');
-  renderSum(); renderOpen(); renderShelf(); renderUse(); renderDrinks();
+  renderSum(); renderOpen(); renderShelf(); renderDrinks();
   $('shelfPanel').hidden = fresh;
-  $('usePanel').hidden = fresh;
   $('drinksPanel').hidden = fresh;
 }
 
@@ -122,31 +121,6 @@ function renderShelf() {
     + (used.length ? `<details class="used"${usedOpen ? ' open' : ''}><summary>Used up (${used.length})</summary>${used.map(c => `<div class="used-row" data-id="${esc(c.id)}"><div><b>${esc(c.name)}</b><span>${c.opened_at ? `${dayLabel(c.opened_at)} to ` : ''}${c.emptied_at ? dayLabel(c.emptied_at.slice(0, 10)) : ''}, ${c.used_ml} ml${c.price == null ? ', no price' : ''}</span></div><div class="acts">${iconBtn('edit', 'edit', 'Edit carton')}${iconBtn('delete', 'trash', 'Delete carton')}</div></div>`).join('')}</details>` : '')
     + (state.broken.length ? `<p class="hint">Not readable, skipped: ${state.broken.map(esc).join(', ')}</p>` : '');
 }
-
-// -- milk and cost --------------------------------------------------------------------------------------------------
-// one chart with a day / week switch (the choice is kept in this browser); with fewer than two bars there is nothing to compare, so a line says so
-let consRange = (() => { try { return localStorage.getItem('gm-milk-range') === 'weeks' ? 'weeks' : 'days'; } catch { return 'days'; } })();
-function renderUse() {
-  const s = state.summary, weeks = consRange === 'weeks';
-  $('rangeSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.range === 'weeks') === weeks)));
-  if (!s || !s.drink_count) { $('consumption').innerHTML = '<p class="hint">Nothing logged yet.</p>'; $('cost').innerHTML = ''; return; }
-  const all = weeks ? s.weeks.map(w => ({ day: w.week, ml: w.ml })) : s.days, items = weeks ? all.slice(Math.max(0, all.findIndex(i => i.ml > 0))) : all;   // the weeks before the first drink are left out
-  const filled = items.filter(i => i.ml > 0), max = Math.max(1, ...items.map(i => i.ml)), mean = pace(), name = i => `${weeks ? 'week of ' : ''}${dayLabel(i.day)}`;
-  $('consumption').innerHTML = filled.length < 2 ? `<p class="hint">${filled.length ? `One ${weeks ? 'week' : 'day'} so far: ${filled[0].ml} ml. The chart appears with the second.` : `No drinks in the last ${weeks ? '12 weeks' : '14 days'}.`}</p>`
-    : `<p class="hint">${weeks ? 'Milk a week, in ml. The last bar is this week, not over yet.' : `Milk a day, in ml. The dashed line is your average, ${Math.round(mean)} ml.`}</p>
-    <div class="bars" role="img" aria-label="${weeks ? 'Milk a week' : 'Milk a day'}: ${items.map(i => `${name(i)} ${i.ml} ml`).join(', ')}">${items.map((i, k) => `<div class="bar${k === items.length - 1 ? ' now' : ''}" title="${name(i)}: ${i.ml} ml"><em>${i.ml || ''}</em><i style="height:${(i.ml / max * 84).toFixed(1)}%"></i></div>`).join('')}${weeks ? '' : `<span class="mean" style="bottom:${(mean / max * 84).toFixed(1)}%"></span>`}</div>
-    <div class="names" aria-hidden="true">${items.map((i, k) => { const t = weeks ? dayLabel(i.day) : String(Number(i.day.slice(8))); return `<span>${k === items.length - 1 ? `<b>${t}</b>` : t}</span>`; }).join('')}</div>`;
-  const fig = (k, v, cur) => `<div class="fig"><span>${k}</span><b>${money(Math.abs(v) >= 100 ? Math.round(v) : v, '')} <small>${esc(cur)}</small></b></div>`;
-  const cost = s.cost.map(c => { const cur = c.currency || defaultCurrency; return `${s.cost.length > 1 ? `<p class="cur">${esc(cur || 'No currency')}</p>` : ''}<div class="figs">${fig('This week', c.week, cur)}${fig('This month', c.month, cur)}${fig('Per drink', c.per_drink, cur)}${fig('In all', c.total, cur)}</div>`; }).join('');
-  $('cost').innerHTML = (cost || '<p class="hint">No carton has a price yet. Add one with <b>Edit</b>.</p>') + `<p class="hint">${s.drinks.map(d => `${d.count} × ${esc(d.name)}`).join(', ')}: ${many(s.drink_count, 'drink')} in all.${s.unpriced_drinks ? ` ${s.unpriced_drinks} of them took milk from no carton, or from one without a price: that milk is not in the cost.` : ''}</p>`;
-}
-$('rangeSeg').addEventListener('click', e => {
-  const b = /** @type {HTMLElement} */ (e.target).closest('button');
-  if (!b) return;
-  consRange = b.dataset.range === 'weeks' ? 'weeks' : 'days';
-  try { localStorage.setItem('gm-milk-range', consRange); } catch { /* not kept */ }
-  renderUse();
-});
 
 // -- the drinks, day by day: five days in view, the older ones (up to 60 drinks) under one fold --------------------
 function renderDrinks() {

@@ -30,7 +30,7 @@
       <h1 class="gm-page-title">Insights</h1>
       <nav class="gm-subnav" aria-label="Shots" data-subnav="shots" data-current="insights"></nav>
       <details class="st-pages"><summary class="btn" aria-label="Shots pages: Insights">Insights ▾</summary><nav class="st-menu" aria-label="Shots pages">
-        <a href="shot-viewer.html">Viewer</a><a href="shot-analysis.html">Analysis</a><a href="shot-insights.html" aria-current="page">Insights</a>
+        <a href="shot-viewer.html">Viewer</a><a href="shot-analysis.html">Analysis</a><a href="shot-insights.html" aria-current="page">Insights</a><a href="shot-usage.html">Usage</a>
       </nav></details>
     </div>
     <input class="in-find" id="query" type="search" placeholder="Coffee, origin or profile" aria-label="Filter by coffee, origin or profile" autocomplete="off">
@@ -57,16 +57,6 @@
       <section class="panel in-recipe" aria-labelledby="recipeTitle">
         <div class="in-head"><h2 id="recipeTitle">Your recipes</h2><button class="btn" id="allCoffees" type="button" hidden>All coffees</button></div>
         <div id="recipe"></div>
-      </section>
-      <section class="panel in-spend" aria-labelledby="spendTitle">
-        <div class="in-head"><h2 id="spendTitle">Coffee spend</h2>
-          <div class="in-ranges" id="spendUnits" role="group" aria-label="Unit"><button type="button" data-unit="cost" aria-pressed="true">Money</button><button type="button" data-unit="grams" aria-pressed="false">Grams</button></div></div>
-        <div class="in-figs" id="spendStats"></div>
-        <div id="spendChart"></div>
-        <p class="in-note in-read" id="weekSay" aria-live="polite"></p>
-        <p class="in-note" id="spendNote"></p>
-        <details class="in-fold"><summary>Show as a table</summary><div class="sp-scroll" id="spendTable" tabindex="0" role="region" aria-label="Coffee spend per week"></div></details>
-        <details class="in-fold"><summary>How it is counted</summary><p class="in-note">A shot costs its dose (the one in its note, else your dose for the coffee, else its recipe's, else 18 g) × the price of a gram: the bag it came from, else the coffee's price ÷ its pack size. Shots without a priced coffee are only in <i>Grams</i>, in grey. <i>A week</i> averages the weeks from the first one with a priced shot.</p></details>
       </section>
     </div>
     <div class="in-col">

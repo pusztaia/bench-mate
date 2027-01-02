@@ -84,7 +84,7 @@ Node.js is optional: the image has it, and only the Telegram bot's score lines n
 | Page | What you do there |
 |---|---|
 | **Dashboard** | Watch the machine live (gauges, five-minute graphs); switch Standby / Brew / Steam / Hot water; *Start shot* / *Stop*; see the machine's profiles and select one. |
-| **Shots** | *Viewer:* every shot, its curves, phases, score, your rating and notes. *Analysis:* up to four shots side by side against the usual, averages per profile. *Insights:* scores over time, the recipe per coffee, the coffee year, a world map, the spend, the optional AI coach. |
+| **Shots** | *Viewer:* every shot, its curves, phases, score, your rating and notes. *Analysis:* up to four shots side by side against the usual, averages per profile. *Insights:* scores over time, the recipe per coffee, the coffee year, a world map, the optional AI coach. *Usage:* how much coffee and milk you used, week by week, and what they cost. |
 | **Profiles** | See every profile with its curve and the shots pulled with it, find where to set the grinder for a coffee, grinder, basket and puck screen, make a new one for a coffee, edit saved and machine profiles phase by phase, send one to the machine. |
 | **Inventory** | *Beans:* the coffee library with bags, stock, rating, cost and a flavour wheel per coffee. *Milk:* cartons and drinks. *Gear:* grinders, baskets, puck screens, scales. |
 | **Knowledge** | *Flavour wheel:* your coffees on the coffee flavour wheel, searchable, English and Hungarian. *Coffee water:* a calculator for four recipes from distilled water and two salts. |

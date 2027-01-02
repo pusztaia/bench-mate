@@ -147,7 +147,7 @@ The files grew release by release: the text above a section "1.5 (BenchMate)" is
 - `docs/claude/generator.md` — generator.html + profile-engine.js, AI suggestion
 - `docs/claude/viewer.md` — Shot Viewer (shot-viewer.html, web/viewer/)
 - `docs/claude/live-view.md` — Dashboard / live view, page names, phone view, lanes, flavour wheel, PID model fit, machine warnings
-- `docs/claude/insights.md` — Shots -> Insights, spend, AI coach
+- `docs/claude/insights.md` — Shots -> Insights and Shots -> Usage (coffee spend, milk and cost), AI coach
 - `docs/claude/milk.md` — Milk inventory (milk.html, milk_store.py)
 - `docs/claude/beans.md` — Coffee library, import, Read with AI, rating and advice
 - `docs/claude/backup.md` — Full backup (backup.py)

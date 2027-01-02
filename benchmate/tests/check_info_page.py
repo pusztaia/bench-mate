@@ -78,7 +78,7 @@ with c.Rig() as rig, sync_playwright() as p:
         shown = "document.querySelector('.in-part:not([hidden])')?.dataset.part"
         listed = "[...document.querySelectorAll('.in-item:not([hidden])')].map(a => a.dataset.to)"
         ctx, pg, errors = page('laptop')
-        check(pg.evaluate(shown) == 'dashboard' and len(pg.evaluate(listed)) == 16, 'the page opens with every part and the Dashboard')
+        check(pg.evaluate(shown) == 'dashboard' and len(pg.evaluate(listed)) == 17, 'the page opens with every part and the Dashboard')
         check('all on this server' in pg.inner_text('#say') or 'kept on this server' in pg.inner_text('#say'), f'the sentence: {pg.inner_text("#say")}')
         check(pg.inner_text('#fMachine').startswith('Connected, in '), f'the machine: {pg.inner_text("#fMachine")}')
         check(pg.inner_text('#fVersion').startswith('Version 1.') and pg.inner_text('#nWrites') == '6 parts write to it' and pg.inner_text('#nSends') == '8 parts send something', 'the version and the counts')
@@ -91,7 +91,7 @@ with c.Rig() as rig, sync_playwright() as p:
         pg.click('[data-show="writes"].in-place')
         check(len(pg.evaluate(listed)) == 6 and pg.evaluate(shown) == 'dashboard', 'writes: Beans is not among them, the first one opens')
         pg.click('#clear')
-        check(len(pg.evaluate(listed)) == 16 and not pg.is_visible('#found'), 'Show all')
+        check(len(pg.evaluate(listed)) == 17 and not pg.is_visible('#found'), 'Show all')
         # the search
         pg.fill('#find', 'Backflush')
         rows = pg.evaluate("[...document.querySelectorAll('.in-part:not([hidden]) .in-row:not([hidden])')].map(r => r.textContent.toLowerCase().includes('backflush'))")

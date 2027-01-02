@@ -43,7 +43,7 @@ with tempfile.TemporaryDirectory() as tmp:
         status, body = call(port, '/api/milk')
         c = body['cartons'][0]
         assert c['status'] == 'open' and c['left_ml'] == 915 and body['summary']['drink_count'] == 1, body
-        assert body['summary']['cost'][0]['currency'] == 'HUF' and body['summary']['cost'][0]['total'] == 38.25, body['summary']['cost']
+        assert body['summary']['weeks'][0]['cost'] == {'HUF': {'amount': 38.25, 'drinks': 1}}, body['summary']['weeks']
         assert call(port, '/api/milk/consume', {'drink': 'latte'})[0] == 400
         assert call(port, '/api/milk/consume', {'drink': 'other', 'ml': 5000})[0] == 400
         assert call(port, '/api/milk/consume', {'drink': 'other', 'ml': 120})[0] == 200

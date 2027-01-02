@@ -135,10 +135,10 @@ def controls(rig, ctx, size):
 
 
 def navigation(rig, ctx, size):
-    """The Shots switch stands at the same place on its three pages; a link to a tab does not scroll the page; the offline sentence is whole."""
+    """The Shots switch stands at the same place on its four pages; a link to a tab does not scroll the page; the offline sentence is whole."""
     pg = ctx.new_page()
     places = {}
-    for page in ('shot-viewer', 'shot-analysis', 'shot-insights'):
+    for page in ('shot-viewer', 'shot-analysis', 'shot-insights', 'shot-usage'):
         pg.goto(rig.url(page))
         pg.wait_for_timeout(1200)
         places[page] = pg.evaluate("""() => { const e = [...document.querySelectorAll('.gm-page-head .gm-subnav, .st-pages > summary')].find(e => e.offsetHeight), r = e.getBoundingClientRect(); return [e.tagName, Math.round(r.left), Math.round(r.top)]; }""")

@@ -1,7 +1,7 @@
 // @ts-check
 import { groupSamplesByPhase, identifyBrewSamples, identifyMainExtractionSamples, findPumpStop, numberOr } from './shot-parser.js';
 import { getFinalVolumetricTarget, profilePhaseMap, validateProfile } from './profile-analyzer.js';
-import { scoreExecution, isUtilityRun } from './execution-score.js';
+import { scoreExecution, isUtilityRun, puckChange } from './execution-score.js';
 
 export const CALIBRATION = Object.freeze({
   flowTrackGoodMae: 0.28,
@@ -239,15 +239,9 @@ export function diagnoseShot(shot, profile = null, tasteOverride = {}, history =
   };
 
   let channelingRisk = {high: false, score: 0};
-  if (main.length >= 8) {
-    const cut = Math.max(2, Math.floor(main.length / 3));
-    const early = main.slice(0, cut), late = main.slice(-cut);
-    const earlyFlow = mean(early.map(s => s.scale_flow_ml_s).filter(v => v > 0.15));
-    const lateFlow = mean(late.map(s => s.scale_flow_ml_s).filter(v => v > 0.15));
-    const earlyR = median(early.map(s => s.puck_resistance));
-    const lateR = median(late.map(s => s.puck_resistance));
-    const flowJump = earlyFlow > 0 ? lateFlow / earlyFlow : 1;
-    const resistanceDrop = earlyR > 0 ? lateR / earlyR : 1;
+  const change = puckChange(shot, profile);
+  if (!change.reason) {
+    const {flowRatio: flowJump, resistRatio: resistanceDrop} = change;
     const score = (flowJump > CALIBRATION.channelingFlowJumpRatio ? 1 : 0) + (resistanceDrop < CALIBRATION.channelingResistanceDropRatio ? 1 : 0);
     channelingRisk = {high: score === 2, score, flowJump, resistanceDrop};
   }

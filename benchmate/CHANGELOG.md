@@ -2,6 +2,8 @@
 
 BenchMate, newest first: one paragraph per release, added in the release commit.
 
+Since 1.6.51 Shots has a fourth page, *Usage*: how much coffee and milk you used, and what they cost, week by week. *Coffee spend* moved there from Insights and *Milk and cost* from the Milk page, and one choice at the top (7 d, 30 d, 90 d, All) sets both. The milk's cost is now the total, a week and a drink of the chosen time (*This week* and *This month* are gone), and *A drink* counts only the drinks whose milk has a price. On the Milk page the shelf is under the open carton. The execution score no longer takes the first drips for channeling: it judges only the settled flow, up to the pump stop, so an even shot keeps its points and a real rise is no longer hidden by the last drips. The scores of your earlier shots are worked out again.
+
 Since 1.6.50 the *Display uptime* panel of *Diagnose -> Health* tells apart the time the machine was awake and in standby mode: each bar is split, and today, this week and this month have both figures. The time recorded before this version, and the time BenchMate was away, is marked *not known*.
 
 Since 1.6.49 *Start shot* says why it cannot start when the machine has its *Manual Shot* selected (firmware nightly v1.10.0-53 or newer): that shot starts only on the machine, and the machine ignored the request without a word.

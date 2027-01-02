@@ -45,6 +45,7 @@
         <a class="in-item" href="#viewer" data-to="viewer"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#area-shots"/></svg><b>Viewer</b><small>Writes to the machine, sends out</small></a>
         <a class="in-item" href="#analysis" data-to="analysis"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#area-analysis"/></svg><b>Analysis</b></a>
         <a class="in-item" href="#insights" data-to="insights"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#area-analysis"/></svg><b>Insights</b><small>Sends out</small></a>
+        <a class="in-item" href="#usage" data-to="usage"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#area-analysis"/></svg><b>Usage</b></a>
         <a class="in-item" href="#profiles" data-to="profiles"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#area-profiles"/></svg><b>Profiles</b><small>Writes to the machine, sends out</small></a>
         <a class="in-item" href="#beans" data-to="beans"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#bean"/></svg><b>Beans</b><small>Sends out</small></a>
         <a class="in-item" href="#milk" data-to="milk"><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#milk"/></svg><b>Milk</b><small>Sends out</small></a>
@@ -109,13 +110,21 @@
           <div class="in-row"><b>Your shots over time</b><div><p>Over 7, 30, 90 days or all, filtered by coffee, origin or profile: every shot is a dot by its execution score, in its coffee's colour, with the 7-day average; the weakest are named, and a press on a dot tells its shot and opens it. Beside it the average of your stars and of the execution score, and your last week against the rest (<i>Improving</i>, <i>Steady</i>, <i>Holding high</i>, <i>Dipping</i>).</p></div></div>
           <div class="in-row"><b>A lane per coffee</b><div><p>On the same time axis: when you brewed it, how many shots, its rating and execution. Pick a lane and the whole page is about that coffee; pick it again, or <i>All coffees</i>, to go back.</p></div></div>
           <div class="in-row"><b>Your recipes</b><div><p>Time, grind, dose, yield and ratio on average, one row per coffee; for a picked coffee their range too, and its grind shot by shot.</p></div></div>
-          <div class="in-row"><b>Coffee spend</b><div><p>What the coffee of your shots cost, or how many grams it was, week by week, stacked by coffee: dose × the price of a gram (the bag's own price over its weight when it has one, else the coffee's price ÷ pack size; a rated shot by the bags it was taken from, an unrated one by the bag open on its day).</p><details><summary>More</summary><p>Press a week for its details; the shots without a priced coffee are counted, and shown grey in <i>Grams</i>. The numbers are also in a table.</p></details></div></div>
           <div class="in-row"><b>Coffee year</b><div><p>From your first shot: a square a day, bigger with more shots, in the colour of the coffee you brewed most; streaks, the busiest day, the 5-star shots. <b>Where they come from</b>: a world map of the shots' coffees.</p></div></div>
           <div class="in-row"><b>AI coach</b><div><p>Optional, with an AI set up in Settings → AI. Pick a coffee: <i>This bag</i> sends the newest 3–6 shots of the bag in use (with their phase figures and diagnosis), <i>This coffee</i> up to 60 shot summaries, to the AI when you press <i>Ask AI</i>. It answers with what happened and a recipe, for the next shot, or the best one so far, kept here, and listed before you pick a coffee.</p></div></div>
           <div class="in-row wide"><div><p>The execution score is worked out once per shot in your browser and kept here; nothing is sent to the GaggiMate.</p></div></div>
         </div>
         <div class="in-sec in-box" data-kind="sends"><h3><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#send"/></svg>Leaves your home</h3>
           <div class="in-row"><b>Ask AI</b><div><p>One coffee's shot summaries.</p></div></div>
+        </div>
+      </section>
+      <section class="in-part" data-part="usage">
+        <div class="in-head"><div><h2 tabindex="-1">Usage</h2><p>How much coffee and milk you used, and what they cost.</p></div><a class="in-btn" href="shot-usage.html">Open Usage</a></div>
+        <div class="in-sec"><h3>What you can do here</h3>
+          <div class="in-row"><b>One range for both</b><div><p>7, 30, 90 days or all, in whole weeks from Monday (at least four), the same weeks for the coffee and the milk.</p></div></div>
+          <div class="in-row"><b>Coffee spend</b><div><p>What the coffee of your shots cost, or how many grams it was, week by week, stacked by coffee: dose × the price of a gram (the bag's own price over its weight when it has one, else the coffee's price ÷ pack size; a rated shot by the bags it was taken from, an unrated one by the bag open on its day).</p><details><summary>More</summary><p>Press a week for its details; the shots without a priced coffee are counted, and shown grey in <i>Grams</i>. The numbers are also in a table.</p></details></div></div>
+          <div class="in-row"><b>Milk and cost</b><div><p>The milk of the drinks you logged, week by week: what it cost in all, a week and a drink, how much it was, and the drinks by kind. Press a week for its details. Milk from a carton without a price is counted apart, never as free; two currencies are not added up.</p></div></div>
+          <div class="in-row wide"><div><p>Nothing is written to the GaggiMate.</p></div></div>
         </div>
       </section>
       <section class="in-part" data-part="profiles">
@@ -153,12 +162,11 @@
         </div>
       </section>
       <section class="in-part" data-part="milk">
-        <div class="in-head"><div><h2 tabindex="-1">Milk</h2><p>Your milk: cartons, one-tap drinks, how much is used and what it costs.</p></div><a class="in-btn" href="milk.html">Open Milk</a></div>
+        <div class="in-head"><div><h2 tabindex="-1">Milk</h2><p>Your milk: cartons, one-tap drinks and how long it lasts. What it costs is on Shots → Usage.</p></div><a class="in-btn" href="milk.html">Open Milk</a></div>
         <div class="in-sec"><h3>What you can do here</h3>
           <div class="in-row"><b>Cartons</b><div><p>Name, volume, best-before date and an optional price; the one in use first, then the same milk, then the one that expires first; an expired carton is never opened by itself.</p></div></div>
           <div class="in-row"><b>On the shelf</b><div><p>Add several cartons at once; one row per milk with a little carton for each, an expired one first. The open carton is drawn with its level.</p></div></div>
           <div class="in-row"><b>One tap per drink</b><div><p>Cortado (50 ml) and Cappuccino (85 ml) by default, editable, plus any amount with <i>Log other</i>; or tag a shot in the <b>Shots → Viewer</b> with its drink. <i>Undo</i> takes a drink back; <i>Out of milk</i> closes a carton by hand.</p></div></div>
-          <div class="in-row"><b>Milk and cost</b><div><p>Milk a day and a week, drinks by kind, and the price of the milk (this week, this month, per drink). Nothing is written to the GaggiMate.</p></div></div>
         </div>
         <div class="in-sec in-box" data-kind="sends"><h3><svg class="gm-icon" aria-hidden="true"><use href="icons/ui.svg#send"/></svg>Leaves your home</h3>
           <div class="in-row"><b>Find a picture</b><div><p>The website you typed for a carton is opened for its product picture and logo, without an AI. Without a website, only the name of the milk goes to Gemini, which searches the web for the brand.</p></div></div>

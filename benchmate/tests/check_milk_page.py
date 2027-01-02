@@ -3,7 +3,7 @@ temporary copy of the app through its own API (capture_pages.py's Rig; the real 
 
     python tests/check_milk_page.py [OUT_DIR] [--real]   # pictures to OUT_DIR when given; --real: the milk of data_real/ (copied) instead of the samples; exit code 1 on a failure
 
-Checks: the open carton with its level, the shelf (one row per milk, the expired one first and marked, its buttons behind the row), one chart with a day / week switch, five days of drinks and the
+Checks: the open carton with its level, the shelf (one row per milk, the expired one first and marked, its buttons behind the row), five days of drinks and the
 older ones folded, touch targets, no horizontal overflow, no console error; then, once, a drink logged with one tap and with a one-off amount, Undo, and the expired carton left closed."""
 import json
 import shutil
@@ -79,10 +79,6 @@ with c.Rig() as rig, sync_playwright() as p:
             check(not first.locator('.acts').is_visible(), f'{tag}: the buttons of a row are behind it')
             first.locator('summary').click()
             check(first.locator('[data-act="discard"]').is_visible(), f'{tag}: an expired carton can be thrown out')
-            pg.locator('#rangeSeg [data-range="weeks"]').click()
-            check(pg.locator('#rangeSeg [data-range="weeks"]').get_attribute('aria-pressed') == 'true', f'{tag}: the week switch works')
-            pg.locator('#rangeSeg [data-range="days"]').click()
-            check(pg.locator('#consumption .bars').count() == 1, f'{tag}: one chart')
             small = pg.evaluate("[...document.querySelectorAll('#main :is(button,summary,input)')].filter(e => e.offsetWidth && e.getBoundingClientRect().height < 43.5).map(e => e.id || e.className || e.textContent)")
             check(not small, f'{tag}: a target under 44 px ({small[:3]})')
             if OUT:
@@ -116,14 +112,6 @@ with c.Rig() as rig, sync_playwright() as p:
         pg.reload()
         pg.wait_for_selector('#cartons .type.expired')
         check(pg.locator('#openCarton').inner_text() == '' and 'Only expired milk is left' in pg.locator('#nextNote').inner_text(), 'an expired carton is never opened by itself')
-        rows = json.loads(log.read_text(encoding='utf-8'))   # a pause: the last drink was weeks ago
-        for r in rows:
-            r['at'] = (datetime.now().astimezone() - timedelta(days=30)).isoformat(timespec='seconds')
-        log.write_text(json.dumps(rows), encoding='utf-8')
-        pg.reload()
-        pg.wait_for_selector('#consumption .hint')
-        text = pg.locator('#consumption').inner_text().strip()
-        check(text == 'No drinks in the last 14 days.', f'an empty period says so ({text!r})')
     browser.close()
 print('\n'.join(failures) if failures else 'the Milk page works on the phone, the iPad and the laptop')
 sys.exit(1 if failures else 0)

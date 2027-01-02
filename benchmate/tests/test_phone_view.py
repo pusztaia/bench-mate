@@ -7,7 +7,7 @@ from pathlib import Path
 WEB = Path(__file__).resolve().parents[1] / 'web'
 import shellbar
 read = shellbar.read_page   # the page as the browser builds it (ui/shell-bar.js fills the bar and the area switches)
-PAGES = ['index', 'shot-viewer', 'shot-analysis', 'shot-insights', 'generator', 'beans', 'milk', 'gear', 'diagnose', 'info']
+PAGES = ['index', 'shot-viewer', 'shot-analysis', 'shot-insights', 'shot-usage', 'generator', 'beans', 'milk', 'gear', 'diagnose', 'info']
 
 css = read('theme.css')
 rule = css.index('.gm-wide-only{display:none!important}')
@@ -22,7 +22,7 @@ for name in PAGES:
     assert len(re.findall(r'<a href="(?:beans|shot-viewer|index|generator|diagnose)\.html"[^>]*gm-wide-only', html)) == 0, f'{name}: a main tab must stay'
 
 # Shots: Analysis; Inventory: Gear
-for name in ('shot-viewer', 'shot-analysis', 'shot-insights'):
+for name in ('shot-viewer', 'shot-analysis', 'shot-insights', 'shot-usage'):
     sub = re.search(r'aria-label="Shots">(.*?)</nav>', read(f'{name}.html'), re.S).group(1)
     assert re.search(r'<a href="shot-analysis\.html" class="gm-wide-only"', sub) and 'gm-wide-only' not in sub.replace('shot-analysis.html" class="gm-wide-only"', ''), name
 for name in ('beans', 'milk', 'gear'):

@@ -11,7 +11,7 @@ css = (WEB / 'info.css').read_text(encoding='utf-8')
 
 parts = dict(re.findall(r'<section class="in-part" data-part="(\w+)">(.*?)</section>', html, re.S))
 names = {k: re.search(r'<h2 tabindex="-1">([^<]+)</h2>', p).group(1) for k, p in parts.items()}
-assert list(names.values()) == ['Dashboard', 'Viewer', 'Analysis', 'Insights', 'Profiles', 'Beans', 'Milk', 'Gear', 'Flavour wheel', 'Coffee water', 'Diagnose',
+assert list(names.values()) == ['Dashboard', 'Viewer', 'Analysis', 'Insights', 'Usage', 'Profiles', 'Beans', 'Milk', 'Gear', 'Flavour wheel', 'Coffee water', 'Diagnose',
                                 'Telegram bot', "The machine's own interface", 'How it works', 'Your data', 'Version and licence'], names
 # every page of the bar and of its switches is opened from its part
 opens = set(re.findall(r'<a class="in-btn" href="([\w-]+\.html)">Open ', html))

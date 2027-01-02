@@ -234,10 +234,11 @@ const mondayOf = t => { const d = startOfDay(t); return addDays(d, -((new Date(d
 // library with a price count (the others are counted apart, `unpriced`). One currency is summed: the most used
 // one (a coffee's own currency, else `currency`, the one in Settings); shots in another are counted apart too.
 // `days`: the time range (at least `minWeeks` weeks are shown); Infinity: from the first shot (at most `maxWeeks`).
+// `since`: the weeks from this moment on stay even with no shot in them (Usage: the first milk drink, so both charts show the same weeks).
 // A week also has the grams of its shots without a price (`unpricedShots`, `unpricedGrams`: the coffee drunk).
 // Returns {weeks: [{t, total, shots, grams, unpricedShots, unpricedGrams, byCoffee: {name: {cost, shots, grams}}}],
 // coffees (by cost, biggest first), total, shots, grams, unpriced, unpricedGrams, otherCurrency, assumedCurrency, currency}.
-export function weeklySpend(rows, beans, { now = Date.now(), days = Infinity, currency = '', minWeeks = 4, maxWeeks = 104 } = {}) {
+export function weeklySpend(rows, beans, { now = Date.now(), days = Infinity, currency = '', since = Infinity, minWeeks = 4, maxWeeks = 104 } = {}) {
   const all = [];
   for (const r of rows) {
     const t = shotTime(r);
@@ -257,7 +258,7 @@ export function weeklySpend(rows, beans, { now = Date.now(), days = Infinity, cu
   // the first shot; whole weeks, so the first one may start a few days before the range
   const weeksFrom = t => Math.round((lastMonday - mondayOf(t)) / (7 * DAY_MS)) + 1;
   let n = Number.isFinite(days) ? weeksFrom(startOfDay(addDays(now, -(days - 1))))
-    : all.length ? weeksFrom(Math.min(...all.map(s => s.t))) : minWeeks;
+    : all.length || Number.isFinite(since) ? weeksFrom(Math.min(since, ...all.map(s => s.t))) : minWeeks;
   n = Math.max(minWeeks, Math.min(maxWeeks, n));
   const from = addDays(lastMonday, -(n - 1) * 7);
   const shown = all.filter(s => s.t >= from);
@@ -285,10 +286,37 @@ export function weeklySpend(rows, beans, { now = Date.now(), days = Infinity, cu
     if (i < 0 || i >= n) continue;
     weeks[i].unpricedShots++; weeks[i].unpricedGrams += s.grams; unpricedGrams += s.grams;
   }
-  // no empty weeks before the first one with a shot (at least `minWeeks` stay)
-  while (weeks.length > minWeeks && !weeks[0].shots && !weeks[0].unpricedShots) weeks.shift();
+  // no empty weeks before the first one with a shot or `since` (at least `minWeeks` stay)
+  const keep = Number.isFinite(since) ? mondayOf(since) : Infinity;
+  while (weeks.length > minWeeks && !weeks[0].shots && !weeks[0].unpricedShots && weeks[0].t < keep) weeks.shift();
   const coffees = [...totals].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([name]) => name);
   return { weeks, coffees, total, shots: count, grams, unpriced, unpricedGrams, otherCurrency, assumedCurrency, currency: cur };
+}
+
+// The milk of the same weeks: `log` is summary.weeks of GET /api/milk (only the weeks with milk), `weeks` those of weeklySpend.
+// A carton without a currency counts in `currency` (Settings). Returns {weeks: [{t, ml, count, cost: {currency: {amount, drinks}}}],
+// ml, count, unpriced, drinks: [{name, count, ml}] (most first), cost: [{currency, amount, drinks}] (the most used first)}.
+export function milkUse(log, weeks, currency = '') {
+  const byWeek = new Map(log.map(w => [w.week, w])), kinds = {}, cost = {};
+  const out = { ml: 0, count: 0, unpriced: 0 };
+  const shown = weeks.map(({ t }) => {
+    const w = byWeek.get(dayKey(t)), paid = {};
+    if (!w) return { t, ml: 0, count: 0, cost: paid };
+    out.ml += w.ml; out.count += w.count; out.unpriced += w.unpriced;
+    for (const [name, k] of Object.entries(w.drinks)) {
+      const kind = (kinds[name] ||= { name, count: 0, ml: 0 });
+      kind.count += k.count; kind.ml += k.ml;
+    }
+    for (const [cur, c] of Object.entries(w.cost)) {
+      for (const sum of [paid, cost]) {
+        const slot = (sum[cur || currency] ||= { amount: 0, drinks: 0 });
+        slot.amount += c.amount; slot.drinks += c.drinks;
+      }
+    }
+    return { t, ml: w.ml, count: w.count, cost: paid };
+  });
+  return { ...out, weeks: shown, drinks: Object.values(kinds).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)),
+    cost: Object.entries(cost).map(([cur, c]) => ({ currency: cur, ...c })).sort((a, b) => b.drinks - a.drinks) };
 }
 
 // Shots per local day: Map(dayKey -> {count, perfect}).

@@ -767,6 +767,20 @@ assert.equal(tempScale({}).min, 0);
   assert.deepEqual(month2.weeks.map(w => new Date(w.t).getDate()), [14, 21, 28, 5, 12], '30 days: 5 weeks, none wholly before the range');
   assert.equal(month2.total, 1116 + 360, 'the 15 September shot counted, the 10 September one not');
   assert.equal(ins.weeklySpend([], priced, { now, days: 90 }).weeks.length, 4, 'empty weeks before the first shot still go');
+  // Usage: the coffee and the milk on the same weeks (a first drink before the first shot keeps its week)
+  const wk = i => ins.dayKey(month.weeks.at(-1 - i).t), milkLog = [
+    { week: wk(2), ml: 100, count: 1, unpriced: 1, drinks: { Cortado: { count: 1, ml: 100 } }, cost: {} },
+    { week: wk(0), ml: 300, count: 3, unpriced: 0, drinks: { Cappuccino: { count: 2, ml: 200 }, Cortado: { count: 1, ml: 100 } }, cost: { '': { amount: 40, drinks: 1 }, HUF: { amount: 60, drinks: 1 }, EUR: { amount: 1, drinks: 1 } } }];
+  const milk = ins.milkUse(milkLog, month.weeks, 'HUF');
+  assert.deepEqual(milk.weeks.map(w => w.ml), [0, 100, 0, 300]);
+  assert.deepEqual([milk.ml, milk.count, milk.unpriced], [400, 4, 1]);
+  assert.deepEqual(milk.cost, [{ currency: 'HUF', amount: 100, drinks: 2 }, { currency: 'EUR', amount: 1, drinks: 1 }], 'two currencies apart; none is the one in Settings');
+  assert.deepEqual(milk.drinks, [{ name: 'Cappuccino', count: 2, ml: 200 }, { name: 'Cortado', count: 2, ml: 200 }]);
+  assert.equal(ins.milkUse(milkLog.slice(0, 1), month.weeks.slice(-1)).ml, 0, 'milk outside the range is not counted');
+  const early = now - 70 * 864e5;
+  for (const days of [Infinity, 90]) assert.equal(ins.weeklySpend([], priced, { now, days, since: early }).weeks.length, 11, 'the weeks since the first drink stay');
+  assert.equal(ins.weeklySpend([], priced, { now, days: 30, since: early }).weeks.length, 5, 'never more than the range');
+
   // a price with no currency at all (none on the coffee, none in Settings) is taken as the most used one, and said so
   const noCur = ins.weeklySpend(spendRows, priced, { now, days: 7 });
   assert.deepEqual([noCur.currency, noCur.total, noCur.assumedCurrency], ['HUF', 1116, 1]);
@@ -1196,6 +1210,20 @@ assert.equal(tempScale({}).min, 0);
     assert.deepEqual([noFlow.deducted, noFlow.evaluable], [0, false]);
     const nanR = p1(mk(80, () => ({ puck_resistance: NaN })));
     assert.deepEqual([nanR.deducted, nanR.evaluable], [0, false]);
+    // the first drips climbing to an even flow are no channeling (the owner's shot #470, an even stream, lost 2.6 for them), for the score or the diagnosis
+    const drips = (k, r = () => 1) => mk(80, i => ({ scale_flow_ml_s: k(i) * Math.min(1, 0.13 + i * 0.07), puck_resistance: r(i) }));
+    assert.equal(p1(drips(() => 2)).deducted, 0, 'the climb of the first drips is not a rising flow');
+    // a real jump is still seen after them, also in the first half of the extraction (the start is measured on its first third, not on the whole)
+    for (const at of [30, 40, 60]) {
+      const jump = drips(i => (i < at ? 1.3 : 2.4), i => (i < at ? 1 : 0.55));
+      assert.equal(p1(jump).deducted, 18, `a jump at sample ${at}`);
+      assert.equal(diagnoseShot(jump, null).channelingRisk.high, true, `the diagnosis names a jump at sample ${at}`);
+    }
+    // the drip after the pump stop does not hide one (shots #454, #455)
+    const hidden = mk(80, i => ({ scale_flow_ml_s: i < 30 ? 1.6 : i < 62 ? 2.6 : 0.3, puck_resistance: i < 30 ? 1 : i < 62 ? 0.55 : 1.6, scale_weight_g: Math.min(40, i * 0.62),
+      system_info: { shot_started_volumetric: true, currently_volumetric: i < 62, bluetooth_scale_connected: true } }));
+    assert.equal(p1(hidden).deducted, 18, 'judged up to the pump stop');
+    assert.equal(diagnoseShot(hidden, null).channelingRisk.high, true);
   }
 
   // P2 evenness: RMS of each sample's relative deviation from the ~2 s rolling median; 0.04 -> 0, 0.12 -> 12

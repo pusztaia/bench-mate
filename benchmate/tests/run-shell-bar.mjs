@@ -44,7 +44,7 @@ assert.ok(!inv.includes('knowledge.html') && !inv.includes('Knowledge'), 'no Kno
 assert.ok(/<a href="gear\.html" class="gm-wide-only" aria-current="page">/.test(inv), 'Gear leaves the phone');
 assert.equal(count(lib.subnavHtml('inventory', 'beans'), /aria-current="page"/g), 1);
 const shots = lib.subnavHtml('shots', 'analysis');
-assert.ok(/<a href="shot-analysis\.html" class="gm-wide-only" aria-current="page">Analysis<\/a>/.test(shots) && />Viewer<\/a>/.test(shots) && />Insights<\/a>/.test(shots));
+assert.ok(/<a href="shot-analysis\.html" class="gm-wide-only" aria-current="page">Analysis<\/a>/.test(shots) && />Viewer<\/a>/.test(shots) && />Insights<\/a>/.test(shots) && /<a href="shot-usage\.html">Usage<\/a>/.test(shots));
 assert.equal(lib.subnavHtml('nope', 'x'), '');
 assert.equal(lib.subnavLabel('inventory'), 'Inventory');
 

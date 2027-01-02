@@ -5,7 +5,7 @@ import shellbar
 from pathlib import Path
 
 WEB = Path(__file__).resolve().parents[1] / 'web'
-PAGES = ['index', 'shot-viewer', 'shot-analysis', 'shot-insights', 'generator', 'beans', 'diagnose', 'info', 'milk', 'gear']
+PAGES = ['index', 'shot-viewer', 'shot-analysis', 'shot-insights', 'shot-usage', 'generator', 'beans', 'diagnose', 'info', 'milk', 'gear']
 
 for name in PAGES:
     html = shellbar.read_page(f'{name}.html')
@@ -45,7 +45,7 @@ info = (WEB / 'info.html').read_text(encoding='utf-8')
 milk_card = re.search(r'<a class="in-item" href="#milk"[^>]*>(<svg.*?</svg>)<b>Milk</b>', info).group(1)
 assert 'ui.svg#milk' in milk_card and 'ellipse' not in milk_card, 'Milk has the carton'
 # one name everywhere: the top bar's tab is the area, the page's title is the view inside it (and the browser tab says both)
-TITLES = {'shot-viewer': ('Viewer', 'Shots'), 'shot-analysis': ('Analysis', 'Shots'), 'shot-insights': ('Insights', 'Shots'),
+TITLES = {'shot-viewer': ('Viewer', 'Shots'), 'shot-analysis': ('Analysis', 'Shots'), 'shot-insights': ('Insights', 'Shots'), 'shot-usage': ('Usage', 'Shots'),
           'beans': ('Beans', 'Inventory'), 'milk': ('Milk', 'Inventory'), 'gear': ('Gear', 'Inventory'), 'generator': ('Profiles', None)}
 for name, (view, area) in TITLES.items():
     html = (WEB / f'{name}.html').read_text(encoding='utf-8')

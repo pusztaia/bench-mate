@@ -13,7 +13,7 @@ const vm=require('vm'),fs=require('fs');
 const ctx={};ctx.globalThis=ctx;vm.createContext(ctx);vm.runInContext(fs.readFileSync(process.argv[1],'utf8'),ctx);
 const g=ctx.gmShell, out={areas:g.areas,bars:{},subs:{},labels:{shots:g.subnavLabel('shots'),inventory:g.subnavLabel('inventory'),knowledge:g.subnavLabel('knowledge')}};
 for(const a of g.areas) out.bars[a]=g.barHtml(a);
-const cur={shots:['viewer','analysis','insights'],inventory:['beans','milk','gear'],knowledge:['wheel','water']};
+const cur={shots:['viewer','analysis','insights','usage'],inventory:['beans','milk','gear'],knowledge:['wheel','water']};
 for(const k in cur){out.subs[k]={};for(const c of cur[k]) out.subs[k][c]=g.subnavHtml(k,c);}
 console.log(JSON.stringify(out));
 '''
@@ -46,8 +46,8 @@ def inline_files(html):
     def js(m):
         f = WEB / m.group(2)
         return f'<script{m.group(1)}>\n' + f.read_text(encoding='utf-8') + '</script>' if f.is_file() else m.group(0)
-    html = re.sub(r'<link rel="stylesheet" href="((?:beans|dashboard|diagnose|shot-insights|generator|milk|gear)\.css)">', css, html)
-    return re.sub(r'<script( type="module")? src="((?:(?:beans|dashboard|diagnose|insights|generator|milk|gear)-page(?:-\d)?|profile-view)\.js)"></script>', js, html)
+    html = re.sub(r'<link rel="stylesheet" href="((?:beans|dashboard|diagnose|shot-insights|shot-usage|generator|milk|gear)\.css)">', css, html)
+    return re.sub(r'<script( type="module")? src="((?:(?:beans|dashboard|diagnose|insights|usage|generator|milk|gear)-page(?:-\d)?|profile-view)\.js)"></script>', js, html)
 
 
 def read_source(name):

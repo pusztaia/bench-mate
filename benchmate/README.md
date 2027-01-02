@@ -2,7 +2,7 @@
 
 **New here? Start with the [user guide](../docs/manual/README.md)** (install, first start, how-to, reference).
 
-> **Version 1.6.50.** BenchMate is a local web app for a [GaggiMate](https://github.com/jniebuhr/gaggimate)-equipped espresso machine: a live dashboard, a machine health check, a shot viewer with ratings and an execution score, a profile generator and editor, a coffee and milk inventory, and a Telegram bot. This document describes everything it does. The notes for people working on the code are in [`../CLAUDE.md`](../CLAUDE.md) and `../docs/claude/`; what each release changed is in [CHANGELOG.md](CHANGELOG.md).
+> **Version 1.6.51.** BenchMate is a local web app for a [GaggiMate](https://github.com/jniebuhr/gaggimate)-equipped espresso machine: a live dashboard, a machine health check, a shot viewer with ratings and an execution score, a profile generator and editor, a coffee and milk inventory, and a Telegram bot. This document describes everything it does. The notes for people working on the code are in [`../CLAUDE.md`](../CLAUDE.md) and `../docs/claude/`; what each release changed is in [CHANGELOG.md](CHANGELOG.md).
 
 BenchMate runs next to your machine on the home network, for example as a container (Podman or Docker) on a Raspberry Pi, with its data in a mounted folder. There is no build step and no third-party package: a Python standard-library server and plain ES modules in the browser. It is made for the phone (iPhone 13 mini up to 16 Pro Max), the iPad and the computer, upright and sideways, in a light theme (**Porcelain**) and a dark one (**Espresso**).
 
@@ -24,7 +24,7 @@ The machine, live, similar to the GaggiMate's own screen.
 
 ### Shots
 
-A *Viewer | Analysis | Insights* switch at the top of the three pages. Every shot is synced from the machine (see *How shots are synced*).
+A *Viewer | Analysis | Insights | Usage* switch at the top of the four pages. Every shot is synced from the machine (see *How shots are synced*).
 
 **Viewer** (`shot-viewer.html`)
 
@@ -42,7 +42,9 @@ A *Viewer | Analysis | Insights* switch at the top of the three pages. Every sho
 - **Shots:** the table to pick from: search, profile or coffee, period and *Unrated*; a tap on a heading sorts, a tap on a row picks the shot, the **☆** at its end pins it to the top (kept on the server, so a phone and a tablet agree; on a wider screen than a phone), and *Compare … shots* opens the comparison.
 - **Profiles:** each profile with its number of shots, its average execution score, time, yield and rating, how much they vary (±) and a dot per shot; over 30 days, 90 days, a year or all time. Tap one to compare its shots.
 
-**Insights** (`shot-insights.html`): every shot over time by its execution score, a lane per coffee under it (pick one and the whole page is about that coffee), the recipe per coffee with its grind shot by shot, the coffee year, a world map of the coffees of your shots, and the **coffee spend**: what the coffee of your shots cost and how many grams it was, week by week, stacked by coffee, in money or grams (cost = dose × the coffee's price ÷ its pack size, for the shots whose coffee has a price; a table view). An optional **AI coach** (see below).
+**Insights** (`shot-insights.html`): every shot over time by its execution score, a lane per coffee under it (pick one and the whole page is about that coffee), the recipe per coffee with its grind shot by shot, the coffee year and a world map of the coffees of your shots. An optional **AI coach** (see below).
+
+**Usage** (`shot-usage.html`): the coffee and the milk you used over the same weeks (7 / 30 / 90 days or all). **Coffee spend**: what the coffee of your shots cost and how many grams it was, week by week, stacked by coffee, in money or grams (cost = dose × the coffee's price ÷ its pack size, for the shots whose coffee has a price; a table view). **Milk and cost**: the milk of the logged drinks week by week, what it cost (in all, a week, a drink) and the drinks by kind; a carton without a price is counted apart, never as free, and two currencies are not added up.
 
 ### Profiles (`generator.html`)
 
@@ -72,7 +74,7 @@ A *Viewer | Analysis | Insights* switch at the top of the three pages. Every sho
 **Milk** (`milk.html`): for the milk of cappuccinos and cortados.
 
 - The cartons in the house (name, volume, best-before date, optional price; *How many* makes up to 24 identical cartons at once) and a drink logged with one tap. *Cortado* (50 ml) and *Cappuccino* (85 ml) are presets (editable under *Edit drinks*, up to 8, plus *Other* with any amount). A drink takes its milk from the open carton, then from a sealed one of the same milk, then from the one that expires first; an expired carton is never opened by itself. A drink larger than what is left takes the rest and the remainder from the next carton. *Out of milk* closes a carton by hand; *Undo* takes a drink back.
-- The top line says how much milk there is and how many days it lasts at your pace. The **open carton** is drawn with its level, with the drink buttons under it and the carton that is opened next. **On the shelf** has one row per milk with a small carton for each one; a row opens to its buttons (*Open one*, *Out of milk*, *Edit*, *Delete one*, *Delete all*), an expired milk stands first in red with *Throw it out*, and the used-up cartons are folded away. **Drinks** lists them day by day. **Milk and cost** shows the milk used a day (14 days) or a week (12 weeks), the drinks by kind and the cost (this week, this month, per drink, in all; a carton without a price is counted as *no price*, never as free; two currencies are shown apart).
+- The top line says how much milk there is and how many days it lasts at your pace. The **open carton** is drawn with its level, with the drink buttons under it and the carton that is opened next. **On the shelf** has one row per milk with a small carton for each one; a row opens to its buttons (*Open one*, *Out of milk*, *Edit*, *Delete one*, *Delete all*), an expired milk stands first in red with *Throw it out*, and the used-up cartons are folded away. **Drinks** lists them day by day. What the milk costs is on *Shots → Usage*.
 - **What a brew cost:** the Viewer shows *Cost* beside a shot's figures: its coffee (the dose × the price of the bag or coffee) plus the milk of its drink; a press on it shows the two parts.
 - **A drink on a shot:** the Viewer's *Drink* button opens a list (*No drink*, then each drink with the milk of two drinks) and tags the shot; a shot is a double, so the tag takes the milk of two drinks; changing the choice or choosing *No drink* gives the milk back. A *Milk* choice takes the milk from one milk name only. It is kept in BenchMate and is **not** written to the machine.
 - **Logos:** a carton can have a logo: *Choose a picture…*, or *Find a picture*: with a website typed in the carton's *Website* field BenchMate reads that public page for its product picture and logos (no AI); without one, the milk's name goes to Google Gemini, which names the brand's website. You pick one; the browser shrinks it before it is saved.
@@ -137,7 +139,7 @@ The score is 100 minus what the parts take off, in seven parts. Each looks at th
 
 | Part | Max | What is checked |
 |---|---|---|
-| Channeling | 18 | the main extraction, early third against late third: the flow rising (late/early above 1.10, full at 1.50) and the puck resistance falling (late/early below 0.90, full at 0.60). Each signal alone can take at most 9, both together 18 |
+| Channeling | 18 | the main extraction once its flow has settled (from the end of the first drips' climb to the pump stop), early third against late third: the flow rising (late/early above 1.10, full at 1.50) and the puck resistance falling (late/early below 0.90, full at 0.60). Each signal alone can take at most 9, both together 18 |
 | Evenness | 12 | short-term jitter of the scale flow around its 2 s rolling median: 0.04 (4 %) loses nothing, 0.12 (12 %) loses all 12. A profile's own slow rise in flow is not counted |
 
 **Not scored, or not fully evaluated**

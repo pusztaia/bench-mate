@@ -82,6 +82,12 @@
      "href": "shot-insights.html",
      "label": "Insights",
      "wide": false
+    },
+    {
+     "id": "usage",
+     "href": "shot-usage.html",
+     "label": "Usage",
+     "wide": false
     }
    ]
   },
