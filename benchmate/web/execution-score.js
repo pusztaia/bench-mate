@@ -17,7 +17,7 @@ export const EXECUTION_CALIBRATION = deepFreeze({
   g5: { max: 6, lowC: 1.0, highC: 3.0 },                                         // offset: the median of (temperature − target) over the brew
   g3: { max: 15, lowG: 0.5, highG: 3.0 },
   g4: { max: 10, connectedHigh: 0.98, connectedLow: 0.90 },
-  p1: { max: 18, minSamples: 8, minFlow: 0.15, settled: 0.8, share: 1 / 3, flowLow: 1.10, flowHigh: 1.50, resistLow: 0.90, resistHigh: 0.60, ratioCap: 3 },
+  p1: { max: 18, minSamples: 8, minFlow: 0.15, settled: 0.8, share: 1 / 3, heldMlS: 0.3, flowLow: 1.10, flowHigh: 1.50, resistLow: 0.90, resistHigh: 0.60, ratioCap: 3 },
   p2: { max: 12, minSamples: 10, minFlow: 0.15, windowS: 2, settled: 0.8, low: 0.04, high: 0.12 },
 });
 
@@ -131,7 +131,7 @@ function settledFlow(shot, profile, { minFlow, settled, share = 1 }) {
   return flowing.slice(Math.max(0, flowing.findIndex(s => s.scale_flow_ml_s >= settled * usual)));
 }
 
-// The late third of the settled extraction against its early third: {flowRatio, resistRatio}, or {reason} when it cannot be told.
+// The late third of the settled extraction against its early third: {flowRatio, resistRatio, flowHeld (the pump held a flow target)}, or {reason} when it cannot be told.
 // The start is measured on the first third: a median of the whole shot would start after a jump in its first half and hide it.
 export function puckChange(shot, profile, cal = EXECUTION_CALIBRATION.p1) {
   const main = settledFlow(shot, profile, cal);
@@ -140,16 +140,19 @@ export function puckChange(shot, profile, cal = EXECUTION_CALIBRATION.p1) {
   const early = main.slice(0, cut), late = main.slice(-cut);
   const earlyR = median(early.map(s => s.puck_resistance)), lateR = median(late.map(s => s.puck_resistance));
   if (!(earlyR > 0) || !Number.isFinite(lateR)) return { reason: 'no puck resistance in the early or late part of the extraction' };
-  return { flowRatio: mean(late.map(s => s.scale_flow_ml_s)) / mean(early.map(s => s.scale_flow_ml_s)), resistRatio: Math.min(cal.ratioCap, lateR / earlyR) };
+  const flowHeld = median(main.map(s => (s.target_flow_ml_s > 0 ? Math.abs(s.pump_flow_ml_s - s.target_flow_ml_s) : Infinity))) <= cal.heldMlS;
+  return { flowHeld, flowRatio: mean(late.map(s => s.scale_flow_ml_s)) / mean(early.map(s => s.scale_flow_ml_s)), resistRatio: Math.min(cal.ratioCap, lateR / earlyR) };
 }
 
 // P1: channeling signs in the settled extraction: the scale flow rises and the puck resistance falls. Two continuous signals,
-// averaged: one alone can take at most half.
+// averaged: one alone can take at most half. While the pump holds its flow target the water in is constant, and a cup flow that
+// rises alone is the puck filling up: there the rise counts only as far as the resistance falls too.
 function channelingComponent(shot, profile, cal) {
   const label = 'Channeling';
-  const { flowRatio, resistRatio, reason } = puckChange(shot, profile, cal);
+  const { flowRatio, resistRatio, flowHeld, reason } = puckChange(shot, profile, cal);
   if (reason) return skipped('P1', 'puck', label, cal.max, reason);
-  const fraction = (ramp(flowRatio, cal.flowLow, cal.flowHigh) + ramp(resistRatio, cal.resistLow, cal.resistHigh)) / 2;
+  const rise = ramp(flowRatio, cal.flowLow, cal.flowHigh), fall = ramp(resistRatio, cal.resistLow, cal.resistHigh);
+  const fraction = ((flowHeld ? Math.min(rise, fall) : rise) + fall) / 2;
   return done('P1', 'puck', label, cal.max, fraction, `late/early flow ×${flowRatio.toFixed(2)}, resistance ×${resistRatio.toFixed(2)}`);
 }
 

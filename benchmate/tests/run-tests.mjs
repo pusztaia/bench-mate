@@ -1193,13 +1193,13 @@ assert.equal(tempScale({}).min, 0);
   {
     const p1 = shot => byId(scoreExecution(shot, null, ctx()), 'P1');
     // 80 samples, early third = i 0..25, late third = i 54..79
-    const flowRamp = k => i => ({ scale_flow_ml_s: i < 27 ? 2 : i >= 54 ? 2 * k : 2, puck_resistance: 1 });
+    const flowRamp = k => i => ({ scale_flow_ml_s: i < 27 ? 2 : i >= 54 ? 2 * k : 2, puck_resistance: 1, target_flow_ml_s: 0 });   // no flow target: a pressure profile
     assert.equal(p1(mk(80, flowRamp(1))).deducted, 0, 'flat flow, flat resistance');
     const halfFlow = p1(mk(80, flowRamp(1.3)));   // sJ = 0.5, sR = 0: 18 × 0.25
     assert.ok(Math.abs(halfFlow.deducted - 4.5) < 1e-9, `one signal at half: ${halfFlow.deducted}`);
     const both = p1(mk(80, i => ({ scale_flow_ml_s: i >= 54 ? 3 : 2, puck_resistance: i >= 54 ? 0.5 : 1 })));
     assert.equal(both.deducted, 18, 'both signals full: the whole 18');
-    const oneFull = p1(mk(80, i => ({ scale_flow_ml_s: i >= 54 ? 3 : 2, puck_resistance: 1 })));
+    const oneFull = p1(mk(80, i => ({ scale_flow_ml_s: i >= 54 ? 3 : 2, puck_resistance: 1, target_flow_ml_s: 0 })));
     assert.equal(oneFull.deducted, 9, 'one signal alone: at most half');
     // an early resistance near zero makes a huge ratio: bounded, finite, and no deduction from a rising resistance
     const huge = p1(mk(80, i => ({ puck_resistance: i < 27 ? 0.001 : 1 })));
@@ -1219,6 +1219,13 @@ assert.equal(tempScale({}).min, 0);
       assert.equal(p1(jump).deducted, 18, `a jump at sample ${at}`);
       assert.equal(diagnoseShot(jump, null).channelingRisk.high, true, `the diagnosis names a jump at sample ${at}`);
     }
+    // while the pump holds its flow target a cup flow that rises alone is the puck filling with water (the owner's even Costa Rica
+    // shots, #309 to #334): it counts only as far as the resistance falls too
+    const held = (r, over = {}) => p1(mk(80, i => ({ scale_flow_ml_s: 1.4 + i * 0.006, pump_flow_ml_s: 2.08, target_flow_ml_s: 2.08, puck_resistance: i < 40 ? 1 : r, ...over }))).deducted;
+    assert.equal(held(1.03), 0, 'the pump holds its flow, the resistance does not fall');
+    assert.ok(held(1.03, { target_flow_ml_s: 0 }) > 1, 'the same rise at a held pressure is a sign');
+    assert.ok(held(1.03, { target_flow_ml_s: 3 }) > 1, 'and where the pump does not reach its flow target');
+    assert.ok(held(0.5) > 9, 'with a falling resistance both count');
     // the drip after the pump stop does not hide one (shots #454, #455)
     const hidden = mk(80, i => ({ scale_flow_ml_s: i < 30 ? 1.6 : i < 62 ? 2.6 : 0.3, puck_resistance: i < 30 ? 1 : i < 62 ? 0.55 : 1.6, scale_weight_g: Math.min(40, i * 0.62),
       system_info: { shot_started_volumetric: true, currently_volumetric: i < 62, bluetooth_scale_connected: true } }));
