@@ -1258,6 +1258,11 @@ assert.equal(tempScale({}).min, 0);
     assert.ok(tail(false).deducted > 4, `no pump stop found: the whole extraction is judged as before (${tail(false).deducted})`);
     // the first drips climbing to the usual flow are not jitter
     assert.equal(p2(mk(80, i => ({ scale_flow_ml_s: [0.2, 0.7, 1.3, 0.9, 1.4][i] ?? 2 }))).deducted, 0, 'the climb of the first drips is not judged');
+    // a knock on the scale or the cup (the owner's shot #464: 19 g, 33 g, 21 g within 2 s at a steady pump) is not jitter: the weight falls, which coffee in the cup cannot do
+    const knock = (back, over = {}) => mk(80, i => ({ scale_weight_g: i * 0.5 + ([, 8, 14, 11, 3][i - 39] || 0) * back, scale_flow_ml_s: [, 7.5, 20, 19.6, 0.5, -15.9, -7.3, 0.9, 4.8][i - 39] ?? 2, ...over }));
+    assert.equal(p2(knock(1)).deducted, 0, 'a knock on the scale is left out');
+    assert.equal(byId(scoreExecution(knock(1), null, ctx()), 'P1').deducted, 0, 'and is no channeling');
+    assert.equal(p2(knock(0)).deducted, 12, 'the same flow with a weight that only rises is judged');
     // too few samples, or none with flow: not evaluable
     assert.equal(p2(mk(8)).evaluable, false);
     assert.equal(p2(mk(80, () => ({ scale_flow_ml_s: 0 }))).evaluable, false);

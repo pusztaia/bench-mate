@@ -2,6 +2,8 @@
 
 BenchMate, newest first: one paragraph per release, added in the release commit.
 
+Since 1.6.54 a knock on the scale or the cup during a shot no longer costs points: where the weight suddenly falls, which coffee in the cup cannot do, the execution score leaves out the 2.5 seconds before and after it when it judges *Channeling* and *Flow evenness*. The rest of the shot counts as before. The scores of your earlier shots are worked out again.
+
 Since 1.6.53 every shot keeps the firmware it was pulled with. The Viewer shows it with the PID (the PID icon and the *PID* tab, the controller's too when it is another version) and in *Recipe and tools*; *Analysis -> Compare* says so when the picked shots were pulled with different firmware. BenchMate only reads the version, after every shot. A shot pulled before this version, or while BenchMate was away around a firmware update, says *not known*.
 
 Since 1.6.52 the execution score no longer takes a puck that is still filling with water for channeling: while the pump holds its flow target, a faster flow into the cup costs points only as far as the puck resistance falls too. At a held pressure a rising flow counts as before. The scores of your earlier shots are worked out again.

@@ -119,14 +119,20 @@ function trackingComponent(shot, cal) {
   return done('G1', 'machine', label, cal.max, ramp(share, cal.low, cal.high), `${out} of ${judged} samples out of band, ${(share * 100).toFixed(1)} % when weighted by how far`);
 }
 
+const KNOCK_G = 0.5, KNOCK_S = 2.5;   // a fall of the weight between two samples, and the time around it that its flow reading needs to calm down
+// The times the scale or the cup was knocked: the weight falls, which coffee in the cup cannot do. shortcut: something put on the scale that stays there only
+// raises the weight and is not seen, look at the size of the rise too when a real shot has one
+const knocks = samples => samples.filter((s, i) => i && samples[i - 1].scale_weight_g - s.scale_weight_g >= KNOCK_G).map(s => s.time_s);
+
 // The main extraction's samples with scale flow that can be judged: from the first one that reaches `settled` of the usual flow (the
 // median of its first `share`), so the first drips still climbing from nothing are left out, up to the pump stop: the scale's flow falls
 // away after it (a 1-2 s tail), which is the end of the shot, not the puck.
+// The seconds around a knock on the scale are left out.
 // (a stop found before the weight is two thirds of the final one is a flag flipping early, as on filter profiles: not the end)
 function settledFlow(shot, profile, { minFlow, settled, share = 1 }) {
   const found = findPumpStop(shot), lastW = numberOr(shot.shot.final_weight_g, shot.samples.at(-1)?.scale_weight_g);
-  const stop = found && found.weight_g >= 0.65 * lastW ? found.time_s : Infinity;
-  const flowing = identifyMainExtractionSamples(shot, profile).filter(s => Number.isFinite(s.scale_flow_ml_s) && s.scale_flow_ml_s > minFlow && s.time_s <= stop);
+  const stop = found && found.weight_g >= 0.65 * lastW ? found.time_s : Infinity, knocked = knocks(shot.samples);
+  const flowing = identifyMainExtractionSamples(shot, profile).filter(s => Number.isFinite(s.scale_flow_ml_s) && s.scale_flow_ml_s > minFlow && s.time_s <= stop && !knocked.some(t => Math.abs(s.time_s - t) <= KNOCK_S));
   const usual = median(flowing.slice(0, Math.ceil(flowing.length * share)).map(s => s.scale_flow_ml_s));
   return flowing.slice(Math.max(0, flowing.findIndex(s => s.scale_flow_ml_s >= settled * usual)));
 }
