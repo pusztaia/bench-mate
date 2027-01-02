@@ -2,6 +2,8 @@
 
 BenchMate, newest first: one paragraph per release, added in the release commit.
 
+Since 1.6.55 a shot opened right after it was pulled shows the machine's firmware by itself as soon as the machine has answered; until now *not known* stayed there until the shot was opened again. A shot pulled before 1.6.53 still says *not known*: its firmware cannot be found out afterwards.
+
 Since 1.6.54 a knock on the scale or the cup during a shot no longer costs points: where the weight suddenly falls, which coffee in the cup cannot do, the execution score leaves out the 2.5 seconds before and after it when it judges *Channeling* and *Flow evenness*. The rest of the shot counts as before. The scores of your earlier shots are worked out again.
 
 Since 1.6.53 every shot keeps the firmware it was pulled with. The Viewer shows it with the PID (the PID icon and the *PID* tab, the controller's too when it is another version) and in *Recipe and tools*; *Analysis -> Compare* says so when the picked shots were pulled with different firmware. BenchMate only reads the version, after every shot. A shot pulled before this version, or while BenchMate was away around a firmware update, says *not known*.

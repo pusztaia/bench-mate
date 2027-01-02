@@ -6,7 +6,7 @@ import { rowFromShotFile } from './library.js';
 
 import { api, post } from '../util.js';
 
-export function createStore() {
+export function createStore({ askAgain = [2000, 4000, 8000, 15000] } = {}) {
   const listeners = new Set();
   const state = { rows: [], local: new Map(), selected: null, shot: null, serverOk: false, error: '' };
   const emit = what => listeners.forEach(fn => fn(what, state));
@@ -52,7 +52,19 @@ export function createStore() {
         state.error = err.message;
       }
       emit('shot');
-      if (!row.local && state.shot) store.refreshNote(key, row);
+      if (!row.local && state.shot) { store.refreshNote(key, row); store.lateFirmware(key, row); }
+    },
+
+    /** A shot opened right after it was pulled: the server has asked the machine for its firmware but may not have the answer yet. Asked again a few times ('firmware' when it is there). */
+    async lateFirmware(key, row) {
+      const waiting = () => state.selected === key && state.shot?.key === key && !state.shot.raw.firmware;
+      if (!(Math.abs(Date.now() - Date.parse(state.shot.raw.shot?.timestamp_iso_utc)) < 600000)) return;   // an older shot: not known for good
+      for (const ms of askAgain) {
+        if (!waiting()) return;
+        await new Promise(r => setTimeout(r, ms));
+        const raw = await api(`/api/shots/${encodeURIComponent(row.file)}?fresh=0`).catch(() => null);
+        if (raw?.firmware && waiting()) { state.shot.raw.firmware = raw.firmware; emit('firmware'); return; }
+      }
     },
 
     /** The machine's current note for the open shot: the page is drawn again only when it differs from what is shown. A machine that cannot be read changes nothing. */

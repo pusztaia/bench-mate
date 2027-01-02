@@ -10,7 +10,7 @@ import { createSync } from './sync.js';
 import { readShotFiles, loadStatus } from './files.js';
 import { createNotes } from './notes.js';
 import { createMilk } from './milk.js';
-import { mountPid, wirePid, mountPidPanel } from './pid.js';
+import { mountPid, wirePid, mountPidPanel, pidPopHtml } from './pid.js';
 import { stopReason } from './icons.js';
 import { deleteShots } from './remove.js';
 import { wireShortcuts } from './shortcuts.js';
@@ -118,8 +118,9 @@ function drawHead(form = noteNow) {
   const cost = $('shotFacts').querySelector('.cost');
   if (cost) { cost.tabIndex = 0; cost.setAttribute('role', 'button'); }
   $('shotStop').innerHTML = `<span>Stop reason</span><b>${stopReason(s.final_exit_reason_name) || '–'}</b>`;
-  $('shotFirmware').innerHTML = `<span>Firmware</span><b>${esc(firmwareText(store.state.shot.raw.firmware) || 'not known')}</b>`;
+  drawFirmware();
 }
+const drawFirmware = () => { $('shotFirmware').innerHTML = `<span>Firmware</span><b>${esc(firmwareText(store.state.shot.raw.firmware) || 'not known')}</b>`; };
 // Shots without a technical score yet (a new one after a sync, for instance): worked out in the background, once, newest first
 // (tech-scores.js keeps the score on this server). Only the shot's score cell is written as each arrives: rebuilding the
 // whole list for every score made it stutter. One redraw at the end puts a list sorted by score in order.
@@ -137,6 +138,12 @@ function scoreNew() {
 }
 store.subscribe((what, state) => {
   if (what === 'rows') library.render();
+  if (what === 'firmware') {   // it came after the shot was drawn: only its own lines, an open editor or PID popover stays as it is
+    const { raw: { pid, firmware } } = state.shot;
+    drawFirmware();
+    $('pidPop').innerHTML = pidPopHtml(pid, firmware);
+    mountPidPanel($('pidBody'), pid, { firmware });
+  }
   if (what === 'shot') {
     library.render();
     if (!state.selected && !$('shotView').hidden) { if (side.matches) openFirst(); else backToList(); return; }   // the open shot was deleted

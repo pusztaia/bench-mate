@@ -64,4 +64,24 @@ const defer = () => { let resolve, reject; const promise = new Promise((a, b) =>
   assert.equal(store.state.selected, 'shot-000258.json'); assert.deepEqual(seen, [2, 2], 'the first shot\'s late note does not replace the second');
   g.resolve(withNotes({ rating: 2 })); await tick();
 }
+// a shot opened right after it was pulled: the machine's answer about its firmware is still on its way; asked again, and only the firmware is drawn again
+{
+  const open = async (ageS, answers) => {
+    const store = createStore({ askAgain: [1, 1, 1] }), seen = []; let asked = 0;
+    globalThis.fetch = async path => {
+      if (path.includes('fresh=0')) asked += 1;
+      const firmware = answers[Math.min(asked, answers.length) - 1];
+      return { ok: true, status: 200, headers: { get: () => 'application/json' }, json: async () => ({ ...structuredClone(base), firmware, shot: { ...base.shot, timestamp_iso_utc: new Date(Date.now() - ageS * 1000).toISOString() } }) };
+    };
+    store.state.rows = [{ key: 'a', file: 'a' }];
+    store.subscribe(what => seen.push(what));
+    await store.select('a'); await new Promise(r => setTimeout(r, 80));
+    return { seen, asked, firmware: store.state.shot.raw.firmware };
+  };
+  const fw = { display: 'v2', controller: 'v2' };
+  assert.deepEqual(await open(40, [null, null, fw]), { seen: ['shot', 'firmware'], asked: 3, firmware: fw });
+  assert.deepEqual(await open(40, [fw]), { seen: ['shot'], asked: 1, firmware: fw }, 'known at once: not asked again');
+  assert.deepEqual(await open(86400, [null, fw]), { seen: ['shot'], asked: 1, firmware: null }, 'an old shot is not asked again');
+  assert.deepEqual(await open(40, [null]), { seen: ['shot'], asked: 4, firmware: null }, 'a machine that does not answer: given up');
+}
 console.log('viewer store: ok');

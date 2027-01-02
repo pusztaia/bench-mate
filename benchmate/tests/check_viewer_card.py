@@ -37,6 +37,25 @@ with c.Rig() as rig, sync_playwright() as p:
     for path, body in (('cartons', {'name': 'Opened milk', 'volume_ml': 1000, 'count': 2}), ('shot', {'shot_id': '1', 'shot_ts': '2026-12-01T08:00:00Z', 'drink': 'cortado', 'milk': 'Opened milk', 'open_new': True})):
         urllib.request.urlopen(urllib.request.Request(f'http://127.0.0.1:{rig.port}/api/milk/{path}', data=json.dumps(body).encode(), headers={'Content-Type': 'application/json'}, method='POST'), timeout=10).read()
     b = p.chromium.launch()
+    # a shot opened right after it was pulled: 'not known' gives way to the version by itself, the open popover stays
+    pg = b.new_page(viewport={'width': 375, 'height': 812})
+    asked = []
+
+    def late(route):
+        answer = route.fetch()
+        data = answer.json()
+        asked.append(1)
+        data['shot']['timestamp_iso_utc'] = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(time.time() - 40))
+        route.fulfill(response=answer, json={**data, 'firmware': {'display': 'v9', 'controller': 'v9'} if len(asked) > 2 else None})
+    pg.route('**/api/shots/shot-000257.json*', late)
+    pg.goto(rig.url('shot-viewer') + '?shot=shot-000257.json')
+    pg.wait_for_selector('#headCard:not([hidden])')
+    pg.locator('#pidIcon').click()
+    first = pg.locator('#pidPop').inner_text()
+    pg.wait_for_function("document.getElementById('shotFirmware').textContent.includes('v9')", timeout=15000)
+    check('not known' in first and 'v9' in pg.locator('#pidPop').inner_text() and pg.locator('#pidPop').is_visible(), f'the late firmware is not in the open popover: {first!r}')
+    check('v9' in pg.evaluate("document.getElementById('pidBody').textContent"), 'the late firmware is not on the PID tab')
+    pg.close()
     for dev, size in (('laptop', (1280, 900)), ('ipad', (820, 1180)), ('upright', (440, 956)), ('narrow', (390, 844)), ('mini', (375, 812)), ('sideways', (956, 440))):
         ctx = b.new_context(viewport={'width': size[0], 'height': size[1]}, device_scale_factor=1, is_mobile=size[0] < 1000, has_touch=size[0] < 1000)
         ctx.add_init_script(c.theme_script('light'))
