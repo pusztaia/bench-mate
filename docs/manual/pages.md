@@ -73,7 +73,7 @@ Every shot, synced from the machine (see *How shots are synced* in the app READM
 
 **The list.** Newest first, under the coffee and profile they share: each shot with its small curve (yield filled, pressure as a line), time, yield, date, grind, ratio, the execution score and your stars. The menu beside the search sorts by something else. Search by profile, coffee or `#id`; filters for profile and coffee (with their counts); *Unrated*; a *Tests* filter. On an iPad, a computer and a phone sideways the list stands beside the shot, and a click on a row changes the shot; on a phone upright a row opens the shot with *‹ List* and previous / next above it. On a keyboard ← → step through the shots. New shots arrive by themselves; the circular-arrows button (*Sync with GaggiMate*) fetches on demand and shows progress (percentage, current shot, new / existing / error counts). The **⋯ menu** opens shot files or a folder from your computer (parsed in your browser, never uploaded).
 
-**The shot:** the coffee as the heading, the profile, number and date under it, then the score, time, yield, ratio and grind, the chart, and the change to try next. *Recipe and tools* unfolds the ground coffee, grinder RPM, basket, puck screen, taste, notes and how the shot stopped. The rating row:
+**The shot:** the coffee as the heading, the profile, number and date under it, then the score, time, yield, ratio and grind, the chart, and the change to try next. *Recipe and tools* unfolds the ground coffee, grinder RPM, basket, puck screen, taste, notes, how the shot stopped and the machine's firmware at that time (*not known* for a shot pulled before BenchMate 1.6.53, or while BenchMate was away around an update). The rating row:
 
 - **Stars** 1–5.
 - **♥ Favourite** (kept in BenchMate only).
@@ -90,7 +90,7 @@ Every shot, synced from the machine (see *How shots are synced* in the app READM
 
 **The phase table:** *Standard* and *System Info* views; *Start/End*, *Avg* or *Min/Max* columns.
 
-**Tabs under the chart:** *Phases*, *Diagnosis* (the execution score and its breakdown, the one change to try next, findings, the profile check, repeatability and trends), *PID* (the PID in force for the shot and how its heater and temperature held).
+**Tabs under the chart:** *Phases*, *Diagnosis* (the execution score and its breakdown, the one change to try next, findings, the profile check, repeatability and trends), *PID* (the PID in force for the shot, the heat-up before it and the machine's firmware).
 
 **Explain this shot** (optional AI): see [integrations.md](integrations.md).
 
@@ -98,7 +98,7 @@ Every shot, synced from the machine (see *How shots are synced* in the app READM
 
 Three views, switched in the head row; the view, the group and the picked shots are in the address, so a reload or a shared link keeps them. Analysis never writes to the machine. Backflush runs, shots marked as a test and shots deleted on the machine are left out.
 
-- **Compare:** the shots of one profile or one coffee (or every shot) stand in a list; the newest two are picked, a tap adds or removes one, four at most, and *Newest two*, *Best and weakest* and *Last four* pick at once. A sentence says what differed most between the first two. Pressure, pump flow, coffee in the cup and temperature are drawn over one time axis (on a phone one at a time), with the middle half of the group's shots as a grey band behind them; point at or touch a chart to read every curve at the same second. *What differed* lists the figures, the most different first, with every shot of the group as a dot; tap one to see it shot by shot. *Phase by phase* compares the phases. With a single shot picked everything is held against the usual shot of its group. A shot's name opens it in the Viewer.
+- **Compare:** the shots of one profile or one coffee (or every shot) stand in a list; the newest two are picked, a tap adds or removes one, four at most, and *Newest two*, *Best and weakest* and *Last four* pick at once. A sentence says what differed most between the first two. Pressure, pump flow, coffee in the cup and temperature are drawn over one time axis (on a phone one at a time), with the middle half of the group's shots as a grey band behind them; point at or touch a chart to read every curve at the same second. *What differed* lists the figures, the most different first, with every shot of the group as a dot; tap one to see it shot by shot. *Phase by phase* compares the phases. With a single shot picked everything is held against the usual shot of its group. A shot's name opens it in the Viewer. When the shots were pulled with different firmware, the line under the sentence says so.
 - **Shots:** the table to pick from: search, profile or coffee, period and *Unrated*; a tap on a heading sorts, a tap on a row picks the shot, the **☆** at its end pins it to the top (kept on the server, so a phone and a tablet agree; on a wider screen than a phone), and *Compare … shots* opens the comparison.
 - **Profiles:** each profile with its number of shots, its average execution score, time, yield and rating, how much they vary (±) and a dot per shot; over 30 days, 90 days, a year or all time. Tap one to compare its shots.
 - The sync button is also in the head row.

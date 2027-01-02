@@ -19,7 +19,7 @@ head = viewer[viewer.index('id="headCard"'):viewer.index('id="chartCard"')]
 for inside in ('shotTitle', 'shotMeta', 'shotFacts', 'shotSaved', 'ntStars', 'milkRow', 'pidIcon', 'ntEdit'):
     assert f'id="{inside}"' in head, inside
 rate = viewer[viewer.index('id="notesCard"'):viewer.index('id="detailCard"')]
-for inside in ('ntHint', 'ntBody', 'shotStop'):
+for inside in ('ntHint', 'ntBody', 'shotStop', 'shotFirmware'):
     assert f'id="{inside}"' in rate, inside
 assert 'shotRef' not in viewer and 'Rating &amp; notes</h2>' not in viewer
 main = read('viewer/main.js')

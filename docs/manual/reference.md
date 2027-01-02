@@ -122,6 +122,7 @@ The gear in the top bar (a menu entry on a phone). Five parts; saved as you chan
 | `pid-history.json`, `pid-settings.json`, `heatups.json`, `flushes.json`, `shot-heater.json`, `pump-history.json`, `pid-curves/` | PID and pump data collected while the server runs. |
 | `gdrive.json` | The Google sign-in and the last upload's state. **Not** in the full backup. |
 | `link-events.json` | The connection log. |
+| `firmware.json` | Which firmware the machine had and when: the firmware of each shot (Viewer, Analysis). |
 | `uptime.json` | When the machine was powered on, awake or in standby (Diagnose → Health → Display uptime). |
 | `machine-backups/` | The ZIPs of Diagnose → Update and backup (`machine-backup-*.zip`). |
 | `shot-numbering.json` | Shot numbering state. |

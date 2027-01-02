@@ -42,6 +42,7 @@ python3 tests/test_pid_advice_api.py  # the PID AI opinion against a local Gemin
 python3 tests/test_flush_watch.py     # FlushWatch: the recovery after a flush or backflush (dip, time back, overshoot, heater) from simulated status streams, and data/flushes.json
 node tests/run-pid-flushes.mjs        # the Last 20 flushes card, the flush rules of the PID advice and the flushes in the AI summary; run-pid-heatups-card.mjs also covers comparing heat-ups
 python3 tests/test_pid_page.py        # the Diagnose PID section's static contract
+python3 tests/test_firmware_log.py  # which firmware each shot was pulled with (firmware_log.py: seen right after it, the same before and after, or not known) and its two routes
 python3 tests/test_uptime_log.py    # the display uptime record (uptime_log.py: awake / standby / not known, short silences, the uptime counter); run-uptime.mjs is its card
 node tests/run-pid-sim.mjs            # the PID simulator's engine (boiler model, controller, scenarios, the recorded shot, the optimizer); test_pid_sim_page.py is its page contract
 node tests/run-pump-model.mjs         # the pump flow model's maths, the scale comparison, the history periods and the cards; test_pump_model.py is its route, history and watcher

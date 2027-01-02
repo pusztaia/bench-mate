@@ -1,7 +1,7 @@
 // The Viewer's tabs (web/viewer/tabs.js) and the PID tab's text (web/viewer/pid.js pidPanelHtml): keys, selection, remembering, escaping.
 import assert from 'node:assert/strict';
 import { nextTab, createTabs } from '../web/viewer/tabs.js';
-import { pidPanelHtml } from '../web/viewer/pid.js';
+import { pidPanelHtml, pidPopHtml } from '../web/viewer/pid.js';
 
 const ids = ['phases', 'diagnosis', 'pid'];
 assert.equal(nextTab(ids, 'phases', 'ArrowRight'), 'diagnosis'); assert.equal(nextTab(ids, 'pid', 'ArrowRight'), 'phases', 'wraps');
@@ -35,6 +35,13 @@ assert.deepEqual(seen.slice(0, 2), ['phases', 'diagnosis']);
 const full = pidPanelHtml({ values: { kp: 1.234, ki: 0.5, kd: 2, kf: 0 }, seen_since_utc: '2026-10-01T00:00:00Z', heatup: { target_c: 93, start_c: 25, overshoot_c: 1.2, peak_c: 94.2, settle_s: 30, total_s: 120 } });
 assert.ok(full.includes('<dt>Kp</dt><dd>1.234</dd>') && full.includes('<dt>Overshoot</dt>') && full.includes('<dt>Heat-up total</dt><dd>120 s</dd>') && !full.includes('Kff'));
 assert.ok(pidPanelHtml(null).includes('No PID value was kept for this shot'));
+// the firmware of the shot stands under the PID, also when no PID was kept; the controller's only when it is another one
+const fw = { display: 'v2', controller: 'v1' };
+assert.ok(full.includes('<dt>Firmware</dt><dd>not known</dd>'));
+for (const html of [pidPanelHtml({ values: { kp: 1, ki: 1, kd: 1 } }, { firmware: fw }), pidPanelHtml(null, { firmware: fw }), pidPopHtml(null, fw), pidPopHtml({ values: { kp: 1, ki: 1, kd: 1 } }, fw)])
+  assert.ok(html.includes('<dt>Firmware</dt><dd>v2</dd>') && html.includes('<dt>Controller firmware</dt><dd>v1</dd>'), html);
+assert.ok(!pidPopHtml(null, { display: 'v2', controller: 'v2' }).includes('Controller'));
+assert.ok(!pidPopHtml(null, { display: '<b>x', controller: null }).includes('<b>x'), 'text is never HTML');
 assert.ok(pidPanelHtml({ values: { kp: 1, ki: 1, kd: 1 } }, { local: true }).includes('read from a file has no PID record'), 'a shot from a file has none');
 assert.ok(!pidPanelHtml({ values: { kp: 1, ki: 1, kd: 1 }, assumed: true, seen_since_utc: '<b>' }).includes('<b>'), 'text is never HTML');
 console.log('viewer-tabs: ok');

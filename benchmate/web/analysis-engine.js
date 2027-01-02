@@ -2,7 +2,7 @@
 // The Analysis page's figures (Shots -> Analysis): per-phase metrics of one shot, the shot made small for a comparison, what differed between the picked shots (and in words)
 // and the averages per profile. Pure functions: no DOM, no network (tests/run-analysis-engine.mjs).
 
-import { weightIn } from './util.js';
+import { weightIn, firmwareText } from './util.js';
 
 const finite = v => typeof v === 'number' && Number.isFinite(v);
 const round = (v, d = 3) => Number.isFinite(v) ? Math.round(v * 10 ** d) / 10 ** d : null;
@@ -125,6 +125,12 @@ const SAID = { time: ['ran', 's', 'longer', 'shorter'], cup: ['gave', 'g', 'more
 const ALIKE = ['time', 'cup', 'grind', 'temp', 'peak'];
 export const ENOUGH = 3;   // shots of a group before anything is called usual
 
+/** 'Different firmware: A v1.10.0, B v1.10.1.' when the picked shots were pulled with more than one version; '' when they were not, or when it is not known. */
+function firmwareNote(picks) {
+  const known = picks.map((p, i) => ['ABCD'[i], firmwareText(p.row.firmware)]).filter(([, v]) => v);
+  return new Set(known.map(([, v]) => v)).size > 1 ? `Different firmware: ${known.map(k => k.join(' ')).join('; ')}.` : '';
+}
+
 /** The comparison in a sentence or two, { title, note }: the two biggest differences of the first shot from the second, or from the usual of the group when it stands alone. */
 export function headline(picks, group) {
   if (!picks.length) return { title: 'Pick a shot', note: 'Choose one to see it against the others of its profile or coffee, or up to four side by side.' };
@@ -140,7 +146,7 @@ export function headline(picks, group) {
   const same = found.filter(o => ALIKE.includes(o.f.key) && Math.abs(o.by) < o.f.min).map(o => o.f.name.toLowerCase()), other = alone ? 'the usual shot here' : 'shot B';
   return {
     title: words.length ? `Shot A ${words.join(' and ')} than ${other}.` : `Shot A was almost the same as ${other}.`,
-    note: [same.length ? `About the same: ${same.join(', ')}.` : '', picks.length > 2 ? 'The sentence is about A and B; the charts show all of them.' : ''].filter(Boolean).join(' '),
+    note: [firmwareNote(picks), same.length ? `About the same: ${same.join(', ')}.` : '', picks.length > 2 ? 'The sentence is about A and B; the charts show all of them.' : ''].filter(Boolean).join(' '),
   };
 }
 

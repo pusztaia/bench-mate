@@ -1,6 +1,6 @@
 // @ts-check
-import { icon } from '../util.js';
-// The PID icon on a shot: the PID in effect when it was pulled and the heat-up before it (tuning data kept by the server). A small icon in the
+import { esc, icon } from '../util.js';
+// The PID icon on a shot: the PID in effect when it was pulled, the heat-up before it (tuning data kept by the server) and the firmware it was pulled with. A small icon in the
 // header; hover, focus or tap shows the details. Pure text building (pidDetails) plus a small DOM part.
 
 const num = (v, digits = 1) => Number.isFinite(Number(v)) ? Number(v).toFixed(digits) : '–';
@@ -24,20 +24,29 @@ export function pidDetails(pid) {
   return rows;
 }
 
+const NONE = 'No PID value was kept for this shot: BenchMate saw none before it was pulled.';
 const ICON = icon('pid');
+
+/** The PID's rows (or that none was kept), then the firmware the shot was pulled with ({display, controller}, null = not known); the controller's only when it is another one. */
+function listHtml(pid, firmware) {
+  const rows = pidDetails(pid);
+  const fw = [['Firmware', firmware?.display || 'not known'], ...(firmware?.controller && firmware.controller !== firmware.display ? [['Controller firmware', firmware.controller]] : [])];
+  return (rows.length ? '' : `<p class="pid-none">${NONE}</p>`) + '<dl>' + [...rows, ...fw].map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('') + '</dl>';
+}
+/** The popover under the icon. */
+export const pidPopHtml = (pid, firmware) => '<b>PID</b>' + listHtml(pid, firmware);
 
 /** Fill the icon button and its popover for a shot: icon = the button, pop = the popover box. A shot from a file has no PID record (icon hidden);
  *  a shot on this server always shows the icon, with a note when no PID value was kept for it. */
-export function mountPid(icon, pop, pid, { local = false } = {}) {
+export function mountPid(icon, pop, pid, { local = false, firmware = null } = {}) {
   const rows = pidDetails(pid);
   icon.hidden = !!local;
   pop.hidden = true;
   icon.innerHTML = ICON;
   icon.classList.toggle('empty', !rows.length);
   if (local) return;
-  pop.innerHTML = '<b>PID</b>' + (rows.length ? '<dl>' + rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('') + '</dl>'
-    : '<p class="pid-none">No PID value was kept for this shot: BenchMate saw none before it was pulled.</p>');
-  icon.title = 'PID in effect for this shot';
+  pop.innerHTML = pidPopHtml(pid, firmware);
+  icon.title = 'PID and firmware of this shot';
   icon.setAttribute('aria-label', rows.length ? `PID ${rows.slice(0, 3).map(r => r[1]).join(', ')}` : 'PID: nothing kept for this shot');
 }
 
@@ -53,15 +62,10 @@ export function wirePid(icon, pop) {
   document.addEventListener('click', e => { if (pinned && !pop.contains(e.target) && e.target !== icon) { pinned = false; open(false); } });
 }
 
-const escHtml = x => String(x ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
 /** The PID tab of the Viewer's details: the same rows as the popover, as a list with room to read; a shot read from a file has no PID record. */
-export function pidPanelHtml(pid, { local = false } = {}) {
+export function pidPanelHtml(pid, { local = false, firmware = null } = {}) {
   if (local) return '<p class="pid-none">A shot read from a file has no PID record: BenchMate keeps the PID only for the shots it saw on this server.</p>';
-  const rows = pidDetails(pid);
-  if (!rows.length) return '<p class="pid-none">No PID value was kept for this shot: BenchMate saw none before it was pulled.</p>';
-  return '<dl>' + rows.map(([k, v]) => `<div><dt>${escHtml(k)}</dt><dd>${escHtml(v)}</dd></div>`).join('') + '</dl>'
-    + '<p class="vw-hint">The PID that was in effect when the shot was pulled, and the heat-up kept before it. BenchMate only reads and shows them; set the value on the machine.</p>';
+  return listHtml(pid, firmware) + (pidDetails(pid).length ? '<p class="vw-hint">The PID that was in effect when the shot was pulled, and the heat-up kept before it. BenchMate only reads and shows them; set the value on the machine.</p>' : '');
 }
 
 /** Fill the PID tab's box for a shot. */

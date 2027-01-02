@@ -20,7 +20,7 @@ import { scoreStripHtml } from '../score-strip.js';
 import { createTabs } from './tabs.js';
 import { mountNavigator, headActionsHtml, wireHeadActions } from '../shots/navigator.js';
 import { shotBarHtml, neighbours, shotName, shotFigures, figuresHtml, lowScore } from '../shots/shot-table.js';
-import { esc, api } from '../util.js';
+import { esc, api, firmwareText } from '../util.js';
 import { brewCost, beanForShot } from '../insights-engine.js';
 
 const $ = id => document.getElementById(id);
@@ -118,6 +118,7 @@ function drawHead(form = noteNow) {
   const cost = $('shotFacts').querySelector('.cost');
   if (cost) { cost.tabIndex = 0; cost.setAttribute('role', 'button'); }
   $('shotStop').innerHTML = `<span>Stop reason</span><b>${stopReason(s.final_exit_reason_name) || '–'}</b>`;
+  $('shotFirmware').innerHTML = `<span>Firmware</span><b>${esc(firmwareText(store.state.shot.raw.firmware) || 'not known')}</b>`;
 }
 // Shots without a technical score yet (a new one after a sync, for instance): worked out in the background, once, newest first
 // (tech-scores.js keeps the score on this server). Only the shot's score cell is written as each arrives: rebuilding the
@@ -148,8 +149,9 @@ store.subscribe((what, state) => {
     notes.show(state.shot);
     loadPrices();
     milk.show(state.shot);
-    mountPid($('pidIcon'), $('pidPop'), state.shot.raw.pid, { local: !!state.shot.row.local });
-    mountPidPanel($('pidBody'), state.shot.raw.pid, { local: !!state.shot.row.local });
+    const pidOpts = { local: !!state.shot.row.local, firmware: state.shot.raw.firmware };
+    mountPid($('pidIcon'), $('pidPop'), state.shot.raw.pid, pidOpts);
+    mountPidPanel($('pidBody'), state.shot.raw.pid, pidOpts);
     $('resultCard').hidden = true;   // until the diagnosis of this shot is ready (dx:rendered)
     diagnosis.show(state.shot.raw);
   }

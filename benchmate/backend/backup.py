@@ -68,7 +68,7 @@ def fingerprint(data_dir):
     """Changes when a file of the backup is added, removed or written."""
     digest = hashlib.sha256()
     for p in backup_files(data_dir):
-        if p.name in ('link-events.json', 'uptime.json'):   # these logs grow by themselves: in the ZIP, but no reason for a new one
+        if p.name in ('link-events.json', 'uptime.json', 'firmware.json'):   # these logs grow by themselves: in the ZIP, but no reason for a new one
             continue
         try:
             st = p.stat()

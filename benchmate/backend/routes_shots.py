@@ -32,7 +32,15 @@ class ShotRoutes:
         return rows
 
     def get_insights(self, _):
-        return insights_rows(self.server.shots_dir, self.server.notes_dir, self.server.profiles_dir, self._tests())
+        data = insights_rows(self.server.shots_dir, self.server.notes_dir, self.server.profiles_dir, self._tests())
+        for row in data['shots']:
+            row['firmware'] = self._firmware(row)
+        return data
+
+    def _firmware(self, shot):
+        """{display, controller} the shot was pulled with (firmware_log.py), None when not known (a test server may have no log)."""
+        log = getattr(self.server, 'firmware', None)
+        return log.for_shot(shot.get('timestamp_iso_utc'), shot.get('duration_s')) if log else None
 
     def get_shot(self, rest):
         f = self.server.shots_dir / Path(unquote(rest)).name
@@ -47,6 +55,7 @@ class ShotRoutes:
         shot['profile_ref'] = shot_profile_ref(profiles_dir, shot) if profiles_dir else None  # the profile (version) it was pulled with
         data_dir = getattr(self.server, 'data_dir', None)   # (a test server may have none)
         shot['pid'] = pid_log.for_shot(data_dir, (shot.get('shot') or {}).get('timestamp_iso_utc')) if data_dir else None  # the PID in effect and the heat-up before it (tuning data)
+        shot['firmware'] = self._firmware(shot.get('shot') or {})
         return shot
 
     def get_shot_pins(self, _):

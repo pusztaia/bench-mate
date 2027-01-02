@@ -73,11 +73,22 @@ with c.Rig() as rig, sync_playwright() as p:
             raise SystemExit(f'no chart: "{pg.locator("#say").inner_text()}", status "{pg.locator("#status").inner_text()}", {pg.url}, unanswered: {[r.url for r in waiting]}') from e
         pg.wait_for_load_state('networkidle')
 
+    def two_firmwares(pg):   # every other shot with another firmware (firmware_log.py)
+        def rows(route):
+            answer = route.fetch()
+            data = answer.json()
+            for i, row in enumerate(data['shots']):
+                row['firmware'] = {'display': ('v1.10.0-25-ga224bdb7', 'v1.10.0-53-g1b5cd28e')[i % 2], 'controller': 'v1.10.0-25-ga224bdb7'}
+            route.fulfill(response=answer, json=data)
+        pg.route('**/api/insights', rows)
+
     for size in SIZES:
         for theme in THEMES:
             tag = f'{size} {theme}'
-            ctx, pg, errors = page(size, theme)
+            ctx, pg, errors = page(size, theme, before=two_firmwares, hash_='#view=compare&cmp=shot-000257.json,shot-000256.json')
             drawn(pg)
+            said = pg.locator('#sayNote').inner_text()
+            check(said.startswith('Different firmware: A v1.10.0-'), f'{tag}: the firmware is not told apart: {said}')
 
             def look(name, pg=pg, tag=tag, size=size, theme=theme):
                 pg.wait_for_timeout(150)

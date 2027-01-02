@@ -60,6 +60,13 @@ assert.equal(headline([a], [a, b]).title, 'Shot A', 'two shots are not a usual')
 assert.equal(headline([], []).title, 'Pick a shot');
 assert.match(headline([a, b, rest[0]], [a, b]).note, /charts show all of them/);
 
+// shots pulled with different firmware (firmware_log.py): said first; the same one, or one that is not known, says nothing
+const on = (s, display, controller = display) => ({ ...s, row: { ...s.row, firmware: display && { display, controller } } });
+assert.match(headline([on(a, 'v1.10.0'), on(b, 'v1.10.1')], [a, b]).note, /^Different firmware: A v1\.10\.0; B v1\.10\.1\. About the same: /);
+assert.match(headline([on(a, 'v2'), on(b, 'v2', 'v1')], [a, b]).note, /^Different firmware: A v2; B v2, controller v1\./);
+assert.match(headline([on(a, 'v1'), on(b, null), on(rest[0], 'v2')], [a, b]).note, /^Different firmware: A v1; C v2\./);
+for (const pair of [[on(a, 'v1'), on(b, 'v1')], [on(a, 'v1'), b], [on(a, null), on(b, 'v1')], [a, b], [on(a, 'v1')]]) assert.doesNotMatch(headline(pair, [a, b, ...rest]).note, /firmware/);
+
 // ---- the averages per profile
 const now = Date.parse('2026-11-05T12:00:00Z');
 const rows = [

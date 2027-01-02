@@ -10,6 +10,9 @@ export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;'
  *  chart: with a scale, the zero before the first drop is a real zero and the estimate must not fill it in. */
 export const weightIn = samples => (samples.some(s => s.scale_weight_g > 0) ? s => s.scale_weight_g : s => s.estimated_weight_g);
 
+/** A shot's firmware ({display, controller} from the server, null when not known) in words: one version when the display and the controller have the same. */
+export const firmwareText = f => (!f ? '' : !f.controller || f.controller === f.display ? f.display : `${f.display}, controller ${f.controller}`);
+
 const MACHINE_WARNINGS = { water: 'Water tank low', flush: 'Flush recommended', switch: 'Steam switch is on', scaleConnected: 'Scale not connected', scaleBattery: 'Scale battery low',
   temperature: 'Temperature not stable', backflush: 'Backflush due', descaling: 'Descaling due' };
 /** A machine warning (`warn[].k` of evt:status) in the machine's own words (firmware, WarningManager.cpp; machine_control.py has the same list): the key names what is

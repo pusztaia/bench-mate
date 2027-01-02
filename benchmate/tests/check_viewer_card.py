@@ -5,6 +5,7 @@ the Pi and data/ are never touched). Pictures go to OUT_DIR when given.
     python tests/check_viewer_card.py [OUT_DIR]        # exit code 1 on a failure"""
 import json
 import sys
+import time
 import urllib.request
 from pathlib import Path
 
@@ -18,6 +19,12 @@ check = lambda cond, what: None if cond else failures.append(what)
 SHOT = json.loads((Path(__file__).resolve().parent / 'fixtures' / 'shot-000257.json').read_text(encoding='utf-8'))
 
 with c.Rig() as rig, sync_playwright() as p:
+    seen = rig.copy / 'data' / 'firmware.json'   # the real server asked the (mock) machine for its versions and kept them (firmware_log.py)
+    for _ in range(40):
+        if seen.exists():
+            break
+        time.sleep(0.25)
+    check(seen.exists() and [r['display'] for r in json.loads(seen.read_text(encoding='utf-8'))] == ['v1.10.0'], 'the machine\'s firmware was not kept')
     note = {'shot_id': 257, 'shot_ts': SHOT.get('timestamp'), 'notes': {'rating': 5, 'beanType': 'Costa Rica Finca San Calletano', 'doseIn': '19', 'doseOut': '37.2',
             'grindSetting': '21', 'balanceTaste': 'balanced', 'notes': 'RPM 1400'}}
     urllib.request.urlopen(urllib.request.Request(f'http://127.0.0.1:{rig.port}/api/shots/notes', data=json.dumps(note).encode(), headers={'Content-Type': 'application/json'}, method='POST'), timeout=10).read()
@@ -36,12 +43,19 @@ with c.Rig() as rig, sync_playwright() as p:
         pg = ctx.new_page()
         errors = []
         pg.on('pageerror', lambda e: errors.append(str(e)))
+        if dev == 'mini':   # a shot whose firmware is known, the controller on another one; the others show the server's own answer: not known
+            def known(route):
+                answer = route.fetch()
+                route.fulfill(response=answer, json={**answer.json(), 'firmware': {'display': 'v1.10.0-53-ga224bdb7', 'controller': 'v1.10.0-25-g37ae7f67'}})
+            pg.route('**/api/shots/shot-000257.json*', known)
         pg.goto(rig.url('shot-viewer') + '?shot=shot-000257.json')
         pg.wait_for_selector('#headCard:not([hidden])')
         pg.wait_for_timeout(2500)
         pg.locator('.vw-recipe > summary').click()
         card = pg.locator('#headCard')
         text = card.inner_text() + pg.locator('#notesCard').inner_text()
+        fw = pg.locator('#shotFirmware').inner_text().split('\n')
+        check(fw == ['Firmware', 'v1.10.0-53-ga224bdb7, controller v1.10.0-25-g37ae7f67' if dev == 'mini' else 'not known'], f'{dev}: the firmware {fw}')
         for gone in ('Final weight', 'Brew delay', 'Samples'):
             check(gone not in text, f'{dev}: {gone!r} is still on the card')
         for want in ('Execution', 'Time', 'Yield', 'Ratio', 'Grind', 'Cost', 'Recipe and tools', 'Ground coffee', 'Balance', 'Tasting notes', 'RPM 1400', 'Stop reason'):

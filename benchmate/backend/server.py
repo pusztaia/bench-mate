@@ -52,6 +52,7 @@ import pid_advice
 import gm_proxy
 import link_events
 import uptime_log
+import firmware_log
 import shot_epoch
 import origin_guard
 import pid_curves
@@ -679,6 +680,9 @@ def main():
     machine_ws._LINK.watchers.append(server.live_history)
     server.uptime = uptime_log.UptimeLog(server.data_dir / 'uptime.json', ask=uptime_log.asker(machine_ws._LINK))   # when the display was powered on
     machine_ws._LINK.watchers.append(server.uptime)
+    server.firmware = firmware_log.FirmwareLog(server.data_dir / 'firmware.json')   # which firmware each shot was pulled with
+    machine_ws._LINK.watchers.append(server.firmware)
+    ask_version = uptime_log.asker(machine_ws._LINK)   # its answer carries the versions too
     machine_ws._LINK.keep_open()  # the watchers see the machine whether or not a page uses the link
     server.gm_proxy = gm_proxy.ProxyServer(machine_ws._LINK, lambda: server.default_gaggimate, args.bind, args.proxy_port)   # the original interface through one shared socket (off until Settings)
     server.gm_proxy.set_enabled(proxy_enabled(server.data_dir))
@@ -686,7 +690,7 @@ def main():
     server.gdrive.start()
     server.telegram = None
     # after every successful sync (not only BrewEndSync's own): Notifier.on_synced is idempotent (last_shot_id)
-    server.sync_listeners = [lambda result: server.pid_watch.refresh(), lambda result: server.pump_watch.refresh(), lambda result: server.telegram_notifier.on_synced(result) if getattr(server, 'telegram', None) else None]
+    server.sync_listeners = [lambda result: ask_version(), lambda result: server.pid_watch.refresh(), lambda result: server.pump_watch.refresh(), lambda result: server.telegram_notifier.on_synced(result) if getattr(server, 'telegram', None) else None]
     start_telegram(server)  # Telegram bot (1.2): when configured and on in Settings -> Telegram
     print('Telegram bot: ' + telegram_overview(server)['state'])
     print(f'BenchMate: http://{args.bind}:{args.port}')
