@@ -4,7 +4,7 @@ import { buckets, hours, cardHtml } from '../web/uptime-card.js';
 
 const at = (...a) => new Date(...a).getTime() / 1000;
 const now = new Date(2026, 11, 30, 12);                                   // a Wednesday
-const sessions = [[at(2026, 10, 30, 23), at(2026, 11, 1, 1)], [at(2026, 11, 27, 23), at(2026, 11, 28, 2)], [at(2026, 11, 30, 8), at(2026, 11, 30, 10, 30)]];
+const sessions = [[at(2026, 10, 30, 23), at(2026, 11, 1, 1), null], [at(2026, 11, 27, 23), at(2026, 11, 28, 2), 0], [at(2026, 11, 30, 8), at(2026, 11, 30, 10), 1], [at(2026, 11, 30, 10), at(2026, 11, 30, 10, 30), 0]];
 
 const days = buckets(sessions, 'day', now);
 assert.equal(days.length, 14);
@@ -15,6 +15,8 @@ assert.deepEqual(months.slice(-2).map(m => [m.label, m.seconds]), [['Nov', 3600]
 assert.equal(months[0].seconds, null, 'before the first record: not a zero');
 assert.equal(hours(9000), '2.5');
 assert.equal(hours(45000), '13');
-assert.match(cardHtml(sessions, 'day', now), /Today 2\.5 h · this week 4\.5 h · this month 6\.5 h/);
+assert.deepEqual([days.at(-1).awake, days.at(-1).standby, days.at(-1).unknown], [7200, 1800, 0]);
+assert.match(cardHtml(sessions, 'day', now), /Today 2\.5 h<\/b>: 2 h awake, 0\.5 h standby</);
+assert.match(cardHtml(sessions, 'day', now), /This month 6\.5 h<\/b>: 2 h awake, 3\.5 h standby, 1 h not known</);
 assert.match(cardHtml([], 'day', now), /Nothing recorded yet/);
 console.log('ok');

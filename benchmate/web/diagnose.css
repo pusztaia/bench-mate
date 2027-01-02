@@ -91,6 +91,17 @@
   .le-days div:last-child i{background:var(--gm-text)}
   .le-days span{margin-top:6px}
 
+  /* display uptime (uptime-card.js): a bar in up to three parts, awake at the bottom */
+  #uptimeLog .le-sum{margin:2px 0}
+  #uptimeLog .le-days i{display:flex;flex-direction:column-reverse;overflow:hidden;background:color-mix(in srgb,var(--gm-text) 12%,var(--gm-surface))}
+  #uptimeLog b[class^="up-"]{flex-basis:0}
+  .up-awake{background:var(--gm-text)}
+  .up-standby{background:color-mix(in srgb,var(--gm-text) 30%,var(--gm-surface))}
+  .up-unknown{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--gm-text) 22%,var(--gm-surface)) 0 2px,transparent 2px 5px)}
+  .up-key{display:flex;flex-wrap:wrap;gap:4px 16px;margin:10px 0 0;font-size:12.5px;color:var(--gm-muted)}
+  .up-key span{display:inline-flex;align-items:center;gap:6px}
+  .up-key i{width:12px;height:12px;border-radius:3px}
+
   /* Cleaning: the shots since the last backflush, a dot each */
   .clean-item{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;font-size:16px}
   .clean-item+.clean-item,.dg-acts~.clean-item{margin-top:18px}

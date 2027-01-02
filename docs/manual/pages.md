@@ -57,7 +57,7 @@ The machine, live. The page is kept up to date by a stream from the server; it w
 **Mode buttons and shot control**
 
 - *Standby*, *Brew*, *Steam*, *Hot water*: each switch asks for confirmation. They are disabled while a shot runs, while the machine is not ready, or without a live connection. Stopping steam, hot water or a flush this way is allowed.
-- **Start shot:** works in Brew mode with the profile selected on the machine. Its confirmation shows the profile's name and a small pressure/flow picture, and asks "Portafilter locked in, cup in place?". The button turns **green** while the temperature has been within ±0.5 °C of the target for 30 seconds. It is refused when the machine is not ready, when something already runs, or when the machine reports an error-level warning (low water and the like).
+- **Start shot:** works in Brew mode with the profile selected on the machine. Its confirmation shows the profile's name and a small pressure/flow picture, and asks "Portafilter locked in, cup in place?". The button turns **green** while the temperature has been within ±0.5 °C of the target for 30 seconds. It is refused when the machine is not ready, when something already runs, or when the machine reports an error-level warning (low water and the like). With the machine's own *Manual Shot* selected (firmware nightly v1.10.0-53 or newer) it says that such a shot starts only on the machine.
 - While anything runs the button reads **Stop** with the time (for example *Stop · 12.3 s*), and a press stops at once, without a question.
 
 **Machine state:** only what matters: the scale (connected or not), brew-by-weight (available or not), the **heat-up** figures (how far the temperature went past the target and how long it took from that peak to be stable within ±0.5 °C for 30 s; *Not measured yet* until one has been watched), and any active warnings or system state. The heat-up is measured while the server watches the machine; a shot, standby or a gap interrupts it; the figures live in memory only.
@@ -178,7 +178,7 @@ The coffee library.
 
 **Bags:** each has a roast date, weight, batch or lot, an opened date and a status (*unopened*, *open*, *empty*). The first open bag is the one in use; a rated shot takes its dose from it and opens the next waiting bag when it runs out. A bag can carry its own price.
 
-**Brew recommendation:** dose, ratio (written like `1:2.25`) or yield, temperature and time. Give the ratio or the yield and the other is worked out from the dose.
+**Brew recommendation:** dose, ratio (written like `1:2.25`) or yield, temperature and time. Give the ratio or the yield and the other is worked out from the dose. This is the roaster's advice; what you use is **My dose (g)**, which *One double shot*, *Enough for* and the number of double shots in stock count with (left empty: the last logged dose, else 18 g).
 
 **Cost per double shot:** price ÷ pack size × the dose (18 g by default), in the coffee's currency; Settings → BenchMate sets the default currency.
 
@@ -202,6 +202,7 @@ For the milk of cappuccinos and cortados.
 - **On the shelf:** one row per milk with a small carton for each one. Tap a row for its buttons (*Open one*, *Out of milk*, *Edit*, *Delete one*, *Delete all*). An expired milk is first, in red, with *Throw it out* (marks it empty; its milk is not counted as used). *Used up* holds the finished cartons.
 - **Drinks:** day by day, with the shot each was made from; the last five days in view.
 - **Milk and cost:** milk a day (14 days, with your average) or a week (12 weeks), drinks by kind, and cost this week, this month, per drink and in all. A carton without a price is counted as *no price*, never as free; two currencies are shown apart.
+- **What a brew cost:** the Viewer shows *Cost* beside a shot's figures: its coffee (the dose × the price of the bag or coffee) plus the milk of its drink; press it for the two parts. A part without a price is named, never counted as free.
 - **A drink on a shot:** the Viewer's *Drink* button tags the shot (a shot is a double, so it takes the milk of two drinks); changing it or choosing *No drink* gives the milk back. A *Milk* choice takes the milk from one milk name only. Nothing is written to the machine.
 - **Logos:** *Choose a picture…*, or *Find a picture* (see [integrations.md](integrations.md)).
 - Data: `data/milk/`, `milk-log.json`, `milk-settings.json`, `milk-logos.json`.
@@ -234,7 +235,7 @@ Four views: *Health*, *Cleaning*, *PID* (not on a phone) and *Update and backup*
 **Health**
 
 - **Machine health:** *Check machine health* samples the machine for 8 seconds and looks at your recent shots: the live connection, brew-temperature stability, the pressure sensor's idle zero and noise (only when the machine looks idle), pump and flow target tracking, the Bluetooth scale, brew-by-weight, the active warnings, the controller link, the machine's own storage and firmware tasks (firmware 1.10.0), and the firmware versions with update availability. The answer is a score with one sentence, and the way of the water: *Pump*, *Pressure sensor*, *Boiler*, *Group* and *Scale*, each with its figure and state. Press a part for its details (the boiler shows how far the lowest temperature of each recent shot fell under its target). What cannot be measured is listed under *Not measured* with the reason and is left out of the score, not treated as a fault. It never starts the pump, heater, autotune or a brew.
-- **Display uptime:** how long the machine was powered on, standby included: the last 14 days, 12 weeks or 12 months, counted while BenchMate is connected. With a firmware that reports the display's uptime, the time BenchMate was away is filled in while the machine stayed on; without it, more than 5 minutes without data reads as switched off.
+- **Display uptime:** how long the machine was powered on, split into awake and standby mode (what BenchMate did not see itself, and what was recorded before the split, is marked *not known*): the last 14 days, 12 weeks or 12 months, counted while BenchMate is connected. With a firmware that reports the display's uptime, the time BenchMate was away is filled in while the machine stayed on; without it, more than 5 minutes without data reads as switched off.
 - **Worth doing:** a due backflush or descale (without a cleaning schedule on the machine: two weeks since the last backflush), a missing machine backup and a newer firmware, each with a button to its view.
 - **Connection log:** every time the machine was silent for 3 seconds or more: how long, whether BenchMate itself was held up, what was being asked, and (firmware 1.10.0) the controller link's signal, delay and resent frames.
 - **Crash dump:** when the firmware has crashed it keeps a core dump; *Fetch the crash dump* reads it (nothing is written to the machine) and keeps a copy to download for a bug report.

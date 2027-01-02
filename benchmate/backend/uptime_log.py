@@ -1,4 +1,5 @@
-"""Display uptime: when the machine's display was powered on (standby counts), kept in data/uptime.json as [[start_s, end_s], ...] (epoch seconds).
+"""Display uptime: when the machine's display was powered on, awake or in standby, kept in data/uptime.json as [[start_s, end_s, state], ...]
+(epoch seconds; state 1 awake, 0 standby mode, null not known). Rows that touch are one power-on; a change of state starts a new row.
 
 A link watcher: a status frame means the display is on. A silence of up to GAP_S is the same session. The display's own counter (`displayUptime` of
 res:ota-settings, nightly firmware after 1.10.0-20) moves a session's start back to the boot and joins what BenchMate missed. Read only."""
@@ -32,14 +33,16 @@ class UptimeLog:
         self.asked = False
         try:
             data = json.loads(path.read_text(encoding='utf-8'))
-            self.data = [[int(a), int(b)] for a, b in data] if isinstance(data, list) else []
-        except (OSError, ValueError, TypeError):
+            rows = data if isinstance(data, list) else []
+            self.data = [[int(r[0]), int(r[1]), r[2] if len(r) > 2 and r[2] in (0, 1) else None] for r in rows]   # two columns: 1.6.42 to 1.6.49
+        except (OSError, ValueError, TypeError, IndexError, KeyError):
             self.data = []
 
     def __call__(self, msg):
         tp = msg.get('tp')
         if tp == 'evt:status':
-            self._seen()
+            mode = msg.get('m')
+            self._seen(None if mode is None else int(mode != 0))   # mode 0 is standby
         elif tp == 'res:ota-settings':
             up = msg.get('displayUptime')
             if isinstance(up, (int, float)) and up >= 0:
@@ -49,31 +52,41 @@ class UptimeLog:
         with self.lock:
             return [list(s) for s in self.data]
 
-    def _seen(self):
+    def _seen(self, state):
         now = int(self.clock())
         with self.lock:
             new = not self.data or now - self.data[-1][1] > GAP_S
+            changed = new
             if new:
-                self.data.append([now, now])
+                self.data.append([now, now, state])
             else:
-                self.data[-1][1] = max(self.data[-1][1], now)
+                last = self.data[-1]
+                last[1] = max(last[1], now)
+                if state is not None and state != last[2]:   # a frame without a mode keeps the state
+                    self.data.append([last[1], last[1], state])
+                    changed = True
             ask, self.asked = new or not self.asked, True
-            if new or now - self.saved >= SAVE_S:
+            if changed or now - self.saved >= SAVE_S:
                 self._save(now)
         if ask and self.ask:
             self.ask()
 
     def _booted(self, up):
+        """The display has been on since now - up: fill what BenchMate did not see since then, with the state not known."""
         now = int(self.clock())
         boot = now - up
         with self.lock:
             if not self.data or now - self.data[-1][1] > GAP_S:
-                self.data.append([now, now])
-            start, end = self.data.pop()
-            start, end = min(start, boot), max(end, now)
-            while self.data and self.data[-1][1] >= boot - SAVE_S:   # seen after this boot (its end may be up to SAVE_S stale): the same power-on
-                start = min(start, self.data.pop()[0])
-            self.data.append([start, end])
+                self.data.append([now, now, None])
+            i = next(i for i, r in enumerate(self.data) if r[1] >= boot - SAVE_S)   # seen after this boot (its end may be up to SAVE_S stale)
+            rows, seen = self.data[:i], self.data[i][1] if self.data[i][0] < boot else boot
+            for row in self.data[i:]:
+                if row[0] > seen:
+                    rows.append([seen, row[0], None])
+                rows.append(row)
+                seen = max(seen, row[1])
+            rows[-1][1] = max(rows[-1][1], now)
+            self.data = rows
             self._save(now)
 
     def _save(self, now):

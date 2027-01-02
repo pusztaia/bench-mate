@@ -67,7 +67,7 @@ class MachineRoutes:
         return pump_model.history(self.server.data_dir)
 
     def get_uptime(self, _):
-        """When the display was powered on (uptime_log.py): [[start_s, end_s], ...], oldest first. Read only."""
+        """When the display was powered on (uptime_log.py): [[start_s, end_s, state], ...], oldest first; state 1 awake, 0 standby, null not known. Read only."""
         log = getattr(self.server, 'uptime', None)
         return {'sessions': log.sessions() if log else []}
 

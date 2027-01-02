@@ -2,6 +2,8 @@
 
 BenchMate, newest first: one paragraph per release, added in the release commit.
 
+Since 1.6.50 the *Display uptime* panel of *Diagnose -> Health* tells apart the time the machine was awake and in standby mode: each bar is split, and today, this week and this month have both figures. The time recorded before this version, and the time BenchMate was away, is marked *not known*.
+
 Since 1.6.49 *Start shot* says why it cannot start when the machine has its *Manual Shot* selected (firmware nightly v1.10.0-53 or newer): that shot starts only on the machine, and the machine ignored the request without a word.
 
 Since 1.6.48 the Viewer shows the milk of the shot you are looking at: the milk button no longer keeps the choice of the shot seen before. With a drink on the shot it names the milk really taken (marked *auto* when you chose none).
